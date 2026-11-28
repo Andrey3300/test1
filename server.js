@@ -324,12 +324,30 @@ async function handleApi(req, res, url) {
       if (!game) return json(res, 404, { error:'game', message:'Игра не найдена.' });
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
       if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
-      if (!(bet >= 0.1) || bet > 1000) return json(res, 400, { error:'bad bet', message:'Ставка должна быть от 0,1 до 1000 жетонов.' });
+      // Покупка фичи: bet = полная стоимость покупки (может превышать обычный кап).
+      const bought = Number(body.buy) > 0 || Number(body.purchase) > 0;
+      // Блок 3.3: пошаговая выдача бонуса — {fs:true, fsIndex:n}: без ставки и без
+      // изменения баланса (весь бонус уже зачислен инициирующим спином).
+      if (body.fs) {
+        const sess = db.prepare('SELECT * FROM fs_sessions WHERE user_id = ?').get(u.id);
+        if (!sess || sess.game_id !== game.id) return json(res, 409, { error:'no_fs_session', message:'Нет активной бонусной сессии для этой игры.' });
+        const account = simAccount(u.id);
+        let rounds = [];
+        try { rounds = JSON.parse(sess.rounds_json) || []; } catch {}
+        const fsTotal = Number(sess.fs_total) || 0;
+        const n = Number(body.fsIndex) || Number(sess.fs_index) || 1;
+        if (!(n >= 1) || n > fsTotal || !rounds[n]) {
+          db.prepare('DELETE FROM fs_sessions WHERE user_id = ?').run(u.id);
+          return json(res, 200, { balance:account.tokens, tokens:account.tokens, bet:0, win:0, fs:true, done:true, fsTotal, rounds:[] });
+        }
+        const round = rounds[n];
+        const cum = round2(Number(sess.base_win) + rounds.slice(1, n + 1).reduce((s, r) => s + (Number(r.win) || 0), 0));
+        db.prepare('UPDATE fs_sessions SET fs_index = ? WHERE user_id = ?').run(n + 1, u.id);
+        return json(res, 200, { balance:account.tokens, tokens:account.tokens, bet:0, win:0, fs:true, fsIndex:n, fsTotal, total:cum, round, rounds:[round], done:false, nonce:account.nonce });
+      }
+      if (!(bet >= 0.1) || bet > (bought ? 1000000 : 1000)) return json(res, 400, { error:'bad bet', message:bought ? 'Стоимость покупки должна быть до 1 000 000 жетонов.' : 'Ставка должна быть от 0,1 до 1000 жетонов.' });
       const account = simAccount(u.id);
       if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Не хватает жетонов. Сбрось баланс в кабинете.' });
-      // Покупка фичи: bet = полная стоимость покупки, buy>0 → сервер принудительно
-      // считает полный бонус (forceFs) и записывает спин с feature=1.
-      const bought = Number(body.buy) > 0 || Number(body.purchase) > 0;
       const nonce = account.nonce + 1;
       const rng = fairRng(u.server_seed, u.client_seed, nonce);
       let result;
@@ -343,6 +361,14 @@ async function handleApi(req, res, url) {
         db.prepare('UPDATE sim_accounts SET tokens = ?, nonce = ? WHERE user_id = ?').run(tokens, nonce, u.id);
         const row = db.prepare('INSERT INTO sim_spins (user_id, game_id, bet, win, nonce, feature, model_grade, result_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .run(u.id, game.id, bet, win, nonce, result.fs ? 1 : 0, result.modelGrade || mathGrade(game), JSON.stringify(result), now);
+        // Блок 3.3: запоминаем бонусную сессию (или закрываем предыдущую).
+        if (result.fs) {
+          const rounds = normRounds(result);
+          const baseWin = round2(Number(rounds[0]?.win) || 0);
+          const fsTotal = Number(result.fs.played) || Number(result.fs.awarded) || 0;
+          db.prepare('INSERT OR REPLACE INTO fs_sessions (user_id, game_id, bet, spin_id, rounds_json, fs_total, fs_index, base_win, total_win, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            .run(u.id, game.id, bet, Number(row.lastInsertRowid), JSON.stringify(rounds), fsTotal, 1, baseWin, win, now);
+        } else db.prepare('DELETE FROM fs_sessions WHERE user_id = ?').run(u.id);
         db.prepare('INSERT OR IGNORE INTO games (id, plays) VALUES (?, 0)').run(game.id);
         db.prepare('UPDATE games SET plays = plays + 1 WHERE id = ?').run(game.id);
         db.exec('COMMIT');

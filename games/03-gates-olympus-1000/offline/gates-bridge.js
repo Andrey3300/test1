@@ -90,7 +90,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     reply=copy(scenario==='loss'?data.losses[(count-1)%data.losses.length]:data[scenario][0]);
     if(scenario!=='loss')state.pending={scenario,phase:1,coin,bl,scale,waitingCollect:false,payout:round(twM(scenario)*scale)};
    }
-   scaleReply(reply,scale);reply.c=amount(coin);reply.bl=String(bl);reply.l=String(bl===1?25:20);setCommon(reply,q);
+   scaleReply(reply,scale);{const ow=AURUM?AURUM.outcome():null;if(ow&&scenario!=='loss'){reply.w=amount(ow.win)}}reply.c=amount(coin);reply.bl=String(bl);reply.l=String(bl===1?25:20);setCommon(reply,q);
    state.events.push(`spin:${state.spins}:${scenario}:${phase}`);
   } else if(action==='doCollect') {
    if(!state.pending||!state.pending.waitingCollect)throw new Error('Unexpected local test collect.');
