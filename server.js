@@ -28,6 +28,33 @@ const AUTO_OPEN = process.env.NO_OPEN !== '1';
 const DAY = 86400000;
 const round2 = x => Math.round(x * 100) / 100;
 
+// Блок 3.1: нормализованный протокол результата — каждый раунд (база/фриспин) отдаётся
+// клиенту в единой форме: сетка, выигрыши с ячейками, скаттеры, feature-шаги, fs-контекст.
+function normRounds(result) {
+  if (!result || !Array.isArray(result.rounds)) return [];
+  const normWins = wins => (Array.isArray(wins) ? wins.map(w => ({
+    symbol: w.symbol ?? null, label: w.label ?? null, line: w.line ?? null,
+    count: w.count ?? null, ways: w.ways ?? null, cells: Array.isArray(w.cells) ? w.cells : [],
+    pay: round2(Number(w.pay) || 0),
+  })) : []);
+  const normSteps = steps => (Array.isArray(steps) ? steps.map(s => ({
+    grid: s.grid || null, wins: normWins(s.wins), win: round2(Number(s.win) || 0),
+    multiplier: s.multiplier ?? null, orbs: Array.isArray(s.orbs) ? s.orbs : undefined,
+  })) : undefined);
+  const fsTotal = result.fs ? (Number(result.fs.played) || Number(result.fs.awarded) || 0) : 0;
+  return result.rounds.map(r => ({
+    mode: r.mode || 'base',
+    fsIndex: Number(r.fsIndex) || 0,
+    fsTotal: Number(r.fsTotal) || fsTotal,
+    grid: r.grid || null,
+    wins: normWins(r.wins),
+    scatter: { count: Number(r.scatter?.count) || 0, cells: r.scatter?.cells || [], pay: round2(Number(r.scatter?.pay) || 0) },
+    featurePay: round2(Number(r.featurePay) || 0),
+    win: round2(Number(r.win) || 0),
+    steps: normSteps(r.steps),
+  }));
+}
+
 seed();
 seedRoot();
 
@@ -291,20 +318,22 @@ async function handleApi(req, res, url) {
     }
     if (p === '/api/sync/spin' && method === 'POST') {
       if (!guardActive(u, res)) return;
-      if (!rateLimit(`sim:${u.id}`, 120, 60000)) return json(res, 429, { error:'rate', message:'Слишком частые спины, подожди немного.' });
+      if (!rateLimit(`sim:${u.id}`, 400, 60000)) return json(res, 429, { error:'rate', message:'Слишком частые спины, подожди немного.' });
       const game = MATH21.find(g => g.id === String(body.game || ''));
       const bet = round2(Number(body.bet));
       if (!game) return json(res, 404, { error:'game', message:'Игра не найдена.' });
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
       if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
-      if (Number(body.buy) > 0 || Number(body.purchase) > 0) return json(res, 422, { error:'feature_buy_unavailable', message:'Покупка бонуса пока не поддерживается серверной моделью этой игры.' });
       if (!(bet >= 0.1) || bet > 1000) return json(res, 400, { error:'bad bet', message:'Ставка должна быть от 0,1 до 1000 жетонов.' });
       const account = simAccount(u.id);
       if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Не хватает жетонов. Сбрось баланс в кабинете.' });
+      // Покупка фичи: bet = полная стоимость покупки, buy>0 → сервер принудительно
+      // считает полный бонус (forceFs) и записывает спин с feature=1.
+      const bought = Number(body.buy) > 0 || Number(body.purchase) > 0;
       const nonce = account.nonce + 1;
       const rng = fairRng(u.server_seed, u.client_seed, nonce);
       let result;
-      try { result = engine21Spin(game.id, rng, bet); }
+      try { result = engine21Spin(game.id, rng, bet, bought ? { forceFs:true } : {}); }
       catch (err) { console.error('sim spin failed', game.id, err); return json(res, 500, { error:'simulation', message:'Не удалось рассчитать спин.' }); }
       const win = round2(Math.max(0, Number(result.totalWin) || 0));
       const tokens = round2(account.tokens - bet + win);
@@ -318,7 +347,7 @@ async function handleApi(req, res, url) {
         db.prepare('UPDATE games SET plays = plays + 1 WHERE id = ?').run(game.id);
         db.exec('COMMIT');
         const id = Number(row.lastInsertRowid);
-        return json(res, 200, { id, balance:tokens, tokens, bet, win, k:bet > 0 ? win / bet : 1, fs:!!result.fs, nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, result });
+        return json(res, 200, { id, balance:tokens, tokens, bet, win, k:bet > 0 ? win / bet : 1, fs:!!result.fs, buy:bought, nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, result, rounds:normRounds(result), replay:{ bet, win, fs:!!result.fs, buy:bought, grade: result.modelGrade || mathGrade(game) } });
       } catch (err) {
         db.exec('ROLLBACK');
         console.error('sim spin settlement failed', game.id, err);
@@ -327,9 +356,19 @@ async function handleApi(req, res, url) {
     }
     if (p === '/api/sync/settle' && method === 'POST') {
       if (!guardActive(u, res)) return;
-      // Payout was already applied atomically by /spin. Ignore client-reported wins.
+      // Выплата уже применена атомарно в /spin: здесь сверяем клиентский win с серверным
+      // и возвращаем авторитетные числа (двойного зачисления нет).
       const account = simAccount(u.id);
-      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce });
+      const spinId = body.id != null ? Number(body.id) : null;
+      const clientWin = round2(Number(body.win));
+      let serverWin = null;
+      if (spinId) {
+        const row = db.prepare('SELECT win FROM sim_spins WHERE id = ? AND user_id = ?').get(spinId, u.id);
+        if (row) serverWin = round2(Number(row.win) || 0);
+      }
+      if (serverWin != null && Number.isFinite(clientWin) && Math.abs(clientWin - serverWin) > 0.011)
+        console.log('settle win mismatch', { spinId, clientWin, serverWin });
+      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, id:spinId, win:serverWin, settled:true });
     }
     return json(res, 404, { error:'not_found' });
   }

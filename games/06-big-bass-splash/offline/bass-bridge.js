@@ -6,10 +6,11 @@ const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
 const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
 const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
 async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
-async function send(id,win){const j=await call('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));return j&&typeof j.balance==='number'?fromR(j.balance):null}
-return{k:()=>K,outcome:()=>O,async start(){const j=await call('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async topup(def){const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async spin(bet,buy){acc=0;const j=await call('/api/sync/spin',{game,bet:toR(bet),buy:buy?1:0});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
+async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
+return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
+async spin(bet,buy){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet),buy:buy?1:0},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
 async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
 async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
 /* Big Bass Splash offline visual experiment: fixed, deterministic example scenes.
@@ -33,6 +34,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
  const numeric=value=>{const n=Number(String(value).replace(/,/g,''));if(!Number.isFinite(n))throw new Error('Invalid monetary amount in local scenario');return n};
  const amount=n=>round(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
  const copy=x=>JSON.parse(JSON.stringify(x));
+ const pickScene=(list,test)=>{const ok=list.filter(x=>!test||test(x[1]));let r=Math.random(),s=0;for(const x of ok){s+=x[0];if(r<s)return x[1]}return ok.length?ok[ok.length-1][1]:'loss'};
  function requestBody(body){
   if(typeof body==='string')return body;
   if(body instanceof URLSearchParams)return body.toString();
@@ -46,9 +48,11 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   reply.stime=String(Date.now());reply.balance=amount(state.balance);reply.balance_cash=reply.balance;
   reply.balance_bonus='0.00';reply.ntp=amount(state.balance-START_BALANCE);state.replies++;
  }
- function scaleReply(reply,scale){
-  // mo/mo_tv are coin multipliers, not currency: the renderer multiplies by c.
+ function scaleReply(reply,scale,ratio){
+  // mo — денежные значения money-symbol: рендер уже умножает их на ставку,
+  // поэтому масштабируем только относительным коэффициентом server/fixture (ratio).
   for(const k of ['w','tw','mo_tw','fswin','fsres','fswin_total','fsres_total'])if(k in reply)reply[k]=amount(numeric(reply[k])*scale);
+  if('mo'in reply&&Number.isFinite(ratio)){const types=String(reply.mo_t||'').split(',');reply.mo=String(reply.mo).split(',').map((v,i)=>{const n=Number(v);if(!Number.isFinite(n)||types[i]==='m')return v;return String(Math.round(n*ratio))}).join(',');}
   for(const k of Object.keys(reply))if(/^l\d+$/.test(k)||k==='psym'){
    reply[k]=reply[k].split(';').map(part=>{const fields=part.split('~');if(fields.length>1)fields[1]=amount(numeric(fields[1])*scale);return fields.join('~')}).join(';');
   }
@@ -68,7 +72,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    const count=++state.spins;let scale=coin/BASE_COIN*(AURUM?AURUM.k():1);
    const twM=n=>Array.isArray(data[n])?numeric(data[n].at(-2).reply.tw):0;
    const o=AURUM?AURUM.outcome():null;
-   const clsFor=m=>{let best='loss',bd=Infinity;for(const n of ['natural','winA','winB','winC','winD']){const t=twM(n);if(!(t>0))continue;const d=Math.abs(Math.log(m/(t/(10*BASE_COIN))));if(d<bd){bd=d;best=n}}return best};
+   const clsFor=m=>{let best='loss',bd=Infinity;for(const n of ['winA','winB','winC','winD']){const t=twM(n);if(!(t>0))continue;const d=Math.abs(Math.log(m/(t/(10*BASE_COIN))));if(d<bd){bd=d;best=n}}return best};
    const scenario=purchase?'bonus':(o&&o.fs&&data.natural)?'natural':(o&&o.win>0)?clsFor(o.win/bet):(!o)?pickScene([[1/150,'natural'],[.16,'winA'],[.12,'winB'],[.12,'winC'],[.07,'winD']],n=>!!data[n]):'loss';
    if(!purchase&&scenario!=='loss'&&o&&o.win>0){const t=twM(scenario);if(t>0)scale=o.win/t;}
    if(purchase&&o&&o.win>0){const t=twM(scenario);if(t>0)scale=o.win/t;}
@@ -78,7 +82,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     reply=copy(list[0].reply);
     state.pending={scenario,phase:1,coin,scale,nextAction:list[1].action,payout:round(numeric(list.at(-2).reply.tw)*scale)};
    }
-   scaleReply(reply,scale);if('c'in reply)reply.c=amount(coin);if('l'in reply)reply.l='10';setCommon(reply,q);
+   scaleReply(reply,scale,scale/(coin/BASE_COIN));if('c'in reply)reply.c=amount(coin);if('l'in reply)reply.l='10';setCommon(reply,q);
    state.events.push(`spin:${count}:${scenario}:0`);
   }else if(state.pending&&['doSpin','doBonus','doCollect'].includes(action)){
    const pending=state.pending,list=data[pending.scenario],step=list[pending.phase];
@@ -86,7 +90,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    if(action==='doSpin'){
     const coin=validCoin(q);if(q.has('pur')||coin!==pending.coin)throw new Error('Stake changed during a local bonus.');
    }
-   reply=copy(step.reply);scaleReply(reply,pending.scale);
+   reply=copy(step.reply);scaleReply(reply,pending.scale,pending.scale/(pending.coin/BASE_COIN));
    if('c'in reply)reply.c=amount(pending.coin);if('l'in reply)reply.l='10';
    const phase=pending.phase++;pending.nextAction=list[pending.phase]?.action||null;
    if(action==='doCollect'){

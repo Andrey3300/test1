@@ -6,10 +6,11 @@ const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
 const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
 const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
 async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
-async function send(id,win){const j=await call('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));return j&&typeof j.balance==='number'?fromR(j.balance):null}
-return{k:()=>K,async start(){const j=await call('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async topup(def){const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async spin(bet){acc=0;const j=await call('/api/sync/spin',{game,bet:toR(bet)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
+async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
+return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
+async spin(bet){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet)},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
 async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
 async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
 /* Fortune Rabbit visual test: deterministic local responses, never real money.
@@ -152,6 +153,37 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
       else{try{responseText=JSON.stringify(answer(url,body));status=200;ready=4;x.dispatchEvent(new Event('readystatechange'));x.dispatchEvent(new Event('load'));x.dispatchEvent(new Event('loadend'));}catch(err){status=0;ready=4;x.dispatchEvent(new Event('readystatechange'));x.dispatchEvent(new Event('error'));}}
     };
     return x;
+  }
+  // KA-клиент открывает WebSocket на внешний pmltest.kaga88.com: при недоступности
+  // сети он показывает «Network Disconnected». Погашаем: локальный сокет без сети —
+  // открывается сразу, ошибок/закрытий нет, игровые данные идут через /kaga/ XHR.
+  {
+    class LocalWS extends EventTarget{
+      constructor(url){
+        super();
+        this.url=String(url);this.protocol='';this.binaryType='blob';
+        this.bufferedAmount=0;this.extensions='';
+        this.readyState=0;this.CONNECTING=0;this.OPEN=1;this.CLOSING=2;this.CLOSED=3;
+        console.warn('[rabbit-bridge] WebSocket blocked (offline): '+this.url);
+        setTimeout(()=>{
+          if(this.readyState!==0)return;
+          this.readyState=1;
+          const ev=new Event('open');
+          this.dispatchEvent(ev);
+          const f=this.onopen;if(typeof f==='function')f.call(this,ev);
+        },0);
+      }
+      emit(type,ev){this.dispatchEvent(ev);const f=this['on'+type];if(typeof f==='function')f.call(this,ev);}
+      send(){if(this.readyState!==1)throw new DOMException('Not open','InvalidStateError');}
+      close(){
+        if(this.readyState>=2)return;
+        this.readyState=3;
+        const ev=new CloseEvent('close',{code:1000,reason:'offline',wasClean:true});
+        this.emit('close',ev);
+      }
+    }
+    LocalWS.CONNECTING=0;LocalWS.OPEN=1;LocalWS.CLOSING=2;LocalWS.CLOSED=3;
+    window.WebSocket=LocalWS;
   }
   Object.setPrototypeOf(LocalXHR,NativeXHR);LocalXHR.prototype=NativeXHR.prototype;
   window.XMLHttpRequest=LocalXHR;
