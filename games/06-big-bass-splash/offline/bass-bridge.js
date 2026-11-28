@@ -1,16 +1,16 @@
 /* AURUM sync: кошелёк сайта через /api/sync (демо-привязка баланса к игре). */
 const AURUM_MULT=1;
 const AURUM=(()=>{const AURUM_FETCH=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game=q.get('__game')||cfg.game||'';
-if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,FAIL=null,LIVE=false;
+if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,FAIL=null,LIVE=false,FSR=null;
 const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
 const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
 const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
 async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
 async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
 async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
-return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+return{k:()=>K,outcome:()=>O,fsR:()=>FSR,async fsStep(n){const j=await callRetry('/api/sync/spin',{game,fs:true,fsIndex:n},false);if(!j||j.error){if(LIVE&&j&&j.error)console.warn('[offline-bridge] fsStep '+n+': '+(j.message||j.error));return null}FSR=j;return j},async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs,rounds:null,symbolNames:null};FSR=null;return j&&typeof j.balance==='number'?fromR(j.balance):null},
 async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
-async spin(bet,buy){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet),buy:buy?1:0},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async spin(bet,buy){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet),buy:buy?1:0},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs,rounds:Array.isArray(j.rounds)?j.rounds:null,symbolNames:(j.result&&j.result.symbolNames)||null};return j&&typeof j.balance==='number'?fromR(j.balance):null},
 async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
 async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
 /* Big Bass Splash offline visual experiment: fixed, deterministic example scenes.
@@ -57,6 +57,32 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    reply[k]=reply[k].split(';').map(part=>{const fields=part.split('~');if(fields.length>1)fields[1]=amount(numeric(fields[1])*scale);return fields.join('~')}).join(';');
   }
  }
+ /* --- Блок 3.2: сетка/тикеры/win из серверного результата (rounds[]) ---
+    Клиент читает поле s (row-major: индекс = row*5+col, парсер ParseWinScreenSymbols),
+    тикеры l{idx}=lineId~win~позиции (позиции — те же плоские индексы), lineId —
+    0-based индекс linesDef из game001.json. Денежные поля (mo) масштабируются
+    относительно сцены — per-cell денежных значений движок пока не отдаёт. */
+ const WIRE={s0_0:'1',s1_0:'4',s2_0:'3',s3_0:'6',s4_0:'5',scatter:'7'}; // wild→fisherman, rod, boat, box, cards→dragonfly, money-fish
+ const CLIENT_LINES=[[5,6,7,8,9],[0,1,2,3,4],[10,11,12,13,14],[5,1,2,3,9],[5,11,12,13,9],[10,6,2,8,14],[0,6,12,8,4],[10,11,7,3,4],[0,1,7,13,14],[10,6,7,8,4]];
+ const gridToWire=grid=>{const rows=(grid[0]||[]).length,cols=grid.length,out=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)out.push(WIRE[grid[c][r]]??'8');return out.join(',')};
+ const lineIdFor=cells=>{const flat=cells.map(([c,r])=>r*5+c);
+  for(let i=0;i<CLIENT_LINES.length;i++){const L=CLIENT_LINES[i];if(L.length>=flat.length&&flat.every((p,k)=>L[k]===p))return i}
+  let best=-1,bs=0;for(let i=0;i<CLIENT_LINES.length;i++){const s=flat.filter(p=>CLIENT_LINES[i].includes(p)).length;if(s>bs){bs=s;best=i}}
+  return bs>0?best:null};
+ function injectRound(reply,round,cum){
+  if(!round||!Array.isArray(round.grid)||!round.grid.length)return false;
+  reply.s=gridToWire(round.grid);
+  for(const k of Object.keys(reply))if(/^l\d+$/.test(k))delete reply[k];
+  let li=0;
+  for(const w of (round.wins||[])){
+   if(w.line==null||!Array.isArray(w.cells)||!w.cells.length)continue;
+   const id=lineIdFor(w.cells);if(id==null)continue;
+   reply['l'+(li++)]=id+'~'+amount(Number(w.pay)||0)+'~'+w.cells.map(([c,r])=>r*5+c).join('~');
+  }
+  if(Number.isFinite(Number(round.win)))reply.w=amount(Number(round.win));
+  if(cum!=null&&Number.isFinite(Number(cum)))reply.tw=amount(Number(cum));
+  return true;
+ }
  function validCoin(q){const coin=Number(q.get('c')),lines=Number(q.get('l'));if(!Number.isFinite(coin)||coin<0.01||coin>25||lines!==10)throw new Error('Unsupported local test stake.');return coin}
  async function gameService(body){
   const q=new URLSearchParams(requestBody(body)),data=await fixtures,action=q.get('action');let reply;
@@ -80,9 +106,13 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    else{
     const list=data[scenario];if(!Array.isArray(list)||list[0].action!=='doSpin'||list.at(-1).action!=='doCollect')throw new Error('Invalid local scenario');
     reply=copy(list[0].reply);
-    state.pending={scenario,phase:1,coin,scale,nextAction:list[1].action,payout:round(numeric(list.at(-2).reply.tw)*scale)};
+    const payout=o&&Number.isFinite(Number(o.win))?round(Number(o.win)):round(numeric(list.at(-2).reply.tw)*scale);
+    state.pending={scenario,phase:1,coin,scale,nextAction:list[1].action,payout,fsN:0,o:o||null};
    }
-   scaleReply(reply,scale,scale/(coin/BASE_COIN));if('c'in reply)reply.c=amount(coin);if('l'in reply)reply.l='10';setCommon(reply,q);
+   scaleReply(reply,scale,scale/(coin/BASE_COIN));{const ow=AURUM?AURUM.outcome():null;if(ow&&scenario!=='loss'){reply.w=amount(ow.win)}}if('c'in reply)reply.c=amount(coin);if('l'in reply)reply.l='10';
+   // Блок 3.2: базовый раунд — сетка/тикеры/win из серверного rounds[0]
+   if(o&&Array.isArray(o.rounds)&&o.rounds[0])injectRound(reply,o.rounds[0],o.rounds[0].win);
+   setCommon(reply,q);
    state.events.push(`spin:${count}:${scenario}:0`);
   }else if(state.pending&&['doSpin','doBonus','doCollect'].includes(action)){
    const pending=state.pending,list=data[pending.scenario],step=list[pending.phase];
@@ -92,6 +122,20 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    }
    reply=copy(step.reply);scaleReply(reply,pending.scale,pending.scale/(pending.coin/BASE_COIN));
    if('c'in reply)reply.c=amount(pending.coin);if('l'in reply)reply.l='10';
+   // Блок 3.3: каждый фриспин-шаг — серверный раунд (fs-сессия, фолбэк на rounds[] из спин-ответа)
+   if(action==='doSpin'&&pending.o&&pending.o.fs&&Array.isArray(pending.o.rounds)&&pending.o.rounds.length){
+    const n=++pending.fsN;
+    let round=pending.o.rounds[n]||null,cum=null;
+    if(AURUM&&AURUM.fsStep){
+     const j=await AURUM.fsStep(n);
+     if(j&&j.rounds&&j.rounds[0]){round=j.rounds[0];cum=Number(j.total);}
+    }
+    if(round){
+     if(cum==null)cum=Number(pending.o.rounds[0].win||0)+pending.o.rounds.slice(1,n+1).reduce((s,r)=>s+(Number(r.win)||0),0);
+     injectRound(reply,round,cum);
+     state.events.push(`fsstep:${state.spins}:${n}`);
+    }
+   }
    const phase=pending.phase++;pending.nextAction=list[pending.phase]?.action||null;
    if(action==='doCollect'){
     if(pending.phase!==list.length)throw new Error('Unexpected early collect.');

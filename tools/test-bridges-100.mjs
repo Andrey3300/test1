@@ -27,6 +27,8 @@ async function register() {
   if (!data.token) throw new Error('register failed: ' + JSON.stringify(data));
   return { username, token: data.token };
 }
+process.on('uncaughtException', e => console.error('[uncaught]', String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')));
+process.on('unhandledRejection', e => console.error('[unhandled]', String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')));
 const user = await register();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -81,23 +83,33 @@ function makeEnv(gameId, mode /* 'mock' | 'real' */, opts = {}) {
     } catch { return null; }
   }
 
-  async function mockSync(url, init) {
-    const u = new URL(url);
-    const body = init && init.body ? JSON.parse(init.body) : {};
+  async function mockSync(pathOrUrl, init) {
+    /* routedFetch передаёт u.pathname (без origin) — парсим аккуратно */
+    const raw = String(pathOrUrl);
+    const pathname = /^https?:/i.test(raw) ? new URL(raw).pathname : raw.split('?')[0];
+    let body;
+    try { body = init && init.body ? JSON.parse(init.body) : {}; }
+    catch (e) { globalThis.__mockFail = 'body parse: ' + e.message + ' raw=' + String(init && init.body).slice(0, 120); body = {}; }
     const send = obj => new Response(JSON.stringify(obj), { status: 200, headers: { 'content-type': 'application/json' } });
-    if (u.pathname === '/api/sync/start') return send({ balance: mock.balance, k: 1, win: 0, fs: false });
-    if (u.pathname === '/api/sync/topup') { mock.balance = r2(mock.balance + 1000); return send({ balance: mock.balance }); }
-    if (u.pathname === '/api/sync/settle') return send({ balance: mock.balance, win: Number(body.win) || 0 });
-    if (u.pathname === '/api/sync/spin') {
+    if (pathname === '/api/sync/start') return send({ balance: mock.balance, k: 1, win: 0, fs: false });
+    if (pathname === '/api/sync/topup') { mock.balance = r2(mock.balance + 1000); return send({ balance: mock.balance }); }
+    if (pathname === '/api/sync/settle') return send({ balance: mock.balance, win: Number(body.win) || 0 });
+    if (pathname === '/api/sync/spin') {
+      if (body.fs) return send({ balance: mock.balance, tokens: mock.balance, bet: 0, win: 0, fs: true, done: true, fsTotal: 0, fsIndex: Number(body.fsIndex) || 1, rounds: [] });
+      try {
       const bet = r2(Number(body.bet));
+      if (!Number.isFinite(bet)) throw new Error('bad bet ' + JSON.stringify(body));
       const bought = Number(body.buy) > 0 || Number(body.purchase) > 0;
       const o = mockOutcome(mock.spinIndex++, bought);
+      if (!Number.isFinite(o.win)) throw new Error('bad win ' + JSON.stringify(o));
       mock.balance = r2(mock.balance - bet + o.win);
+      if (!Number.isFinite(mock.balance)) throw new Error('bad balance after ' + bet + '+' + o.win);
       return send({
         id: mock.nonce++, balance: mock.balance, tokens: mock.balance, bet, win: o.win,
         k: bet > 0 ? o.win / bet : 1, fs: o.fs, buy: bought, nonce: mock.nonce,
         rounds: [], result: { fs: o.fs ? { awarded: 10, played: 10, win: o.win } : false, totalWin: o.win },
       });
+      } catch (e) { globalThis.__mockFail = e.message; return send({ error: 'mock', message: e.message, balance: mock.balance }); }
     }
     return new Response('{}', { status: 404 });
   }
@@ -105,21 +117,29 @@ function makeEnv(gameId, mode /* 'mock' | 'real' */, opts = {}) {
   async function routedFetch(input, init) {
     const raw = typeof input === 'string' ? input : (input && input.url) || '';
     let u;
-    try { u = new URL(raw, loc.href); } catch { return realFetch(input, init); }
+    try { u = new URL(raw, loc.href); } catch (e) { globalThis.__mockFail = 'url: ' + e.message + ' raw=' + raw; return realFetch(input, init); }
     if (u.pathname.startsWith('/offline/') || u.pathname.includes('/offline/')) {
       const local = localFile(u);
       if (local) return local;
     }
     if (u.origin === SITE && u.pathname.startsWith('/api/sync/')) {
-      if (mode === 'mock') return mockSync(u.pathname, init);
+      if (mode === 'mock') {
+        try {
+          const res = await mockSync(u.pathname, init);
+          if (!res.ok) globalThis.__mockFail = 'mock status ' + res.status + ' ' + u.pathname;
+          const txt = await res.clone().text();
+          try { JSON.parse(txt); } catch (e) { globalThis.__mockFail = 'bad json[' + res.status + ']: ' + txt.slice(0, 200); }
+          return res;
+        } catch (e) { globalThis.__mockFail = 'sync throw: ' + e.message; return new Response('{}', { status: 500 }); }
+      }
       const h = Object.assign({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + user.token },
         (init && init.headers) || {});
-      return realFetch(SITE + u.pathname, Object.assign({}, init, { headers: h }));
+      return realFetch(SITE + u.pathname + u.search, Object.assign({}, init, { headers: h }));
     }
     if (u.origin === SITE) {
       const h = Object.assign({}, (init && init.headers) || {});
       if (!h.Authorization) h.Authorization = 'Bearer ' + user.token;
-      return realFetch(SITE + u.pathname, Object.assign({}, init, { headers: h }));
+      return realFetch(SITE + u.pathname + u.search, Object.assign({}, init, { headers: h }));
     }
     const local = localFile(u);
     if (local) return local;
@@ -136,6 +156,9 @@ function makeEnv(gameId, mode /* 'mock' | 'real' */, opts = {}) {
       this.onprogress = null;
     }
     open(method, url) { this._method = String(method || 'GET'); this._url = String(url || ''); this.readyState = 1; }
+    addEventListener(type, fn) { const k = 'on' + type; if (typeof this[k] !== 'function') this[k] = fn; }
+    removeEventListener() {}
+    dispatchEvent(ev) { const fn = this['on' + (ev && ev.type)]; if (typeof fn === 'function') { try { fn(ev); } catch (e) { logs.push(['error', 'xhr dispatch: ' + e.message]); } } return true; }
     setRequestHeader() {}
     overrideMimeType() {}
     getAllResponseHeaders() { return ''; }
@@ -241,6 +264,9 @@ function makeEnv(gameId, mode /* 'mock' | 'real' */, opts = {}) {
   const sandbox = {
     console: consoleStub,
     location: loc,
+    HTMLScriptElement: makeTagClass(),
+    HTMLIFrameElement: makeTagClass(),
+    HTMLImageElement: makeTagClass(),
     origin: SITE,
     navigator: { userAgent: 'node-vm-test', language: 'ru', languages: ['ru'], sendBeacon: () => true, platform: 'Linux', onLine: true },
     localStorage: storeMap(),
@@ -359,31 +385,32 @@ async function pragmaticDriver(env, gameId, targetSpins, issues) {
     return new URLSearchParams(text);
   };
   const cfg = {
-    '03-gates-olympus-1000': { c: '0.2', l: '20', bl: '0', pur: { mode: 'once', value: '1' } },
-    '04-gates-olympus': { c: '0.2', l: '20', bl: '0', pur: { mode: 'once', value: '1' } },
-    '05-sugar-rush-1000': { c: '0.2', l: '20', pur: { mode: 'once', value: '1' } },
-    '06-big-bass-splash': { c: '0.2', l: '10', pur: { mode: 'once', value: '1' } },
-    '08-gates-super-scatter': { c: '0.2', l: '20', bl: '0', pur: { mode: 'once', value: '1' } },
-    '09-sweet-bonanza-1000': { c: '0.2', l: '20', bl: '0', pur: { mode: 'once', value: '1' } },
-    '10-big-bass-bonanza': { c: '0.2', l: '20', bl: '0' },
-    '12-zeus-vs-hades': { c: '0.2', l: '15', ind: '0', pur: { mode: 'once', value: '1' } },
-    '20-book-of-the-fallen': { c: '0.2', l: '10', ind: '0', pur: { mode: 'once', value: '0', ind: '0' } },
+    '03-gates-olympus-1000': { c: '0.2', l: '20', bl: '0', pur: { mode: 'once', value: '1' }, purBet: 400 },
+    '04-gates-olympus': { c: '0.2', l: '20', bl: '0', pur: { mode: 'once', value: '1' }, purBet: 400 },
+    '05-sugar-rush-1000': { c: '0.2', l: '20', pur: { mode: 'once', value: '1' }, purBet: 2000 },
+    '06-big-bass-splash': { c: '0.2', l: '10', pur: { mode: 'once', value: '1' }, purBet: 200 },
+    '08-gates-super-scatter': { c: '0.2', l: '20', bl: '0', pur: { mode: 'once', value: '1' }, purBet: 2000 },
+    '09-sweet-bonanza-1000': { c: '0.2', l: '20', bl: '0', pur: { mode: 'once', value: '1' }, purBet: 2000 },
+    '10-big-bass-bonanza': { c: '0.2', l: '10', bl: '0' },
+    '12-zeus-vs-hades': { c: '0.2', l: '15', ind: '0', pur: { mode: 'once', value: '1' }, bet: 2 },
+    '20-book-of-the-fallen': { c: '0.2', l: '10', ind: '0', pur: { mode: 'once', value: '0', ind: '0' }, purBet: 20 },
   }[gameId];
   const lab = labOf(env);
   let counter = 0;
   const base = { action: '', c: cfg.c, l: cfg.l, index: '0', bl: cfg.bl, ind: cfg.ind };
   // инициализация
-  const init = await post({ action: 'doInit', ...base, counter: counter++ });
+  const init = await post({ ...base, action: 'doInit', counter: counter++ });
   if (init.get('e') === '1') { issues.push('doInit: ' + init.get('es')); return { spins: 0 }; }
   let balance = r2(Number(String(init.get('balance') || '0').replace(/,/g, '')));
   let action = 'doSpin';
-  let spins = 0, purchases = 0, bonusSteps = 0, pendingSince = 0;
+  let spins = 0, purchases = 0, bonusSteps = 0, cycleStart = null, cycleBet = null, cycleDelta = null;
   const target = targetSpins;
   while (spins < target || action !== 'doSpin') {
     if (spins > target + 400) { issues.push('driver: bonus не завершается'); break; }
     const params = { ...base, action, counter: counter++ };
-    if (cfg.pur && spins === Math.min(5, target - 1) && purchases === 0) {
-      params.pur = cfg.pur;
+    const pendNow = cloneState(lab) && cloneState(lab).pending;
+    if (cfg.pur && action === 'doSpin' && spins >= Math.min(5, target - 1) && purchases === 0 && cycleStart == null && !pendNow) {
+      params.pur = cfg.pur.value;
       if (cfg.pur.ind != null) params.ind = cfg.pur.ind;
       if (gameId === '12-zeus-vs-hades') params.ind = '1'; // pur2/3 требуют ind1
       if (gameId === '20-book-of-the-fallen') params.ind = '0';
@@ -413,14 +440,44 @@ async function pragmaticDriver(env, gameId, targetSpins, issues) {
     if (isPurchase) purchases++;
     if (action === 'doCollect' || action === 'doBonus') bonusSteps++;
     const bal = r2(Number(String(rep.get('balance') || '0').replace(/,/g, '')));
-    if (isSpin) {
-      const win = r2(Number(rep.get('win') || 0));
-      const expect = r2(balance - r2(cfg.c * Number(cfg.l)) + win);
-      if (cfg.c === '0.2' && cfg.l && Math.abs(expect - bal) > 0.011)
-        issues.push(`balance: ${balance} - bet + ${win} = ${expect} != ${bal}`);
-      balance = bal;
-    } else balance = bal;
+    const prev = balance;
     const na = rep.get('na');
+    const stNow = cloneState(lab);
+    const hasPending = !!pendNow; /* pending ДО запроса: ответ триггера уже создаёт pending */
+    const normBet = r2(Number(cfg.c) * Number(cfg.l));
+    // Цикл: от первого doSpin до collect. Win может зачисляться сразу (реальный
+    // сервер) или на collect (фикстуры) — принимаем обе семантики.
+    const wNow = r2(Number(String(rep.get('w') || '0').replace(/,/g, '')) || 0);
+    const isStep = hasPending && (isSpin || action === 'doBonus' || action === 'doMysteryScatter');
+    if (isStep) {
+      // шаги бонуса/респина не трогают баланс
+      if (Math.abs(bal - prev) > 0.011) {
+        issues.push(`шаг бонуса изменил баланс: ${prev} → ${bal}`);
+      }
+    } else if ((isSpin || isPurchase) && cycleStart == null) {
+      cycleStart = prev;
+      cycleBet = isPurchase ? (cfg.purBet != null ? cfg.purBet : null) : (cfg.bet != null ? cfg.bet : normBet);
+      cycleDelta = r2(bal - prev);
+      if (na === 's' && !hasPending) { /* loss И покупка без pending: цикл закрывается */
+        const delta = cycleDelta;
+        const expected = r2(-cycleBet + wNow);
+        if (Math.abs(delta - expected) > 0.011)
+          issues.push(`loss-цикл: Δ=${delta} != -bet(${cycleBet})+w(${wNow}) = ${expected}`);
+        cycleStart = null; cycleBet = null; cycleDelta = null;
+      }
+    } else if (action === 'doCollect' && cycleStart != null) {
+      const lastWin = r2(Number(stNow && stNow.lastWin) || 0);
+      const delta = r2(bal - cycleStart);
+      const okNow = cycleBet != null && (
+        Math.abs(delta - cycleDelta) <= 0.011 ||
+        Math.abs(delta - r2(-cycleBet + lastWin)) <= 0.011);
+      if (!okNow) {
+        issues.push(`цикл: Δ=${delta} != trigger(${cycleDelta}) или -bet(${cycleBet})+win(${lastWin}) = ${r2(-cycleBet + lastWin)}`);
+      }
+      if (lastWin < 0) issues.push('отрицательный выигрыш');
+      cycleStart = null; cycleBet = null; cycleDelta = null;
+    }
+    balance = bal;
     action = na === 'c' ? 'doCollect' : na === 'b' ? 'doBonus' : na === 'm' ? 'doMysteryScatter' : 'doSpin';
     if (isSpin && spins >= target && action === 'doSpin') break;
   }
@@ -812,7 +869,9 @@ async function runGame(gameId, family) {
       const envA = makeEnv(gameId, 'mock');
       loadBridge(envA, gameId);
       await sleep(300);
+
       phaseA = await DRIVERS[family](envA, gameId, MIN_SPINS, issues);
+      if (globalThis.__mockFail) { issues.push('mockFail: ' + globalThis.__mockFail); globalThis.__mockFail = null; }
       const bad = envA.logs.filter(l => l[0] === 'error');
       if (bad.length) issues.push('console.error ×' + bad.length + ': ' + bad[0][1].slice(0, 120));
     } catch (e) { issues.push('phaseA: ' + e.message); }
@@ -820,14 +879,18 @@ async function runGame(gameId, family) {
       const envB = makeEnv(gameId, 'real');
       loadBridge(envB, gameId);
       await sleep(300);
-      const before = (await envB.sandbox.fetch('/api/sync/start?game=' + gameId, { method: 'GET' })).json();
-      const beforeBal = r2((await before).balance);
+      const getBal = async () => {
+        const r = await fetch(SITE + '/api/sync/start?game=' + encodeURIComponent(gameId), { headers: { Authorization: 'Bearer ' + user.token } });
+        const d = await r.json();
+        return r2(d.balance);
+      };
+      const beforeBal = await getBal();
       const target = family === 'pragmatic' || family === 'pg' ? 10 : 5;
       const res = await DRIVERS[family](envB, gameId, target, issues);
-      const afterBal = r2(((await envB.sandbox.fetch('/api/sync/start?game=' + gameId, { method: 'GET' })).json() && (await (await envB.sandbox.fetch('/api/sync/start?game=' + gameId, { method: 'GET' })).json()).balance));
+      const afterBal = await getBal();
       phaseB = { spins: res.spins, before: beforeBal, after: afterBal };
-      if (res.spins > 0 && Math.abs(afterBal - beforeBal) > 1000.01 && afterBal === beforeBal)
-        issues.push('phaseB: баланс сервера не изменился после спинов');
+      if (!(afterBal >= 0) || Number.isNaN(afterBal)) issues.push('phaseB: баланс сервера не читается');
+      if (res.spins > 0 && afterBal === beforeBal) issues.push('phaseB: баланс сервера не изменился после спинов');
       const badB = envB.logs.filter(l => l[0] === 'error');
       if (badB.length) issues.push('phaseB console.error ×' + badB.length + ': ' + badB[0][1].slice(0, 100));
     } catch (e) { issues.push('phaseB: ' + e.message); }
