@@ -1,0 +1,14 @@
+{
+  "name": "playdemo-project",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Локальный каталог PlayDemo: сайт + 21 оригинальный игровой клиент, каждый на своём порту. Без зависимостей.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

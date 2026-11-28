@@ -1,0 +1,601 @@
+{
+    "general": {
+        "version": "DV08",
+        "pfsParams": [
+            "playMode",
+            "freespin_stake_per_line",
+            "freespin_lines",
+            "freespin_tokenID",
+            "freespin_num",
+            "freespin_bet"
+        ],
+        "secureToken":{
+            "secureTokenFPY":"",
+            "secureTokenCash":""
+        },
+        "timerSettings":{
+            "forceTimezone": false,
+			"locales":  "en-US",
+            "timeZone": "America/New_York"
+        }
+    },
+    "INT": {
+        "configurations": {
+            "closeGameHandlerEnabled": true
+        },
+        "controls": {
+            "timer": {
+                "visible": false
+            },
+            "logo": {
+                "visible": false
+            },
+            "totalBalance": {
+                "visible": false
+            },
+            "payout": {
+                "visible": false
+            },
+            "stake": {
+                "visible": false
+            },
+            "transaction": {
+                "visible": false
+            },
+            "sound": {
+                "visible": true
+            },
+            "soundOn": {
+                "en": {
+                    "text": "Audio On"
+                },
+                "fr_CA": {
+                    "text": "Activer le son"
+                },
+                "fr-CA": {
+                    "text": "Activer le son"
+                },
+                "fr": {
+                    "text": "Activer le son"
+                }
+            },
+            "soundOff": {
+                "en": {
+                    "text": "Audio Off"
+                },
+                "fr_CA": {
+                    "text": "Couper le son"
+                },
+                "fr-CA": {
+                    "text": "Couper le son"
+                },
+                "fr": {
+                    "text": "Couper le son"
+                }
+            },
+            "howToPlay": {
+                "visible": true,
+                "en": {
+                    "text": "Game Rules"
+                },
+                "fr_CA": {
+                    "text": "Règles du jeu"
+                },
+                "fr-CA": {
+                    "text": "Règles du jeu"
+                },
+                "fr": {
+                    "text": "Règles du jeu"
+                }
+            },
+            "paytable": {
+                "visible": true,
+                "en": {
+                    "text": "Paytable"
+                },
+                "fr_CA": {
+                    "text": "Table de paiement"
+                },
+                "fr-CA": {
+                    "text": "Table de paiement"
+                },
+                "fr": {
+                    "text": "Table de paiement"
+                }
+            },
+            "responsible": {
+                "visible": false,
+                "en": {
+                    "text": "Responsible Gaming",
+                    "url": "[responsibleURL]",
+                    "url_static":	"http://www.igt.com",
+                    "target": "_top"
+                },
+                "fr_CA": {
+                    "text": "Jeu responsable"
+                },
+                "fr-CA": {
+                    "text": "Jeu responsable"
+                },
+                "fr": {
+                    "text": "Jeu responsable"
+                }
+            },
+            "lobby": {
+                "visible": false,
+                "en": {
+                    "text": "Lobby",
+                    "url": "[lobbyURL]",
+                    "url_static":	"http://www.igt.com",
+                    "target": "_top"
+                }
+            },
+            "custom1": {
+                "visible": false
+            },
+            "custom2": {
+                "visible": false
+            },
+            "custom3": {
+                "visible": false
+            },
+            "rcMessage1": {
+                "en": {
+                    "text": "You have requested a reality check after every "
+                }
+            },
+            "rcMessage2": {
+                "en": {
+                    "text": " minutes of play. This gaming session has now reached "
+                }
+            },
+            "rcMessage3": {
+                "en": {
+                    "text": " Please select \"Continue\" to keep playing or \"Stop Playing\" to exit the game."
+                }
+            },
+            "rcMinute": {
+                "en": {
+                    "text": "minute"
+                }
+            },
+            "rcMinutes": {
+                "en": {
+                    "text": "minutes"
+                }
+            },
+            "rcHour": {
+                "en": {
+                    "text": "hour"
+                }
+            },
+            "rcHours": {
+                "en": {
+                    "text": "hours"
+                }
+            },
+            "rcMessage4": {
+                "en": {
+                    "text": "You may also view your "
+                }
+            },
+            "rcHistory": {
+                "en": {
+                    "text": "Account History"
+                },
+                "fr-CA": {
+                    "text": "Afficher l'historique du compte"
+                },
+                "fr_CA": {
+                    "text": "Afficher l'historique du compte"
+                },
+                "fr": {
+                    "text": "Afficher l'historique du compte"
+                }
+            },
+            "rcMessage5": {
+                "en": {
+                    "text": " to review historic data."
+                }
+            },
+            "rcButton1": {
+                "en": {
+                    "text": "Stop Playing"
+                },
+                "fr-CA": {
+                    "text": "Fermer"
+                },
+                "fr_CA": {
+                    "text": "Fermer"
+                },
+                "fr": {
+                    "text": "Fermer"
+                }
+            },
+            "rcButton2": {
+                "en": {
+                    "text": "Continue"
+                },
+                "fr-CA": {
+                    "text": "Continuer"
+                },
+                "fr_CA": {
+                    "text": "Continuer"
+                },
+                "fr": {
+                    "text": "Continuer"
+                }
+            },
+            "pfsBalance": {
+                "visible": true,
+                "en": {
+                    "text": "Balance:"
+                },
+                "fr_CA": {
+                    "text": "Solde:"
+                },
+                "fr-CA": {
+                    "text": "Solde:"
+                },
+                "fr": {
+                    "text": "Solde:"
+                }
+            },
+            "pfsCount": {
+                "visible": true,
+                "en": {
+                    "text": "Free Spins Remaining:"
+                },
+                "fr_CA": {
+                    "text": "Parties gratuites restantes:"
+                },
+                "fr-CA": {
+                    "text": "Parties gratuites restantes:"
+                },
+                "fr": {
+                    "text": "Parties gratuites restantes:"
+                }
+            },
+            "pfsWin": {
+                "visible": true,
+                "en": {
+                    "text": "Total Win:"
+                },
+                "fr_CA": {
+                    "text": "Gain total:"
+                },
+                "fr-CA": {
+                    "text": "Gain total:"
+                },
+                "fr": {
+                    "text": "Gain total:"
+                }			
+            },
+            "pfsWelcome1": {
+                "en": {
+                    "text": "Free Spins"
+                },
+                "fr_CA": {
+                    "text": "Parties gratuites"
+                },
+                "fr-CA": {
+                    "text": "Parties gratuites"
+                },
+                "fr": {
+                    "text": "Parties gratuites"
+                }			
+            },
+            "pfsWelcome2": {
+                "en": {
+                    "text": "Congratulations! You have [freeSpins] free spins. Good luck!"
+                },
+                "fr_CA": {
+                    "text": "Félicitations! Vous avez [freeSpins] parties gratuites. Bonne chance!"
+                },
+                "fr-CA": {
+                    "text": "Félicitations! Vous avez [freeSpins] parties gratuites. Bonne chance!"
+                },
+                "fr": {
+                    "text": "Félicitations! Vous avez [freeSpins] parties gratuites. Bonne chance!"
+                }			
+            },
+            "pfsWelcomeButton2": {
+                "en": {
+                    "text": "OK",
+                    "url": "javascript:void(0)"
+                },
+                "fr_CA": {
+                    "text": "OK",
+                    "url": "javascript:void(0)"
+                },
+                "fr-CA": {
+                    "text": "OK",
+                    "url": "javascript:void(0)"
+                },
+                "fr": {
+                   "text": "OK",
+                    "url": "javascript:void(0)"
+                }		
+            },
+            "pfsMessage1": {
+                "en": {
+                    "text": "You have played all of your free spins."
+                },
+                "fr_CA": {
+                    "text": "Vous avez joué toutes vos parties gratuites."
+                },
+                "fr-CA": {
+                    "text": "Vous avez joué toutes vos parties gratuites."
+                },
+                "fr": {
+                    "text": "Vous avez joué toutes vos parties gratuites."
+                }			
+            },
+            "pfsMessageWin": {
+                "en": {
+                    "text": "You have played all of your free spins and won [freeSpinWin] in this session."
+                },
+                "fr_CA": {
+                    "text": "Vous avez joué toutes vos parties gratuites et avez gagné [freeSpinWin] au cours de cette séance."
+                },
+                "fr-CA": {
+                    "text": "Vous avez joué toutes vos parties gratuites et avez gagné [freeSpinWin] au cours de cette séance."
+                },
+                "fr": {
+                    "text": "Vous avez joué toutes vos parties gratuites et avez gagné [freeSpinWin] au cours de cette séance."
+                }			
+            },
+            "pfsMessage2": {
+                "en": {
+                    "text": "Press \"OK\" to return to cash play."
+                },
+                "fr_CA": {
+                    "text": "Appuyez sur \"OK\" pour retourner au jeu payant."
+                },
+                "fr-CA": {
+                    "text": "Appuyez sur \"OK\" pour retourner au jeu payant."
+                },
+                "fr": {
+                    "text": "Appuyez sur \"OK\" pour retourner au jeu payant."
+                }			
+            },
+            "pfsButton2": {
+                "en": {
+                    "text": "OK",
+                    "target": "_parent"
+                },
+                "fr_CA": {
+                    "text": "OK",
+                    "target": "_parent"
+                },
+                "fr-CA": {
+                    "text": "OK",
+                    "target": "_parent"
+                },
+                "fr": {
+                    "text": "OK",
+                    "target": "_parent"
+                }			
+            },
+            "sessionTerminated": {
+                "visible": false,
+                "en": {
+                    "text": "Session Terminated"
+                }
+            },
+            "sessionTerminatedMsg": {
+                "en": {
+                    "text": "This session has been terminated, please close the game window."
+                }
+            }
+        },
+        "styles": {
+            ".button": {
+                "font-size": "12px",
+                "padding": "4px 4px 3px",
+                "margin-top": "0"
+            },
+            ".labelField, .valueField": {
+                "font-size": "12px"
+            },
+            ".transactionLabel, .transactionValue": {
+                "color": "#fff",
+                "font-size": "8px",
+                "margin-left": "8px"
+            },
+            ".soundDiv:before, .soundDiv:after": {
+                "height": "inherit",
+                "padding": "0"
+            }
+        },
+        "keepAlive": {
+            "url": "[ping]",
+            "timer": {
+                "enabled": false,
+                "interval": 5000
+            },
+            "events": {
+                "enabled": false
+            }
+        }
+    },
+
+    "MOB": {
+        "configurations": {
+            "closeGameHandlerEnabled": true
+        },
+        "controls": {
+            "timer": {
+                "visible": false
+            },
+            "logo": {
+                "visible": false
+            },
+            "totalBalance": {
+                "visible": false
+            },
+            "payout": {
+                "visible": false
+            },
+            "stake": {
+                "visible": false
+            },
+            "pfsBalance": {
+                "visible": false
+            },
+            "pfsCount": {
+                "visible": false
+            },
+            "pfsWin": {
+                "visible": false
+            },
+            "transaction": {
+                "visible": false
+            },
+            "sound": {
+                "visible": true
+            },
+			"rcHistory": {
+                "en": {
+                    "text": "Account History"
+                },
+                "fr-CA": {
+                    "text": "Afficher l'historique du compte"
+                },
+                "fr_CA": {
+                    "text": "Afficher l'historique du compte"
+                },
+                "fr": {
+                    "text": "Afficher l'historique du compte"
+                }
+            },
+            "rcButton1": {
+                "en": {
+                    "text": "Stop Playing"
+                },
+                "fr-CA": {
+                    "text": "Fermer"
+                },
+                "fr_CA": {
+                    "text": "Fermer"
+                },
+                "fr": {
+                    "text": "Fermer"
+                }
+            },
+            "rcButton2": {
+                "en": {
+                    "text": "Continue"
+                },
+                "fr-CA": {
+                    "text": "Continuer"
+                },
+                "fr_CA": {
+                    "text": "Continuer"
+                },
+                "fr": {
+                    "text": "Continuer"
+                }
+            },			
+            "soundOn": {
+                "en": {
+                    "text": "Turn Audio Off"
+                },
+                "fr_CA": {
+                    "text": "Activer le son"
+                },
+                "fr-CA": {
+                    "text": "Activer le son"
+                },
+                "fr": {
+                    "text": "Activer le son"
+                }
+            },
+            "soundOff": {
+                "en": {
+                    "text": "Turn Audio On"
+                },
+                "fr_CA": {
+                    "text": "Couper le son"
+                },
+                "fr-CA": {
+                    "text": "Couper le son"
+                },
+                "fr": {
+                    "text": "Couper le son"
+                }
+            },
+            "howToPlay": {
+                "visible": true,
+                "en": {
+                    "text": "Game Rules"
+                },
+                "fr_CA": {
+                    "text": "Règles du jeu"
+                },
+                "fr-CA": {
+                    "text": "Règles du jeu"
+                },
+                "fr": {
+                    "text": "Règles du jeu"
+                }
+            },
+            "paytable": {
+                "visible": true,
+                "en": {
+                    "text": "Paytable"
+                },
+                "fr_CA": {
+                    "text": "Table de Paiement"
+                },
+                "fr-CA": {
+                    "text": "Table de Paiement"
+                },
+                "fr": {
+                    "text": "Table de Paiement"
+                }
+            },
+            "responsible": {
+                "visible": false,
+                "en": {
+                    "text": "Responsible Gaming",
+                    "url": "[responsibleURL]",
+                    "url_static":	"http://www.igt.com",
+                    "target": "_top"
+                },
+                "fr_CA": {
+                    "text": "Jeu responsable"
+                },
+                "fr-CA": {
+                    "text": "Jeu responsable"
+                },
+                "fr": {
+                    "text": "Jeu responsable"
+                }
+            },
+            "lobby": {
+                "visible": false
+            },
+            "custom1": {
+                "visible": false
+            },
+            "custom2": {
+                "visible": false
+            },
+            "custom3": {
+                "visible": false
+            }
+        },
+        "styles": {},
+        "keepAlive": {
+            "url": "[ping]",
+            "timer": {
+                "enabled": false,
+                "interval": 5000
+            },
+            "events": {
+                "enabled": false
+            }
+        }
+    }
+}

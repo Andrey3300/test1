@@ -1,0 +1,42 @@
+{
+  "atlases": [
+    {
+      "id": "sparks",
+      "texture_path": "assets\\images\\sparks.png",
+      "atlas_path": "assets\\images\\sparks.json"
+    }
+  ],
+  "images": [
+    {
+      "id": "background",
+      "path": "assets\\images\\background.jpg"
+    },
+    {
+      "id": "In_game_feature_background",
+      "path": "assets\\images\\In_game_feature_background.jpg"
+    }
+  ],
+  "spine": [
+    {
+      "id": "FG_BG_Zombies",
+      "path": "assets\\spine\\FG_BackgroundAnims\\FG_BG_Zombies.json"
+    },
+    {
+      "id": "FG_BG_Fence",
+      "path": "assets\\spine\\FG_BackgroundAnims\\FG_BG_Fence.json"
+    }
+  ],
+  "json": [ 
+    {
+      "id":"sparkEmitterLeftAndRight",
+      "path":"assets\\particles\\sparkEmitterLeftAndRight.json"
+    },
+    {
+      "id":"sparkEmitterBottom",
+      "path":"assets\\particles\\sparkEmitterBottom.json"
+    }
+  ],
+  "videos": [],
+  "sounds": [],
+  "bitmapFonts": []
+}

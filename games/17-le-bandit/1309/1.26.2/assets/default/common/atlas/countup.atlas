@@ -1,0 +1,40 @@
+countup.png
+size: 2048, 2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+big_pot
+  rotate: false
+  xy: 1465, 598
+  size: 544, 518
+  orig: 544, 518
+  offset: 0, 0
+  index: -1
+epic_pot
+  rotate: false
+  xy: 1, 1
+  size: 1462, 696
+  orig: 1462, 696
+  offset: 0, 0
+  index: -1
+mega_pot
+  rotate: false
+  xy: 1465, 1
+  size: 544, 595
+  orig: 544, 595
+  offset: 0, 0
+  index: -1
+sparkles
+  rotate: false
+  xy: 1, 1816
+  size: 521, 227
+  orig: 521, 227
+  offset: 0, 0
+  index: -1
+super_mega_pot
+  rotate: false
+  xy: 1, 1118
+  size: 1148, 696
+  orig: 1148, 696
+  offset: 0, 0
+  index: -1

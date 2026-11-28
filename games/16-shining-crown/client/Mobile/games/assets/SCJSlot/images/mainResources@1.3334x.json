@@ -1,0 +1,28 @@
+{"frames": {
+
+"gameName.png":
+{
+	"frame": {"x":1,"y":1,"w":321,"h":55},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":0,"y":9,"w":321,"h":55},
+	"sourceSize": {"w":321,"h":67}
+},
+"reelsBackground_Landscape.png":
+{
+	"frame": {"x":324,"y":1,"w":1130,"h":540},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":1130,"h":540},
+	"sourceSize": {"w":1130,"h":540}
+}},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.0",
+	"image": "mainResources@1.3334x.png",
+	"format": "RGBA8888",
+	"size": {"w":2048,"h":2048},
+	"scale": "1",
+	"smartupdate": "$TexturePacker:SmartUpdate:60a76843c1afa95859426e9130c8b41f:485620cb7e9736d1938ad939d14f6546:971b65f79c4b18054683b8cfe13289ac$"
+}
+}

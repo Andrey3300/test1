@@ -1,0 +1,101 @@
+{
+  "id": "scene",
+  "x": 0,
+  "y": 0,
+  "width": 1600,
+  "height": 878,
+  "origin": {
+    "x": 0.5,
+    "y": 0.5
+  },
+  "sceneType": "container",
+  "children": [
+    {
+      "id": "background",
+      "x": 0,
+      "y": 0,
+      "width": 1600,
+      "height": 878,
+      "origin": {
+        "x": 0.435,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "background"
+    },
+    {
+      "id": "logo",
+      "x": 0,
+      "y": 35,
+      "width": 837,
+      "height": 241,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "Walking_dead_2_horizontal_LOGO",
+      "textureAtlasName": "loadingScreen_spritesheet0"
+    },
+    {
+      "id": "back",
+      "x": 0,
+      "y": 150,
+      "width": 729,
+      "height": 56,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "back",
+      "textureAtlasName": "loadingScreen_spritesheet0"
+    },
+    {
+      "id": "fill",
+      "x": 0,
+      "y": 145,
+      "width": 711,
+      "height": 38,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "fill",
+      "textureAtlasName": "loadingScreen_spritesheet0"
+    },
+    {
+      "id": "studio",
+      "x": 0,
+      "y": 250,
+      "width": 633,
+      "height": 98,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "studio",
+      "textureAtlasName": "loadingScreen_spritesheet0"
+    },
+    {
+      "id": "safeArea",
+      "x": 0,
+      "y": 0,
+      "width": 1600,
+      "height": 878,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "layouts": {
+        "portrait": {
+          "width": 1000
+        }
+      },
+      "children": []
+    }
+  ]
+}

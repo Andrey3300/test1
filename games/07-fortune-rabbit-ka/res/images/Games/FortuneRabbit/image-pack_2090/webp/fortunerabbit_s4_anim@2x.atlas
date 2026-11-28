@@ -1,0 +1,76 @@
+
+fortunerabbit_s4_anim@2x.webp
+size: 1512,1512
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ribbon
+  rotate: true
+  xy: 1275, 221
+  size: 281, 111
+  orig: 281, 111
+  offset: 0, 0
+  index: -1
+scroll
+  rotate: false
+  xy: 1010, 234
+  size: 261, 268
+  orig: 261, 268
+  offset: 0, 0
+  index: -1
+star/0000
+  rotate: false
+  xy: 2, 1010
+  size: 500, 500
+  orig: 500, 500
+  offset: 0, 0
+  index: -1
+star/0001
+  rotate: false
+  xy: 2, 506
+  size: 500, 500
+  orig: 500, 500
+  offset: 0, 0
+  index: -1
+star/0002
+  rotate: false
+  xy: 506, 1010
+  size: 500, 500
+  orig: 500, 500
+  offset: 0, 0
+  index: -1
+star/0003
+  rotate: false
+  xy: 2, 2
+  size: 500, 500
+  orig: 500, 500
+  offset: 0, 0
+  index: -1
+star/0004
+  rotate: false
+  xy: 506, 506
+  size: 500, 500
+  orig: 500, 500
+  offset: 0, 0
+  index: -1
+star/0005
+  rotate: false
+  xy: 1010, 1010
+  size: 500, 500
+  orig: 500, 500
+  offset: 0, 0
+  index: -1
+star/0006
+  rotate: false
+  xy: 506, 2
+  size: 500, 500
+  orig: 500, 500
+  offset: 0, 0
+  index: -1
+star/0007
+  rotate: false
+  xy: 1010, 506
+  size: 500, 500
+  orig: 500, 500
+  offset: 0, 0
+  index: -1

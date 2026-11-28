@@ -1,0 +1,161 @@
+/* AURUM sync: кошелёк сайта через /api/sync (демо-привязка баланса к игре). */
+const AURUM_MULT=1;
+const AURUM=(()=>{const AURUM_FETCH=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game=q.get('__game')||cfg.game||'';
+if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,FAIL=null,LIVE=false;
+const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
+const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
+const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
+async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
+async function send(id,win){const j=await call('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));return j&&typeof j.balance==='number'?fromR(j.balance):null}
+return{k:()=>K,outcome:()=>O,async start(){const j=await call('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async topup(def){const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async spin(bet){acc=0;const j=await call('/api/sync/spin',{game,bet:toR(bet)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
+async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
+/* Zeus vs Hades: Gods of War — offline visual examples.
+   Fixed captured scenes, synthetic local balances. Not the provider's RNG,
+   server mathematics, RTP, gambling service or real money. */
+(() => {
+ 'use strict';
+ let localEngineVars;
+ Object.defineProperty(window,'Vars',{
+  configurable:true,enumerable:true,
+  get(){return localEngineVars},
+  set(value){localEngineVars=value;if(value&&typeof value==='object')Object.defineProperty(value,'LocalVisualSession',{
+   configurable:true,get(){return Array.from(new TextEncoder().encode(JSON.stringify({serverHostname:location.hostname,serverSeconds:Math.floor(Date.now()/1000),userAgent:navigator.userAgent})))}
+  })}
+ });
+ const START_BALANCE=250000,BASE_COIN=0.20;
+ const state={balance:START_BALANCE,spins:0,purchases:0,rounds:0,replies:0,pending:null,lastBet:0,lastStake:0,lastWin:0,events:[],failures:[],blocked:[]};
+ const nativeFetch=window.fetch.bind(window);
+ const fixtures=nativeFetch('/offline/mock-data.json').then(r=>{if(!r.ok)throw new Error('Offline examples missing');return r.json()});
+ const round=n=>Math.round((n+Number.EPSILON)*100)/100;
+ const numeric=value=>{const n=Number(String(value).replace(/,/g,''));if(!Number.isFinite(n))throw new Error('Invalid monetary amount in local scenario');return n};
+ const amount=n=>round(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const copy=x=>JSON.parse(JSON.stringify(x));
+ function requestBody(body){
+  if(typeof body==='string')return body;
+  if(body instanceof URLSearchParams)return body.toString();
+  if(body instanceof ArrayBuffer||ArrayBuffer.isView(body))return new TextDecoder().decode(body);
+  if(body==null)return '';
+  throw new Error('Unexpected offline request body');
+ }
+ const encodeResponse=obj=>Object.entries(obj).map(([k,v])=>k+'='+String(v)).join('&');
+ function setCommon(reply,q){
+  reply.index=q.get('index')||'0';reply.counter=String((Number(q.get('counter'))||0)+1);
+  reply.stime=String(Date.now());reply.balance=amount(state.balance);reply.balance_cash=reply.balance;
+  reply.balance_bonus='0.00';reply.ntp=amount(state.balance-START_BALANCE);state.replies++;
+ }
+ function scaleReply(reply,scale){
+  // Expansion multipliers, positions and symbols are not monetary values.
+  for(const k of ['w','tw','fswin','fsres','fswin_total','fsres_total'])if(k in reply)reply[k]=amount(numeric(reply[k])*scale);
+  for(const k of Object.keys(reply))if(/^l\d+$/.test(k)){
+   reply[k]=reply[k].split(';').map(part=>{const fields=part.split('~');if(fields.length>1)fields[1]=amount(numeric(fields[1])*scale);return fields.join('~')}).join(';');
+  }
+ }
+ function spinParameters(q){
+  const coin=Number(q.get('c')),lines=Number(q.get('l')),ind=q.get('ind');
+  if(!Number.isFinite(coin)||coin<0.01||coin>25||lines!==15||!['0','1'].includes(ind))throw new Error('Unsupported local test stake or volatility profile.');
+  return {coin,ind};
+ }
+ async function gameService(body){
+  const q=new URLSearchParams(requestBody(body)),data=await fixtures,action=q.get('action');let reply;
+  if(action==='doInit'){
+   Object.assign(state,{balance:START_BALANCE,spins:0,purchases:0,rounds:0,pending:null,lastBet:0,lastStake:0,lastWin:0,events:[]});
+   if(AURUM){const _b=await AURUM.start();if(_b!=null)state.balance=_b;}
+   reply=copy(data.init);setCommon(reply,q);state.events.push('init');
+  }else if(action==='doSpin'&&!state.pending){
+   const {coin,ind}=spinParameters(q),pur=q.get('pur');
+   if(q.has('buy')||q.has('purchase')||(pur!==null&&!['0','1','2','3'].includes(pur)))throw new Error('Unsupported local purchase.');
+   if(pur!==null&&((ind==='0'&&!['0','1'].includes(pur))||(ind==='1'&&!['2','3'].includes(pur))))throw new Error('Purchase does not match the selected profile.');
+   const stake=round(coin*10),factors={'0':150,'1':300,'2':75,'3':300};
+   const cost=round(stake*(pur===null?1:factors[pur]));
+   if(state.balance<cost){state.balance=(AURUM?await AURUM.topup(START_BALANCE):null)??START_BALANCE;state.events.push('low-balance-reset')}
+   state.balance=round(state.balance-cost);if(AURUM){const _b=await AURUM.spin(cost);if(_b!=null)state.balance=_b;}state.lastStake=stake;state.lastBet=cost;state.lastWin=0;state.rounds++;
+   let scenario,list,profile=data.profiles[ind],seq=null;
+   const o=AURUM?AURUM.outcome():null;
+   if(pur!==null){state.purchases++;scenario='buy'+pur;list=data.purchases[pur]}
+   else{
+    const count=++state.spins;
+    const twM=n=>Array.isArray(profile[n])?numeric(profile[n].at(-2).reply.tw):0;
+    const clsFor=m=>{let best='loss',bd=Infinity;for(const n of ['natural','winA','winB','winC','winD']){const t=twM(n);if(!(t>0))continue;const d=Math.abs(Math.log(m/(t/(10*BASE_COIN))));if(d<bd){bd=d;best=n}}return best};
+    const name=(o&&o.fs&&profile.natural)?'natural':(o&&o.win>0)?clsFor(o.win/stake):(!o)?pickScene([[1/150,'natural'],[.16,'winA'],[.12,'winB'],[.12,'winC'],[.07,'winD']],n=>!!profile[n]):'loss';
+    scenario=(ind==='1'?'olympus-':'hades-')+name;
+    if(name==='loss')reply=copy(profile.losses[(count-1)%profile.losses.length]);else list=profile[name];
+   }
+   if(list){
+    if(!Array.isArray(list)||list.length<2||list[0].action!=='doSpin'||list.at(-1).action!=='doCollect')throw new Error('Invalid local scenario.');
+    reply=copy(list[0].reply);let scale=coin/BASE_COIN*(AURUM?AURUM.k():1);
+    if(pur===null&&o&&o.win>0){const t=numeric(list.at(-2).reply.tw);if(t>0)scale=o.win/t;}
+    state.pending={list,scenario,phase:1,coin,ind,scale,roundId:state.rounds,nextAction:list[1].action,payout:round(numeric(list.at(-2).reply.tw)*scale)};
+   }
+   scaleReply(reply,coin/BASE_COIN);if('c'in reply)reply.c=amount(coin);if('l'in reply)reply.l='10';setCommon(reply,q);
+   state.events.push(`start:${state.rounds}:${scenario}`);
+  }else if(state.pending&&['doSpin','doCollect'].includes(action)){
+   const pending=state.pending,list=pending.list,step=list[pending.phase];
+   if(!step||step.action!==action)throw new Error('Unexpected local scenario action: '+action);
+   if(action==='doSpin'){
+    const {coin,ind}=spinParameters(q);
+    if(q.has('pur')||Math.abs(coin-pending.coin)>1e-9||ind!==pending.ind)throw new Error('Stake or profile changed during a local bonus.');
+   }
+   reply=copy(step.reply);scaleReply(reply,pending.scale);
+   if('c'in reply)reply.c=amount(pending.coin);if('l'in reply)reply.l='10';
+   const phase=pending.phase++;pending.nextAction=list[pending.phase]?.action||null;
+   if(action==='doCollect'){
+    if(pending.phase!==list.length)throw new Error('Unexpected early collect.');
+    state.balance=round(state.balance+pending.payout);if(AURUM){const _s=await AURUM.settle(pending.payout);if(_s!=null)state.balance=_s;}state.lastWin=pending.payout;state.pending=null;
+    state.events.push(`collect:${pending.roundId}:${pending.scenario}`);
+   }else state.events.push(`step:${pending.roundId}:${pending.scenario}:${phase}`);
+   setCommon(reply,q);
+  }else throw new Error('Unsupported local game action: '+String(action));
+  return {type:'text/plain; charset=utf-8',body:encodeResponse(reply)};
+ }
+ const settings=new Map();
+ async function handle(method,path,body){
+  if(/\/gameService$/i.test(path))return gameService(body);
+  if(/\/saveSettings\.do$/i.test(path)){
+   const q=new URLSearchParams(requestBody(body)),id=q.get('id')||'default';if(q.has('settings'))settings.set(id,q.get('settings'));
+   return {type:'text/plain; charset=utf-8',body:settings.get(id)||''};
+  }
+  if(/\/announcements\/unread\/?$/i.test(path))return {type:'application/xml; charset=utf-8',body:'<EmptyGetUnreadAnnouncementsResponseDTO><error>0</error><description>OK</description><announcements/></EmptyGetUnreadAnnouncementsResponseDTO>'};
+  if(/\/promo\/frb\/available\/?$/i.test(path))return {type:'application/xml; charset=utf-8',body:'<PromoDisabledResponse><error>4</error><description>Promo system is disabled</description></PromoDisabledResponse>'};
+  if(/\/(stats\.do|stats|regulation|clientLog\.do|reloadBalance\.do|closeGame\.do|jackpot\/reload\.do)/i.test(path))return {type:'application/json; charset=utf-8',body:'{"error":0,"description":"OK"}'};
+  return {type:'text/plain; charset=utf-8',body:''};
+ }
+ const external=u=>u&&/^https?:$/.test(u.protocol)&&u.origin!==location.origin;
+ const intercepted=u=>u&&(/\/gameService$/i.test(u.pathname)||/\/saveSettings\.do$/i.test(u.pathname)||/\/announcements\/unread\/?$/i.test(u.pathname)||/\/promo\/frb\/available\/?$/i.test(u.pathname)||/\/offline\/(stats|regulation)$/i.test(u.pathname)||/\/(clientLog|reloadBalance|stats|closeGame)\.do$/i.test(u.pathname)||/\/jackpot\/reload\.do$/i.test(u.pathname));
+ const proto=XMLHttpRequest.prototype,nativeOpen=proto.open,nativeSend=proto.send,nativeAbort=proto.abort,nativeHeader=proto.getResponseHeader,nativeHeaders=proto.getAllResponseHeaders;
+ const props=['readyState','status','statusText','response','responseText','responseURL'];
+ proto.open=function(method,url,...rest){
+  if(this.__zeusOffline)for(const k of props){try{delete this[k]}catch(_){}}
+  this.__zeusOffline=null;let u;try{u=new URL(String(url),location.href)}catch(_){}
+  if(external(u)||intercepted(u)){
+   const blocked=external(u);if(blocked)state.blocked.push(u.origin+u.pathname);
+   this.__zeusOffline={method:String(method),path:blocked?'/offline/blocked':u.pathname,cancelled:false,ready:false,type:''};
+   return nativeOpen.call(this,method,'/offline/no-network',...rest);
+  }
+  return nativeOpen.call(this,method,url,...rest);
+ };
+ proto.getResponseHeader=function(name){const m=this.__zeusOffline;if(!m)return nativeHeader.call(this,name);return m.ready&&String(name).toLowerCase()==='content-type'?m.type:null};
+ proto.getAllResponseHeaders=function(){const m=this.__zeusOffline;if(!m)return nativeHeaders.call(this);return m.ready?'content-type: '+m.type+'\r\n':''};
+ proto.abort=function(){if(this.__zeusOffline){this.__zeusOffline.cancelled=true;return}return nativeAbort.call(this)};
+ proto.send=function(body){
+  const m=this.__zeusOffline;if(!m)return nativeSend.apply(this,arguments);const xhr=this;
+  Promise.resolve().then(()=>handle(m.method,m.path,body)).then(result=>{
+   if(m.cancelled||xhr.__zeusOffline!==m)return;const text=result.body,bytes=new TextEncoder().encode(text),raw=bytes.buffer;
+   const response=xhr.responseType==='arraybuffer'?raw:xhr.responseType==='json'?JSON.parse(text||'null'):text;
+   for(const [name,value] of Object.entries({readyState:4,status:200,statusText:'OK',response,responseText:text,responseURL:location.origin+m.path}))Object.defineProperty(xhr,name,{configurable:true,enumerable:true,get:()=>value});
+   m.type=result.type;m.ready=true;xhr.dispatchEvent(new Event('readystatechange'));xhr.dispatchEvent(new ProgressEvent('load',{lengthComputable:true,loaded:bytes.length,total:bytes.length}));xhr.dispatchEvent(new ProgressEvent('loadend',{lengthComputable:true,loaded:bytes.length,total:bytes.length}));
+  }).catch(error=>{if(m.cancelled)return;state.failures.push(String(error?.message||error));console.error('[Zeus vs Hades offline test]',error);xhr.dispatchEvent(new ProgressEvent('error'));xhr.dispatchEvent(new ProgressEvent('loadend'))});
+ };
+ window.fetch=function(input,options={}){let u;try{u=new URL(typeof input==='string'?input:input.url,location.href)}catch(_){}
+  if(external(u)){state.blocked.push(u.origin+u.pathname);return Promise.resolve(new Response(null,{status:204}))}
+  if(intercepted(u))return handle(options.method||'GET',u.pathname,options.body).then(r=>new Response(r.body,{status:200,headers:{'Content-Type':r.type}}));
+  return nativeFetch(input,options);
+ };
+ function localizeElement(proto,fallback){let d=Object.getOwnPropertyDescriptor(proto,'src');if(!d?.get||!d?.set)return;Object.defineProperty(proto,'src',{...d,set(value){try{let u=new URL(String(value),location.href);if(external(u)){state.blocked.push(u.origin+u.pathname);value=fallback}}catch(_){}d.set.call(this,value)}})}
+ localizeElement(HTMLScriptElement.prototype,'/offline/noop.js');localizeElement(HTMLIFrameElement.prototype,'/offline/blank.html');
+ localizeElement(HTMLImageElement.prototype,'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==');
+ try{navigator.sendBeacon=()=>true}catch(_){}
+ window.__zeusVisualLab=Object.freeze({getState:()=>({balance:state.balance,spins:state.spins,purchases:state.purchases,rounds:state.rounds,replies:state.replies,lastBet:state.lastBet,lastStake:state.lastStake,lastWin:state.lastWin,pending:state.pending?{scenario:state.pending.scenario,phase:state.pending.phase,nextAction:state.pending.nextAction,ind:state.pending.ind}:null,events:state.events.slice(),failures:state.failures.slice(),blocked:state.blocked.slice()}),note:'Offline fixed visual scenarios; no real money or original server mathematics.'});
+})();

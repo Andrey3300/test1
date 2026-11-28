@@ -1,0 +1,20 @@
+
+Wild.png
+size: 467,348
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Wild_1x1_Green_hand-assets/Hand
+  rotate: false
+  xy: 236, 2
+  size: 229, 344
+  orig: 229, 344
+  offset: 0, 0
+  index: -1
+Images/Wild_1x1_Green_hand-assets/WildText
+  rotate: false
+  xy: 2, 2
+  size: 232, 344
+  orig: 232, 344
+  offset: 0, 0
+  index: -1

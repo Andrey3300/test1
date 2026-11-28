@@ -1,0 +1,2962 @@
+{
+  "layerscenarios": {
+    "tutorial": [
+      "bp_bar",
+      "bp_spin",
+      "bp_open",
+      "bp_autoplaybutton",
+      "WIN_METER",
+      "treasure_bar_1",
+      "treasure_bar_2",
+      "treasure_bar_3",
+      "treasure_bar_4",
+      "PROMOBANNER_HOLDER",
+      "layout",
+      "layout_top",
+      "freespin_reel",
+      "wincontroller",
+      "REEL_BACKGROUND",
+      "REEL_FRAMES_CONTAINER",
+      "bleed"
+    ],
+    "freeSpins": [
+      "bp_autoplaybutton",
+      "bp_bar"
+    ]
+  },
+	"canvasProperties": {
+		"webGL":true
+	},
+  "layout": [
+    {
+      "aspects": [
+        1.78
+      ],
+      "comment": "Landscape, 16:9",
+      "model": {
+        "config": {
+          "components": [
+            {
+              "id": "reels",
+              "containers": [
+                {
+                  "id": "layout",
+                  "width": 1276,
+                  "height": 683,
+                  "left": 281,
+                  "top": 158,
+                  "zindex": 6,
+                  "stage": 0,
+                  "stageZIndex": 6
+                },
+                {
+                  "id": "layout_top",
+                  "width": 1276,
+                  "height": 683,
+                  "left": 281,
+                  "top": 158,
+                  "zindex": 27,
+                  "stage": 0,
+                  "stageZIndex": 7
+                },
+                {
+                  "id": "freespin_reel",
+                  "width": 766,
+                  "height": 683,
+                  "left": 536,
+                  "top": 158,
+                  "zindex": 28,
+                  "stage": 0,
+                  "stageZIndex": 28,
+                  "configuration": {
+                    "zIndexBleed": 29
+                  }
+                }
+              ]
+            },
+            {
+              "id": "wincontroller",
+              "containers": [
+                {
+                  "id": "WINCONTROLLER",
+                  "width": 1276,
+                  "height": 683,
+                  "left": 281,
+                  "top": 158,
+                  "zindex": 30,
+                  "stage": 0,
+                  "stageZIndex": 30
+                }
+              ]
+            },
+            {
+              "id": "reelbackground",
+              "containers": [
+                {
+                  "id": "REEL_BACKGROUND",
+                  "width": 1276,
+                  "height": 683,
+                  "left": 281,
+                  "top": 158,
+                  "zindex": 5,
+                  "stage": 0,
+                  "stageZIndex": 5
+                }
+              ]
+            },
+            {
+              "id": "reelforeground",
+              "containers": [
+                {
+                  "id": "REEL_FRAMES_CONTAINER",
+                  "width": 1369,
+                  "height": 772,
+                  "left": 281,
+                  "top": 158,
+                  "zindex": 26,
+                  "stage": 0,
+                  "stageZIndex": 26
+                },
+                {
+                  "id": "REEL_CE",
+                  "width": 1276,
+                  "height": 683,
+                  "left": 281,
+                  "top": 158,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "REEL_FREE_CE",
+                  "width": 1276,
+                  "height": 683,
+                  "left": 281,
+                  "top": 158,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "aspectframe",
+              "containers": [
+                {
+                  "id": "ASPECT_FRAME",
+                  "width": 1920,
+                  "height": 1080,
+                  "left": 0,
+                  "top": 0,
+                  "zindex": 8,
+                  "stage": 0,
+                  "stageZIndex": 27
+                }
+              ]
+            },
+            {
+              "id": "winmeter",
+              "containers": [
+                {
+                  "id": "WIN_METER_BG",
+                  "width": 1276,
+                  "height": 683,
+                  "left": 281,
+                  "top": 158,
+                  "zindex": 39,
+                  "stage": 0,
+                  "stageZIndex": 98
+                },
+                {
+                  "id": "WIN_METER",
+                  "width": 1276,
+                  "height": 683,
+                  "left": 281,
+                  "top": 158,
+                  "zindex": 62,
+                  "stage": 0,
+                  "stageZIndex": 98
+                }
+              ]
+            },
+            {
+              "id": "promospins_banner",
+              "containers": [
+                {
+                  "id": "PROMOBANNER_HOLDER",
+                  "width": 1345,
+                  "height": 67,
+                  "left": 246,
+                  "top": 818,
+                  "zindex": 80,
+                  "stage": 0,
+                  "stageZIndex": 90
+                }
+              ]
+            },
+            {
+              "id": "freespinpanel",
+              "containers": [
+                {
+                  "id": "FREE_SPIN_PANEL",
+                  "width": 1320.24,
+                  "height": 219.28,
+                  "left": 260,
+                  "top": 863,
+                  "zindex": 59,
+                  "stage": 0,
+                  "stageZIndex": 99
+                }
+              ]
+            },
+            {
+              "id": "betpanel",
+              "containers": [
+                {
+                  "id": "bp_bar",
+                  "width": 1320.24,
+                  "height": 219.28,
+                  "left": 260,
+                  "top": 863,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 59
+                },
+                {
+                  "id": "bp_spin",
+                  "width": 385,
+                  "height": 385,
+                  "left": 1600,
+                  "top": 350,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 62
+                },
+                {
+                  "id": "bp_autoplaybutton",
+                  "width": 256,
+                  "height": 321,
+                  "left": 1607,
+                  "top": 766,
+                  "zindex": 61,
+                  "stage": 0
+                },
+                {
+                  "id": "bp_open",
+                  "width": 296,
+                  "height": 163,
+                  "top": 350,
+                  "left": 210,
+                  "zindex": 63,
+                  "stage": 0,
+                  "stageZIndex": 63,
+                  "configuration": {
+                    "rotation": "90"
+                  }
+                },
+                {
+                  "id": "bp_bet",
+                  "width": 1276,
+                  "height": 683,
+                  "left": 281,
+                  "top": 158,
+                  "zindex": 71,
+                  "stage": 0,
+                  "stageZIndex": 71,
+                  "configuration": {
+                    "dir": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "logo",
+              "containers": [
+                {
+                  "id": "LOGO",
+                  "width": 929,
+                  "height": 121,
+                  "left": 494,
+                  "top": 20,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "type": "horizontal"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "treasuresbar",
+              "containers": [
+                {
+                  "id": "treasure_bar_1",
+                  "width": 401,
+                  "height": 64,
+                  "left": 22,
+                  "top": 1,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_2",
+                  "width": 401,
+                  "height": 64,
+                  "left": 1500,
+                  "top": 1,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_3",
+                  "width": 401,
+                  "height": 64,
+                  "left": 92,
+                  "top": 60,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_4",
+                  "width": 401,
+                  "height": 64,
+                  "left": 1424,
+                  "top": 60,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "flyingfireballs",
+              "containers": [
+                {
+                  "id": "FLYING_FIREBALLS",
+                  "width": 1335,
+                  "height": 772.05,
+                  "left": 250,
+                  "top": 15,
+                  "zindex": 99,
+                  "stage": 0,
+                  "stageZIndex": 66,
+                  "configuration": {
+                    "targetPointY": 650,
+                    "targetPointX": 733,
+                    "panelPosY": 650,
+                    "panelPosX": 733,
+                    "panelScale": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "bonuspanels",
+              "containers": [
+                {
+                  "id": "BONUS_PANELS",
+                  "width": 1029.7,
+                  "height": 759.8,
+                  "left": 392,
+                  "top": 125,
+                  "zindex": 66,
+                  "stage": 0,
+                  "stageZIndex": 51,
+                  "configuration": {
+                    "StartButtonScale": 1.42,
+                    "StartButtonX": 1210,
+                    "StartButtonY": 225
+                  }
+                }
+              ]
+            },
+            {
+              "id": "popups",
+              "containers": [
+                {
+                  "id": "POPUP",
+                  "width": 1276,
+                  "height": 683,
+                  "left": 281,
+                  "top": 158,
+                  "stage": 0,
+                  "zindex": 65,
+                  "configuration": {
+                    "StartButtonScale": 1.49,
+                    "StartButtonX": 1382,
+                    "StartButtonY": 201
+                  }
+                }
+              ]
+            },
+            {
+              "id": "tutorial",
+              "containers": [
+                {
+                  "id": "TUTORIAL_TEXT",
+                  "top": 130,
+                  "left": 60,
+                  "width": 1804.9,
+                  "height": 977.5,
+                  "stage": 0,
+                  "zindex": 73,
+                  "stageZIndex": 73,
+                  "configuration": {
+                    "type": "LANDSCAPE"
+                  }
+                },
+                {
+                  "id": "TUTORIAL_PANEL",
+                  "top": 130,
+                  "left": 60,
+                  "width": 1677.4,
+                  "height": 807.45,
+                  "stage": 0,
+                  "zindex": 74,
+                  "stageZIndex": 74,
+                  "configuration": {
+                    "type": "LANDSCAPE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "type": "exact"
+      }
+    },
+    {
+      "aspects": [
+        0.56
+      ],
+      "comment": "Portrait, 9:16",
+      "model": {
+        "config": {
+          "components": [
+            {
+              "id": "reels",
+              "containers": [
+                {
+                  "id": "layout",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 38,
+                  "top": 1015,
+                  "zindex": 6,
+                  "stage": 0,
+                  "stageZIndex": 6
+                },
+                {
+                  "id": "layout_top",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 38,
+                  "top": 1015,
+                  "zindex": 27,
+                  "stage": 0,
+                  "stageZIndex": 7
+                },
+                {
+                  "id": "freespin_reel",
+                  "width": 1105,
+                  "height": 985,
+                  "left": 406,
+                  "top": 1015,
+                  "zindex": 28,
+                  "stage": 0,
+                  "stageZIndex": 28,
+                  "configuration": {
+                    "zIndexBleed": 29
+                  }
+                }
+              ]
+            },
+            {
+              "id": "wincontroller",
+              "containers": [
+                {
+                  "id": "WINCONTROLLER",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 38,
+                  "top": 1015,
+                  "zindex": 30,
+                  "stage": 0,
+                  "stageZIndex": 30
+                }
+              ]
+            },
+            {
+              "id": "reelbackground",
+              "containers": [
+                {
+                  "id": "REEL_BACKGROUND",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 38,
+                  "top": 1015,
+                  "zindex": 5,
+                  "stage": 0,
+                  "stageZIndex": 5
+                }
+              ]
+            },
+            {
+              "id": "reelforeground",
+              "containers": [
+                {
+                  "id": "REEL_FRAMES_CONTAINER",
+                  "width": 1977,
+                  "height": 1114,
+                  "left": 38,
+                  "top": 1015,
+                  "zindex": 26,
+                  "stage": 0,
+                  "stageZIndex": 26
+                },
+                {
+                  "id": "REEL_CE",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 38,
+                  "top": 1015,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "REEL_FREE_CE",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 38,
+                  "top": 1015,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "aspectframe",
+              "containers": [
+                {
+                  "id": "ASPECT_FRAME",
+                  "width": 1920,
+                  "height": 3417,
+                  "left": 0,
+                  "top": 0,
+                  "zindex": 8,
+                  "stage": 0,
+                  "stageZIndex": 27
+                }
+              ]
+            },
+            {
+              "id": "winmeter",
+              "containers": [
+                {
+                  "id": "WIN_METER_BG",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 38,
+                  "top": 1015,
+                  "zindex": 39,
+                  "stage": 0,
+                  "stageZIndex": 98
+                },
+                {
+                  "id": "WIN_METER",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 38,
+                  "top": 1015,
+                  "zindex": 62,
+                  "stage": 0,
+                  "stageZIndex": 98
+                }
+              ]
+            },
+            {
+              "id": "promospins_banner",
+              "containers": [
+                {
+                  "id": "PROMOBANNER_HOLDER",
+                  "width": 1883,
+                  "height": 94,
+                  "left": 20,
+                  "top": 1973,
+                  "zindex": 80,
+                  "stage": 0,
+                  "stageZIndex": 90
+                }
+              ]
+            },
+            {
+              "id": "freespinpanel",
+              "containers": [
+                {
+                  "id": "FREE_SPIN_PANEL",
+                  "width": 1918,
+                  "height": 319,
+                  "left": 1,
+                  "top": 2030,
+                  "zindex": 59,
+                  "stage": 0,
+                  "stageZIndex": 99
+                }
+              ]
+            },
+            {
+              "id": "betpanel",
+              "containers": [
+                {
+                  "id": "bp_bar",
+                  "width": 1918,
+                  "height": 319,
+                  "left": 1,
+                  "top": 2030,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 59
+                },
+                {
+                  "id": "bp_spin",
+                  "width": 859,
+                  "height": 859,
+                  "left": 630,
+                  "top": 2538,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 62
+                },
+                {
+                  "id": "bp_autoplaybutton",
+                  "width": 348.1,
+                  "height": 436,
+                  "left": 1410,
+                  "top": 2720,
+                  "zindex": 61,
+                  "stage": 0
+                },
+                {
+                  "id": "bp_open",
+                  "width": 443,
+                  "height": 245,
+                  "top": 2790,
+                  "left": 120,
+                  "zindex": 63,
+                  "stage": 0,
+                  "stageZIndex": 63,
+                  "configuration": {
+                    "rotation": "0"
+                  }
+                },
+                {
+                  "id": "bp_bet",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 38,
+                  "top": 1015,
+                  "zindex": 71,
+                  "stage": 0,
+                  "stageZIndex": 71,
+                  "configuration": {
+                    "dir": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "logo",
+              "containers": [
+                {
+                  "id": "LOGO",
+                  "width": 1875,
+                  "height": 243,
+                  "left": 25,
+                  "top": 190,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "type": "horizontal"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "treasuresbar",
+              "containers": [
+                {
+                  "id": "treasure_bar_1",
+                  "width": 959,
+                  "height": 153,
+                  "left": 1,
+                  "top": 572,
+                  "zindex": 50,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_2",
+                  "width": 959,
+                  "height": 153,
+                  "left": 962,
+                  "top": 572,
+                  "zindex": 50,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_3",
+                  "width": 959,
+                  "height": 153,
+                  "left": 1,
+                  "top": 785,
+                  "zindex": 50,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_4",
+                  "width": 959,
+                  "height": 153,
+                  "left": 962,
+                  "top": 785,
+                  "zindex": 50,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "flyingfireballs",
+              "containers": [
+                {
+                  "id": "FLYING_FIREBALLS",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 38,
+                  "top": 1015,
+                  "zindex": 99,
+                  "stage": 0,
+                  "stageZIndex": 66,
+                  "configuration": {
+                    "targetPointX": 668,
+                    "targetPointY": 570,
+                    "panelPosY": 570,
+                    "panelScale": 1.27
+                  }
+                }
+              ]
+            },
+            {
+              "id": "bonuspanels",
+              "containers": [
+                {
+                  "id": "BONUS_PANELS",
+                  "width": 1503,
+                  "height": 1109,
+                  "left": 191,
+                  "top": 965,
+                  "zindex": 66,
+                  "stage": 0,
+                  "stageZIndex": 51,
+                  "configuration": {
+                    "StartButtonScale": 2.18,
+                    "StartButtonX": 302,
+                    "StartButtonY": 1077
+                  }
+                }
+              ]
+            },
+            {
+              "id": "popups",
+              "containers": [
+                {
+                  "id": "POPUP",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 38,
+                  "top": 1015,
+                  "stage": 0,
+                  "zindex": 65,
+                  "configuration": {
+                    "StartButtonScale": 2.3,
+                    "StartButtonX": 432,
+                    "StartButtonY": 1104
+                  }
+                }
+              ]
+            },
+            {
+              "id": "tutorial",
+              "containers": [
+                {
+                  "id": "TUTORIAL_TEXT",
+                  "top": 0,
+                  "left": 0,
+                  "width": 1921.78,
+                  "height": 2904.3,
+                  "stage": 0,
+                  "zindex": 73,
+                  "stageZIndex": 73,
+                  "configuration": {
+                    "type": "PORTRAIT"
+                  }
+                },
+                {
+                  "id": "TUTORIAL_PANEL",
+                  "top": 550,
+                  "left": 50,
+                  "width": 1670,
+                  "height": 2570,
+                  "stage": 0,
+                  "zindex": 74,
+                  "stageZIndex": 74,
+                  "configuration": {
+                    "type": "PORTRAIT"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "type": "exact"
+      }
+    },
+    {
+      "aspects": [
+        1.6
+      ],
+      "comment": "Landscape, 16:10",
+      "model": {
+        "config": {
+          "components": [
+            {
+              "id": "reels",
+              "containers": [
+                {
+                  "id": "layout",
+                  "width": 1419,
+                  "height": 759,
+                  "left": 203,
+                  "top": 172,
+                  "zindex": 6,
+                  "stage": 0,
+                  "stageZIndex": 6
+                },
+                {
+                  "id": "layout_top",
+                  "width": 1419,
+                  "height": 759,
+                  "left": 203,
+                  "top": 172,
+                  "zindex": 27,
+                  "stage": 0,
+                  "stageZIndex": 7
+                },
+                {
+                  "id": "freespin_reel",
+                  "width": 851,
+                  "height": 759,
+                  "left": 487,
+                  "top": 172,
+                  "zindex": 28,
+                  "stage": 0,
+                  "stageZIndex": 28,
+                  "configuration": {
+                    "zIndexBleed": 29
+                  }
+                }
+              ]
+            },
+            {
+              "id": "wincontroller",
+              "containers": [
+                {
+                  "id": "WINCONTROLLER",
+                  "width": 1419,
+                  "height": 759,
+                  "left": 203,
+                  "top": 172,
+                  "zindex": 30,
+                  "stage": 0,
+                  "stageZIndex": 30
+                }
+              ]
+            },
+            {
+              "id": "reelbackground",
+              "containers": [
+                {
+                  "id": "REEL_BACKGROUND",
+                  "width": 1419,
+                  "height": 759,
+                  "left": 203,
+                  "top": 172,
+                  "zindex": 5,
+                  "stage": 0,
+                  "stageZIndex": 5
+                }
+              ]
+            },
+            {
+              "id": "reelforeground",
+              "containers": [
+                {
+                  "id": "REEL_FRAMES_CONTAINER",
+                  "width": 1523,
+                  "height": 858,
+                  "left": 203,
+                  "top": 172,
+                  "zindex": 26,
+                  "stage": 0,
+                  "stageZIndex": 26
+                },
+                {
+                  "id": "REEL_CE",
+                  "width": 1419,
+                  "height": 759,
+                  "left": 203,
+                  "top": 172,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "REEL_FREE_CE",
+                  "width": 1419,
+                  "height": 759,
+                  "left": 203,
+                  "top": 172,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "aspectframe",
+              "containers": [
+                {
+                  "id": "ASPECT_FRAME",
+                  "width": 1920,
+                  "height": 1200,
+                  "left": 0,
+                  "top": 0,
+                  "zindex": 8,
+                  "stage": 0,
+                  "stageZIndex": 27
+                }
+              ]
+            },
+            {
+              "id": "winmeter",
+              "containers": [
+                {
+                  "id": "WIN_METER_BG",
+                  "width": 1419,
+                  "height": 759,
+                  "left": 203,
+                  "top": 172,
+                  "zindex": 39,
+                  "stage": 0,
+                  "stageZIndex": 98
+                },
+                {
+                  "id": "WIN_METER",
+                  "width": 1419,
+                  "height": 759,
+                  "left": 203,
+                  "top": 172,
+                  "zindex": 62,
+                  "stage": 0,
+                  "stageZIndex": 98
+                }
+              ]
+            },
+            {
+              "id": "promospins_banner",
+              "containers": [
+                {
+                  "id": "PROMOBANNER_HOLDER",
+                  "width": 1614,
+                  "height": 80,
+                  "left": 106,
+                  "top": 900,
+                  "zindex": 80,
+                  "stage": 0,
+                  "stageZIndex": 90
+                }
+              ]
+            },
+            {
+              "id": "freespinpanel",
+              "containers": [
+                {
+                  "id": "FREE_SPIN_PANEL",
+                  "width": 1468,
+                  "height": 244,
+                  "left": 180,
+                  "top": 956,
+                  "zindex": 59,
+                  "stage": 0,
+                  "stageZIndex": 99
+                }
+              ]
+            },
+            {
+              "id": "betpanel",
+              "containers": [
+                {
+                  "id": "bp_bar",
+                  "width": 1468,
+                  "height": 244,
+                  "left": 180,
+                  "top": 956,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 59
+                },
+                {
+                  "id": "bp_spin",
+                  "width": 320,
+                  "height": 320,
+                  "left": 1659,
+                  "top": 422,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 62
+                },
+                {
+                  "id": "bp_autoplaybutton",
+                  "width": 200,
+                  "height": 250,
+                  "left": 1675,
+                  "top": 910,
+                  "zindex": 61,
+                  "stage": 0
+                },
+                {
+                  "id": "bp_open",
+                  "width": 239,
+                  "height": 132,
+                  "top": 421,
+                  "left": 152,
+                  "zindex": 63,
+                  "stage": 0,
+                  "stageZIndex": 63,
+                  "configuration": {
+                    "rotation": "90"
+                  }
+                },
+                {
+                  "id": "bp_bet",
+                  "width": 1415,
+                  "height": 757,
+                  "left": 203,
+                  "top": 172,
+                  "zindex": 71,
+                  "stage": 0,
+                  "stageZIndex": 71,
+                  "configuration": {
+                    "dir": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "logo",
+              "containers": [
+                {
+                  "id": "LOGO",
+                  "width": 911,
+                  "height": 118,
+                  "left": 501,
+                  "top": 28,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "type": "horizontal"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "treasuresbar",
+              "containers": [
+                {
+                  "id": "treasure_bar_1",
+                  "width": 427,
+                  "height": 69,
+                  "left": 4,
+                  "top": 0,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_2",
+                  "width": 427,
+                  "height": 69,
+                  "left": 1490,
+                  "top": 0,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_3",
+                  "width": 427,
+                  "height": 69,
+                  "left": 76,
+                  "top": 63,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_4",
+                  "width": 427,
+                  "height": 69,
+                  "left": 1409,
+                  "top": 63,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "flyingfireballs",
+              "containers": [
+                {
+                  "id": "FLYING_FIREBALLS",
+                  "width": 1415.1,
+                  "height": 818.37,
+                  "left": 203,
+                  "top": 60,
+                  "zindex": 99,
+                  "stage": 0,
+                  "stageZIndex": 66,
+                  "configuration": {
+                    "targetPointY": 650,
+                    "targetPointX": 667,
+                    "panelPosY": 640,
+                    "panelPosX": 667,
+                    "panelScale": 1.05
+                  }
+                }
+              ]
+            },
+            {
+              "id": "bonuspanels",
+              "containers": [
+                {
+                  "id": "BONUS_PANELS",
+                  "width": 1143,
+                  "height": 843,
+                  "left": 327,
+                  "top": 132,
+                  "zindex": 66,
+                  "stage": 0,
+                  "stageZIndex": 51,
+                  "configuration": {
+                    "StartButtonScale": 1.07,
+                    "StartButtonX": 1201,
+                    "StartButtonY": 261
+                  }
+                }
+              ]
+            },
+            {
+              "id": "popups",
+              "containers": [
+                {
+                  "id": "POPUP",
+                  "width": 1419,
+                  "height": 759,
+                  "left": 203,
+                  "top": 172,
+                  "stage": 0,
+                  "zindex": 65,
+                  "configuration": {
+                    "StartButtonScale": 1.12,
+                    "StartButtonX": 1371,
+                    "StartButtonY": 235
+                  }
+                }
+              ]
+            },
+            {
+              "id": "tutorial",
+              "containers": [
+                {
+                  "id": "TUTORIAL_TEXT",
+                  "top": 130,
+                  "left": 0,
+                  "width": 1913.3,
+                  "height": 1036.15,
+                  "stage": 0,
+                  "zindex": 73,
+                  "stageZIndex": 73,
+                  "configuration": {
+                    "type": "LANDSCAPE"
+                  }
+                },
+                {
+                  "id": "TUTORIAL_PANEL",
+                  "top": 130,
+                  "left": 0,
+                  "width": 1763.2,
+                  "height": 855.9,
+                  "stage": 0,
+                  "zindex": 74,
+                  "stageZIndex": 74,
+                  "configuration": {
+                    "type": "LANDSCAPE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "type": "exact"
+      }
+    },
+    {
+      "aspects": [
+        0.62
+      ],
+      "comment": "Portrait, 10:16",
+      "model": {
+        "config": {
+          "components": [
+            {
+              "id": "reels",
+              "containers": [
+                {
+                  "id": "layout",
+                  "width": 1856,
+                  "height": 992,
+                  "left": 34,
+                  "top": 849,
+                  "zindex": 6,
+                  "stage": 0,
+                  "stageZIndex": 6
+                },
+                {
+                  "id": "layout_top",
+                  "width": 1856,
+                  "height": 992,
+                  "left": 34,
+                  "top": 849,
+                  "zindex": 27,
+                  "stage": 0,
+                  "stageZIndex": 7
+                },
+                {
+                  "id": "freespin_reel",
+                  "width": 1114,
+                  "height": 992,
+                  "left": 405,
+                  "top": 849,
+                  "zindex": 28,
+                  "stage": 0,
+                  "stageZIndex": 28,
+                  "configuration": {
+                    "zIndexBleed": 29
+                  }
+                }
+              ]
+            },
+            {
+              "id": "wincontroller",
+              "containers": [
+                {
+                  "id": "WINCONTROLLER",
+                  "width": 1856,
+                  "height": 992,
+                  "left": 34,
+                  "top": 849,
+                  "zindex": 30,
+                  "stage": 0,
+                  "stageZIndex": 30
+                }
+              ]
+            },
+            {
+              "id": "reelbackground",
+              "containers": [
+                {
+                  "id": "REEL_BACKGROUND",
+                  "width": 1856,
+                  "height": 992,
+                  "left": 34,
+                  "top": 849,
+                  "zindex": 5,
+                  "stage": 0,
+                  "stageZIndex": 5
+                }
+              ]
+            },
+            {
+              "id": "reelforeground",
+              "containers": [
+                {
+                  "id": "REEL_FRAMES_CONTAINER",
+                  "width": 1991,
+                  "height": 1122,
+                  "left": 34,
+                  "top": 849,
+                  "zindex": 26,
+                  "stage": 0,
+                  "stageZIndex": 26
+                },
+                {
+                  "id": "REEL_CE",
+                  "width": 1856,
+                  "height": 992,
+                  "left": 34,
+                  "top": 849,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "REEL_FREE_CE",
+                  "width": 1856,
+                  "height": 992,
+                  "left": 34,
+                  "top": 849,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "aspectframe",
+              "containers": [
+                {
+                  "id": "ASPECT_FRAME",
+                  "width": 1920,
+                  "height": 3096,
+                  "left": 0,
+                  "top": 0,
+                  "zindex": 8,
+                  "stage": 0,
+                  "stageZIndex": 27
+                }
+              ]
+            },
+            {
+              "id": "winmeter",
+              "containers": [
+                {
+                  "id": "WIN_METER_BG",
+                  "width": 1856,
+                  "height": 992,
+                  "left": 34,
+                  "top": 849,
+                  "zindex": 39,
+                  "stage": 0,
+                  "stageZIndex": 98
+                },
+                {
+                  "id": "WIN_METER",
+                  "width": 1856,
+                  "height": 992,
+                  "left": 34,
+                  "top": 849,
+                  "zindex": 62,
+                  "stage": 0,
+                  "stageZIndex": 98
+                }
+              ]
+            },
+            {
+              "id": "promospins_banner",
+              "containers": [
+                {
+                  "id": "PROMOBANNER_HOLDER",
+                  "width": 1883,
+                  "height": 94,
+                  "left": 20,
+                  "top": 1810,
+                  "zindex": 80,
+                  "stage": 0,
+                  "stageZIndex": 90
+                }
+              ]
+            },
+            {
+              "id": "freespinpanel",
+              "containers": [
+                {
+                  "id": "FREE_SPIN_PANEL",
+                  "width": 1918,
+                  "height": 319,
+                  "left": 1,
+                  "top": 1875,
+                  "zindex": 59,
+                  "stage": 0,
+                  "stageZIndex": 99
+                }
+              ]
+            },
+            {
+              "id": "betpanel",
+              "containers": [
+                {
+                  "id": "bp_bar",
+                  "width": 1918,
+                  "height": 319,
+                  "left": 1,
+                  "top": 1875,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 59
+                },
+                {
+                  "id": "bp_spin",
+                  "width": 886,
+                  "height": 886,
+                  "left": 625,
+                  "top": 2300,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 62
+                },
+                {
+                  "id": "bp_autoplaybutton",
+                  "width": 449,
+                  "height": 563,
+                  "left": 1349,
+                  "top": 2425,
+                  "zindex": 61,
+                  "stage": 0
+                },
+                {
+                  "id": "bp_open",
+                  "width": 475,
+                  "height": 263,
+                  "top": 2540,
+                  "left": 70,
+                  "zindex": 63,
+                  "stage": 0,
+                  "stageZIndex": 63,
+                  "configuration": {
+                    "rotation": "0"
+                  }
+                },
+                {
+                  "id": "bp_bet",
+                  "width": 1856,
+                  "height": 992,
+                  "left": 34,
+                  "top": 849,
+                  "zindex": 71,
+                  "stage": 0,
+                  "stageZIndex": 71,
+                  "configuration": {
+                    "dir": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "logo",
+              "containers": [
+                {
+                  "id": "LOGO",
+                  "width": 1884,
+                  "height": 245,
+                  "left": 23,
+                  "top": 85,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "type": "horizontal"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "treasuresbar",
+              "containers": [
+                {
+                  "id": "treasure_bar_1",
+                  "width": 959,
+                  "height": 153,
+                  "left": 1,
+                  "top": 410,
+                  "zindex": 50,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_2",
+                  "width": 959,
+                  "height": 153,
+                  "left": 963,
+                  "top": 410,
+                  "zindex": 50,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_3",
+                  "width": 959,
+                  "height": 153,
+                  "left": 1,
+                  "top": 620,
+                  "zindex": 50,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_4",
+                  "width": 959,
+                  "height": 153,
+                  "left": 963,
+                  "top": 620,
+                  "zindex": 50,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "flyingfireballs",
+              "containers": [
+                {
+                  "id": "FLYING_FIREBALLS",
+                  "width": 1856,
+                  "height": 992,
+                  "left": 34,
+                  "top": 849,
+                  "zindex": 99,
+                  "stage": 0,
+                  "stageZIndex": 66,
+                  "configuration": {
+                    "targetPointX": 668,
+                    "targetPointY": 590,
+                    "panelPosY": 590,
+                    "panelScale": 1.2
+                  }
+                }
+              ]
+            },
+            {
+              "id": "bonuspanels",
+              "containers": [
+                {
+                  "id": "BONUS_PANELS",
+                  "width": 1565,
+                  "height": 1155,
+                  "left": 159,
+                  "top": 758,
+                  "zindex": 66,
+                  "stage": 0,
+                  "stageZIndex": 51,
+                  "configuration": {
+                    "StartButtonScale": 2.16,
+                    "StartButtonX": 309,
+                    "StartButtonY": 1014
+                  }
+                }
+              ]
+            },
+            {
+              "id": "popups",
+              "containers": [
+                {
+                  "id": "POPUP",
+                  "width": 1856,
+                  "height": 992,
+                  "left": 34,
+                  "top": 849,
+                  "stage": 0,
+                  "zindex": 65,
+                  "configuration": {
+                    "StartButtonScale": 2.36,
+                    "StartButtonX": 426,
+                    "StartButtonY": 1044
+                  }
+                }
+              ]
+            },
+            {
+              "id": "tutorial",
+              "containers": [
+                {
+                  "id": "TUTORIAL_TEXT",
+                  "top": -130,
+                  "left": 15,
+                  "width": 1889.39,
+                  "height": 2855.35,
+                  "stage": 0,
+                  "zindex": 73,
+                  "stageZIndex": 73,
+                  "configuration": {
+                    "type": "PORTRAIT"
+                  }
+                },
+                {
+                  "id": "TUTORIAL_PANEL",
+                  "top": 420,
+                  "left": 50,
+                  "width": 1640,
+                  "height": 2548.35,
+                  "stage": 0,
+                  "zindex": 74,
+                  "stageZIndex": 74,
+                  "configuration": {
+                    "type": "PORTRAIT"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "type": "exact"
+      }
+    },
+    {
+      "aspects": [
+        1.33
+      ],
+      "comment": "Landscape, 4:3",
+      "model": {
+        "config": {
+          "components": [
+            {
+              "id": "reels",
+              "containers": [
+                {
+                  "id": "layout",
+                  "width": 1549,
+                  "height": 828,
+                  "left": 39,
+                  "top": 265,
+                  "zindex": 6,
+                  "stage": 0,
+                  "stageZIndex": 6
+                },
+                {
+                  "id": "layout_top",
+                  "width": 1549,
+                  "height": 828,
+                  "left": 39,
+                  "top": 265,
+                  "zindex": 27,
+                  "stage": 0,
+                  "stageZIndex": 7
+                },
+                {
+                  "id": "freespin_reel",
+                  "width": 929,
+                  "height": 828,
+                  "left": 349,
+                  "top": 265,
+                  "zindex": 28,
+                  "stage": 0,
+                  "stageZIndex": 28,
+                  "configuration": {
+                    "zIndexBleed": 29
+                  }
+                }
+              ]
+            },
+            {
+              "id": "wincontroller",
+              "containers": [
+                {
+                  "id": "WINCONTROLLER",
+                  "width": 1549,
+                  "height": 828,
+                  "left": 39,
+                  "top": 265,
+                  "zindex": 30,
+                  "stage": 0,
+                  "stageZIndex": 30
+                }
+              ]
+            },
+            {
+              "id": "reelbackground",
+              "containers": [
+                {
+                  "id": "REEL_BACKGROUND",
+                  "width": 1549,
+                  "height": 828,
+                  "left": 39,
+                  "top": 265,
+                  "zindex": 5,
+                  "stage": 0,
+                  "stageZIndex": 5
+                }
+              ]
+            },
+            {
+              "id": "reelforeground",
+              "containers": [
+                {
+                  "id": "REEL_FRAMES_CONTAINER",
+                  "width": 1662,
+                  "height": 937,
+                  "left": 39,
+                  "top": 265,
+                  "zindex": 26,
+                  "stage": 0,
+                  "stageZIndex": 26
+                },
+                {
+                  "id": "REEL_CE",
+                  "width": 1549,
+                  "height": 828,
+                  "left": 39,
+                  "top": 265,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "REEL_FREE_CE",
+                  "width": 1549,
+                  "height": 828,
+                  "left": 39,
+                  "top": 265,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "aspectframe",
+              "containers": [
+                {
+                  "id": "ASPECT_FRAME",
+                  "width": 1920,
+                  "height": 1440,
+                  "left": 0,
+                  "top": 0,
+                  "zindex": 8,
+                  "stage": 0,
+                  "stageZIndex": 27
+                }
+              ]
+            },
+            {
+              "id": "winmeter",
+              "containers": [
+                {
+                  "id": "WIN_METER_BG",
+                  "width": 1549,
+                  "height": 828,
+                  "left": 39,
+                  "top": 265,
+                  "zindex": 39,
+                  "stage": 0,
+                  "stageZIndex": 98
+                },
+                {
+                  "id": "WIN_METER",
+                  "width": 1549,
+                  "height": 828,
+                  "left": 39,
+                  "top": 265,
+                  "zindex": 62,
+                  "stage": 0,
+                  "stageZIndex": 98
+                }
+              ]
+            },
+            {
+              "id": "promospins_banner",
+              "containers": [
+                {
+                  "id": "PROMOBANNER_HOLDER",
+                  "width": 1614,
+                  "height": 80,
+                  "left": 11,
+                  "top": 1085,
+                  "zindex": 80,
+                  "stage": 0,
+                  "stageZIndex": 90
+                }
+              ]
+            },
+            {
+              "id": "freespinpanel",
+              "containers": [
+                {
+                  "id": "FREE_SPIN_PANEL",
+                  "width": 1606,
+                  "height": 267,
+                  "left": 12,
+                  "top": 1120,
+                  "zindex": 59,
+                  "stage": 0,
+                  "stageZIndex": 99
+                }
+              ]
+            },
+            {
+              "id": "betpanel",
+              "containers": [
+                {
+                  "id": "bp_bar",
+                  "width": 1606,
+                  "height": 267,
+                  "left": 12,
+                  "top": 1120,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 59
+                },
+                {
+                  "id": "bp_spin",
+                  "width": 358,
+                  "height": 358,
+                  "left": 1631,
+                  "top": 671,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 62
+                },
+                {
+                  "id": "bp_autoplaybutton",
+                  "width": 193,
+                  "height": 242,
+                  "left": 1664,
+                  "top": 305,
+                  "zindex": 61,
+                  "stage": 0
+                },
+                {
+                  "id": "bp_open",
+                  "width": 246,
+                  "height": 136,
+                  "top": 1195,
+                  "left": 1650,
+                  "zindex": 63,
+                  "stage": 0,
+                  "stageZIndex": 63,
+                  "configuration": {
+                    "rotation": "0"
+                  }
+                },
+                {
+                  "id": "bp_bet",
+                  "width": 1549,
+                  "height": 828,
+                  "left": 39,
+                  "top": 265,
+                  "zindex": 71,
+                  "stage": 0,
+                  "stageZIndex": 71,
+                  "configuration": {
+                    "dir": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "logo",
+              "containers": [
+                {
+                  "id": "LOGO",
+                  "width": 1665,
+                  "height": 224,
+                  "left": 685,
+                  "top": 5,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "type": "vertical"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "treasuresbar",
+              "containers": [
+                {
+                  "id": "treasure_bar_1",
+                  "width": 647,
+                  "height": 103,
+                  "left": 12,
+                  "top": 12,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_2",
+                  "width": 647,
+                  "height": 103,
+                  "left": 1267,
+                  "top": 12,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_3",
+                  "width": 647,
+                  "height": 103,
+                  "left": 12,
+                  "top": 120,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_4",
+                  "width": 647,
+                  "height": 103,
+                  "left": 1267,
+                  "top": 120,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "flyingfireballs",
+              "containers": [
+                {
+                  "id": "FLYING_FIREBALLS",
+                  "width": 1602,
+                  "height": 926.46,
+                  "left": 10,
+                  "top": 85,
+                  "zindex": 99,
+                  "stage": 0,
+                  "stageZIndex": 66,
+                  "configuration": {
+                    "targetPointY": 665,
+                    "targetPointX": 733,
+                    "panelPosY": 665,
+                    "panelPosX": 733,
+                    "panelScale": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "bonuspanels",
+              "containers": [
+                {
+                  "id": "BONUS_PANELS",
+                  "width": 1318,
+                  "height": 973,
+                  "left": 139,
+                  "top": 200,
+                  "zindex": 66,
+                  "stage": 0,
+                  "stageZIndex": 51,
+                  "configuration": {
+                    "StartButtonScale": 1.04,
+                    "StartButtonX": 1166,
+                    "StartButtonY": 367
+                  }
+                }
+              ]
+            },
+            {
+              "id": "popups",
+              "containers": [
+                {
+                  "id": "POPUP",
+                  "width": 1549,
+                  "height": 828,
+                  "left": 39,
+                  "top": 265,
+                  "stage": 0,
+                  "zindex": 65,
+                  "configuration": {
+                    "StartButtonScale": 1.14,
+                    "StartButtonX": 1373,
+                    "StartButtonY": 350
+                  }
+                }
+              ]
+            },
+            {
+              "id": "tutorial",
+              "containers": [
+                {
+                  "id": "TUTORIAL_TEXT",
+                  "top": 220,
+                  "left": 0,
+                  "width": 1913.3,
+                  "height": 1036.15,
+                  "stage": 0,
+                  "zindex": 73,
+                  "stageZIndex": 73,
+                  "configuration": {
+                    "type": "LANDSCAPE"
+                  }
+                },
+                {
+                  "id": "TUTORIAL_PANEL",
+                  "top": 220,
+                  "left": 0,
+                  "width": 1763.2,
+                  "height": 855.9,
+                  "stage": 0,
+                  "zindex": 74,
+                  "stageZIndex": 74,
+                  "configuration": {
+                    "type": "LANDSCAPE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "type": "exact"
+      }
+    },
+    {
+      "aspects": [
+        0.75
+      ],
+      "comment": "Portrait, 3:4",
+      "model": {
+        "config": {
+          "components": [
+            {
+              "id": "reels",
+              "containers": [
+                {
+                  "id": "layout",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 36,
+                  "top": 515,
+                  "zindex": 6,
+                  "stage": 0,
+                  "stageZIndex": 6
+                },
+                {
+                  "id": "layout_top",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 36,
+                  "top": 515,
+                  "zindex": 27,
+                  "stage": 0,
+                  "stageZIndex": 7
+                },
+                {
+                  "id": "freespin_reel",
+                  "width": 1105,
+                  "height": 985,
+                  "left": 406,
+                  "top": 515,
+                  "zindex": 28,
+                  "stage": 0,
+                  "stageZIndex": 28,
+                  "configuration": {
+                    "zIndexBleed": 29
+                  }
+                }
+              ]
+            },
+            {
+              "id": "wincontroller",
+              "containers": [
+                {
+                  "id": "WINCONTROLLER",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 36,
+                  "top": 515,
+                  "zindex": 30,
+                  "stage": 0,
+                  "stageZIndex": 30
+                }
+              ]
+            },
+            {
+              "id": "reelbackground",
+              "containers": [
+                {
+                  "id": "REEL_BACKGROUND",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 36,
+                  "top": 515,
+                  "zindex": 5,
+                  "stage": 0,
+                  "stageZIndex": 5
+                }
+              ]
+            },
+            {
+              "id": "reelforeground",
+              "containers": [
+                {
+                  "id": "REEL_FRAMES_CONTAINER",
+                  "width": 1977,
+                  "height": 1114,
+                  "left": 36,
+                  "top": 515,
+                  "zindex": 26,
+                  "stage": 0,
+                  "stageZIndex": 26
+                },
+                {
+                  "id": "REEL_CE",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 36,
+                  "top": 515,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "REEL_FREE_CE",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 36,
+                  "top": 515,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "aspectframe",
+              "containers": [
+                {
+                  "id": "ASPECT_FRAME",
+                  "width": 1920,
+                  "height": 2560,
+                  "left": 0,
+                  "top": 0,
+                  "zindex": 8,
+                  "stage": 0,
+                  "stageZIndex": 27
+                }
+              ]
+            },
+            {
+              "id": "winmeter",
+              "containers": [
+                {
+                  "id": "WIN_METER_BG",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 36,
+                  "top": 515,
+                  "zindex": 39,
+                  "stage": 0,
+                  "stageZIndex": 98
+                },
+                {
+                  "id": "WIN_METER",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 36,
+                  "top": 515,
+                  "zindex": 62,
+                  "stage": 0,
+                  "stageZIndex": 98
+                }
+              ]
+            },
+            {
+              "id": "promospins_banner",
+              "containers": [
+                {
+                  "id": "PROMOBANNER_HOLDER",
+                  "width": 1810,
+                  "height": 94,
+                  "left": 52,
+                  "top": 1475,
+                  "zindex": 80,
+                  "stage": 0,
+                  "stageZIndex": 90
+                }
+              ]
+            },
+            {
+              "id": "freespinpanel",
+              "containers": [
+                {
+                  "id": "FREE_SPIN_PANEL",
+                  "width": 1908,
+                  "height": 317,
+                  "left": 3,
+                  "top": 1535,
+                  "zindex": 59,
+                  "stage": 0,
+                  "stageZIndex": 99
+                }
+              ]
+            },
+            {
+              "id": "betpanel",
+              "containers": [
+                {
+                  "id": "bp_bar",
+                  "width": 1908,
+                  "height": 317,
+                  "left": 3,
+                  "top": 1535,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 59
+                },
+                {
+                  "id": "bp_spin",
+                  "width": 739,
+                  "height": 739,
+                  "left": 670,
+                  "top": 1940,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 62
+                },
+                {
+                  "id": "bp_autoplaybutton",
+                  "width": 343,
+                  "height": 430,
+                  "left": 1381,
+                  "top": 2050,
+                  "zindex": 61,
+                  "stage": 0
+                },
+                {
+                  "id": "bp_open",
+                  "width": 382,
+                  "height": 211,
+                  "top": 2120,
+                  "left": 135,
+                  "zindex": 63,
+                  "stage": 0,
+                  "stageZIndex": 63,
+                  "configuration": {
+                    "rotation": "0"
+                  }
+                },
+                {
+                  "id": "bp_bet",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 36,
+                  "top": 515,
+                  "zindex": 71,
+                  "stage": 0,
+                  "stageZIndex": 71,
+                  "configuration": {
+                    "dir": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "logo",
+              "containers": [
+                {
+                  "id": "LOGO",
+                  "width": 929,
+                  "height": 121,
+                  "left": 494,
+                  "top": 32,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "type": "horizontal"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "treasuresbar",
+              "containers": [
+                {
+                  "id": "treasure_bar_1",
+                  "width": 951,
+                  "height": 152,
+                  "left": 10,
+                  "top": 165,
+                  "zindex": 50,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_2",
+                  "width": 951,
+                  "height": 152,
+                  "left": 960,
+                  "top": 165,
+                  "zindex": 50,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_3",
+                  "width": 951,
+                  "height": 152,
+                  "left": 10,
+                  "top": 320,
+                  "zindex": 50,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_4",
+                  "width": 951,
+                  "height": 152,
+                  "left": 960,
+                  "top": 320,
+                  "zindex": 50,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "flyingfireballs",
+              "containers": [
+                {
+                  "id": "FLYING_FIREBALLS",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 36,
+                  "top": 515,
+                  "zindex": 99,
+                  "stage": 0,
+                  "stageZIndex": 66,
+                  "configuration": {
+                    "targetPointX": 668,
+                    "targetPointY": 595,
+                    "panelPosY": 595,
+                    "panelScale": 1.2
+                  }
+                }
+              ]
+            },
+            {
+              "id": "bonuspanels",
+              "containers": [
+                {
+                  "id": "BONUS_PANELS",
+                  "width": 1524,
+                  "height": 1125,
+                  "left": 177,
+                  "top": 450,
+                  "zindex": 66,
+                  "stage": 0,
+                  "stageZIndex": 51,
+                  "configuration": {
+                    "StartButtonScale": 1.85,
+                    "StartButtonX": 335,
+                    "StartButtonY": 1006
+                  }
+                }
+              ]
+            },
+            {
+              "id": "popups",
+              "containers": [
+                {
+                  "id": "POPUP",
+                  "width": 1842,
+                  "height": 985,
+                  "left": 36,
+                  "top": 515,
+                  "stage": 0,
+                  "zindex": 65,
+                  "configuration": {
+                    "StartButtonScale": 1.99,
+                    "StartButtonX": 461,
+                    "StartButtonY": 1033
+                  }
+                }
+              ]
+            },
+            {
+              "id": "tutorial",
+              "containers": [
+                {
+                  "id": "TUTORIAL_TEXT",
+                  "top": -230,
+                  "left": 140,
+                  "width": 1641.78,
+                  "height": 2480.3,
+                  "stage": 0,
+                  "zindex": 73,
+                  "stageZIndex": 73,
+                  "configuration": {
+                    "type": "PORTRAIT"
+                  }
+                },
+                {
+                  "id": "TUTORIAL_PANEL",
+                  "top": 250,
+                  "left": 170,
+                  "width": 1430,
+                  "height": 2213,
+                  "stage": 0,
+                  "zindex": 74,
+                  "stageZIndex": 74,
+                  "configuration": {
+                    "type": "PORTRAIT"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "type": "exact"
+      }
+    },
+    {
+      "aspects": [
+        2.28
+      ],
+      "comment": "Landscape, 16:7",
+      "model": {
+        "config": {
+          "components": [
+            {
+              "id": "reels",
+              "containers": [
+                {
+                  "id": "layout",
+                  "width": 961,
+                  "height": 514,
+                  "left": 475,
+                  "top": 147,
+                  "zindex": 6,
+                  "stage": 0,
+                  "stageZIndex": 6
+                },
+                {
+                  "id": "layout_top",
+                  "width": 961,
+                  "height": 514,
+                  "left": 475,
+                  "top": 147,
+                  "zindex": 27,
+                  "stage": 0,
+                  "stageZIndex": 7
+                },
+                {
+                  "id": "freespin_reel",
+                  "width": 577,
+                  "height": 514,
+                  "left": 667,
+                  "top": 147,
+                  "zindex": 28,
+                  "stage": 0,
+                  "stageZIndex": 28,
+                  "configuration": {
+                    "zIndexBleed": 29
+                  }
+                }
+              ]
+            },
+            {
+              "id": "wincontroller",
+              "containers": [
+                {
+                  "id": "WINCONTROLLER",
+                  "width": 961,
+                  "height": 514,
+                  "left": 475,
+                  "top": 147,
+                  "zindex": 30,
+                  "stage": 0,
+                  "stageZIndex": 30
+                }
+              ]
+            },
+            {
+              "id": "reelbackground",
+              "containers": [
+                {
+                  "id": "REEL_BACKGROUND",
+                  "width": 961,
+                  "height": 514,
+                  "left": 475,
+                  "top": 147,
+                  "zindex": 5,
+                  "stage": 0,
+                  "stageZIndex": 5
+                }
+              ]
+            },
+            {
+              "id": "reelforeground",
+              "containers": [
+                {
+                  "id": "REEL_FRAMES_CONTAINER",
+                  "width": 1031,
+                  "height": 581,
+                  "left": 475,
+                  "top": 147,
+                  "zindex": 26,
+                  "stage": 0,
+                  "stageZIndex": 26
+                },
+                {
+                  "id": "REEL_CE",
+                  "width": 961,
+                  "height": 514,
+                  "left": 475,
+                  "top": 147,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "REEL_FREE_CE",
+                  "width": 961,
+                  "height": 514,
+                  "left": 475,
+                  "top": 147,
+                  "zindex": 31,
+                  "stage": 0,
+                  "stageZIndex": 31,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "aspectframe",
+              "containers": [
+                {
+                  "id": "ASPECT_FRAME",
+                  "width": 1920,
+                  "height": 842,
+                  "left": 0,
+                  "top": 0,
+                  "zindex": 8,
+                  "stage": 0,
+                  "stageZIndex": 27
+                }
+              ]
+            },
+            {
+              "id": "winmeter",
+              "containers": [
+                {
+                  "id": "WIN_METER_BG",
+                  "width": 961,
+                  "height": 514,
+                  "left": 475,
+                  "top": 147,
+                  "zindex": 39,
+                  "stage": 0,
+                  "stageZIndex": 98
+                },
+                {
+                  "id": "WIN_METER",
+                  "width": 961,
+                  "height": 514,
+                  "left": 475,
+                  "top": 147,
+                  "zindex": 62,
+                  "stage": 0,
+                  "stageZIndex": 98
+                }
+              ]
+            },
+            {
+              "id": "promospins_banner",
+              "containers": [
+                {
+                  "id": "PROMOBANNER_HOLDER",
+                  "width": 1050,
+                  "height": 52,
+                  "left": 428,
+                  "top": 642,
+                  "zindex": 80,
+                  "stage": 0,
+                  "stageZIndex": 90
+                }
+              ]
+            },
+            {
+              "id": "freespinpanel",
+              "containers": [
+                {
+                  "id": "FREE_SPIN_PANEL",
+                  "width": 998,
+                  "height": 165,
+                  "left": 456,
+                  "top": 673,
+                  "zindex": 59,
+                  "stage": 0,
+                  "stageZIndex": 99
+                }
+              ]
+            },
+            {
+              "id": "betpanel",
+              "containers": [
+                {
+                  "id": "bp_bar",
+                  "width": 998,
+                  "height": 165,
+                  "left": 456,
+                  "top": 676,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 59
+                },
+                {
+                  "id": "bp_spin",
+                  "width": 289,
+                  "height": 289,
+                  "left": 1595,
+                  "top": 320,
+                  "stage": 0,
+                  "stageZIndex": 99,
+                  "zindex": 62
+                },
+                {
+                  "id": "bp_autoplaybutton",
+                  "width": 158,
+                  "height": 197,
+                  "left": 1629,
+                  "top": 651,
+                  "zindex": 61,
+                  "stage": 0
+                },
+                {
+                  "id": "bp_open",
+                  "width": 214,
+                  "height": 118,
+                  "top": 329,
+                  "left": 280,
+                  "zindex": 63,
+                  "stage": 0,
+                  "stageZIndex": 63,
+                  "configuration": {
+                    "rotation": "90"
+                  }
+                },
+                {
+                  "id": "bp_bet",
+                  "width": 961,
+                  "height": 514,
+                  "left": 475,
+                  "top": 147,
+                  "zindex": 71,
+                  "stage": 0,
+                  "stageZIndex": 71,
+                  "configuration": {
+                    "dir": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "logo",
+              "containers": [
+                {
+                  "id": "LOGO",
+                  "width": 841,
+                  "height": 109,
+                  "left": 545,
+                  "top": 15,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "type": "horizontal"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "treasuresbar",
+              "containers": [
+                {
+                  "id": "treasure_bar_1",
+                  "width": 401,
+                  "height": 64,
+                  "left": 22,
+                  "top": 6,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_2",
+                  "width": 401,
+                  "height": 64,
+                  "left": 1502,
+                  "top": 6,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_3",
+                  "width": 401,
+                  "height": 64,
+                  "left": 92,
+                  "top": 70,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                },
+                {
+                  "id": "treasure_bar_4",
+                  "width": 401,
+                  "height": 64,
+                  "left": 1424,
+                  "top": 70,
+                  "zindex": 20,
+                  "stage": 0,
+                  "stageZIndex": 50,
+                  "configuration": {
+                    "subComponent":true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "flyingfireballs",
+              "containers": [
+                {
+                  "id": "FLYING_FIREBALLS",
+                  "width": 1001.25,
+                  "height": 579.04,
+                  "left": 455,
+                  "top": 40,
+                  "zindex": 99,
+                  "stage": 0,
+                  "stageZIndex": 66,
+                  "configuration": {
+                    "targetPointY": 650,
+                    "targetPointX": 733,
+                    "panelPosY": 650,
+                    "panelPosX": 733,
+                    "panelScale": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "bonuspanels",
+              "containers": [
+                {
+                  "id": "BONUS_PANELS",
+                  "width": 793,
+                  "height": 585,
+                  "left": 549,
+                  "top": 112,
+                  "zindex": 66,
+                  "stage": 0,
+                  "stageZIndex": 51,
+                  "configuration": {
+                    "StartButtonScale": 1.39,
+                    "StartButtonX": 1359,
+                    "StartButtonY": 270
+                  }
+                }
+              ]
+            },
+            {
+              "id": "popups",
+              "containers": [
+                {
+                  "id": "POPUP",
+                  "width": 961,
+                  "height": 514,
+                  "left": 475,
+                  "top": 147,
+                  "stage": 0,
+                  "zindex": 65,
+                  "configuration": {
+                    "StartButtonScale": 1.49,
+                    "StartButtonX": 1557,
+                    "StartButtonY": 240
+                  }
+                }
+              ]
+            },
+            {
+              "id": "tutorial",
+              "containers": [
+                {
+                  "id": "TUTORIAL_TEXT",
+                  "top": 100,
+                  "left": 250,
+                  "width": 1444,
+                  "height": 782,
+                  "stage": 0,
+                  "zindex": 73,
+                  "stageZIndex": 73,
+                  "configuration": {
+                    "type": "LANDSCAPE"
+                  }
+                },
+                {
+                  "id": "TUTORIAL_PANEL",
+                  "top": 100,
+                  "left": 250,
+                  "width": 1330.72,
+                  "height": 645.96,
+                  "stage": 0,
+                  "zindex": 74,
+                  "stageZIndex": 74,
+                  "configuration": {
+                    "type": "LANDSCAPE"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "type": "exact"
+      }
+    }
+  ]
+}

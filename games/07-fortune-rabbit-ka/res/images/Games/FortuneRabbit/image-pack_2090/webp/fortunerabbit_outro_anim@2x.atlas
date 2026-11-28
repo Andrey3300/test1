@@ -1,0 +1,125 @@
+
+fortunerabbit_outro_anim@2x.webp
+size: 1942,917
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: false
+  xy: 1001, 310
+  size: 939, 605
+  orig: 939, 605
+  offset: 0, 0
+  index: -1
+glow
+  rotate: false
+  xy: 2, 247
+  size: 995, 668
+  orig: 1003, 672
+  offset: 4, 1
+  index: -1
+small_firework3/00000
+  rotate: true
+  xy: 1602, 44
+  size: 105, 103
+  orig: 243, 243
+  offset: 71, 75
+  index: -1
+small_firework3/00001
+  rotate: true
+  xy: 1236, 13
+  size: 123, 120
+  orig: 243, 243
+  offset: 64, 66
+  index: -1
+small_firework3/00002
+  rotate: false
+  xy: 1089, 2
+  size: 143, 134
+  orig: 243, 243
+  offset: 54, 59
+  index: -1
+small_firework3/00003
+  rotate: false
+  xy: 1437, 153
+  size: 168, 153
+  orig: 243, 243
+  offset: 39, 49
+  index: -1
+small_firework3/00004
+  rotate: false
+  xy: 918, 71
+  size: 167, 172
+  orig: 243, 243
+  offset: 39, 40
+  index: -1
+small_firework3/00005
+  rotate: false
+  xy: 1089, 140
+  size: 172, 166
+  orig: 243, 243
+  offset: 42, 40
+  index: -1
+small_firework3/00006
+  rotate: false
+  xy: 740, 74
+  size: 174, 169
+  orig: 243, 243
+  offset: 39, 41
+  index: -1
+small_firework3/00007
+  rotate: false
+  xy: 560, 67
+  size: 176, 176
+  orig: 243, 243
+  offset: 39, 39
+  index: -1
+small_firework3/00008
+  rotate: false
+  xy: 2, 62
+  size: 181, 181
+  orig: 243, 243
+  offset: 35, 34
+  index: -1
+small_firework3/00009
+  rotate: false
+  xy: 187, 69
+  size: 183, 174
+  orig: 243, 243
+  offset: 32, 36
+  index: -1
+small_firework3/00010
+  rotate: false
+  xy: 374, 74
+  size: 182, 169
+  orig: 243, 243
+  offset: 35, 42
+  index: -1
+small_firework3/00011
+  rotate: true
+  xy: 1265, 142
+  size: 164, 168
+  orig: 243, 243
+  offset: 48, 39
+  index: -1
+small_firework3/00012
+  rotate: true
+  xy: 1777, 156
+  size: 150, 163
+  orig: 243, 243
+  offset: 52, 43
+  index: -1
+small_firework3/00013
+  rotate: true
+  xy: 1609, 156
+  size: 150, 164
+  orig: 243, 243
+  offset: 52, 41
+  index: -1
+small_firework3/00014
+  rotate: true
+  xy: 1437, 2
+  size: 147, 161
+  orig: 243, 243
+  offset: 52, 44
+  index: -1

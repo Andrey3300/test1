@@ -1,0 +1,1 @@
+/* Network telemetry disabled for offline visual test. */

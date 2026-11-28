@@ -1,0 +1,13 @@
+
+wild.png
+size: 256,256
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Layer 1
+  rotate: false
+  xy: 2, 25
+  size: 127, 104
+  orig: 127, 104
+  offset: 0, 0
+  index: -1

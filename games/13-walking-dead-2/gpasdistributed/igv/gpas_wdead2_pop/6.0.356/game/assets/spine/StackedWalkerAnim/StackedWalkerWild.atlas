@@ -1,0 +1,2138 @@
+
+StackedWalkerWild.png
+size: 2045,2041
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/CC_Zombie/CoinCollectZombie_00109
+  rotate: true
+  xy: 1098, 610
+  size: 137, 358
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00111
+  rotate: false
+  xy: 951, 32
+  size: 137, 358
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00113
+  rotate: false
+  xy: 1090, 32
+  size: 137, 358
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00115
+  rotate: true
+  xy: 1447, 391
+  size: 137, 358
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00116
+  rotate: true
+  xy: 1598, 750
+  size: 137, 358
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00117
+  rotate: false
+  xy: 1447, 31
+  size: 137, 358
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00118
+  rotate: false
+  xy: 2, 1681
+  size: 139, 358
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00119
+  rotate: false
+  xy: 671, 172
+  size: 138, 358
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00120
+  rotate: true
+  xy: 299, 34
+  size: 138, 358
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00121
+  rotate: false
+  xy: 811, 172
+  size: 138, 358
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00122
+  rotate: true
+  xy: 1534, 1747
+  size: 139, 358
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00123
+  rotate: true
+  xy: 1465, 1452
+  size: 139, 358
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00124
+  rotate: false
+  xy: 675, 532
+  size: 139, 358
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00125
+  rotate: false
+  xy: 1458, 530
+  size: 138, 357
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00126
+  rotate: false
+  xy: 957, 533
+  size: 139, 357
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00127
+  rotate: false
+  xy: 1307, 251
+  size: 138, 357
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00128
+  rotate: true
+  xy: 1598, 610
+  size: 138, 357
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00129
+  rotate: false
+  xy: 1892, 1147
+  size: 138, 357
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/FrontFog
+  rotate: true
+  xy: 426, 1412
+  size: 115, 181
+  orig: 116, 345
+  offset: 1, 0
+  index: -1
+images/Multipliers/2x
+  rotate: true
+  xy: 1010, 932
+  size: 157, 104
+  orig: 157, 104
+  offset: 0, 0
+  index: -1
+images/Multipliers/3x
+  rotate: true
+  xy: 493, 571
+  size: 158, 105
+  orig: 158, 105
+  offset: 0, 0
+  index: -1
+images/Multipliers/5x
+  rotate: false
+  xy: 1825, 1506
+  size: 156, 104
+  orig: 156, 104
+  offset: 0, 0
+  index: -1
+images/ReelSideGlow
+  rotate: false
+  xy: 376, 1345
+  size: 48, 345
+  orig: 144, 345
+  offset: 35, 0
+  index: -1
+images/SW_Backing
+  rotate: true
+  xy: 1322, 889
+  size: 116, 345
+  orig: 116, 345
+  offset: 0, 0
+  index: -1
+images/SpecialSymbolLand/SpecialSymbolLand_00017
+  rotate: false
+  xy: 426, 1364
+  size: 46, 46
+  orig: 250, 250
+  offset: 101, 102
+  index: -1
+images/SpecialSymbolLand/SpecialSymbolLand_00018
+  rotate: true
+  xy: 493, 731
+  size: 122, 120
+  orig: 250, 250
+  offset: 63, 65
+  index: -1
+images/SpecialSymbolLand/SpecialSymbolLand_00019
+  rotate: false
+  xy: 1386, 1740
+  size: 146, 146
+  orig: 250, 250
+  offset: 54, 53
+  index: -1
+images/SpecialSymbolLand/SpecialSymbolLand_00020
+  rotate: true
+  xy: 2, 657
+  size: 157, 155
+  orig: 250, 250
+  offset: 52, 47
+  index: -1
+images/SpecialSymbolLand/SpecialSymbolLand_00021
+  rotate: false
+  xy: 828, 1716
+  size: 162, 160
+  orig: 250, 250
+  offset: 50, 45
+  index: -1
+images/SpecialSymbolLand/SpecialSymbolLand_00022
+  rotate: false
+  xy: 627, 1380
+  size: 162, 159
+  orig: 250, 250
+  offset: 50, 45
+  index: -1
+images/SpecialSymbolLand/SpecialSymbolLand_00023
+  rotate: false
+  xy: 644, 1704
+  size: 166, 162
+  orig: 250, 250
+  offset: 48, 44
+  index: -1
+images/SpecialSymbolLand/SpecialSymbolLand_00024
+  rotate: false
+  xy: 644, 1868
+  size: 182, 171
+  orig: 250, 250
+  offset: 42, 42
+  index: -1
+images/SpecialSymbolLand/SpecialSymbolLand_00025
+  rotate: true
+  xy: 2, 1114
+  size: 190, 178
+  orig: 250, 250
+  offset: 39, 38
+  index: -1
+images/SpecialSymbolLand/SpecialSymbolLand_00026
+  rotate: true
+  xy: 186, 1201
+  size: 183, 179
+  orig: 250, 250
+  offset: 40, 35
+  index: -1
+images/SpecialSymbolLand/SpecialSymbolLand_00027
+  rotate: false
+  xy: 457, 1855
+  size: 185, 184
+  orig: 250, 250
+  offset: 38, 34
+  index: -1
+images/SpecialSymbolLand/SpecialSymbolLand_00028
+  rotate: false
+  xy: 2, 1492
+  size: 188, 187
+  orig: 250, 250
+  offset: 37, 33
+  index: -1
+images/SpecialSymbolLand/SpecialSymbolLand_00029
+  rotate: false
+  xy: 2, 1306
+  size: 182, 184
+  orig: 250, 250
+  offset: 37, 32
+  index: -1
+images/WildStackZombie/WildStackZombie_00010
+  rotate: true
+  xy: 596, 462
+  size: 107, 73
+  orig: 320, 405
+  offset: 80, 229
+  index: -1
+images/WildStackZombie/WildStackZombie_00011
+  rotate: true
+  xy: 907, 1605
+  size: 109, 81
+  orig: 320, 405
+  offset: 73, 228
+  index: -1
+images/WildStackZombie/WildStackZombie_00012
+  rotate: false
+  xy: 659, 81
+  size: 120, 89
+  orig: 320, 405
+  offset: 59, 228
+  index: -1
+images/WildStackZombie/WildStackZombie_00013
+  rotate: false
+  xy: 1894, 1763
+  size: 142, 129
+  orig: 320, 405
+  offset: 44, 204
+  index: -1
+images/WildStackZombie/WildStackZombie_00014
+  rotate: false
+  xy: 178, 699
+  size: 157, 177
+  orig: 320, 405
+  offset: 37, 178
+  index: -1
+images/WildStackZombie/WildStackZombie_00015
+  rotate: true
+  xy: 828, 1878
+  size: 161, 225
+  orig: 320, 405
+  offset: 42, 150
+  index: -1
+images/WildStackZombie/WildStackZombie_00016
+  rotate: true
+  xy: 627, 1541
+  size: 161, 278
+  orig: 320, 405
+  offset: 53, 117
+  index: -1
+images/WildStackZombie/WildStackZombie_00017
+  rotate: true
+  xy: 1379, 1888
+  size: 151, 298
+  orig: 320, 405
+  offset: 70, 107
+  index: -1
+images/WildStackZombie/WildStackZombie_00018
+  rotate: true
+  xy: 1733, 1612
+  size: 133, 310
+  orig: 320, 405
+  offset: 94, 95
+  index: -1
+images/WildStackZombie/WildStackZombie_00019
+  rotate: true
+  xy: 1669, 892
+  size: 113, 325
+  orig: 320, 405
+  offset: 130, 80
+  index: -1
+images/WildStackZombie/WildStackZombie_00020
+  rotate: false
+  xy: 2, 2
+  size: 127, 328
+  orig: 320, 405
+  offset: 144, 69
+  index: -1
+images/WildStackZombie/WildStackZombie_00021
+  rotate: false
+  xy: 158, 362
+  size: 154, 293
+  orig: 320, 405
+  offset: 142, 59
+  index: -1
+images/WildStackZombie/WildStackZombie_00022
+  rotate: false
+  xy: 2, 816
+  size: 174, 296
+  orig: 320, 405
+  offset: 140, 43
+  index: -1
+images/WildStackZombie/WildStackZombie_00023
+  rotate: false
+  xy: 192, 1386
+  size: 182, 304
+  orig: 320, 405
+  offset: 138, 30
+  index: -1
+images/WildStackZombie/WildStackZombie_00024
+  rotate: true
+  xy: 143, 1855
+  size: 184, 312
+  orig: 320, 405
+  offset: 136, 18
+  index: -1
+images/WildStackZombie/WildStackZombie_00025
+  rotate: false
+  xy: 182, 878
+  size: 176, 321
+  orig: 320, 405
+  offset: 134, 5
+  index: -1
+images/WildStackZombie/WildStackZombie_00026
+  rotate: false
+  xy: 466, 1529
+  size: 159, 324
+  orig: 320, 405
+  offset: 130, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00027
+  rotate: true
+  xy: 367, 1183
+  size: 160, 322
+  orig: 320, 405
+  offset: 128, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00028
+  rotate: true
+  xy: 143, 1692
+  size: 161, 321
+  orig: 320, 405
+  offset: 125, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00029
+  rotate: false
+  xy: 360, 860
+  size: 157, 321
+  orig: 320, 405
+  offset: 125, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00030
+  rotate: true
+  xy: 1055, 1886
+  size: 153, 322
+  orig: 320, 405
+  offset: 124, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00031
+  rotate: false
+  xy: 2, 332
+  size: 154, 323
+  orig: 320, 405
+  offset: 122, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00032
+  rotate: false
+  xy: 337, 534
+  size: 154, 324
+  orig: 320, 405
+  offset: 122, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00033
+  rotate: false
+  xy: 519, 855
+  size: 154, 326
+  orig: 320, 405
+  offset: 122, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00034
+  rotate: true
+  xy: 791, 1386
+  size: 153, 328
+  orig: 320, 405
+  offset: 122, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00035
+  rotate: true
+  xy: 1055, 1732
+  size: 152, 329
+  orig: 320, 405
+  offset: 122, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00036
+  rotate: true
+  xy: 992, 1580
+  size: 150, 331
+  orig: 320, 405
+  offset: 122, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00037
+  rotate: true
+  xy: 675, 892
+  size: 149, 333
+  orig: 320, 405
+  offset: 122, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00038
+  rotate: false
+  xy: 691, 1043
+  size: 146, 335
+  orig: 320, 405
+  offset: 122, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00039
+  rotate: true
+  xy: 839, 1091
+  size: 145, 338
+  orig: 320, 405
+  offset: 120, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00040
+  rotate: true
+  xy: 1679, 1894
+  size: 145, 340
+  orig: 320, 405
+  offset: 117, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00041
+  rotate: true
+  xy: 1121, 1432
+  size: 146, 342
+  orig: 320, 405
+  offset: 113, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00042
+  rotate: true
+  xy: 839, 1238
+  size: 146, 343
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00043
+  rotate: true
+  xy: 1386, 1593
+  size: 145, 345
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00044
+  rotate: true
+  xy: 1184, 1287
+  size: 143, 346
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00045
+  rotate: false
+  xy: 1179, 889
+  size: 141, 347
+  orig: 320, 405
+  offset: 101, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00046
+  rotate: true
+  xy: 957, 392
+  size: 139, 348
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00111
+  rotate: false
+  xy: 1586, 31
+  size: 137, 358
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00116
+  rotate: true
+  xy: 1098, 749
+  size: 138, 358
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00118
+  rotate: false
+  xy: 314, 174
+  size: 139, 358
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00119
+  rotate: true
+  xy: 1322, 1147
+  size: 138, 358
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00120
+  rotate: true
+  xy: 1532, 1312
+  size: 138, 358
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00121
+  rotate: false
+  xy: 158, 2
+  size: 139, 358
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00122
+  rotate: false
+  xy: 455, 174
+  size: 139, 358
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00123
+  rotate: false
+  xy: 816, 532
+  size: 139, 358
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00124
+  rotate: true
+  xy: 1322, 1007
+  size: 138, 358
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00125
+  rotate: true
+  xy: 1682, 1007
+  size: 138, 357
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00126
+  rotate: false
+  xy: 1807, 251
+  size: 138, 357
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+
+StackedWalkerWild2.png
+size: 2044,1942
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/CC_Zombie/CoinCollectZombie_00089
+  rotate: true
+  xy: 1044, 704
+  size: 131, 354
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00092
+  rotate: false
+  xy: 1369, 154
+  size: 133, 355
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00093
+  rotate: true
+  xy: 1432, 19
+  size: 133, 355
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00094
+  rotate: false
+  xy: 1504, 154
+  size: 133, 355
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00095
+  rotate: false
+  xy: 1639, 154
+  size: 133, 355
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00096
+  rotate: false
+  xy: 825, 153
+  size: 133, 356
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00097
+  rotate: false
+  xy: 689, 153
+  size: 134, 356
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00098
+  rotate: false
+  xy: 550, 615
+  size: 134, 356
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00099
+  rotate: true
+  xy: 361, 976
+  size: 135, 356
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00100
+  rotate: true
+  xy: 719, 976
+  size: 135, 356
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00101
+  rotate: true
+  xy: 1077, 973
+  size: 135, 356
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00102
+  rotate: true
+  xy: 1435, 837
+  size: 135, 356
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00103
+  rotate: false
+  xy: 141, 153
+  size: 135, 356
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00104
+  rotate: true
+  xy: 1438, 1526
+  size: 136, 357
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00105
+  rotate: true
+  xy: 361, 1527
+  size: 136, 357
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00106
+  rotate: true
+  xy: 720, 1527
+  size: 136, 357
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00107
+  rotate: true
+  xy: 1079, 1525
+  size: 136, 357
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00108
+  rotate: true
+  xy: 1438, 1388
+  size: 136, 357
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00110
+  rotate: true
+  xy: 1440, 1803
+  size: 137, 357
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00112
+  rotate: true
+  xy: 361, 1804
+  size: 136, 358
+  orig: 320, 405
+  offset: 111, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00114
+  rotate: true
+  xy: 721, 1804
+  size: 136, 358
+  orig: 320, 405
+  offset: 111, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00130
+  rotate: true
+  xy: 1440, 1664
+  size: 137, 357
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00131
+  rotate: false
+  xy: 1799, 1584
+  size: 138, 356
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00132
+  rotate: true
+  xy: 1079, 1248
+  size: 137, 356
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00133
+  rotate: true
+  xy: 1437, 1112
+  size: 137, 356
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00134
+  rotate: true
+  xy: 1077, 1110
+  size: 136, 356
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00135
+  rotate: true
+  xy: 1435, 974
+  size: 136, 356
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00136
+  rotate: false
+  xy: 141, 867
+  size: 136, 356
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00137
+  rotate: false
+  xy: 1793, 511
+  size: 136, 355
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00138
+  rotate: true
+  xy: 718, 16
+  size: 135, 355
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00139
+  rotate: false
+  xy: 960, 154
+  size: 135, 355
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00140
+  rotate: true
+  xy: 1075, 18
+  size: 134, 355
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00141
+  rotate: true
+  xy: 1036, 567
+  size: 135, 355
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00142
+  rotate: false
+  xy: 141, 511
+  size: 134, 354
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00047
+  rotate: true
+  xy: 686, 566
+  size: 136, 348
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00093
+  rotate: false
+  xy: 1774, 154
+  size: 133, 355
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00094
+  rotate: false
+  xy: 1909, 154
+  size: 133, 355
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00096
+  rotate: true
+  xy: 686, 840
+  size: 134, 356
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00098
+  rotate: false
+  xy: 278, 153
+  size: 135, 356
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00099
+  rotate: true
+  xy: 1044, 837
+  size: 134, 356
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00100
+  rotate: false
+  xy: 413, 615
+  size: 135, 356
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00101
+  rotate: true
+  xy: 686, 704
+  size: 134, 356
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00102
+  rotate: false
+  xy: 415, 153
+  size: 135, 356
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00103
+  rotate: true
+  xy: 1438, 1251
+  size: 135, 357
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00104
+  rotate: true
+  xy: 361, 1389
+  size: 136, 357
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00105
+  rotate: true
+  xy: 720, 1389
+  size: 136, 357
+  orig: 320, 405
+  offset: 109, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00106
+  rotate: true
+  xy: 361, 1252
+  size: 135, 357
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00107
+  rotate: true
+  xy: 1079, 1387
+  size: 136, 357
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00108
+  rotate: true
+  xy: 720, 1252
+  size: 135, 357
+  orig: 320, 405
+  offset: 111, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00109
+  rotate: true
+  xy: 361, 1665
+  size: 137, 357
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00110
+  rotate: true
+  xy: 720, 1665
+  size: 137, 357
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00112
+  rotate: false
+  xy: 2, 1582
+  size: 137, 358
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00113
+  rotate: false
+  xy: 2, 1222
+  size: 137, 358
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00114
+  rotate: false
+  xy: 2, 862
+  size: 137, 358
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00115
+  rotate: false
+  xy: 2, 502
+  size: 137, 358
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00117
+  rotate: false
+  xy: 2, 142
+  size: 137, 358
+  orig: 320, 405
+  offset: 110, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00127
+  rotate: true
+  xy: 2, 2
+  size: 138, 357
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00128
+  rotate: false
+  xy: 141, 1583
+  size: 138, 357
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00129
+  rotate: true
+  xy: 1081, 1802
+  size: 138, 357
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00130
+  rotate: true
+  xy: 1079, 1663
+  size: 137, 357
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00131
+  rotate: false
+  xy: 1797, 1226
+  size: 138, 356
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00132
+  rotate: false
+  xy: 141, 1225
+  size: 138, 356
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00133
+  rotate: false
+  xy: 1795, 868
+  size: 137, 356
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00134
+  rotate: true
+  xy: 361, 1113
+  size: 137, 356
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00135
+  rotate: true
+  xy: 719, 1113
+  size: 137, 356
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00136
+  rotate: false
+  xy: 552, 153
+  size: 135, 356
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00137
+  rotate: true
+  xy: 361, 15
+  size: 136, 355
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00138
+  rotate: true
+  xy: 1400, 700
+  size: 135, 355
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00139
+  rotate: true
+  xy: 1393, 563
+  size: 135, 355
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00140
+  rotate: false
+  xy: 1097, 154
+  size: 134, 355
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00141
+  rotate: false
+  xy: 277, 511
+  size: 134, 354
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00142
+  rotate: false
+  xy: 1233, 154
+  size: 134, 355
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+
+StackedWalkerWild3.png
+size: 2027,2030
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/CC_Zombie/CoinCollectZombie_00053
+  rotate: false
+  xy: 1887, 1679
+  size: 124, 349
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00054
+  rotate: true
+  xy: 1411, 1553
+  size: 124, 350
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00055
+  rotate: true
+  xy: 2, 1530
+  size: 124, 349
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00056
+  rotate: true
+  xy: 353, 1529
+  size: 124, 349
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00057
+  rotate: true
+  xy: 704, 1529
+  size: 124, 349
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00058
+  rotate: true
+  xy: 1055, 1529
+  size: 124, 350
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00059
+  rotate: true
+  xy: 354, 1905
+  size: 123, 350
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00060
+  rotate: true
+  xy: 706, 1905
+  size: 123, 349
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00061
+  rotate: true
+  xy: 2, 1906
+  size: 122, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00062
+  rotate: true
+  xy: 1407, 1427
+  size: 124, 350
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00063
+  rotate: true
+  xy: 1057, 1905
+  size: 123, 349
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00064
+  rotate: true
+  xy: 353, 1403
+  size: 124, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00065
+  rotate: true
+  xy: 1408, 1905
+  size: 123, 350
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00066
+  rotate: true
+  xy: 2, 1781
+  size: 123, 350
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00067
+  rotate: true
+  xy: 705, 1403
+  size: 124, 350
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00068
+  rotate: true
+  xy: 1057, 1301
+  size: 124, 351
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00069
+  rotate: true
+  xy: 1410, 1301
+  size: 124, 351
+  orig: 320, 405
+  offset: 100, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00070
+  rotate: true
+  xy: 353, 1277
+  size: 124, 351
+  orig: 320, 405
+  offset: 100, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00071
+  rotate: true
+  xy: 708, 796
+  size: 125, 351
+  orig: 320, 405
+  offset: 100, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00072
+  rotate: true
+  xy: 1057, 1175
+  size: 124, 351
+  orig: 320, 405
+  offset: 101, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00073
+  rotate: true
+  xy: 1061, 796
+  size: 125, 351
+  orig: 320, 405
+  offset: 101, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00074
+  rotate: true
+  xy: 1414, 796
+  size: 125, 351
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00075
+  rotate: true
+  xy: 706, 287
+  size: 126, 351
+  orig: 320, 405
+  offset: 101, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00076
+  rotate: true
+  xy: 356, 158
+  size: 127, 352
+  orig: 320, 405
+  offset: 101, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00077
+  rotate: true
+  xy: 1059, 287
+  size: 126, 351
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00078
+  rotate: true
+  xy: 710, 158
+  size: 127, 352
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00079
+  rotate: true
+  xy: 1412, 287
+  size: 126, 352
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00080
+  rotate: true
+  xy: 1064, 158
+  size: 127, 352
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00157
+  rotate: false
+  xy: 1766, 271
+  size: 129, 351
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00158
+  rotate: false
+  xy: 1897, 271
+  size: 128, 351
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00159
+  rotate: true
+  xy: 2, 2
+  size: 128, 351
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00161
+  rotate: true
+  xy: 1418, 142
+  size: 127, 351
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00162
+  rotate: true
+  xy: 2, 132
+  size: 127, 351
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00163
+  rotate: false
+  xy: 1891, 976
+  size: 127, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00164
+  rotate: false
+  xy: 1767, 624
+  size: 126, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00165
+  rotate: false
+  xy: 1895, 624
+  size: 126, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00166
+  rotate: true
+  xy: 2, 772
+  size: 125, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00167
+  rotate: true
+  xy: 354, 771
+  size: 125, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00168
+  rotate: true
+  xy: 706, 669
+  size: 125, 350
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00169
+  rotate: true
+  xy: 1058, 669
+  size: 125, 350
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00170
+  rotate: true
+  xy: 1410, 1175
+  size: 124, 350
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00171
+  rotate: true
+  xy: 1410, 669
+  size: 125, 350
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00172
+  rotate: false
+  xy: 1760, 1679
+  size: 125, 349
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00048
+  rotate: false
+  xy: 1763, 1328
+  size: 131, 349
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00049
+  rotate: false
+  xy: 1896, 1328
+  size: 129, 349
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00050
+  rotate: false
+  xy: 1763, 977
+  size: 126, 349
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00051
+  rotate: true
+  xy: 353, 1151
+  size: 124, 350
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00052
+  rotate: true
+  xy: 705, 1151
+  size: 124, 350
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00053
+  rotate: true
+  xy: 1057, 1049
+  size: 124, 350
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00054
+  rotate: true
+  xy: 2, 1404
+  size: 124, 349
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00055
+  rotate: true
+  xy: 1409, 1049
+  size: 124, 350
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00056
+  rotate: true
+  xy: 2, 1278
+  size: 124, 349
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00057
+  rotate: true
+  xy: 706, 1277
+  size: 124, 349
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00058
+  rotate: true
+  xy: 354, 1780
+  size: 123, 349
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00059
+  rotate: true
+  xy: 705, 1780
+  size: 123, 350
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00060
+  rotate: true
+  xy: 1057, 1780
+  size: 123, 349
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00061
+  rotate: true
+  xy: 2, 1025
+  size: 124, 350
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00062
+  rotate: true
+  xy: 1408, 1780
+  size: 123, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00063
+  rotate: true
+  xy: 2, 1656
+  size: 123, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00064
+  rotate: true
+  xy: 354, 1025
+  size: 124, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00065
+  rotate: true
+  xy: 354, 1655
+  size: 123, 350
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00066
+  rotate: true
+  xy: 706, 1655
+  size: 123, 350
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00067
+  rotate: true
+  xy: 1057, 923
+  size: 124, 351
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00068
+  rotate: true
+  xy: 1058, 1655
+  size: 123, 351
+  orig: 320, 405
+  offset: 100, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00069
+  rotate: true
+  xy: 1410, 923
+  size: 124, 351
+  orig: 320, 405
+  offset: 100, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00070
+  rotate: true
+  xy: 2, 899
+  size: 124, 351
+  orig: 320, 405
+  offset: 100, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00071
+  rotate: true
+  xy: 355, 898
+  size: 124, 351
+  orig: 320, 405
+  offset: 100, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00072
+  rotate: true
+  xy: 706, 542
+  size: 125, 351
+  orig: 320, 405
+  offset: 100, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00073
+  rotate: true
+  xy: 1059, 542
+  size: 125, 351
+  orig: 320, 405
+  offset: 101, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00074
+  rotate: true
+  xy: 1412, 542
+  size: 125, 352
+  orig: 320, 405
+  offset: 101, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00075
+  rotate: true
+  xy: 706, 415
+  size: 125, 351
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00076
+  rotate: true
+  xy: 1059, 415
+  size: 125, 352
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00077
+  rotate: true
+  xy: 2, 261
+  size: 126, 352
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00078
+  rotate: true
+  xy: 355, 29
+  size: 127, 352
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00080
+  rotate: true
+  xy: 709, 29
+  size: 127, 352
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00162
+  rotate: true
+  xy: 1063, 29
+  size: 127, 351
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00163
+  rotate: true
+  xy: 1416, 13
+  size: 127, 351
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00164
+  rotate: true
+  xy: 2, 390
+  size: 126, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00165
+  rotate: true
+  xy: 354, 389
+  size: 126, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00166
+  rotate: true
+  xy: 2, 645
+  size: 125, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00167
+  rotate: true
+  xy: 354, 644
+  size: 125, 350
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00168
+  rotate: true
+  xy: 2, 518
+  size: 125, 350
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00169
+  rotate: true
+  xy: 354, 517
+  size: 125, 350
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00170
+  rotate: true
+  xy: 1413, 415
+  size: 125, 350
+  orig: 320, 405
+  offset: 97, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00171
+  rotate: true
+  xy: 706, 1024
+  size: 125, 349
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00172
+  rotate: true
+  xy: 2, 1152
+  size: 124, 349
+  orig: 320, 405
+  offset: 96, 0
+  index: -1
+
+StackedWalkerWild4.png
+size: 1782,1593
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/CC_Zombie/CoinCollectZombie_00081
+  rotate: true
+  xy: 2, 1463
+  size: 128, 353
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00082
+  rotate: true
+  xy: 1414, 1332
+  size: 129, 353
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00083
+  rotate: true
+  xy: 2, 1202
+  size: 129, 353
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00084
+  rotate: true
+  xy: 357, 1202
+  size: 129, 353
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00085
+  rotate: true
+  xy: 712, 1202
+  size: 129, 353
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00086
+  rotate: true
+  xy: 1066, 673
+  size: 131, 353
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00087
+  rotate: true
+  xy: 1062, 938
+  size: 130, 354
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00088
+  rotate: true
+  xy: 1418, 938
+  size: 130, 354
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00090
+  rotate: true
+  xy: 1421, 673
+  size: 131, 354
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00091
+  rotate: true
+  xy: 1068, 406
+  size: 132, 355
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00143
+  rotate: true
+  xy: 1070, 137
+  size: 133, 354
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00144
+  rotate: true
+  xy: 1425, 406
+  size: 132, 354
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00145
+  rotate: true
+  xy: 1426, 137
+  size: 133, 354
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00146
+  rotate: true
+  xy: 357, 274
+  size: 132, 354
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00147
+  rotate: true
+  xy: 2, 543
+  size: 131, 353
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00148
+  rotate: true
+  xy: 2, 276
+  size: 132, 353
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00149
+  rotate: true
+  xy: 357, 541
+  size: 131, 353
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00150
+  rotate: true
+  xy: 2, 808
+  size: 130, 353
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00151
+  rotate: true
+  xy: 357, 808
+  size: 130, 352
+  orig: 320, 405
+  offset: 101, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00152
+  rotate: true
+  xy: 711, 806
+  size: 130, 352
+  orig: 320, 405
+  offset: 101, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00153
+  rotate: true
+  xy: 1067, 1201
+  size: 129, 352
+  orig: 320, 405
+  offset: 101, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00154
+  rotate: true
+  xy: 1421, 1201
+  size: 129, 352
+  orig: 320, 405
+  offset: 100, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00155
+  rotate: true
+  xy: 2, 1071
+  size: 129, 352
+  orig: 320, 405
+  offset: 100, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00156
+  rotate: true
+  xy: 1065, 806
+  size: 130, 352
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/CC_Zombie/CoinCollectZombie_00160
+  rotate: true
+  xy: 357, 1463
+  size: 128, 351
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00079
+  rotate: true
+  xy: 710, 1463
+  size: 128, 352
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00081
+  rotate: true
+  xy: 1064, 1463
+  size: 128, 353
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00082
+  rotate: true
+  xy: 1419, 1463
+  size: 128, 353
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00083
+  rotate: true
+  xy: 356, 1071
+  size: 129, 353
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00084
+  rotate: true
+  xy: 711, 1071
+  size: 129, 353
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00085
+  rotate: true
+  xy: 1419, 806
+  size: 130, 353
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00086
+  rotate: true
+  xy: 2, 676
+  size: 130, 354
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00087
+  rotate: true
+  xy: 1066, 540
+  size: 131, 354
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00088
+  rotate: true
+  xy: 1422, 540
+  size: 131, 354
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00089
+  rotate: true
+  xy: 1068, 272
+  size: 132, 354
+  orig: 320, 405
+  offset: 105, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00090
+  rotate: true
+  xy: 357, 408
+  size: 131, 354
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00091
+  rotate: true
+  xy: 1424, 272
+  size: 132, 354
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00092
+  rotate: true
+  xy: 713, 138
+  size: 132, 355
+  orig: 320, 405
+  offset: 106, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00095
+  rotate: true
+  xy: 2, 5
+  size: 133, 355
+  orig: 320, 405
+  offset: 107, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00097
+  rotate: true
+  xy: 359, 3
+  size: 133, 355
+  orig: 320, 405
+  offset: 108, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00143
+  rotate: true
+  xy: 716, 2
+  size: 133, 354
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00144
+  rotate: true
+  xy: 1072, 2
+  size: 133, 354
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00145
+  rotate: true
+  xy: 357, 140
+  size: 132, 354
+  orig: 320, 405
+  offset: 104, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00146
+  rotate: true
+  xy: 713, 273
+  size: 132, 353
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00147
+  rotate: true
+  xy: 2, 410
+  size: 131, 353
+  orig: 320, 405
+  offset: 103, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00148
+  rotate: true
+  xy: 2, 142
+  size: 132, 353
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00149
+  rotate: true
+  xy: 713, 407
+  size: 131, 353
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00150
+  rotate: true
+  xy: 358, 674
+  size: 130, 352
+  orig: 320, 405
+  offset: 102, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00151
+  rotate: true
+  xy: 712, 541
+  size: 131, 352
+  orig: 320, 405
+  offset: 101, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00152
+  rotate: true
+  xy: 712, 674
+  size: 130, 352
+  orig: 320, 405
+  offset: 101, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00153
+  rotate: true
+  xy: 1066, 1070
+  size: 129, 352
+  orig: 320, 405
+  offset: 101, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00154
+  rotate: true
+  xy: 1420, 1070
+  size: 129, 352
+  orig: 320, 405
+  offset: 100, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00155
+  rotate: true
+  xy: 2, 940
+  size: 129, 352
+  orig: 320, 405
+  offset: 100, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00156
+  rotate: true
+  xy: 356, 940
+  size: 129, 351
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00157
+  rotate: true
+  xy: 2, 1333
+  size: 128, 351
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00158
+  rotate: true
+  xy: 355, 1333
+  size: 128, 351
+  orig: 320, 405
+  offset: 99, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00159
+  rotate: true
+  xy: 709, 940
+  size: 129, 351
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00160
+  rotate: true
+  xy: 708, 1333
+  size: 128, 351
+  orig: 320, 405
+  offset: 98, 0
+  index: -1
+images/WildStackZombie/WildStackZombie_00161
+  rotate: true
+  xy: 1061, 1333
+  size: 128, 351
+  orig: 320, 405
+  offset: 98, 0
+  index: -1

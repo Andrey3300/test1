@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'self' http://127.0.0.1:8870 http://localhost:8870 https://play.binarytest.top blob: data:; img-src 'self' blob: data:; media-src 'self' blob: data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><link rel="icon" href="data:,"><script src="/offline/walking-bridge.js"></script><style></style>
+		<meta charset="utf-8">
+		<title></title>
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" id="gdkViewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+		<style>
+            * {
+    outline:none;
+    margin:0;
+    padding:0;
+}
+html, body {
+    width:100%;
+    height:100%;
+    background-color: black;
+}
+body {
+    touch-action:none;
+    overflow:hidden;
+}
+		</style>
+		<noscript>
+			<style>
+                body {
+    background-color:black;
+    color:white;
+}
+.pleaseEnableJs {
+    width:100%;
+    height:100%;
+    vertical-align: middle;
+    text-align:center;
+}
+			</style>
+		</noscript>
+	</head>
+	<body>
+		<noscript>
+			<table class="pleaseEnableJs">
+				<tr>
+					<td>Please enable JavaScript.</td>
+				</tr>
+			</table>
+		</noscript>
+	
+</body>
+	<script>
+		!function(){"use strict";var n=function(n){var e=document.createElement("div");throw e.style.color="red",e.innerText=n,document.body.appendChild(e),new Error("message")};function e(n){for(var e=[],o=1;o<arguments.length;o++)e[o-1]=arguments[o];for(var r={keys:[],values:[]},a=0;a<e.length;a++)for(var i=0;i<e[a].length;i++){var c=e[a][i].split("=");2==c.length&&t(r,decodeURIComponent(c[0]),decodeURIComponent(c[0]),decodeURIComponent(c[1]))}for(var l=0;l<r.keys.length;l++)n(r.keys[l],r.values[l]);return r}function t(n,e,t,o){var r=n.keys.indexOf(e);-1==r?(n.keys.push(t),n.values.push(o)):(n.keys[r]=t,n.values[r]=o)}function o(n){for(var e="",t=0;t<n.keys.length;t++)e+=encodeURIComponent(n.keys[t])+"="+encodeURIComponent(n.values[t]),t+1<n.keys.length&&(e+="&");return e}function r(n,e){return n.charAt(n.length-1)==e?n.slice(0,n.length-1):n}function a(e,t,o){void 0===o&&(o=null);var r=new XMLHttpRequest,a=!1,i=function(){if(1!=a&&4==r.readyState)if(r.removeEventListener("load",i),r.removeEventListener("error",c),a=!0,200==r.status){var l=void 0;try{l=JSON.parse(r.responseText)}catch(t){return void n("could not parse response of ".concat(e))}t(l)}else 404==r.status&&(null==o?n("404 while loading ".concat(e)):o())},c=function(){1!=a&&(a=!0,n("error while loading ".concat(e)))};r.addEventListener("readystatechange",i),r.addEventListener("error",c),r.open("GET",e),r.send()}var i=null,c=null,l=!1,s=null,u=null,d=null,p=null,g=null,v=null;function m(){l&&t(v,"preview","preview","1"),function(e,t,o){var c,l=0;function s(){if(!(++l<2)){var n=r(c.id,"/");c.igv?t(n):o(n)}}a("gpasclientconf_".concat(e?"preview":"live",".php"),(function(n){c=n,s()})),a("games_list_".concat(e?"preview":"live",".php"),(function(e){0!=e.games.hasOwnProperty(i)?s():n("unknown game: ".concat(i))}),(function(){s()}))}(l,f,w)}function f(e){var t,p,m,f,w,h,y,b=0;function E(){if(!(++b<3)){var n=window.location.pathname.split("/").slice(0,-1).join("/"),t=(n+="/")+e;"/"==e.charAt(0)&&(t=e);var r=n+y;"/"==y.charAt(0)&&(r=y);var a=window.location.search;null!=d&&-1==a.indexOf("automationOverDom")&&(""!=a&&(a+="&"),a+="automationOverDom=".concat(d)),null!=u&&-1==a.indexOf("autotest")&&(""!=a&&(a+="&"),a+="autotest=".concat(u)),window.location.replace(window.location.origin+window.location.pathname+a+"#"+o(v)),window.gluParameters={casino:c,brandConfigRoot:"".concat(window.location.protocol,"//").concat(window.location.host).concat(t,"/brands/").concat(s||c,"/").concat(m.id,"/"),clientRoot:"".concat(window.location.protocol,"//").concat(window.location.host).concat(t,"/glu/").concat(h,"/"),gameRoot:"".concat(window.location.protocol,"//").concat(window.location.host).concat(r,"/"),brandConfig:f,envConfig:w,manifest:p}}}a("".concat(e,"/logical_bundle.php"),(function(o){i in o.games!=0?(y=r(o.games[i],"/"),t=o,a("".concat(y,"/packs/manifest.json"),(function(o){if(p=o,"5"==g){if("5"!=p.env.glu.replace("^","").substring(0,1))return void n("Game not supporting GLU5 forceglu=5 is used in URL.");p.env.glu6=!1}h=function(e,t){function o(n,e){for(var t=e.replace(/X|x|\*/g,"0").replace(/\^|~/g,"").split("."),o=t.length;o<3;o++)t.push("0");var r,a=t.join(".");if(n.indexOf(a)>-1)return a;for(o=0;o<n.length;o++)if((r=n[o].split("."))[0]===t[0]&&parseInt(r[1],10)>=parseInt(t[1],10)&&parseInt(r[2],10)>=parseInt(t[2],10))return n[o];return null}var r;return 1==t.env.glu6&&(r=o(e.glu,"6.0.0")),null==r&&(r=o(e.glu,t.env.glu)),null==r?(n("needed: ".concat(e.glu,", available: ").concat(t.env.glu)),null):r}(t,p);var r=document.createElement("script");r.setAttribute("src","".concat(e,"/glu/").concat(h,"/js/glu.js")),document.head.appendChild(r),E()}))):n("Game missing from bundle descriptor.")})),a("".concat(e,"/brands/").concat(s||c,"/branding_").concat(l?"preview":"live",".php"),(function(n){m=n,a("".concat(e,"/brands/").concat(s||c,"/").concat(m.id,"/json/brand.json"),(function(n){f=n,E()})),a("".concat(e,"/brands/").concat(s||c,"/").concat(m.id,"/json/env_config.json"),(function(n){w=n,E()}))}))}function w(n){if(null==u&&null==d)window.location.replace("".concat(n,"/games/").concat(i,"/last/game/index.html#").concat(o(v)));else{var e="";null!=u&&(e="autotest=".concat(u)),null!=d&&(""!=e&&(e+="&"),e+="automationOverDom=".concat(d)),""!=e&&(e="?"+e),window.location.replace("".concat(n,"/games/").concat(i,"/last/game/index.html").concat(e,"#").concat(o(v)))}}!function(){if(e((function(n,e){"game"==n?i=e:"preview"==n?l="1"==e:"autotest"==n?u=e:"automationOverDom"==n?d=e:"locale"==n||"language"==n?p=e:"forceglu"==n&&(g=e)}),window.location.search.substr(1).split("&")),v=e((function(n,e){"game"==n?i=e:"casino"==n?c=e:"preview"==n?l="1"==e:"branding"==n?s=e:"autotest"==n?u=e:"automationOverDom"==n?d=e:"locale"==n||"language"==n?p=e:"forceglu"==n&&(g=e)}),window.location.hash.substr(1).split("&")),function(n){return!!(Array.prototype&&Array.prototype.copyWithin&&Array.prototype.fill&&Array.prototype.find&&Array.prototype.findIndex&&Array.prototype.keys&&Array.prototype.entries&&Array.from&&Array.of&&Number.isFinite&&Number.isInteger&&Number.isSafeInteger&&Number.isNaN&&Number.parseInt&&Number.parseFloat&&Number.isInteger(Number.MAX_SAFE_INTEGER)&&Number.isInteger(Number.MIN_SAFE_INTEGER)&&Number.isFinite(Number.EPSILON)&&Object.assign&&Object.is&&Object.setPrototypeOf&&String.fromCodePoint&&String.raw&&String.prototype.codePointAt&&String.prototype.repeat&&String.prototype.startsWith&&String.prototype.endsWith&&String.prototype.includes&&"Promise"in window&&"resolve"in window.Promise&&"reject"in window.Promise&&"all"in window.Promise&&"race"in window.Promise)||(function(n){window.location.replace("unsupported-browser.html?".concat(n||"en"))}(n),!1)}(p)){var t,o,r,a,f,w,h;if(null!=i&&0!=i.length&&null!=c&&0!=c.length)return l&&(h="/gpasclient.html",(w=window.location.pathname).indexOf(h)==w.length-h.length)?(t=function(n){n?window.location.replace("gpasclient_preview.html".concat(window.location.search).concat(window.location.hash)):m()},o=new XMLHttpRequest,r=!1,a=function(){1!=r&&4==o.readyState&&(o.removeEventListener("load",a),o.removeEventListener("error",f),r=!0,t(200==o.status))},f=function(){1!=r&&(o.removeEventListener("load",a),o.removeEventListener("error",f),r=!0,t(!1))},o.addEventListener("readystatechange",a),o.addEventListener("error",f),o.open("GET","gpasclient_preview.html"),void o.send()):void m();n("missing/invalid launch parameters")}}()}();
+	</script>
+</html>
+<!--1.0.33-->

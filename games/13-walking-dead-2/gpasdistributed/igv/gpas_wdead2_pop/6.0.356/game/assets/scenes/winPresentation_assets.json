@@ -1,0 +1,44 @@
+{
+  "atlases": [
+    {
+      "id": "coin_particles",
+      "texture_path": "assets\\images\\coin_particles.png",
+      "atlas_path": "assets\\images\\coin_particles.json"
+    },
+    {
+      "id": "mainReels_spritesheet0",
+      "texture_path": "assets\\images\\mainReels_spritesheet0.png",
+      "atlas_path": "assets\\images\\mainReels_spritesheet0.json"
+    }
+  ],
+  "images": [
+    {
+      "id": "BigWin",
+      "path": "assets\\images\\bigWin\\BigWin_{lang}.png"
+    },
+    {
+      "id": "Mega",
+      "path": "assets\\images\\bigWin\\Mega_{lang}.png"
+    }
+  ],
+  "spine": [],
+  "json": [
+    {
+    "id":"bigWinEmitter",
+    "path":"assets\\particles\\bigWinEmitter.json"
+    },
+    {
+    "id":"bigWinRainEmitter",
+    "path":"assets\\particles\\bigWinRainEmitter.json"
+    }
+  ],
+  "videos": [],
+  "sounds": [],
+  "bitmapFonts": [
+    {
+      "id": "CountupFont",
+      "texture_path": "assets\\fonts\\CountupFont.png",
+      "xml_path": "assets\\fonts\\CountupFont.xml"
+    }
+  ]
+}

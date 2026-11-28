@@ -1,0 +1,66 @@
+{
+  "atlases": [
+    {
+      "id": "splashScreen_spritesheet0",
+      "texture_path": "assets\\images\\splashScreen_spritesheet0.png",
+      "atlas_path": "assets\\images\\splashScreen_spritesheet0.json"
+    },
+    {
+      "id": "splashDemo",
+      "texture_path": "assets\\images\\splashDemo.png",
+      "atlas_path": "assets\\images\\splashDemo.json"
+    }
+  ],
+  "images": [],
+  "spine": [],
+  "json_files": [],
+  "videos": [],
+  "sounds": [],
+  "bitmapFonts": [
+    {
+      "id": "twCenRedGold",
+      "texture_path": "assets\\fonts\\{lang}\\twCenRedGold.png",
+      "xml_path": "assets\\fonts\\{lang}\\twCenRedGold.xml"
+    },
+    {
+      "id": "walkingWilds",
+      "texture_path": "assets\\fonts\\{lang}\\walkingWilds.png",
+      "xml_path": "assets\\fonts\\{lang}\\walkingWilds.xml"
+    },
+    {
+      "id": "Multiplier",
+      "texture_path": "assets\\fonts\\{lang}\\Multiplier.png",
+      "xml_path": "assets\\fonts\\{lang}\\Multiplier.xml"
+    },
+    {
+      "id": "CoinBonus",
+      "texture_path": "assets\\fonts\\{lang}\\CoinBonus.png",
+      "xml_path": "assets\\fonts\\{lang}\\CoinBonus.xml"
+    },
+    {
+      "id": "SuperStacked",
+      "texture_path": "assets\\fonts\\{lang}\\SuperStacked.png",
+      "xml_path": "assets\\fonts\\{lang}\\SuperStacked.xml"
+    },
+    {
+      "id": "StickyWilds",
+      "texture_path": "assets\\fonts\\{lang}\\StickyWilds.png",
+      "xml_path": "assets\\fonts\\{lang}\\StickyWilds.xml"
+    },
+    {
+      "id": "RobotoGreen",
+      "texture_path": "assets\\fonts\\{lang}\\RobotoGreen.png",
+      "xml_path": "assets\\fonts\\{lang}\\RobotoGreen.xml"
+    },
+    {
+      "id": "Continue",
+      "texture_path": "assets\\fonts\\{lang}\\Continue.png",
+      "xml_path": "assets\\fonts\\{lang}\\Continue.xml"
+    },
+    {
+      "id": "robotoGrey",
+      "texture_path": "assets\\fonts\\{lang}\\robotoGrey.png",
+      "xml_path": "assets\\fonts\\{lang}\\robotoGrey.xml"
+    }
+  ]
+}

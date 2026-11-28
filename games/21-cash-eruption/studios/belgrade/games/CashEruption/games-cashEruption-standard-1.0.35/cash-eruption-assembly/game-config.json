@@ -1,0 +1,96 @@
+{
+  "componentConfigJSON": "game-config_json",
+  "versionVariable": "cashEruption.version",
+  "links": [
+    {
+      "id": "howToPlay",
+      "url": "games-cashEruption-standard-1.0.35/cash-eruption-help/help_1551_0_en.html"
+    }
+  ],
+  "options" : [
+  {
+    "name": "sound",
+    "text": "Option_Sound",
+    "type": "list",
+    "enabled": 1,
+    "value": 0,
+    "values": ["0","1"],
+    "valueText": ["OptionValue_On","OptionValue_Off"]
+  },
+  {
+    "name": "turbo",
+    "text": "Option_Turbo",
+    "type": "list",
+    "enabled": 1,
+    "value": 1,
+    "values": ["0","1"],
+    "valueText": ["OptionValue_On","OptionValue_Off"]
+  },
+  {
+    "name": "patternsBet",
+    "type": "list",
+    "text": "Option_Lines",
+    "enabled": 0,
+    "value": "1",
+    "values": [],      
+    "valueText": []  
+  },
+  {
+    "name": "betPerPattern",
+    "type": "list",
+    "text": "Option_BetPerLine",
+    "enabled": 0,
+    "value": "50",
+    "valueText": [], 
+    "values": [] 
+  },
+  {
+    "name": "stake",
+    "text": "Option_Stake",
+    "type": "stake",
+    "enabled": 0,
+    "value": 0,
+    "valueText": "0"
+  },
+  {
+    "name": "paytable",
+    "text": "Option_Paytable",
+    "type": "command",
+    "enabled": 1
+  },
+  {
+    "name": "howToPlay",
+    "text": "Option_Help",
+    "type": "command",
+    "enabled": 1
+  }
+    ],
+  "bigWinGroupPoints":[
+    [20, -1, 1],
+    [50, -1, 2],
+    [80, -1, 3],
+    [200, -1, 4],
+    [400, -1, 5],
+    [-1, -1, 6]
+  ],
+  "gameControllerConfig": {
+    "prepareResumeDelay":1000,
+    "bonusRespinsCompleteDelay": 2000,
+    "bonusSpinDelay": 1000,
+    "defaultWinLineInterval": 1000,
+    "freeSpinsWinLineInterval": 1000,
+    "fs_WinRollupDuration": 2500,
+    "fs_WinRollupCount": 20,
+    "fs_ShowOutcomeDelay":1000,
+    "fs_IntroScreenDuration": 3000,
+    "fs_FirstSpinDelay": 1000,
+    "fs_RetriggerScreenDuration": 3000,
+    "fs_SummaryDuration": 5000,
+    "firstAutoSpinDelay": 1000,
+    "nextAutoSpinOnLossDelay": 1000,
+    "nextAutoSpinOnWinDelay": 700,
+    "mobilePanelHeight": 40,
+    "miniPanelHeight": 30,
+    "storageKey": "cashEruption"
+  }
+}

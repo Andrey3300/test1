@@ -1,0 +1,495 @@
+{
+  "id": "scene",
+  "x": 0,
+  "y": 0,
+  "width": 1600,
+  "height": 878,
+  "origin": {
+    "x": 0.5,
+    "y": 0.5
+  },
+  "sceneType": "container",
+  "children": [
+    {
+      "id": "safeArea",
+      "x": 0,
+      "y": 0,
+      "width": 1600,
+      "height": 878,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "children": []
+    },
+    {
+      "id": "backgroundContainer",
+      "x": 0,
+      "y": 0,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "layouts": {
+        "portrait": {
+          "x": -150
+        }
+      },
+      "children": [
+        {
+          "id": "background",
+          "x": 0,
+          "y": 0,
+          "width": 2000,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "FG_BG"
+        },
+        {
+          "id": "vanContainer",
+          "x": 482,
+          "y": 369,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": [
+            {
+              "id": "van",
+              "x": 0,
+              "y": 0,
+              "width": 445,
+              "height": 431,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "image",
+              "textureName": "Van_no_top",
+              "textureAtlasName": "freeGamesSelection_spritesheet0"
+            }
+          ]
+        },
+        {
+          "id": "treeBack",
+          "x": -650,
+          "y": -200,
+          "width": 2025,
+          "height": 1392,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "BackTree",
+          "textureAtlasName": "freeGamesSelection_spritesheet0"
+        },
+        {
+          "id": "treeFrontAtBack",
+          "x": -126,
+          "y": -446,
+          "width": 1651,
+          "height": 869,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "FrontTree",
+          "textureAtlasName": "freeGamesSelection_spritesheet0"
+        }
+      ]
+    },
+    {
+      "id": "main",
+      "x": 0,
+      "y": 0,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "children": [
+        {
+          "id": "headAnim1",
+          "x": -633,
+          "y": -46,
+          "width": 327,
+          "height": 549,
+          "sceneType": "spine",
+          "spineCacheId": "Blue_Head",
+          "animationName": "B_Head_Fall",
+          "playNow": true,
+          "loop": true,
+          "delay": 0,
+          "timeScale": 1,
+          "layouts": {
+            "portrait": {
+              "x": -433
+            }
+          }
+        },
+        {
+          "id": "headAnim2",
+          "x": -436,
+          "y": 7,
+          "width": 293,
+          "height": 569,
+          "sceneType": "spine",
+          "spineCacheId": "Purple_Head",
+          "animationName": "P_Head_Activate",
+          "playNow": false,
+          "loop": false,
+          "delay": 0,
+          "timeScale": 1,
+          "layouts": {
+            "portrait": {
+              "x": -236
+            }
+          }
+        },
+        {
+          "id": "headAnim5",
+          "x": 215,
+          "y": -137,
+          "width": 270,
+          "height": 516,
+          "sceneType": "spine",
+          "spineCacheId": "Yellow_Head",
+          "animationName": "Y_Head_Activate",
+          "playNow": false,
+          "loop": false,
+          "delay": 0,
+          "timeScale": 1,
+          "layouts": {
+            "portrait": {
+              "x": 415
+            }
+          }
+        },
+        {
+          "id": "headAnim4",
+          "x": 41,
+          "y": -73,
+          "width": 281,
+          "height": 570,
+          "sceneType": "spine",
+          "spineCacheId": "Red_Head",
+          "animationName": "R_Head_Fall",
+          "playNow": false,
+          "loop": false,
+          "delay": 0,
+          "timeScale": 1,
+          "layouts": {
+            "portrait": {
+              "x": 241
+            }
+          }
+        },
+        {
+          "id": "headAnim3",
+          "x": -201,
+          "y": -137,
+          "width": 292,
+          "height": 596,
+          "sceneType": "spine",
+          "spineCacheId": "Green_Head",
+          "animationName": "G_Head_Activate",
+          "playNow": true,
+          "loop": true,
+          "delay": 0,
+          "timeScale": 1,
+          "layouts": {
+            "portrait": {
+              "x": -1
+            }
+          }
+        },
+        {
+          "id": "treeFront",
+          "x": -914,
+          "y": -380,
+          "width": 2580,
+          "height": 1087,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "FrontTree",
+          "textureAtlasName": "freeGamesSelection_spritesheet0",
+          "layouts": {
+            "portrait": {
+              "x": -705
+            }
+          }
+        },
+        {
+          "id": "treeFront2",
+          "x": -3289,
+          "y": -379,
+          "width": 2580,
+          "height": 1087,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "scale": {
+            "x": -1,
+            "y": 1
+          },
+          "sceneType": "image",
+          "textureName": "FrontTree",
+          "textureAtlasName": "freeGamesSelection_spritesheet0",
+          "layouts": {
+            "portrait": {
+              "x": -3068
+            }
+          }
+        },
+        {
+          "id": "fgIntroTitleMovingWilds",
+          "x": -640,
+          "y": -240,
+          "alpha": 0,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "fgIntroTitleMovingWilds",
+          "previewText": "WALKING WILDS FREE GAMES",
+          "tint": "#ffffff",
+          "align": "center",
+          "fontSize": 45,
+          "wordWrap": true,
+          "font": "FreegameSide",
+          "maxWidth": 350,
+          "layouts": {
+            "portrait": {
+              "x": -428
+            }
+          }
+        },
+        {
+          "id": "fgIntroTitleHighMultiplier",
+          "x": 30,
+          "y": -240,
+          "alpha": 0,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "fgIntroTitleHighMultiplier",
+          "previewText": "MULTIPLIER FREE GAMES",
+          "tint": "#ffffff",
+          "align": "center",
+          "fontSize": 45,
+          "wordWrap": true,
+          "font": "FreegameSide",
+          "maxWidth": 350,
+          "layouts": {
+            "portrait": {
+              "x": 230
+            }
+          }
+        },
+        {
+          "id": "fgIntroTitleSuperStack",
+          "x": 237,
+          "y": -240,
+          "alpha": 0,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "fgIntroTitleSuperStack",
+          "previewText": "SUPER STACKED FREE GAMES",
+          "tint": "#ffffff",
+          "align": "center",
+          "fontSize": 45,
+          "wordWrap": true,
+          "font": "FreegameSide",
+          "maxWidth": 350,
+          "layouts": {
+            "portrait": {
+              "x": 443
+            }
+          }
+        },
+        {
+          "id": "fgIntroTitleStickyWilds",
+          "x": -197,
+          "y": -240,
+          "alpha": 0,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "fgIntroTitleStickyWilds",
+          "previewText": "STICKY WILD FREE GAMES",
+          "tint": "#ffffff",
+          "align": "center",
+          "fontSize": 45,
+          "wordWrap": true,
+          "font": "FreegameSide",
+          "maxWidth": 350,
+          "layouts": {
+            "portrait": {
+              "x": 15
+            }
+          }
+        },
+        {
+          "id": "fgIntroTitleCoin",
+          "x": -437,
+          "y": -240,
+          "alpha": 0,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "fgIntroTitleCoin",
+          "previewText": "COIN BONUS GAME",
+          "tint": "#ffffff",
+          "align": "center",
+          "fontSize": 45,
+          "wordWrap": true,
+          "font": "FreegameSide",
+          "maxWidth": 350,
+          "layouts": {
+            "portrait": {
+              "x": -237
+            }
+          }
+        },
+        {
+          "id": "volatility",
+          "x": 0,
+          "y": 0,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "layouts": {
+            "portrait": {
+              "x": 200,
+              "y": 16
+            }
+          },
+          "children": [
+            {
+              "id": "volatilityBar",
+              "x": -191,
+              "y": 299,
+              "width": 944,
+              "height": 62,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "image",
+              "textureName": "Feature_slect_bar",
+              "textureAtlasName": "freeGamesSelection_spritesheet0"
+            },
+            {
+              "id": "lowVolatility",
+              "x": -523,
+              "y": 359,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "text",
+              "text": "volatilityLowest",
+              "previewText": "LOWEST",
+              "fill": "#ffffff",
+              "fontSize": 45,
+              "dropShadow": true,
+              "dropShadowAngle": 90,
+              "dropShadowColor": "#5b0808",
+              "dropShadowDistance": 7,
+              "fontFamily": "Impact",
+              "lineHeight": 100,
+              "strokeThickness": 5
+            },
+            {
+              "id": "highVolatility",
+              "x": 140,
+              "y": 363,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "text",
+              "text": "volatilityHighest",
+              "previewText": "HIGHEST",
+              "fill": "#ffffff",
+              "align": "left",
+              "fontSize": 45,
+              "dropShadow": true,
+              "dropShadowAngle": 90,
+              "dropShadowColor": "#5b0808",
+              "dropShadowDistance": 7,
+              "fontFamily": "Impact",
+              "lineHeight": 100,
+              "strokeThickness": 5
+            },
+            {
+              "id": "volatilityHeading",
+              "x": -183,
+              "y": 268,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "text",
+              "text": "volatility",
+              "previewText": "VOLATILITY",
+              "fill": "#ffffff",
+              "align": "left",
+              "fontSize": 55,
+              "dropShadow": true,
+              "dropShadowAngle": 90,
+              "dropShadowColor": "#5b0808",
+              "dropShadowDistance": 7,
+              "fontFamily": "Impact",
+              "lineHeight": 100,
+              "strokeThickness": 5
+            }
+          ]
+        },
+        {
+          "id": "headingText",
+          "x": 0,
+          "y": -400,
+          "origin": {
+            "x": 0.5,
+            "y": 0
+          },
+          "sceneType": "bitmapText",
+          "text": "chooseBonusGame",
+          "previewText": "CHOOSE A BONUS GAME",
+          "tint": "#ffffff",
+          "align": "left",
+          "fontSize": 72,
+          "wordWrap": false,
+          "font": "fgSilverText",
+          "maxWidth": 1000
+        }
+      ]
+    }
+  ]
+}

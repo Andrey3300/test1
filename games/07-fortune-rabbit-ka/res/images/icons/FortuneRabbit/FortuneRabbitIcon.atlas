@@ -1,0 +1,132 @@
+
+FortuneRabbitIcon.png
+size: 1350,224
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+BG
+  rotate: false
+  xy: 226, 15
+  size: 200, 209
+  orig: 200, 209
+  offset: 0, 0
+  index: -1
+body
+  rotate: false
+  xy: 1193, 33
+  size: 94, 124
+  orig: 94, 125
+  offset: 0, 1
+  index: -1
+en
+  rotate: false
+  xy: 866, 135
+  size: 150, 89
+  orig: 150, 89
+  offset: 0, 0
+  index: -1
+en00
+  rotate: false
+  xy: 1018, 148
+  size: 151, 76
+  orig: 151, 76
+  offset: 0, 0
+  index: -1
+eyelid
+  rotate: false
+  xy: 662, 99
+  size: 55, 20
+  orig: 55, 20
+  offset: 0, 0
+  index: -1
+hans
+  rotate: false
+  xy: 428, 13
+  size: 191, 79
+  orig: 191, 79
+  offset: 0, 0
+  index: -1
+hans00
+  rotate: true
+  xy: 1294, 32
+  size: 192, 56
+  orig: 192, 56
+  offset: 0, 0
+  index: -1
+hant00
+  rotate: true
+  xy: 1294, 32
+  size: 192, 56
+  orig: 192, 56
+  offset: 0, 0
+  index: -1
+hant
+  rotate: false
+  xy: 621, 13
+  size: 191, 79
+  orig: 191, 79
+  offset: 0, 0
+  index: -1
+head
+  rotate: true
+  xy: 1087, 27
+  size: 119, 104
+  orig: 120, 105
+  offset: 0, 1
+  index: -1
+ingot
+  rotate: false
+  xy: 1171, 159
+  size: 121, 65
+  orig: 121, 65
+  offset: 0, 0
+  index: -1
+ingot_glow
+  rotate: false
+  xy: 939, 42
+  size: 146, 91
+  orig: 146, 91
+  offset: 0, 0
+  index: -1
+lantern1
+  rotate: true
+  xy: 939, 12
+  size: 28, 57
+  orig: 28, 58
+  offset: 0, 1
+  index: -1
+lantern2
+  rotate: true
+  xy: 998, 12
+  size: 28, 57
+  orig: 28, 58
+  offset: 0, 1
+  index: -1
+light1
+  rotate: false
+  xy: 428, 94
+  size: 232, 130
+  orig: 235, 131
+  offset: 3, 0
+  index: -1
+light2
+  rotate: false
+  xy: 0, 0
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+robbin
+  rotate: false
+  xy: 814, 7
+  size: 123, 112
+  orig: 124, 112
+  offset: 0, 0
+  index: -1
+star
+  rotate: false
+  xy: 662, 121
+  size: 202, 103
+  orig: 202, 127
+  offset: 0, 24
+  index: -1

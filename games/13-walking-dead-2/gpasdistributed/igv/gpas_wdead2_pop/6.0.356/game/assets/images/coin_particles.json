@@ -1,0 +1,495 @@
+{"frames": {
+
+"gold coin animation_00000":
+{
+	"frame": {"x":1,"y":94,"w":86,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":21,"y":22,"w":86,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00001":
+{
+	"frame": {"x":176,"y":93,"w":85,"h":88},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":21,"y":21,"w":85,"h":88},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00002":
+{
+	"frame": {"x":649,"y":93,"w":83,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":21,"y":22,"w":83,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00003":
+{
+	"frame": {"x":819,"y":93,"w":82,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":20,"y":22,"w":82,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00004":
+{
+	"frame": {"x":987,"y":93,"w":80,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":20,"y":22,"w":80,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00005":
+{
+	"frame": {"x":1151,"y":93,"w":76,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":21,"y":22,"w":76,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00006":
+{
+	"frame": {"x":1382,"y":93,"w":72,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":22,"y":22,"w":72,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00007":
+{
+	"frame": {"x":1456,"y":93,"w":69,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":23,"y":22,"w":69,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00008":
+{
+	"frame": {"x":1664,"y":93,"w":63,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":26,"y":22,"w":63,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00009":
+{
+	"frame": {"x":263,"y":93,"w":58,"h":88},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":28,"y":21,"w":58,"h":88},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00010":
+{
+	"frame": {"x":382,"y":93,"w":50,"h":88},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":32,"y":21,"w":50,"h":88},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00011":
+{
+	"frame": {"x":434,"y":93,"w":43,"h":88},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":36,"y":21,"w":43,"h":88},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00012":
+{
+	"frame": {"x":524,"y":93,"w":36,"h":88},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":40,"y":21,"w":36,"h":88},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00013":
+{
+	"frame": {"x":1518,"y":1,"w":27,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":45,"y":20,"w":27,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00014":
+{
+	"frame": {"x":1599,"y":1,"w":19,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":50,"y":20,"w":19,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00015":
+{
+	"frame": {"x":1641,"y":1,"w":17,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":55,"y":20,"w":17,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00016":
+{
+	"frame": {"x":1547,"y":1,"w":24,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":53,"y":20,"w":24,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00017":
+{
+	"frame": {"x":1419,"y":1,"w":33,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":49,"y":20,"w":33,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00018":
+{
+	"frame": {"x":1333,"y":1,"w":41,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":46,"y":20,"w":41,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00019":
+{
+	"frame": {"x":91,"y":1,"w":49,"h":91},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":43,"y":19,"w":49,"h":91},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00020":
+{
+	"frame": {"x":1166,"y":1,"w":56,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":40,"y":20,"w":56,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00021":
+{
+	"frame": {"x":1036,"y":1,"w":63,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":37,"y":20,"w":63,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00022":
+{
+	"frame": {"x":894,"y":1,"w":69,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":34,"y":20,"w":69,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00023":
+{
+	"frame": {"x":743,"y":1,"w":74,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":31,"y":20,"w":74,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00024":
+{
+	"frame": {"x":583,"y":1,"w":78,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":29,"y":20,"w":78,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00025":
+{
+	"frame": {"x":1817,"y":92,"w":81,"h":89},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":27,"y":21,"w":81,"h":89},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00026":
+{
+	"frame": {"x":414,"y":1,"w":84,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":25,"y":20,"w":84,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00027":
+{
+	"frame": {"x":1678,"y":1,"w":86,"h":89},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":23,"y":21,"w":86,"h":89},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00028":
+{
+	"frame": {"x":324,"y":1,"w":88,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":22,"y":20,"w":88,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00029":
+{
+	"frame": {"x":142,"y":1,"w":89,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":21,"y":20,"w":89,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00030":
+{
+	"frame": {"x":233,"y":1,"w":89,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":20,"y":20,"w":89,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00031":
+{
+	"frame": {"x":1,"y":1,"w":88,"h":91},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":20,"y":19,"w":88,"h":91},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00032":
+{
+	"frame": {"x":1729,"y":92,"w":86,"h":89},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":21,"y":21,"w":86,"h":89},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00033":
+{
+	"frame": {"x":1766,"y":1,"w":84,"h":89},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":21,"y":21,"w":84,"h":89},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00034":
+{
+	"frame": {"x":500,"y":1,"w":81,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":22,"y":20,"w":81,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00035":
+{
+	"frame": {"x":663,"y":1,"w":78,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":23,"y":20,"w":78,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00036":
+{
+	"frame": {"x":819,"y":1,"w":73,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":25,"y":20,"w":73,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00037":
+{
+	"frame": {"x":965,"y":1,"w":69,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":27,"y":20,"w":69,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00038":
+{
+	"frame": {"x":1101,"y":1,"w":63,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":30,"y":20,"w":63,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00039":
+{
+	"frame": {"x":1224,"y":1,"w":56,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":34,"y":20,"w":56,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00040":
+{
+	"frame": {"x":1282,"y":1,"w":49,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":38,"y":20,"w":49,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00041":
+{
+	"frame": {"x":1376,"y":1,"w":41,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":43,"y":20,"w":41,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00042":
+{
+	"frame": {"x":1454,"y":1,"w":32,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":48,"y":20,"w":32,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00043":
+{
+	"frame": {"x":1573,"y":1,"w":24,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":53,"y":20,"w":24,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00044":
+{
+	"frame": {"x":1660,"y":1,"w":16,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":58,"y":20,"w":16,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00045":
+{
+	"frame": {"x":1620,"y":1,"w":19,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":61,"y":20,"w":19,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00046":
+{
+	"frame": {"x":1488,"y":1,"w":28,"h":90},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":57,"y":20,"w":28,"h":90},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00047":
+{
+	"frame": {"x":1900,"y":92,"w":35,"h":89},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":54,"y":20,"w":35,"h":89},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00048":
+{
+	"frame": {"x":479,"y":93,"w":43,"h":88},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":51,"y":21,"w":43,"h":88},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00049":
+{
+	"frame": {"x":1852,"y":1,"w":50,"h":89},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":48,"y":20,"w":50,"h":89},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00050":
+{
+	"frame": {"x":323,"y":93,"w":57,"h":88},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":44,"y":21,"w":57,"h":88},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00051":
+{
+	"frame": {"x":1598,"y":93,"w":64,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":41,"y":22,"w":64,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00052":
+{
+	"frame": {"x":1527,"y":93,"w":69,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":38,"y":22,"w":69,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00053":
+{
+	"frame": {"x":1307,"y":93,"w":73,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":35,"y":22,"w":73,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00054":
+{
+	"frame": {"x":1229,"y":93,"w":76,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":33,"y":22,"w":76,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00055":
+{
+	"frame": {"x":1069,"y":93,"w":80,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":30,"y":22,"w":80,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00056":
+{
+	"frame": {"x":903,"y":93,"w":82,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":28,"y":22,"w":82,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00057":
+{
+	"frame": {"x":734,"y":93,"w":83,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":26,"y":22,"w":83,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00058":
+{
+	"frame": {"x":89,"y":94,"w":85,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":24,"y":22,"w":85,"h":87},
+	"sourceSize": {"w":128,"h":128}
+},
+"gold coin animation_00059":
+{
+	"frame": {"x":562,"y":93,"w":85,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":23,"y":22,"w":85,"h":87},
+	"sourceSize": {"w":128,"h":128}
+}},
+"animations": {
+	"gold coin animation": ["gold coin animation_00000","gold coin animation_00001","gold coin animation_00002","gold coin animation_00003","gold coin animation_00004","gold coin animation_00005","gold coin animation_00006","gold coin animation_00007","gold coin animation_00008","gold coin animation_00009","gold coin animation_00010","gold coin animation_00011","gold coin animation_00012","gold coin animation_00013","gold coin animation_00014","gold coin animation_00015","gold coin animation_00016","gold coin animation_00017","gold coin animation_00018","gold coin animation_00019","gold coin animation_00020","gold coin animation_00021","gold coin animation_00022","gold coin animation_00023","gold coin animation_00024","gold coin animation_00025","gold coin animation_00026","gold coin animation_00027","gold coin animation_00028","gold coin animation_00029","gold coin animation_00030","gold coin animation_00031","gold coin animation_00032","gold coin animation_00033","gold coin animation_00034","gold coin animation_00035","gold coin animation_00036","gold coin animation_00037","gold coin animation_00038","gold coin animation_00039","gold coin animation_00040","gold coin animation_00041","gold coin animation_00042","gold coin animation_00043","gold coin animation_00044","gold coin animation_00045","gold coin animation_00046","gold coin animation_00047","gold coin animation_00048","gold coin animation_00049","gold coin animation_00050","gold coin animation_00051","gold coin animation_00052","gold coin animation_00053","gold coin animation_00054","gold coin animation_00055","gold coin animation_00056","gold coin animation_00057","gold coin animation_00058","gold coin animation_00059"]
+},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.0",
+	"image": "coin_particles.png",
+	"format": "RGBA8888",
+	"size": {"w":1936,"h":182},
+	"scale": "0.5",
+	"smartupdate": "$TexturePacker:SmartUpdate:ca8d216768b0886dcd236341852c9b72:22b6bd37b4e51e7bb43fe2b4438dd8c0:c0739c1c5faa5ecc0dec1b94f2c70014$"
+}
+}

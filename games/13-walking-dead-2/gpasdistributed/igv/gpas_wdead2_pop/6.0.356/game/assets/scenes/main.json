@@ -1,0 +1,987 @@
+{
+  "id": "scene",
+  "x": 0,
+  "y": 0,
+  "width": 1600,
+  "height": 878,
+  "origin": {
+    "x": 0.5,
+    "y": 0.5
+  },
+  "sceneType": "container",
+  "children": [
+    {
+      "id": "backgroundContainer",
+      "x": 0,
+      "y": 0,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "children": []
+    },
+    {
+      "id": "safeArea",
+      "x": 0,
+      "y": 0,
+      "width": 1620,
+      "height": 900,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "layouts": {
+        "portrait": {
+          "width": 1195,
+          "height": 2000,
+          "y": -492
+        }
+      },
+      "children": []
+    },
+    {
+      "id": "main",
+      "x": 0,
+      "y": -3,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "layouts": {
+        "portrait": {
+          "y": -190
+        }
+      },
+      "children": [
+        {
+          "id": "freegameCounterContainer",
+          "x": 706,
+          "y": -224,
+          "visible": false,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "layouts": {
+            "portrait": {
+              "y": 393,
+              "x": 403
+            }
+          },
+          "children": [
+            {
+              "id": "Frame_side",
+              "x": -10,
+              "y": 0,
+              "width": 285,
+              "height": 256,
+              "visible": false,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "image",
+              "textureName": "Frame_side",
+              "textureAtlasName": "mainReels_spritesheet0",
+              "layouts": {
+                "portrait": {
+                  "width": 294,
+                  "x": 0,
+                  "height": 228,
+                  "y": 63,
+                  "visible": false
+                }
+              }
+            },
+            {
+              "id": "spinsLeft2",
+              "x": 0,
+              "y": -13,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "bitmapText",
+              "text": "spinsLeft2",
+              "previewText": "LEFT",
+              "tint": "#ffffff",
+              "align": "left",
+              "fontSize": 60,
+              "wordWrap": false,
+              "font": "FreegameSide",
+              "maxWidth": 200,
+              "layouts": {
+                "portrait": {
+                  "y": 169,
+                  "maxWidth": 300,
+                  "fontSize": 125
+                }
+              }
+            },
+            {
+              "id": "spinsLeft",
+              "x": 0,
+              "y": -72,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "bitmapText",
+              "text": "spinsLeft",
+              "previewText": "SPINS",
+              "tint": "#ffffff",
+              "align": "left",
+              "fontSize": 60,
+              "wordWrap": false,
+              "font": "FreegameSide",
+              "maxWidth": 200,
+              "layouts": {
+                "portrait": {
+                  "y": 40,
+                  "maxWidth": 300,
+                  "fontSize": 125
+                }
+              }
+            },
+            {
+              "id": "spinsLeftAmount",
+              "x": 0,
+              "y": 81,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "bitmapText",
+              "text": "1",
+              "previewText": "1",
+              "tint": "#ffffff",
+              "align": "center",
+              "fontSize": 75,
+              "wordWrap": false,
+              "font": "BonusFont",
+              "maxWidth": 200,
+              "layouts": {
+                "portrait": {
+                  "y": 331,
+                  "fontSize": 125,
+                  "maxWidth": 300,
+                  "x": 2,
+                  "align": "left"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "freegameTotalWinContainer",
+          "x": -706,
+          "y": -224,
+          "visible": false,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "layouts": {
+            "portrait": {
+              "y": 393,
+              "x": -397
+            }
+          },
+          "children": [
+            {
+              "id": "Frame_side",
+              "x": 10,
+              "y": 0,
+              "width": 285,
+              "height": 256,
+              "visible": false,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "image",
+              "textureName": "Frame_side",
+              "textureAtlasName": "mainReels_spritesheet0",
+              "layouts": {
+                "portrait": {
+                  "width": 294,
+                  "height": 228,
+                  "y": 63,
+                  "visible": false,
+                  "x": 3
+                }
+              }
+            },
+            {
+              "id": "freegameTotalWin2",
+              "x": 0,
+              "y": -13,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "bitmapText",
+              "text": "totalWin2",
+              "previewText": "WIN",
+              "tint": "#ffffff",
+              "align": "left",
+              "fontSize": 60,
+              "wordWrap": false,
+              "font": "FreegameSide",
+              "maxWidth": 200,
+              "layouts": {
+                "portrait": {
+                  "fontSize": 125,
+                  "maxWidth": 300,
+                  "y": 161
+                }
+              }
+            },
+            {
+              "id": "freegameTotalWin",
+              "x": 0,
+              "y": -73,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "bitmapText",
+              "text": "totalWin",
+              "previewText": "TOTAL",
+              "tint": "#ffffff",
+              "align": "left",
+              "fontSize": 60,
+              "wordWrap": false,
+              "font": "FreegameSide",
+              "maxWidth": 200,
+              "layouts": {
+                "portrait": {
+                  "y": 41,
+                  "maxWidth": 300,
+                  "fontSize": 125
+                }
+              }
+            },
+            {
+              "id": "freegameTotalWinAmount",
+              "x": 0,
+              "y": 47,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "bitmapText",
+              "text": "1",
+              "previewText": "1",
+              "tint": "#ffffff",
+              "align": "left",
+              "fontSize": 100,
+              "wordWrap": false,
+              "font": "CountupFont",
+              "maxWidth": 200,
+              "layouts": {
+                "portrait": {
+                  "fontSize": 125,
+                  "y": 279,
+                  "maxWidth": 300,
+                  "x": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "gameFrame",
+          "x": -1,
+          "y": 4,
+          "width": 1235,
+          "height": 742,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "Frame",
+          "textureAtlasName": "mainReels_spritesheet0"
+        },
+        {
+          "id": "jackpotContainer",
+          "x": 800,
+          "y": 438,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": [
+            {
+              "id": "PortraitContainer",
+              "x": -1600,
+              "y": -874,
+              "width": 100,
+              "height": 100,
+              "visible": false,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "container",
+              "layouts": {
+                "portrait": {
+                  "y": -687,
+                  "visible": true
+                }
+              },
+              "children": [
+                {
+                  "id": "Untitled-4_10",
+                  "x": 1600,
+                  "y": 874,
+                  "width": 615,
+                  "height": 130,
+                  "origin": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "sceneType": "image",
+                  "textureName": "Untitled-4_10",
+                  "textureAtlasName": "mainReels_spritesheet0",
+                  "layouts": {
+                    "portrait": {
+                      "width": 413,
+                      "height": 87,
+                      "y": -240,
+                      "x": 500
+                    }
+                  }
+                },
+                {
+                  "id": "Untitled-4_13",
+                  "x": 1600,
+                  "y": 874,
+                  "width": 612,
+                  "height": 130,
+                  "origin": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "sceneType": "image",
+                  "textureName": "Untitled-4_13",
+                  "textureAtlasName": "mainReels_spritesheet0",
+                  "layouts": {
+                    "portrait": {
+                      "width": 412,
+                      "height": 88,
+                      "y": -154,
+                      "x": 1102
+                    }
+                  }
+                },
+                {
+                  "id": "Untitled-4_11",
+                  "x": 0,
+                  "y": 0,
+                  "width": 615,
+                  "height": 130,
+                  "origin": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "sceneType": "image",
+                  "textureName": "Untitled-4_11",
+                  "textureAtlasName": "mainReels_spritesheet0",
+                  "layouts": {
+                    "portrait": {
+                      "width": 414,
+                      "height": 87,
+                      "x": 1103,
+                      "y": -240
+                    }
+                  }
+                },
+                {
+                  "id": "Untitled-4_12",
+                  "x": 0,
+                  "y": 0,
+                  "width": 615,
+                  "height": 130,
+                  "origin": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "sceneType": "image",
+                  "textureName": "Untitled-4_12",
+                  "textureAtlasName": "mainReels_spritesheet0",
+                  "layouts": {
+                    "portrait": {
+                      "width": 413,
+                      "height": 87,
+                      "x": 500,
+                      "y": -152
+                    }
+                  }
+                },
+                {
+                  "id": "Jackpot-text_01",
+                  "x": 0,
+                  "y": 0,
+                  "width": 198,
+                  "height": 82,
+                  "origin": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "sceneType": "image",
+                  "textureName": "Jackpot-text_01",
+                  "textureAtlasName": "mainReels_spritesheet0",
+                  "layouts": {
+                    "portrait": {
+                      "width": 171,
+                      "height": 71,
+                      "x": 304,
+                      "y": -240
+                    }
+                  }
+                },
+                {
+                  "id": "Jackpot-text_03",
+                  "x": 0,
+                  "y": 0,
+                  "width": 198,
+                  "height": 82,
+                  "origin": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "sceneType": "image",
+                  "textureName": "Jackpot-text_03",
+                  "textureAtlasName": "mainReels_spritesheet0",
+                  "layouts": {
+                    "portrait": {
+                      "width": 174,
+                      "height": 72,
+                      "x": 1297,
+                      "y": -239
+                    }
+                  }
+                },
+                {
+                  "id": "Jackpot-text_05",
+                  "x": 0,
+                  "y": 0,
+                  "width": 194,
+                  "height": 82,
+                  "origin": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "sceneType": "image",
+                  "textureName": "Jackpot-text_05",
+                  "textureAtlasName": "mainReels_spritesheet0",
+                  "layouts": {
+                    "portrait": {
+                      "width": 174,
+                      "height": 74,
+                      "x": 301,
+                      "y": -150
+                    }
+                  }
+                },
+                {
+                  "id": "Jackpot-text_07",
+                  "x": 0,
+                  "y": 0,
+                  "width": 148,
+                  "height": 82,
+                  "origin": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "sceneType": "image",
+                  "textureName": "Jackpot-text_07",
+                  "textureAtlasName": "mainReels_spritesheet0",
+                  "layouts": {
+                    "portrait": {
+                      "width": 125,
+                      "height": 69,
+                      "x": 1291,
+                      "y": -152
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gameJackpotFrame",
+              "x": -800,
+              "y": -828,
+              "width": 1200,
+              "height": 81,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "image",
+              "textureName": "Frame_jackpot",
+              "textureAtlasName": "mainReels_spritesheet0",
+              "layouts": {
+                "portrait": {
+                  "visible": false
+                }
+              }
+            },
+            {
+              "id": "jackpotMiniAmount",
+              "x": -358,
+              "y": -810,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "bitmapText",
+              "text": " ",
+              "previewText": "£0.00",
+              "tint": "#ffffff",
+              "align": "center",
+              "fontSize": 28,
+              "wordWrap": false,
+              "font": "BonusFont",
+              "maxWidth": 240,
+              "layouts": {
+                "portrait": {
+                  "x": -539,
+                  "align": "left",
+                  "y": -825,
+                  "fontSize": 50
+                }
+              }
+            },
+            {
+              "id": "jackpotGrandAmount",
+              "x": -1242,
+              "y": -810,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "bitmapText",
+              "text": " ",
+              "previewText": "£0.00",
+              "tint": "#ffffff",
+              "align": "center",
+              "fontSize": 28,
+              "wordWrap": false,
+              "font": "BonusFont",
+              "maxWidth": 240,
+              "layouts": {
+                "portrait": {
+                  "x": -1057,
+                  "align": "left",
+                  "y": -912,
+                  "fontSize": 50
+                }
+              }
+            },
+            {
+              "id": "jackpotMajorAmount",
+              "x": -947,
+              "y": -810,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "bitmapText",
+              "text": " ",
+              "previewText": "£0.00",
+              "tint": "#ffffff",
+              "align": "center",
+              "fontSize": 28,
+              "wordWrap": false,
+              "font": "BonusFont",
+              "maxWidth": 240,
+              "layouts": {
+                "portrait": {
+                  "x": -539,
+                  "align": "left",
+                  "y": -912,
+                  "fontSize": 50
+                }
+              }
+            },
+            {
+              "id": "jackpotMinorAmount",
+              "x": -651,
+              "y": -810,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "bitmapText",
+              "text": " ",
+              "previewText": "£0.00",
+              "tint": "#ffffff",
+              "align": "center",
+              "fontSize": 28,
+              "wordWrap": false,
+              "font": "BonusFont",
+              "maxWidth": 240,
+              "layouts": {
+                "portrait": {
+                  "x": -1057,
+                  "align": "left",
+                  "y": -825,
+                  "fontSize": 50
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "mainReels_slotMachine_mask",
+          "x": 800,
+          "y": 438,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        },
+        {
+          "id": "mainReels_slotMachine_single",
+          "x": 800,
+          "y": 438,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        },
+        {
+          "id": "mainReels_slotMachine",
+          "x": 800,
+          "y": 438,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        },
+        {
+          "id": "movingWildContainer",
+          "x": 800,
+          "y": 438,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        },
+        {
+          "id": "stickyContainer",
+          "x": 800,
+          "y": 438,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        },
+        {
+          "id": "splitAnim",
+          "x": 0,
+          "y": 0,
+          "width": 480,
+          "height": 722,
+          "visible": false,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "animation",
+          "textureName": "SplitEffect_",
+          "textureAtlasName": "splitAnim",
+          "startFrame": "00022",
+          "endFrame": "00058",
+          "digitsInAnimationName": 5,
+          "fps": 60,
+          "playNow": false,
+          "loop": false,
+          "suffix": "",
+          "layouts": {
+            "portrait": {
+              "x": -800,
+              "y": -339
+            }
+          }
+        },
+        {
+          "id": "winlineContainer",
+          "x": 0,
+          "y": 0,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": [
+            {
+              "id": "winlineDim",
+              "x": 0,
+              "y": 0,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "container",
+              "children": []
+            },
+            {
+              "id": "winlines",
+              "x": 0,
+              "y": 0,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "container",
+              "children": []
+            },
+            {
+              "id": "winlineTextContainer",
+              "x": 0,
+              "y": 0,
+              "visible": false,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "container",
+              "children": [
+                {
+                  "id": "winlineTextValue",
+                  "x": 0,
+                  "y": -7,
+                  "origin": {
+                    "x": 0.5,
+                    "y": 0.5
+                  },
+                  "sceneType": "bitmapText",
+                  "text": " ",
+                  "previewText": "123",
+                  "tint": "#fffad4",
+                  "align": "center",
+                  "fontSize": 40,
+                  "wordWrap": false,
+                  "font": "CountupFont",
+                  "maxWidth": 150
+                }
+              ]
+            },
+            {
+              "id": "reels_frame",
+              "x": 0,
+              "y": 0,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "container",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "anticipationContainer",
+          "x": 0,
+          "y": 0,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": [
+            {
+              "id": "anticipation0",
+              "x": -464,
+              "y": 0,
+              "width": 343,
+              "height": 690,
+              "alpha": 0,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "animation",
+              "textureName": "Walker_NearWin_",
+              "textureAtlasName": "anticipation",
+              "startFrame": "00000",
+              "endFrame": "00079",
+              "digitsInAnimationName": 5,
+              "fps": 30,
+              "playNow": false,
+              "loop": true,
+              "suffix": ""
+            },
+            {
+              "id": "anticipation1",
+              "x": -232,
+              "y": 0,
+              "width": 343,
+              "height": 690,
+              "alpha": 0,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "animation",
+              "textureName": "Walker_NearWin_",
+              "textureAtlasName": "anticipation",
+              "startFrame": "00000",
+              "endFrame": "00079",
+              "digitsInAnimationName": 5,
+              "fps": 30,
+              "playNow": false,
+              "loop": true,
+              "suffix": ""
+            },
+            {
+              "id": "anticipation2",
+              "x": -2,
+              "y": 0,
+              "width": 343,
+              "height": 690,
+              "alpha": 0,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "animation",
+              "textureName": "Walker_NearWin_",
+              "textureAtlasName": "anticipation",
+              "startFrame": "00000",
+              "endFrame": "00079",
+              "digitsInAnimationName": 5,
+              "fps": 30,
+              "playNow": false,
+              "loop": true,
+              "suffix": ""
+            },
+            {
+              "id": "anticipation3",
+              "x": 228,
+              "y": 0,
+              "width": 343,
+              "height": 690,
+              "alpha": 0,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "animation",
+              "textureName": "Walker_NearWin_",
+              "textureAtlasName": "anticipation",
+              "startFrame": "00000",
+              "endFrame": "00079",
+              "digitsInAnimationName": 5,
+              "fps": 30,
+              "playNow": false,
+              "loop": true,
+              "suffix": ""
+            },
+            {
+              "id": "anticipation4",
+              "x": 456,
+              "y": 0,
+              "width": 343,
+              "height": 690,
+              "alpha": 0,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "animation",
+              "textureName": "Walker_NearWin_",
+              "textureAtlasName": "anticipation",
+              "startFrame": "00000",
+              "endFrame": "00079",
+              "digitsInAnimationName": 5,
+              "fps": 30,
+              "playNow": false,
+              "loop": true,
+              "suffix": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "logo",
+      "x": -687,
+      "y": 192,
+      "width": 189,
+      "height": 134,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "logo",
+      "layouts": {
+        "portrait": {
+          "x": -800,
+          "y": -439,
+          "width": 232,
+          "height": 164,
+          "visible": false
+        }
+      }
+    },
+    {
+      "id": "logoPortrait",
+      "x": -800,
+      "y": -439,
+      "width": 232,
+      "height": 164,
+      "visible": false,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "logo",
+      "layouts": {
+        "portrait": {
+          "width": 230,
+          "height": 163,
+          "x": 0,
+          "y": -1313,
+          "visible": true
+        }
+      }
+    }
+  ]
+}

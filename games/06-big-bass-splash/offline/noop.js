@@ -1,0 +1,1 @@
+/* analytics disabled in the local visual test */

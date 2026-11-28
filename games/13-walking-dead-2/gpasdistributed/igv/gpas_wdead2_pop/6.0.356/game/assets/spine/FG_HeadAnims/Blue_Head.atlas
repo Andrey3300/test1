@@ -1,0 +1,27 @@
+
+Blue_Head.png
+size: 938,553
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/FeatureSelect-assets/B_Head_Hair
+  rotate: false
+  xy: 2, 2
+  size: 310, 549
+  orig: 310, 549
+  offset: 0, 0
+  index: -1
+Images/FeatureSelect-assets/B_Head_Head
+  rotate: false
+  xy: 314, 2
+  size: 310, 549
+  orig: 310, 549
+  offset: 0, 0
+  index: -1
+Images/FeatureSelect-assets/BlueOverlay
+  rotate: false
+  xy: 626, 2
+  size: 310, 549
+  orig: 310, 549
+  offset: 0, 0
+  index: -1

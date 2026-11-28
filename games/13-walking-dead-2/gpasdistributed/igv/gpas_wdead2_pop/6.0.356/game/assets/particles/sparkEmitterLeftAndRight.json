@@ -1,0 +1,93 @@
+{
+    "lifetime": {
+        "min": 1,
+        "max": 5
+    },
+    "frequency": 0.1,
+    "emitterLifetime": -1,
+    "maxParticles": 200,
+    "addAtBack": false,
+    "pos": {
+        "x": 0,
+        "y": 0
+    },
+    "behaviors": [
+        {
+            "type": "alpha",
+            "config": {
+                "alpha": {
+                    "list": [
+                        {
+                            "time": 0,
+                            "value": 1
+                        },
+                        {
+                            "time": 1,
+                            "value": 0
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "type": "moveAcceleration",
+            "config": {
+                "accel": {
+                    "x": 0,
+                    "y": 50
+                },
+                "minStart": 450,
+                "maxStart": 150,
+                "rotate": true,
+                "maxSpeed": 300
+            }
+        },
+        {
+            "type": "scale",
+            "config": {
+                "scale": {
+                    "list": [
+                        {
+                            "time": 0,
+                            "value": 0.5
+                        },
+                        {
+                            "time": 1,
+                            "value": 1
+                        }
+                    ]
+                },
+                "minMult": 0.5
+            }
+        },
+        {
+            "type": "rotationStatic",
+            "config": {
+                "min": 0,
+                "max": 360
+            }
+        },
+        {
+            "type": "textureRandom",
+            "config": {
+                "textures": [
+                    "spark1",
+                    "spark2",
+                    "spark3"
+                ]
+            }
+        },
+        {
+            "type": "spawnShape",
+            "config": {
+                "type": "rect",
+                "data": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 0,
+                    "h": 1000
+                }
+            }
+        }
+    ]
+}

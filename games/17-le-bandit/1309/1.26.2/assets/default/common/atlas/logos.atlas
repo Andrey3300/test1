@@ -1,0 +1,32 @@
+logos.png
+size: 2048, 2048
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+logo_green
+  rotate: false
+  xy: 1, 1
+  size: 1950, 327
+  orig: 1950, 327
+  offset: 0, 0
+  index: -1
+  split: 0, 0, 0, 0
+  pad: 371, 840, 83, 81
+logo_red
+  rotate: false
+  xy: 1, 330
+  size: 1950, 327
+  orig: 1950, 327
+  offset: 0, 0
+  index: -1
+  split: 0, 0, 0, 0
+  pad: 371, 840, 83, 81
+logo_yellow
+  rotate: false
+  xy: 1, 659
+  size: 1950, 327
+  orig: 1950, 327
+  offset: 0, 0
+  index: -1
+  split: 0, 0, 0, 0
+  pad: 371, 840, 83, 81

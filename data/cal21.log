@@ -1,0 +1,22 @@
+01-fortune-tiger: rtp 96.80% (цель 96.81), fs 0.00%, hit 3.3%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":4.532}
+02-hot-hot-fruit: rtp 96.73% (цель 96.74), fs 0.84%, hit 11.0%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":13.224}
+03-gates-olympus-1000: rtp 96.07% (цель 96.06), fs 0.84%, hit 12.2%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":2.443}
+04-gates-olympus: rtp 96.51% (цель 96.5), fs 0.84%, hit 12.2%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":2.454}
+05-sugar-rush-1000: rtp 313.52% (цель 96.5), fs 0.28%, hit 99.8%, cal {"scatterW":0.050732421875,"wHigh":0.30263671875,"wLow":0.052880859375000006,"rtpAdj":0.063}
+06-big-bass-splash: rtp 96.51% (цель 96.5), fs 0.84%, hit 11.0%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":9.269}
+07-fortune-rabbit-ka: rtp 96.38% (цель 96.4), fs 0.00%, hit 6.8%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":3.141}
+08-gates-super-scatter: rtp 96.51% (цель 96.5), fs 0.84%, hit 12.2%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":2.454}
+09-sweet-bonanza-1000: rtp 96.50% (цель 96.53), fs 0.84%, hit 12.2%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":5.474}
+10-big-bass-bonanza: rtp 96.74% (цель 96.71), fs 0.84%, hit 11.0%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":9.291}
+11-book-of-dead: rtp 96.21% (цель 96.21), fs 0.84%, hit 11.0%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":5.471}
+12-zeus-vs-hades: rtp 96.08% (цель 96.07), fs 0.52%, hit 4.3%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":14.444}
+13-walking-dead-2: rtp 95.96% (цель 95.97), fs 0.84%, hit 11.0%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":8.982}
+14-fortune-ox: rtp 96.75% (цель 96.75), fs 0.00%, hit 4.6%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":4.266}
+15-wild-bounty-showdown: rtp 96.74% (цель 96.75), fs 0.28%, hit 1.1%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":20.582}
+16-shining-crown: rtp 95.24% (цель 95.23), fs 0.84%, hit 11.0%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":14.181}
+17-le-bandit — реальные ленты sim21, калибровка не нужна
+18-lucky-streak-3 — реальные ленты sim21, калибровка не нужна
+19-crown-coins — реальные ленты sim21, калибровка не нужна
+20-book-of-the-fallen: rtp 96.49% (цель 96.5), fs 0.84%, hit 11.0%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":5.487}
+21-cash-eruption: rtp 95.68% (цель 95.68), fs 2.52%, hit 6.5%, cal {"scatterW":0.799267578125,"orbP":0.5994140625,"rtpAdj":4.189}
+Готово, игр: 18 → lib/cal21.json

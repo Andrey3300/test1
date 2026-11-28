@@ -1,0 +1,1 @@
+{"spritesheets":[],"id":"textFieldsContainer","components":[{"id":"textContainer","t":"container","w":1602,"h":100,"r":0,"components":[{"id":"text_field_container","t":"container","w":1602,"h":100,"r":0,"components":[{"id":"text_field","t":"label","w":1602,"h":100,"r":0}]}],"cod":true}],"t":"Container","scalefactor":1,"compactMode":true}

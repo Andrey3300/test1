@@ -1,0 +1,48 @@
+
+special.png
+size: 1024,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+clover
+  rotate: false
+  xy: 275, 147
+  size: 220, 241
+  orig: 220, 241
+  offset: 0, 0
+  index: -1
+clover_sparkles
+  rotate: false
+  xy: 497, 208
+  size: 175, 180
+  orig: 175, 180
+  offset: 0, 0
+  index: -1
+empty_pot
+  rotate: false
+  xy: 2, 189
+  size: 271, 245
+  orig: 271, 245
+  offset: 0, 0
+  index: -1
+pot
+  rotate: false
+  xy: 297, 390
+  size: 271, 282
+  orig: 271, 282
+  offset: 0, 0
+  index: -1
+rainbow
+  rotate: false
+  xy: 2, 436
+  size: 293, 236
+  orig: 293, 236
+  offset: 0, 0
+  index: -1
+sparkles
+  rotate: false
+  xy: 2, 84
+  size: 236, 103
+  orig: 236, 103
+  offset: 0, 0
+  index: -1

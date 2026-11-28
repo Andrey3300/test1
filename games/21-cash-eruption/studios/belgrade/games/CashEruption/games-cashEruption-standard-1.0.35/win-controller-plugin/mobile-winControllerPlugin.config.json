@@ -1,0 +1,351 @@
+{
+  "additionalWinSymbolsAnimation": {
+    "isEnable": true,
+    "winSymbolsMap": [
+      {
+        "symbolIds": [
+          "s01",
+          "s02",
+          "s03",
+          "s04",
+          "s05",
+          "s06",
+          "s07",
+          "s08",
+          "s09",
+          "b01"
+        ],
+        "animations": [
+          {
+            "conditions": {
+              "regExpWinType": "Bonus",
+              "isAbove": true,
+              "isPlayFirstCycle": true,
+              "isPlaySecondCycle": true,
+              "isPlayOnce": false
+            },
+            "animationConfiguration": {
+              "assetId": "winFrame",
+              "stopEvent": "",
+              "offsetX": 0,
+              "offsetY": 0,
+              "scale": 1,
+              "alpha": 1,
+              "rotation": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "landingSymbols": [
+    {
+      "id": "freeSpins",
+      "symbolIds": ["b01"],
+      "hideOnShowWin": true,
+      "isIdle": false,
+      "animationConfiguration": {
+        "assetId": "b01_landing",
+        "stopEvent": "free_landing_end",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scale": 1,
+        "alpha": 1,
+        "rotation": 0
+      }
+    },
+    {
+      "id": "fireBall",
+      "symbolIds": [],
+      "symbolIdRegExp": "^[v0-9M].+",
+      "hideOnShowWin": false,
+      "isIdle": true,
+      "animationConfiguration": {
+        "assetId": "FIREBALL_IDLE",
+        "stopEvent": "",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scale": 1,
+        "alpha": 1,
+        "rotation": 0
+      }
+    }
+  ],
+  "anticipation": {
+    "isEnable": true,
+    "animation": {
+      "assetId": "tensionFrame",
+      "stopEvent": "",
+      "offsetX": -30,
+      "offsetY": -44,
+      "scale": 1,
+      "alpha": 1,
+      "rotation": 0
+    },
+    "bonusAnimation": {
+      "assetId": "bonusFrame",
+      "stopEvent": "",
+      "offsetX": -22,
+      "offsetY": -34,
+      "scale": 1,
+      "alpha": 1,
+      "rotation": 0
+    }
+  },
+  "expanding": {
+    "animations": [
+      {
+        "assetId": "EXPANDING_WILD_TOP",
+        "stopEvent": "expand_end",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scale": 1,
+        "alpha": 1,
+        "rotation": 0
+      },
+      {
+        "assetId": "EXPANDING_WILD_MIDDLE",
+        "stopEvent": "expand_end",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scale": 1,
+        "alpha": 1,
+        "rotation": 0
+      },
+      {
+        "assetId": "EXPANDING_WILD_BOTTOM",
+        "stopEvent": "expand_end",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scale": 1,
+        "alpha": 1,
+        "rotation": 0
+      }
+    ]
+  },
+  "detailWin": {
+    "scale": 1.3,
+    "defaultReel": 2,
+    "positionByWinName": [
+      {
+        "name": "patternPay",
+        "reel": 2,
+        "cell": 1
+      },
+      {
+        "name": "9 b01",
+        "reel": 2,
+        "cell": 1
+      }
+    ],
+    "bonusScatterWinPosition": {
+      "symbols": [
+        "b01",
+        "v01"
+      ],
+      "bestReelIndexByPriority": [
+        2,
+        0,
+        1,
+        3,
+        4
+      ],
+      "bestCellIndexByPriority": [
+        1,
+        0,
+        2
+      ]
+    },
+    "bonusScatterStyle": {
+      "id": 0,
+      "offsetX": 14,
+      "offsetY": 116,
+      "rotation": 0,
+      "textStyle": "mobile_lines_detail_win_style"
+    },
+    "lineStyles": [
+      {
+        "id": 1,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 2,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 3,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 4,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 5,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 6,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 7,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 8,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 9,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 10,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 11,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 12,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 13,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 14,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 15,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 16,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 17,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 18,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 19,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      },
+      {
+        "id": 20,
+        "offsetX": 14,
+        "offsetY": 116,
+        "rotation": 0,
+        "textStyle": "mobile_lines_detail_win_style"
+      }
+    ],
+    "detailWinTextId": "detail_win_txt",
+    "detailWinWithMultiplierTextId": "detail_win_with_multiplier_txt"
+  },
+  "winLinesAdaptationPlugin": {
+    "dontPlaySymbols": [],
+    "regularAnimation": {
+      "firsFrameLabel": "intro",
+      "loopFrameLabel": "loop"
+    },
+    "cacheAsBitmapRootLayers": [],
+    "unCacheAsBitmapRootLayers": [
+      "layout",
+      "bleed"
+    ]
+  },
+  "bigSymbolPlugin": {
+    "baseReelId": 1,
+    "baseCellId": 0,
+    "offsetX": 0,
+    "offsetY": 0,
+    "scale": 1,
+    "labelScale": 1,
+    "winSymbolsMap":[
+      {"id":"s01", "winAnimationID":"s01_b"},
+      {"id":"s02", "winAnimationID":"s02_b"},
+      {"id":"s03", "winAnimationID":"s03_b"},
+      {"id":"s04", "winAnimationID":"s04_b"},
+      {"id":"s05", "winAnimationID":"s05_b"},
+      {"id":"s06", "winAnimationID":"s06_b"},
+      {"id":"s07", "winAnimationID":"s07_b"},
+      {"id":"s08", "winAnimationID":"s08_b"},
+      {"id":"s09", "winAnimationID":"s09_b"},
+      {"id":"w01", "winAnimationID":"w01_b"},
+      {"id":"w02", "winAnimationID":"w01_b"},
+      {"id":"w03", "winAnimationID":"w01_b"},
+      {"id":"w04", "winAnimationID":"w01_b"},
+      {"id":"w05", "winAnimationID":"w01_b"},
+      {"id":"w11", "winAnimationID":"w01_b"},
+      {"id":"b01", "winAnimationID":"b01_b"},
+      {"id":"v01", "winAnimationID":"FIREBALL_IDLE_B"},
+      {"id":"v02", "winAnimationID":"FIREBALL_IDLE_B"}
+    ]
+  }
+}

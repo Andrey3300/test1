@@ -1,0 +1,111 @@
+
+coin.png
+size: 1024,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+B_CLEAN_REF
+  rotate: false
+  xy: 688, 247
+  size: 235, 236
+  orig: 235, 236
+  offset: 0, 0
+  index: -1
+B_DOLLAR_REF
+  rotate: false
+  xy: 476, 9
+  size: 235, 236
+  orig: 235, 236
+  offset: 0, 0
+  index: -1
+B_clean_coin
+  rotate: false
+  xy: 2, 705
+  size: 209, 218
+  orig: 209, 218
+  offset: 0, 0
+  index: -1
+B_dollar_coin
+  rotate: false
+  xy: 213, 705
+  size: 209, 218
+  orig: 209, 218
+  offset: 0, 0
+  index: -1
+B_side
+  rotate: false
+  xy: 424, 705
+  size: 210, 218
+  orig: 210, 218
+  offset: 0, 0
+  index: -1
+G_CLEAN_REF
+  rotate: false
+  xy: 2, 10
+  size: 235, 236
+  orig: 235, 236
+  offset: 0, 0
+  index: -1
+G_DOLLAR_REF
+  rotate: false
+  xy: 239, 10
+  size: 235, 236
+  orig: 235, 236
+  offset: 0, 0
+  index: -1
+G_clean_coin
+  rotate: false
+  xy: 636, 705
+  size: 209, 218
+  orig: 209, 218
+  offset: 0, 0
+  index: -1
+G_dollar_coin
+  rotate: false
+  xy: 2, 485
+  size: 209, 218
+  orig: 209, 218
+  offset: 0, 0
+  index: -1
+G_side
+  rotate: false
+  xy: 213, 485
+  size: 225, 218
+  orig: 225, 218
+  offset: 0, 0
+  index: -1
+S_CLEAN_REF
+  rotate: false
+  xy: 214, 248
+  size: 235, 235
+  orig: 235, 235
+  offset: 0, 0
+  index: -1
+S_DOLLAR_REF
+  rotate: false
+  xy: 451, 248
+  size: 235, 235
+  orig: 235, 235
+  offset: 0, 0
+  index: -1
+S_clean_coin
+  rotate: false
+  xy: 440, 485
+  size: 209, 218
+  orig: 209, 218
+  offset: 0, 0
+  index: -1
+S_dollar_coin
+  rotate: false
+  xy: 651, 485
+  size: 209, 218
+  orig: 209, 218
+  offset: 0, 0
+  index: -1
+S_side
+  rotate: false
+  xy: 2, 264
+  size: 210, 219
+  orig: 210, 219
+  offset: 0, 0
+  index: -1

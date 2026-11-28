@@ -1,0 +1,27 @@
+
+Purple_Head.png
+size: 887,573
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/FeatureSelect-assets/P_Head_Hair
+  rotate: false
+  xy: 2, 2
+  size: 293, 569
+  orig: 293, 569
+  offset: 0, 0
+  index: -1
+Images/FeatureSelect-assets/P_Head_Head
+  rotate: false
+  xy: 297, 2
+  size: 293, 569
+  orig: 293, 569
+  offset: 0, 0
+  index: -1
+Images/FeatureSelect-assets/PurpleOverlay
+  rotate: false
+  xy: 592, 2
+  size: 293, 569
+  orig: 293, 569
+  offset: 0, 0
+  index: -1

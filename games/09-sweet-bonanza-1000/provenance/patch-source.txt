@@ -1,0 +1,2 @@
+SHA-256 исходного файла до изменений (оригинал не включён): c0eedb7a0f0bafc072cef8be2356ae21ee504ca000f5d8df5a54cd1864f2e636
+Путь: hub-demo/common/v3/games-html5/operator_logos/logo_info.js

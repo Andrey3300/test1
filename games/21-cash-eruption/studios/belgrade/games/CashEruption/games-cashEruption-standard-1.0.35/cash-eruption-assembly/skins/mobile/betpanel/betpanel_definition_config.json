@@ -1,0 +1,10 @@
+{
+    "bet_panel_type": "IGT",
+    "connecting_animation_position": {
+        "positions": {
+            "x": 59,
+            "y": 57
+        },
+        "speed": 1000
+    }
+}

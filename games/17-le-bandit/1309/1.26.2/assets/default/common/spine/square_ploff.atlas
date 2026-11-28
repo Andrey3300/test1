@@ -1,0 +1,48 @@
+
+square_ploff.png
+size: 1024,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+clover_sparkles
+  rotate: true
+  xy: 214, 2
+  size: 204, 210
+  orig: 204, 210
+  offset: 0, 0
+  index: -1
+frame
+  rotate: false
+  xy: 2, 418
+  size: 209, 210
+  orig: 209, 210
+  offset: 0, 0
+  index: -1
+gradient-
+  rotate: true
+  xy: 2, 207
+  size: 209, 210
+  orig: 209, 210
+  offset: 0, 0
+  index: -1
+ref
+  rotate: true
+  xy: 213, 419
+  size: 209, 210
+  orig: 209, 210
+  offset: 0, 0
+  index: -1
+solid
+  rotate: false
+  xy: 214, 208
+  size: 209, 209
+  orig: 209, 209
+  offset: 0, 0
+  index: -1
+sparkles
+  rotate: true
+  xy: 2, 11
+  size: 194, 84
+  orig: 194, 84
+  offset: 0, 0
+  index: -1

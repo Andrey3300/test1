@@ -1,0 +1,255 @@
+[
+  {
+    "id": "01-fortune-tiger",
+    "page": "https://slotslaunch.com/pocket-games-soft/fortune-tiger",
+    "image_source": "https://assets.slotslaunch.com/18199/fortune-tiger.jpg",
+    "path": "assets/covers/01-fortune-tiger.webp",
+    "bytes": 125502,
+    "size": [
+      600,
+      400
+    ],
+    "sha256": "138fcf75b9fccb1fc1f23d49a2c9c7bd516fdc897981711c1680a9cf18bbca12"
+  },
+  {
+    "id": "02-hot-hot-fruit",
+    "page": "https://slotslaunch.com/habanero/hot-hot-fruit",
+    "image_source": "https://assets.slotslaunch.com/13711/hot-hot-fruit.jpg",
+    "path": "assets/covers/02-hot-hot-fruit.webp",
+    "bytes": 95426,
+    "size": [
+      600,
+      400
+    ],
+    "sha256": "04edfef1a68f872ecf7e167a9efb25e5ce427cb10221ccf0f5394b5f1c18785a"
+  },
+  {
+    "id": "03-gates-olympus-1000",
+    "page": "https://slotslaunch.com/pragmatic-play/gates-of-olympus-1000",
+    "image_source": "https://assets.slotslaunch.com/18440/gates-of-olympus-1000.jpg",
+    "path": "assets/covers/03-gates-olympus-1000.webp",
+    "bytes": 102812,
+    "size": [
+      600,
+      400
+    ],
+    "sha256": "3b66e53a7625738f3e89eff2c76a36a3519795eab1bf7be727ff527fcfe39161"
+  },
+  {
+    "id": "04-gates-olympus",
+    "page": "https://slotslaunch.com/pragmatic-play/gates-of-olympus",
+    "image_source": "https://assets.slotslaunch.com/5621/gates-of-olympus.jpg",
+    "path": "assets/covers/04-gates-olympus.webp",
+    "bytes": 40498,
+    "size": [
+      360,
+      240
+    ],
+    "sha256": "87c70cdf80a4604b6bc39c8a897be430066cab4bf8d1f0cd3d1a070466f551ca"
+  },
+  {
+    "id": "05-sugar-rush-1000",
+    "page": "https://slotslaunch.com/pragmatic-play/sugar-rush-1000",
+    "image_source": "https://assets.slotslaunch.com/22039/sugar-rush-1000.jpg",
+    "path": "assets/covers/05-sugar-rush-1000.webp",
+    "bytes": 110010,
+    "size": [
+      600,
+      400
+    ],
+    "sha256": "2401420fa28f7af387d82e3a59f63e535b57a4d37db7bccb0cf967f63de6654e"
+  },
+  {
+    "id": "06-big-bass-splash",
+    "page": "https://slotslaunch.com/pragmatic-play/big-bass-splash",
+    "image_source": "https://assets.slotslaunch.com/4656/big-bass-splash.jpg",
+    "path": "assets/covers/06-big-bass-splash.webp",
+    "bytes": 45730,
+    "size": [
+      300,
+      200
+    ],
+    "sha256": "f552df364e300e535d9b70f97debbfb19488674a34c5feccdea50b4966b203b6"
+  },
+  {
+    "id": "07-fortune-rabbit-ka",
+    "page": "https://slotslaunch.com/ka-gaming/fortune-rabbit",
+    "image_source": "https://assets.slotslaunch.com/5203/fortune-rabbit.jpg",
+    "path": "assets/covers/07-fortune-rabbit-ka.webp",
+    "bytes": 50836,
+    "size": [
+      398,
+      265
+    ],
+    "sha256": "43797a5d3cd92a64ee6f70db933f99306131900f368c0c7a0544a8cb1bd4e411"
+  },
+  {
+    "id": "08-gates-super-scatter",
+    "page": "https://slotslaunch.com/pragmatic-play/gates-of-olympus-super-scatter",
+    "image_source": "https://assets.slotslaunch.com/32727/gates-of-olympus-super-scatter.jpg",
+    "path": "assets/covers/08-gates-super-scatter.webp",
+    "bytes": 109516,
+    "size": [
+      600,
+      400
+    ],
+    "sha256": "6519102c808e68564245f7a6082cfe4612d19fa8fd3185992db13d834890ae56"
+  },
+  {
+    "id": "09-sweet-bonanza-1000",
+    "page": "https://slotslaunch.com/pragmatic-play/sweet-bonanza-1000",
+    "image_source": "https://assets.slotslaunch.com/23735/sweet-bonanza-1000.jpg",
+    "path": "assets/covers/09-sweet-bonanza-1000.webp",
+    "bytes": 104220,
+    "size": [
+      600,
+      400
+    ],
+    "sha256": "ca7a4edf59a518ed0a85f2e39931c903f76bf4327f72056365e3d206082fa7df"
+  },
+  {
+    "id": "10-big-bass-bonanza",
+    "page": "https://slotslaunch.com/pragmatic-play/big-bass-bonanza",
+    "image_source": "https://assets.slotslaunch.com/5580/big-bass-bonanza.jpg",
+    "path": "assets/covers/10-big-bass-bonanza.webp",
+    "bytes": 48226,
+    "size": [
+      360,
+      240
+    ],
+    "sha256": "b8e33214fcb36dccf7c8ce5063e108975ffcb79fe6a3d0b716ae3cb9b1b812f3"
+  },
+  {
+    "id": "11-book-of-dead",
+    "page": "https://slotslaunch.com/play-n-go/book-of-dead",
+    "image_source": "https://assets.slotslaunch.com/9332/book-of-dead.jpg",
+    "path": "assets/covers/11-book-of-dead.webp",
+    "bytes": 30738,
+    "size": [
+      300,
+      200
+    ],
+    "sha256": "18479006929eeab28c36bc7b8631e35790ff28523fb9938f3bf78d03fce12412"
+  },
+  {
+    "id": "12-zeus-vs-hades",
+    "page": "https://slotslaunch.com/pragmatic-play/zeus-vs-hades-gods-of-war",
+    "image_source": "https://assets.slotslaunch.com/11469/zeus-vs-hades-gods-of-war.jpg",
+    "path": "assets/covers/12-zeus-vs-hades.webp",
+    "bytes": 111510,
+    "size": [
+      600,
+      400
+    ],
+    "sha256": "f5f96d0d6d93382a5b8026177e70d109d13559091080f4fea310e92cba33e8d9"
+  },
+  {
+    "id": "13-walking-dead-2",
+    "page": "https://slotslaunch.com/playtech/the-walking-dead-2",
+    "image_source": "https://assets.slotslaunch.com/4639/the-walking-dead-2.jpg",
+    "path": "assets/covers/13-walking-dead-2.webp",
+    "bytes": 37828,
+    "size": [
+      300,
+      200
+    ],
+    "sha256": "9d13b166e17db12aac64990869265f0d5ec61c91a14744bf91ac988c98868de6"
+  },
+  {
+    "id": "14-fortune-ox",
+    "page": "https://slotslaunch.com/pocket-games-soft/fortune-ox",
+    "image_source": "https://assets.slotslaunch.com/18198/fortune-ox.jpg",
+    "path": "assets/covers/14-fortune-ox.webp",
+    "bytes": 121588,
+    "size": [
+      600,
+      400
+    ],
+    "sha256": "377a22782baaed40db862390b432fb3ee63cb9b26d3de52a05075c90f6837b38"
+  },
+  {
+    "id": "15-wild-bounty-showdown",
+    "page": "https://slotslaunch.com/pocket-games-soft/wild-bounty-showdown",
+    "image_source": "https://assets.slotslaunch.com/18239/wild-bounty-showdown.jpg",
+    "path": "assets/covers/15-wild-bounty-showdown.webp",
+    "bytes": 102252,
+    "size": [
+      600,
+      400
+    ],
+    "sha256": "4afb1a980b809285a65a506c2e8c70ad3d9b9731248f2e73cf6f9ea646aa0ddc"
+  },
+  {
+    "id": "16-shining-crown",
+    "page": "https://shiningcrowngame.com/",
+    "image_source": "https://shiningcrowngame.com/wp-content/uploads/2025/11/shining-crown.avif",
+    "path": "assets/covers/16-shining-crown.webp",
+    "bytes": 51130,
+    "size": [
+      500,
+      500
+    ],
+    "sha256": "7a561dabe46198c835da0fc8341061da1165d136e7d72d0eec5c3ed14b363547",
+    "note": "Third-party cover found using image search; not verified as an official Amusnet image; converted to WebP."
+  },
+  {
+    "id": "17-le-bandit",
+    "page": "https://slotslaunch.com/hacksaw-gaming/le-bandit",
+    "image_source": "https://assets.slotslaunch.com/16132/le-bandit.jpg",
+    "path": "assets/covers/17-le-bandit.webp",
+    "bytes": 72236,
+    "size": [
+      600,
+      400
+    ],
+    "sha256": "6e70f7185a5d43ddc84d98489e1f1c0327ffb13451fc1d4dde63612475df6024"
+  },
+  {
+    "id": "18-lucky-streak-3",
+    "page": "https://slotslaunch.com/endorphina/lucky-streak-3",
+    "image_source": "https://assets.slotslaunch.com/108067/lucky-streak-3.jpg",
+    "path": "assets/covers/18-lucky-streak-3.webp",
+    "bytes": 143454,
+    "size": [
+      900,
+      600
+    ],
+    "sha256": "47dd18cbdb43084f0739da1a35323da2baf2178accfe14bcdd220c2c4bca6d27"
+  },
+  {
+    "id": "19-crown-coins",
+    "page": "https://slotslaunch.com/endorphina/crown-coins",
+    "image_source": "https://assets.slotslaunch.com/26624/crown-coins.jpg",
+    "path": "assets/covers/19-crown-coins.webp",
+    "bytes": 62760,
+    "size": [
+      450,
+      300
+    ],
+    "sha256": "58fd30342b322202543e5abd1c9234e829a105648a3cf90f3df8d3c653f140b9"
+  },
+  {
+    "id": "20-book-of-the-fallen",
+    "page": "https://slotslaunch.com/pragmatic-play/book-of-the-fallen",
+    "image_source": "https://assets.slotslaunch.com/5583/book-of-the-fallen.jpg",
+    "path": "assets/covers/20-book-of-the-fallen.webp",
+    "bytes": 129502,
+    "size": [
+      600,
+      400
+    ],
+    "sha256": "4b4525b5d8b3b5c59476b75d9719c60d1d69f4f1b63f2208eabd36d1b5fdc179"
+  },
+  {
+    "id": "21-cash-eruption",
+    "page": "https://slotslaunch.com/igt/cash-eruption",
+    "image_source": "https://assets.slotslaunch.com/12195/cash-eruption.jpg",
+    "path": "assets/covers/21-cash-eruption.webp",
+    "bytes": 93366,
+    "size": [
+      600,
+      400
+    ],
+    "sha256": "fc97418e29eb7a632637895780d24d8d8bec840b4b507b6165a902f059c0e285"
+  }
+]

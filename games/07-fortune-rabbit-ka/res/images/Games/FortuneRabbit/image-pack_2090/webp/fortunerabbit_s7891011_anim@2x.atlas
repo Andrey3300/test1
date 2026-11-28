@@ -1,0 +1,132 @@
+
+fortunerabbit_s7891011_anim@2x.webp
+size: 738,1028
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+10
+  rotate: false
+  xy: 256, 360
+  size: 240, 215
+  orig: 240, 215
+  offset: 0, 0
+  index: -1
+10_glow
+  rotate: false
+  xy: 2, 778
+  size: 276, 248
+  orig: 276, 249
+  offset: 0, 0
+  index: -1
+A
+  rotate: true
+  xy: 500, 176
+  size: 189, 219
+  orig: 189, 219
+  offset: 0, 0
+  index: -1
+A_glow
+  rotate: true
+  xy: 282, 579
+  size: 225, 252
+  orig: 226, 253
+  offset: 0, 0
+  index: -1
+J
+  rotate: true
+  xy: 502, 13
+  size: 159, 217
+  orig: 159, 217
+  offset: 0, 0
+  index: -1
+J_glow
+  rotate: false
+  xy: 540, 555
+  size: 195, 251
+  orig: 195, 251
+  offset: 0, 0
+  index: -1
+K
+  rotate: true
+  xy: 500, 369
+  size: 182, 222
+  orig: 182, 222
+  offset: 0, 0
+  index: -1
+K_glow
+  rotate: true
+  xy: 282, 808
+  size: 218, 254
+  orig: 219, 256
+  offset: 0, 1
+  index: -1
+Q
+  rotate: false
+  xy: 540, 810
+  size: 196, 216
+  orig: 196, 216
+  offset: 0, 0
+  index: -1
+Q_glow
+  rotate: true
+  xy: 2, 542
+  size: 232, 250
+  orig: 234, 251
+  offset: 1, 1
+  index: -1
+firework1/00000
+  rotate: false
+  xy: 172, 465
+  size: 73, 73
+  orig: 172, 172
+  offset: 49, 55
+  index: -1
+firework1/00001
+  rotate: true
+  xy: 340, 226
+  size: 130, 132
+  orig: 172, 172
+  offset: 21, 25
+  index: -1
+firework1/00002
+  rotate: false
+  xy: 339, 10
+  size: 159, 162
+  orig: 172, 172
+  offset: 7, 9
+  index: -1
+firework1/00003
+  rotate: false
+  xy: 2, 187
+  size: 169, 169
+  orig: 172, 172
+  offset: 2, 3
+  index: -1
+firework1/00004
+  rotate: false
+  xy: 2, 369
+  size: 166, 169
+  orig: 172, 172
+  offset: 3, 3
+  index: -1
+firework1/00005
+  rotate: false
+  xy: 2, 2
+  size: 166, 170
+  orig: 172, 172
+  offset: 3, 1
+  index: -1
+firework1/00006
+  rotate: false
+  xy: 172, 6
+  size: 163, 166
+  orig: 172, 172
+  offset: 4, 3
+  index: -1
+firework1/00007
+  rotate: false
+  xy: 175, 193
+  size: 161, 163
+  orig: 172, 172
+  offset: 5, 3
+  index: -1

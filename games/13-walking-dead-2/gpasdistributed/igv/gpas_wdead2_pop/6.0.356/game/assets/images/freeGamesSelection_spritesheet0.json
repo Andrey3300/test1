@@ -1,0 +1,44 @@
+{"frames": {
+
+"BackTree":
+{
+	"frame": {"x":1293,"y":1,"w":746,"h":772},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":746,"h":772},
+	"sourceSize": {"w":746,"h":772}
+},
+"Feature_slect_bar":
+{
+	"frame": {"x":1,"y":547,"w":472,"h":31},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":472,"h":31},
+	"sourceSize": {"w":472,"h":31}
+},
+"FrontTree":
+{
+	"frame": {"x":1,"y":1,"w":1290,"h":544},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":1290,"h":544},
+	"sourceSize": {"w":1290,"h":544}
+},
+"Van_no_top":
+{
+	"frame": {"x":475,"y":547,"w":190,"h":175},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":190,"h":175},
+	"sourceSize": {"w":190,"h":175}
+}},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.0",
+	"image": "freeGamesSelection_spritesheet0.png",
+	"format": "RGBA8888",
+	"size": {"w":2040,"h":774},
+	"scale": "0.5",
+	"smartupdate": "$TexturePacker:SmartUpdate:40c7dbcda15f29655d669f9e9435ffdf:3ad02b680320feeaa713afae74c979cd:c9be2512b6c372b97782a0842790f02a$"
+}
+}

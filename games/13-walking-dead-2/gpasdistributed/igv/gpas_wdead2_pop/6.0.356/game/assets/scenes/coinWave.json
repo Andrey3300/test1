@@ -1,0 +1,249 @@
+{
+  "id": "scene",
+  "x": 0,
+  "y": 0,
+  "width": 1600,
+  "height": 878,
+  "origin": {
+    "x": 0.5,
+    "y": 0.5
+  },
+  "sceneType": "container",
+  "children": [
+    {
+      "id": "backgroundContainer",
+      "x": 0,
+      "y": 0,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "children": []
+    },
+    {
+      "id": "safeArea",
+      "x": 0,
+      "y": 0,
+      "width": 1620,
+      "height": 900,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "layouts": {
+        "portrait": {
+          "width": 1195,
+          "height": 2000,
+          "y": -492
+        }
+      },
+      "children": []
+    },
+    {
+      "id": "main",
+      "x": 0,
+      "y": -3,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "layouts": {
+        "portrait": {
+          "y": -190
+        }
+      },
+      "children": [
+        {
+          "id": "totalWinContainer",
+          "x": 0,
+          "y": 0,
+          "visible": false,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "layouts": {
+            "portrait": {
+              "y": 418,
+              "visible": true
+            }
+          },
+          "children": [
+            {
+              "id": "totalWin",
+              "x": 0,
+              "y": 0,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "bitmapText",
+              "text": "totalWin",
+              "previewText": "TOTAL",
+              "tint": "#ffffff",
+              "align": "left",
+              "fontSize": 72,
+              "wordWrap": false,
+              "font": "FreegameSide",
+              "layouts": {
+                "portrait": {
+                  "fontSize": 100,
+                  "maxWidth": 1000,
+                  "maxHeight": 100
+                }
+              }
+            },
+            {
+              "id": "amount",
+              "x": 0,
+              "y": 0,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "bitmapText",
+              "text": "0.00",
+              "previewText": "0.00",
+              "tint": "#ffffff",
+              "align": "left",
+              "fontSize": 72,
+              "wordWrap": false,
+              "font": "CountupFont",
+              "layouts": {
+                "portrait": {
+                  "y": 107,
+                  "fontSize": 150,
+                  "maxWidth": 1000,
+                  "maxHeight": 150
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "coingame frame",
+          "x": -1,
+          "y": 4,
+          "width": 1235,
+          "height": 742,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "coingame frame",
+          "textureAtlasName": "freeGamesCoinWave_spritesheet0"
+        },
+        {
+          "id": "mainReels_slotMachine_mask",
+          "x": 800,
+          "y": 438,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        },
+        {
+          "id": "mainReels_slotMachine",
+          "x": 800,
+          "y": 438,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        },
+        {
+          "id": "coinParticleContainer",
+          "x": 800,
+          "y": 438,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": [
+            {
+              "id": "coinParticles",
+              "x": 0,
+              "y": 0,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "container",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "mainReels_slotMachine_collection",
+          "x": 800,
+          "y": 438,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        },
+        {
+          "id": "coinwin_anim",
+          "x": 0,
+          "y": 0,
+          "width": 118,
+          "height": 116,
+          "visible": false,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "animation",
+          "textureName": "Freegames_CoinGlow_",
+          "textureAtlasName": "freeGamesCoinWave_spritesheet0",
+          "startFrame": "00046",
+          "endFrame": "00062",
+          "digitsInAnimationName": 5,
+          "fps": 60,
+          "playNow": false,
+          "loop": false,
+          "suffix": ""
+        },
+        {
+          "id": "matchCoinsToCollect",
+          "x": 0,
+          "y": -279,
+          "visible": false,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "fgCoinWaveText",
+          "previewText": "MATCH COINS TO COLLECT!",
+          "tint": "#ffffff",
+          "align": "left",
+          "fontSize": 95,
+          "wordWrap": false,
+          "font": "fgGoldText",
+          "maxWidth": 1130
+        }
+      ]
+    }
+  ]
+}

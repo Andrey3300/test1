@@ -1,0 +1,24 @@
+#PaytableContent {
+    -webkit-text-size-adjust: 100% !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+.scrollBar {
+    transform-origin: top right;
+    width: 6px;
+    background-color: gray;
+    border-radius: 10px;
+    right: 0px;
+    top: 0px;
+    z-index: 10000;
+}
+
+.scrollBar:hover {
+    background-color: #535151;
+}
+
+.scrollBar.dragged {
+    background-color: #535151;
+}

@@ -1,0 +1,875 @@
+
+<section class="gameRulesSection">
+  <h1>"##NAME##" Help<!-- ###328### --></h1>
+
+  ##GAMERULES##
+
+  <ul>
+    ##GAMEREELDEFINITION##
+
+    <li class="noCurrency isRealMode">The player currency is <b>##PLAYER_CURRENCY##</b> displayed as <b>##PLAYER_CURRENCY_SYMBOL##</b>.<!-- ###329### --></li>
+
+    <li class="noCurrency isRealMode">The player is playing with real money.<!-- ###330### --></li>
+
+    <li class="noCurrency isFunMode">The player is playing with fun money.<!-- ###331### --></li>
+
+    <li class="isFixedCoin">Coin is fixed at <b>##GAME_BETCOINLIST##</b><!-- ###332### --></li>
+
+    <li class="isSelectableCoin">Coin can be selected as <b>##GAME_BETCOINLIST##</b><!-- ###333### --></li>
+
+    <li class="isLinesGame isFixedLines">Lines are fixed at <b>##GAME_BETLINESLIST##</b>.<!-- ###447### --></li>
+
+    <li class="isLinesGame isSelectableLines">Lines can be selected as <b>##GAME_BETLINESLIST##</b>.<!-- ###448### --></li>
+
+    <li class="isWaysGame isFixedLines">Ways are fixed at <b>##GAME_BETLINESLIST##</b> with total bet in coins fixed at <b>##GAME_BETWAYCOINLIST##</b>.<!-- ###449### --></li>
+
+    <li class="isWaysGame isSelectableLines">Ways can be selected as <b>##GAME_BETLINESLIST##</b> with total bet in coins set at <b>##GAME_BETWAYCOINLIST##</b> respectively.<!-- ###450### --></li>
+
+    <li class="isFixedBetLevel">Bet level is fixed at <b>##GAME_BETLEVELLIST##</b>.<!-- ###378### --></li>
+
+    <li class="isSelectableBetLevel">Bet level can be selected as <b>##GAME_BETLEVELLIST##</b>.<!-- ###379### --></li>
+
+    <li class="isLinesGame isNotFixedLineBetGame">Total bet in coins is the number of lines multiplied by the bet level.<!-- ###451### --></li>
+
+    <li class="isFixedLineBetGame">Total bet in coins is <b>##GAME_FIXEDBET##</b> multiplied by the bet level.<!-- ###452### --></li>
+
+    <li>Total bet in player currency is the total bet in coins multiplied by the coin denomination.<!-- ###380### --></li>
+
+    <li class="ruleRedact removeOddsworks">Minimum total bet in coins is <b>##GAME_MINBET_COINS##</b>.<!-- ###381### --></li>
+
+    <li class="ruleRedact">Minimum total bet in player currency is <b>##GAME_MINBET_MONEY##</b>.<!-- ###336### --></li>
+
+    <li class="ruleRedact removeOddsworks">Maximum total bet in coins is <b>##GAME_MAXBET_COINS##</b>.<!-- ###382### --></li>
+
+    <li class="ruleRedact">Maximum total bet in player currency is <b>##GAME_MAXBET_MONEY##</b>.<!-- ###337### --></li>
+
+    <li>All combinations and payouts are made according to the ##TL_PAYTABLE##.<!-- ###338### --></li>
+
+    <li class="isLinesGame isSelectableLines">All line wins occur on selected lines only.<!-- ###453### --></li>
+
+
+    <li class="coinModeOnly">The coin payout values in the ##TL_PAYTABLE## are based on bet level 1.<!-- ###383### --></li>
+
+    <li class="coinModeOnly isLinesGame">Any line win in coins is the value as displayed in the ##TL_PAYTABLE## multiplied by the bet level.<!-- ###454### --></li>
+
+    <li class="coinModeOnly isWaysGame">Any way win in coins is the value as displayed in the ##TL_PAYTABLE## multiplied by the bet level.<!-- ###455### --></li>
+
+    <li class="coinModeOnly">Any win in currency is equal to the win in coins multiplied by the coin denomination.<!-- ###385### --></li>
+
+
+    <li class="currencyModeOnly">The payout values in the ##TL_PAYTABLE## are displayed in the player currency as the win value based on the selected bet.<!-- ###339### --></li>
+
+
+    <li class="currencySwitchEnabled mobile">Tap the <b>bottom bar</b> to switch between currency and coin display mode.<!-- ###386### --></li>
+
+    <li class="currencySwitchEnabled desktop">Click <b>bet</b> or <b>balance</b> in the <b>game interface</b> to switch between currency and coin display mode.<!-- ###387### --></li>
+
+    <li class="currencySwitchEnabled">
+      <h2>Coin Mode<!-- ###388### --></h2>
+      <ul>
+        <li>The coin payout values in the ##TL_PAYTABLE## are based on bet level 1.<!-- ###383### --></li>
+
+        <li class="isHorizontalOrVerticalGame">Any line win in coins is the value as displayed in the ##TL_PAYTABLE## multiplied by the bet level.<!-- ###454### --></li>
+
+        <li class="isLinesGame">Any line win in coins is the value as displayed in the ##TL_PAYTABLE## multiplied by the bet level.<!-- ###454### --></li>
+
+        <li class="isWaysGame">Any way win in coins is the value as displayed in the ##TL_PAYTABLE## multiplied by the bet level.<!-- ###455### --></li>
+
+        <li class="isCustomPaysGame">Any win in coins is the value as displayed in the ##TL_PAYTABLE## multiplied by the bet level.<!-- ###384### --></li>
+
+        <li>Any win in currency is equal to the win in coins multiplied by the coin denomination.<!-- ###385### --></li>
+      </ul>
+    </li>
+
+    <li class="currencySwitchEnabled">
+      <h2>Currency Mode<!-- ###389### --></h2>
+      <ul>
+        <li class="paytableBetLevel">The coin payout values in the ##TL_PAYTABLE## are based on bet level 1.<!-- ###383### --></li>
+
+        <li class="paytableBetCurrency">The payout values in the ##TL_PAYTABLE## are displayed in the player currency as the win value based on the selected bet.<!-- ###339### --></li>
+      </ul>
+    </li>
+
+    <li>All other game rules are displayed in the ##TL_PAYTABLE##.<!-- ###340### --></li>
+
+    <li class="winCapped">##GAME_MAXPAY_RULE##</li>
+
+    <li class="removeOddsworks">In the event of any malfunction, all game bets and payouts are rendered void.<!-- ###341### --></li>
+
+    <li class="removeOddsworks">In the event where the client display is different to the server result as displayed in the game history, the server result will be deemed correct.<!-- ###342### --></li>
+
+    <li class="addOddsworks">MALFUNCTION VOIDS ALL PAYS AND PLAYS.<!-- ###456### --></li>
+  </ul>
+
+  ##GAMERULESEXTRA##
+</section>
+
+<section class="hasCashPickFeature">
+  <h1>Cash Pick Feature<!-- ###457### --></h1>
+  <ul>
+    <li>After all available items on screen has been picked, the feature will end.<!-- ###458### --></li>
+
+    <li>At the end of the feature, each cash pick prize will be awarded and the total win will reflect in the player balance as well as the total win display.<!-- ###459### --></li>
+
+    <li class="gambleSection">Gamble will not be available at the end of the feature.<!-- ###460### --></li>
+  </ul>
+</section>
+
+<section class="desktopUISection desktop">
+  <h1>Game Interface<!-- ###343### --></h1>
+  <table>
+    <tbody>
+    <tr>
+      <td class="textLeft">##UI_BALANCE##</td>
+
+      <td>The current balance in player currency.<!-- ###461### --></td>
+    </tr>
+    <tr>
+      <td class="textLeft">##UI_COINS##</td>
+
+      <td>The balance divided by the selected coin denomination.<!-- ###390### --></td>
+    </tr>
+    <tr>
+      <td class="textLeft">##UI_TOTALBET##</td>
+
+      <td>The total bet in coins.<!-- ###391### --></td>
+    </tr>
+    <tr class="desktop1">
+      <td class="textLeft">##UI_TOTALWIN##</td>
+
+      <td>The total win in coins including feature wins of the active game.<!-- ###392### --></td>
+    </tr>
+    <tr class="removeSlottery">
+      <td class="textLeft">
+        ##UI_TOTALBET_CASH##
+        <span class="subtext">(message bar)<!-- ###393### --></span>
+      </td>
+
+      <td>The total bet in player currency.<!-- ###394### --></td>
+    </tr>
+    <tr class="removeSlottery">
+      <td class="textLeft">
+        ##UI_TOTALWIN_CASH##
+        <span class="subtext">(message bar)<!-- ###393### --></span>
+      </td>
+
+      <td>The total win in player currency including feature wins of the active game.<!-- ###395### --></td>
+    </tr>
+    <tr>
+      <td class="textLeft">##UI_COIN##</td>
+
+      <td>Increment/decrement the coin denomination (if active).<!-- ###462### --></td>
+    </tr>
+    <tr>
+      <td class="textLeft">##UI_BETLEVEL##</td>
+
+      <td>Increment/decrement the bet level (if active).<!-- ###463### --></td>
+    </tr>
+    <tr class="desktop1">
+      <td class="textLeft">##UI_LINES##</td>
+
+      <td>Increment/decrement the lines (if active).<!-- ###464### --></td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIDESKTOPBTN_INFO##</td>
+
+      <td>View the ##TL_PAYTABLE_NOTBOLD##.<!-- ###357### --></td>
+    </tr>
+    <tr class="desktop1">
+      <td class="textMiddle">##UIDESKTOPBTN_SPIN##</td>
+      <td>
+        <span class="isNotCustomPaysGame">Starts a new game at the set coin denomination, bet level and selected lines or ways.<!-- ###465### --></span>
+
+        <span class="isCustomPaysGame">Starts a new game at the set coin denomination and bet level.<!-- ###466### --></span>
+
+        <br/>
+
+        <span>During play this button can be used as a skip button.<!-- ###397### --></span>
+
+        <br/>
+
+        <span class="spaceBarEnabled">Space bar can be used to spin the reels.<!-- ###467### --></span>
+      </td>
+    </tr>
+    <tr class="desktop2">
+      <td class="textMiddle">##UIDESKTOPBTN_SPIN##</td>
+      <td>
+        <span class="isNotCustomPaysGame">Starts a new game at the set coin denomination, bet level and selected lines or ways.<!-- ###465### --></span>
+
+        <span class="isCustomPaysGame">Starts a new game at the set coin denomination and bet level.<!-- ###466### --></span>
+
+        <br/>
+
+        <span class="spaceBarEnabled">Space bar can be used to spin the reels.<!-- ###467### --></span>
+      </td>
+    </tr>
+    <tr class="desktop2">
+      <td class="textMiddle">##UIDESKTOPBTN_SKIP##</td>
+
+      <td>During play this button can be used as a skip button (if active).<!-- ###468### --></td>
+    </tr>
+    <tr class="slamStopEnabled">
+      <td class="textMiddle">##UIDESKTOPBTN_STOP##</td>
+      <td>
+        <span>Stops the reels (if active).<!-- ###469### --></span>
+
+        <br/>
+
+        <span class="spaceBarEnabled">Space bar can be used to stop the reels.<!-- ###470### --></span>
+      </td>
+    </tr>
+    <tr class="betMaxSection">
+      <td class="textMiddle">##UIDESKTOPBTN_BETMAX##</td>
+      <td>
+        ##UI_BETMAX##
+
+        <br/>
+
+        <span class="isNotCustomPaysGame hasNoQuickBetMenu">
+          <span>Sets the lines and bet level to the respective maximum values, if not already set.<!-- ###471### --></span>
+
+          <br/>
+
+          <span class="betMaxSpin">Starts a new game at the set coin denomination and at the maximum lines with bet level set to maximum.<!-- ###472### --></span>
+        </span>
+
+        <span class="isCustomPaysGame hasNoQuickBetMenu">
+          <span>Sets the bet level to the respective maximum value, if not already set.<!-- ###473### --></span>
+
+          <br/>
+
+          <span class="betMaxSpin">Starts a new game at the set coin denomination and the bet level set to maximum.<!-- ###474### --></span>
+        </span>
+
+        <span class="hasQuickBetMenu">Opens a bet options menu for fast and easy selection.<!-- ###475### --></span>
+      </td>
+    </tr>
+    <tr class="gambleSection">
+      <td class="textMiddle">##UIDESKTOPBTN_GAMBLE##</td>
+      <td>
+        ##UI_GAMBLE##
+
+        <br/>
+
+        <span>Opens the Gamble game (if active).<!-- ###476### --></span>
+      </td>
+    </tr>
+    <tr class="desktop2 autoPlayEnabled">
+      <td class="textMiddle">##UIDESKTOPBTN_AUTO##</td>
+      <td>
+        <span>##UI_AUTOPLAY## (if applicable)<!-- ###477### --></span>
+
+        <br/>
+
+        <span>Displays the ##AUTOPLAY## options.<!-- ###355### --></span>
+
+        <br/>
+
+        <span>Can be used to stop ##AUTOPLAY## when active.<!-- ###478### --></span>
+      </td>
+    </tr>
+    <tr class="desktop1">
+      <td class="textMiddle">##UIDESKTOPBTN_AUTO##</td>
+      <td>
+        <span>##UI_AUTOPLAY## (if applicable)<!-- ###477### --></span>
+
+        <br/>
+
+        <span>Displays the ##AUTOPLAY## options (if active).<!-- ###479### --></span>
+      </td>
+    </tr>
+    <tr class="desktop1">
+      <td class="textMiddle">##UIDESKTOPBTN_STOPAUTO##</td>
+      <td>
+        ##UI_STOPAUTOPLAY##
+
+        <br/>
+
+        <span>Stops ##AUTOPLAY## (if active).<!-- ###480### --></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIDESKTOPBTN_FULLSCREEN_ON## ##UIDESKTOPBTN_FULLSCREEN_OFF##</td>
+      <td>
+        <span>Enables or disables full screen (if visible).<!-- ###481### --></span>
+
+        <br>
+
+        <span>Available during game play.<!-- ###358### --></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIDESKTOPBTN_SOUND_ON## ##UIDESKTOPBTN_SOUND_OFF##</td>
+      <td>
+        <span>Enables or disables sound.<!-- ###361### --></span>
+
+        <br>
+
+        <span>Available during game play.<!-- ###358### --></span>
+      </td>
+    </tr>
+    <tr class="desktop2 quickSpinEnabled">
+      <td class="textMiddle">##UIDESKTOPBTN_QUICKSPIN_ON## ##UIDESKTOPBTN_QUICKSPIN_OFF##</td>
+      <td>
+        <span>Enables or disables faster game play.<!-- ###411### --></span>
+
+        <br>
+
+        <span>Available during game play.<!-- ###358### --></span>
+      </td>
+    </tr>
+    <tr class="desktop1">
+      <td class="textMiddle">##UIDESKTOPBTN_REFRESH##</td>
+      <td>
+        <span>Refreshes the player balance.<!-- ###482### --></span>
+
+        <br>
+
+        <span>Not available during game play.<!-- ###360### --></span>
+
+        <span class="isFunMode"><br>Disabled for fun money.<!-- ###483### --></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIDESKTOPBTN_MENU##</td>
+      <td>
+        <span>Displays the Game Menu.<!-- ###484### --></span>
+
+        <br>
+
+        <span>Available during game play.<!-- ###358### --></span>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="desktopPaytableUISection desktop useDesktopRuleTable">
+  <h2>##TL_PAYTABLE_NOTBOLD## Interface<!-- ###485### --></h2>
+  <table>
+    <tbody>
+    <tr class="hasDesktopRulePageButtons">
+      <td class="textMiddle">##UIDESKTOPBTN_RULES_LEFT##</td>
+
+      <td>Scrolls to the previous ##TL_PAYTABLE_NOTBOLD## page.<!-- ###486### --></td>
+    </tr>
+    <tr class="hasDesktopRulePageButtons">
+      <td class="textMiddle">##UIDESKTOPBTN_RULES_RIGHT##</td>
+
+      <td>Scrolls to the next ##TL_PAYTABLE_NOTBOLD## page.<!-- ###487### --></td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIDESKTOPBTN_RULES_HOME##</td>
+
+      <td>Returns to the game.<!-- ###488### --></td>
+    </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="mobileUISection mobile">
+  <h1>Game Interface<!-- ###343### --></h1>
+  <table>
+    <tbody>
+    <tr>
+      <td class="textLeft">##UI_BALANCE##</td>
+
+      <td>The balance in the player's currency.<!-- ###344### --></td>
+    </tr>
+    <tr>
+      <td class="textLeft">##UI_COINS##</td>
+
+      <td>The balance divided by the selected coin denomination.<!-- ###390### --></td>
+    </tr>
+    <tr>
+      <td class="textLeft">##UI_TOTALBET##</td>
+
+      <td>The total bet in coins.<!-- ###391### --></td>
+    </tr>
+    <tr>
+      <td class="textLeft">##UI_TOTALWIN##</td>
+
+      <td>The total win in coins including feature wins of the active game.<!-- ###392### --></td>
+    </tr>
+    <tr>
+      <td class="textLeft">
+        ##UI_TOTALBET_CASH##
+
+        <span class="subtext">(message bar)<!-- ###393### --></span>
+      </td>
+
+      <td>The total bet in player currency.<!-- ###394### --></td>
+    </tr>
+    <tr>
+      <td class="textLeft">
+        ##UI_TOTALWIN_CASH##
+
+        <span class="subtext">(message bar)<!-- ###393### --></span>
+      </td>
+
+      <td>The total win in player currency including feature wins of the active game.<!-- ###395### --></td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIMOBILEBTN_INFO##</td>
+
+      <td>View the ##TL_PAYTABLE_NOTBOLD##.<!-- ###357### --></td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIMOBILEBTN_SPIN##</td>
+
+      <td>Starts a new game at the set coin denomination, bet level and selected lines or ways.<!-- ###465### --></td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIMOBILEBTN_SKIP##</td>
+
+      <td>During play this button can be used as a skip button.<!-- ###397### --></td>
+    </tr>
+    <tr class="autoPlayEnabled">
+      <td class="textMiddle">##UIMOBILEBTN_STOP##</td>
+      <td>
+        <span>Stops ##AUTOPLAY## (if active).<!-- ###480### --></span>
+      </td>
+    </tr>
+    <tr class="slamStopEnabled">
+      <td class="textMiddle">##UIMOBILEBTN_STOP##</td>
+      <td>
+        <span>Stops the reels if spinning.<!-- ###489### --></span>
+
+        <span class="autoPlayEnabled">(if ##AUTOPLAY## is not active)<!-- ###490### --></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIMOBILEBTN_BETSETTINGS##</td>
+
+      <td>Displays the ##TL_BETSETTINGS## options.<!-- ###398### --></td>
+    </tr>
+    <tr class="autoPlayEnabled">
+      <td class="textMiddle">##UIMOBILEBTN_AUTO##</td>
+
+      <td>Displays the ##AUTOPLAY## options.<!-- ###355### --></td>
+    </tr>
+    <tr class="mobile1">
+      <td class="textMiddle gambleSection">##UIMOBILEBTN_GAMBLE##</td>
+
+      <td>Opens the Gamble game (if active).<!-- ###476### --></td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIMOBILEBTN_HOME##</td>
+      <td>
+        <span>Returns to lobby (if active).<!-- ###399### --></span>
+
+        <br>
+
+        <span>Available during game play (if active).<!-- ###400### --></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIMOBILEBTN_MENU##</td>
+      <td>
+        <span>Toggles the additional game menu.<!-- ###401### --></span>
+
+        <br>
+
+        <span>Available during game play.<!-- ###358### --></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIMOBILEBTN_SETTINGS##</td>
+      <td>
+        <span>Displays the game settings.<!-- ###402### --></span>
+
+        <br>
+
+        <span>Not available during game play.<!-- ###360### --></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIMOBILEBTN_HISTORY##</td>
+      <td>
+        <span>View player game history.<!-- ###359### --></span>
+
+        <br>
+
+        <span>Not available during game play.<!-- ###360### --></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIMOBILEBTN_HELP##</td>
+      <td>
+        <span>View additional game help (this screen).<!-- ###403### --></span>
+
+        <br>
+
+        <span>Not available during game play.<!-- ###360### --></span>
+      </td>
+    </tr>
+    <tr>
+      <td class="textMiddle">##UIMOBILEBTN_SOUND_OFF## ##UIMOBILEBTN_SOUND_ON##</td>
+      <td>
+        <span>Enables or disables sound.<!-- ###361### --></span>
+
+        <br>
+
+        <span>Available during game play.<!-- ###358### --></span>
+      </td>
+    </tr>
+    <tr class="mobile2 quickSpinEnabled">
+      <td class="textMiddle">##UIMOBILEBTN_QUICKSPIN_OFF## ##UIMOBILEBTN_QUICKSPIN_ON##</td>
+      <td>
+        <span>Enables or disables faster gameplay.<!-- ###404### --></span>
+
+        <br>
+
+        <span>Available during game play.<!-- ###358### --></span>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="autoPlaySection">
+  <h2>##AUTOPLAY##</h2>
+  <table>
+    <tbody>
+    <tr>
+      <td>##TL_AUTOPLAY_NUMBEROFSPINS##</td>
+
+      <td>Selects the number of spins to be played.<!-- ###491### --></td>
+    </tr>
+    <tr>
+      <td>##TL_AUTOPLAY_IFBALANCEDECREASES##</td>
+
+      <td>Stops ##AUTOPLAY## if your balance decreases by the amount you specify.<!-- ###363### --></td>
+    </tr>
+    <tr>
+      <td>##TL_AUTOPLAY_IFSINGLEWINEXCEEDS##</td>
+
+      <td>Stops ##AUTOPLAY## if a single win exceeds the amount you specify.<!-- ###364### --></td>
+    </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="mobileBetSettingsSection mobile">
+  <h2>##TL_BETSETTINGS##</h2>
+  <table>
+    <tbody>
+    <tr>
+      <td>##TL_BETSETTINGS_BETCOINS##</td>
+
+      <td>The total bet in coins.<!-- ###391### --></td>
+    </tr>
+    <tr>
+      <td>##TL_BETSETTINGS_BETCASH##</td>
+
+      <td>The total bet in cash.<!-- ###405### --></td>
+    </tr>
+    <tr>
+      <td>##TL_BETSETTINGS_BALANCECOINS##</td>
+
+      <td>The balance divided by the selected coin denomination.<!-- ###390### --></td>
+    </tr>
+    <tr>
+      <td>##TL_BETSETTINGS_BETCOIN##</td>
+
+      <td>Sets the coin denomination.<!-- ###406### --></td>
+    </tr>
+    <tr>
+      <td>##TL_BETSETTINGS_BETLINES##</td>
+
+      <td>Sets the lines (if applicable and active).<!-- ###407### --></td>
+    </tr>
+    <tr>
+      <td>##TL_BETSETTINGS_BETWAYS##</td>
+
+      <td>Sets the ways (if applicable and active).<!-- ###408### --></td>
+    </tr>
+    <tr>
+      <td>##TL_BETSETTINGS_BETLEVEL##</td>
+
+      <td>Sets the bet level (if active).<!-- ###409### --></td>
+    </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="gameMenuSection desktop">
+  <h2>Game Menu<!-- ###410### --></h2>
+  <table>
+    <tbody>
+    <tr class="historyEnabled">
+      <td>##HISTORY##</td>
+
+      <td>View player game history.<!-- ###359### --></td>
+    </tr>
+    <tr>
+      <td>##ADDITIONAL_HELP##</td>
+
+      <td>View additional game help (this screen).<!-- ###403### --></td>
+    </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="gameSettingsSection">
+  <h2>##GAMESETTINGS##</h2>
+  <table>
+    <tbody>
+    <tr class="quickSpinEnabled">
+      <td>##TL_QUICKSPIN##</td>
+
+      <td>Enables or disables faster game play.<!-- ###411### --></td>
+    </tr>
+    <tr class="desktop">
+      <td>##TL_VOLUME##</td>
+
+      <td>Adjusts the master sound volume.<!-- ###412### --></td>
+    </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h1>Disconnection Policy<!-- ###47### --></h1>
+  <p>
+    <span>Communication problems over the internet may cause disconnections.<!-- ###365### --></span>
+
+    <br/>
+
+    <span>The software is designed to protect the player from unjustifiable loss, while eliminating the possibility of intentional disconnection and system abuse.<!-- ###366### --></span>
+  </p>
+
+  <p>Refer to each section below for specific disconnection policies.<!-- ###367### --></p>
+
+  <h2>"##NAME##" Disconnection Policy<!-- ###368### --></h2>
+
+  <ul>
+    <li>Should disconnection occur before starting a new game, no funds will be removed from the player's account.<!-- ###369### --></li>
+
+    <li>
+      <span>Should disconnection occur after the bet was placed and the Spin button pressed:<!-- ###492### --></span>
+
+      <br/>
+
+      <ul>
+        <li>
+          <span>If no further action is required to complete the game, result will be determined by the server.<!-- ###372### --></span>
+
+          <br/>
+
+          <span>The game will not display the result.<!-- ###273### --></span>
+
+          <br/>
+
+          <span>The result can be viewed in the player's detailed game history once the result has been determined.<!-- ###274### --></span>
+
+          <br/>
+
+          <span>The Gamble option (if enabled) will not be available for this game.<!-- ###493### --></span>
+        </li>
+        <li>
+          <span>If you are required to take further action to complete the game, the game will not display the result until you re-open the game.<!-- ###373### --></span>
+
+          <br/>
+
+          <span>The game will resume at the last point as determined by the server.<!-- ###374### --></span>
+
+          <div class="removeOddsworks">
+            <br/>
+
+            <span>After ##EXPIRE_GAME_DAYS## days, if not completed, the game will be closed and any further winnings will be forfeited.<!-- ###122### --></span>
+          </div>
+        </li>
+      </ul>
+    </li>
+  </ul>
+
+  <div class="hasPickFeature">
+    <h2>Pick Feature Disconnection Policy<!-- ###494### --></h2>
+    <ul>
+      <li>Should disconnection occur before the server received the pick request, the player will be allowed to retry the pick request. If the player should resume or reopen the game, the player will be allowed to pick another item.<!-- ###495### --></li>
+
+      <li>Should disconnection occur after the server received the pick request, the pick result will be accepted and the game will resume at the last point as determined by the server.<!-- ###496### --></li>
+    </ul>
+  </div>
+</section>
+
+<section class="jackpotsSection">
+  <h1>Jackpots<!-- ###275### --></h1>
+
+  <section class="raceSection">
+    <h2>Jackpot Race ™<!-- ###276### --></h2>
+
+    <h3 class="raceNotProgressive">Initial Phase<!-- ###277### --></h3>
+
+    <h3 class="raceProgressive">Accumulation Phase<!-- ###278### --></h3>
+
+    <ul>
+      <li class="raceProgressive">The Jackpot amount starts at ##JACKPOTRACE_STARTAMOUNT##.<!-- ###279### --></li>
+
+      <li class="raceNotProgressive">The Jackpot amount is ##JACKPOTRACE_STARTAMOUNT##.<!-- ###280### --></li>
+
+      <li class="raceProgressive">A portion of each bet placed is allocated to the Jackpot.<!-- ###281### --></li>
+
+      <li>The Jackpot display will show: The count-down to the next race, the amount of the Jackpot, and directly after the Payout Phase - the details of the last Jackpot win.<!-- ###282### --></li>
+
+      <li>The Jackpot cannot be triggered during this phase.<!-- ###283### --></li>
+    </ul>
+
+    <h3>Race Phase<!-- ###284### --></h3>
+    <ul>
+      <li>The Race Phase will run for ##JACKPOTRACE_LENGTH## minutes.<!-- ###285### --></li>
+
+      <li class="raceProgressive">A portion of each bet placed continues to be allocated to the Jackpot.<!-- ###286### --></li>
+
+      <li>The Jackpot is guaranteed to trigger before the end of the Race.<!-- ###287### --></li>
+
+      <li>The Jackpot display will show: When the Race will end, and the amount of the Jackpot.<!-- ###288### --></li>
+    </ul>
+
+    <h3>Payout Phase<!-- ###289### --></h3>
+    <ul>
+      <li>The Payout Phase starts when the Jackpot is triggered.<!-- ###290### --></li>
+
+      <li>Players who place a bet closest to the trigger of the Jackpot, will be assigned finish positions in the Race.<!-- ###291### --></li>
+
+      <li>A player can only win one position in the race.<!-- ###292### --></li>
+
+      <li class="raceProgressive">Once all positions are paid out - the jackpot resets to its initial amount and re-enters the Accumulation Phase.<!-- ###293### --></li>
+    </ul>
+
+    <h3>Payout Table<!-- ###294### --></h3>
+    <table class="racePaytable">
+      <thead>
+      <tr>
+        <th>Position<!-- ###295### --></th>
+
+        <th>Places<!-- ###296### --></th>
+
+        <th class="raceProgressive">%</th>
+
+        <th class="raceNotProgressive">Amount<!-- ###297### --></th>
+      </tr>
+      </thead>
+      <tbody>
+      ##JACKPOTRACE_PAYOUTTABLE##
+      </tbody>
+    </table>
+
+    <h3>Other Information<!-- ###298### --></h3>
+    <ul>
+      ##JACKPOTRACE_CONTRIBUTIONINFO##
+
+      <li>The minimum qualifying bet is ##JACKPOTRACE_MINBET##.<!-- ###299### --></li>
+
+      <li>The Jackpot will be scheduled according to the time on the server and will display according to the time on the player's device.<!-- ###300### --></li>
+
+      <li class="removeJurisZA">Unpaid places are rolled over to the next event. If there is no event scheduled, the rolled over amount is retained by the Casino.<!-- ###301### --></li>
+
+      <li>
+        <a href="##JACKPOTRACE_RESULTURL##" target="_blank">
+          <span>View past results<!-- ###302### --></span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="wanSection">
+    <h2>Wide Area Network (WAN)<!-- ###303### --></h2>
+    <ul>
+      <li>Displays as ##MEGAJACKPOT##.<!-- ###304### --></li>
+
+      <li>The WAN jackpot is shared across different brands.<!-- ###305### --></li>
+
+      ##WANJACKPOTCONTRIBUTIONINFO##
+    </ul>
+  </section>
+
+  <section class="regularSection">
+    <h2>Regular<!-- ###306### --></h2>
+    <ul>
+      <li>"##NAME##" offers ##JACKPOTLIST##.<!-- ###307### --></li>
+
+      ##REGULARJACKPOTCONTRIBUTIONINFO##
+    </ul>
+  </section>
+
+  <section class="coinSizeSection">
+    <h2>Coin Level Based<!-- ###308### --></h2>
+    <ul>
+      <li>Displays as ##COINJACKPOT##<!-- ###309### --></li>
+
+      <li>The Jackpot will differ according to the coin size selected.<!-- ###310### --></li>
+    </ul>
+  </section>
+
+  <section class="selfSeedingSection">
+    <h2>Self Seed<!-- ###311### --></h2>
+    <ul>
+      <li>"##NAME##" offers a ##JACKPOTLIST##.<!-- ###312### --></li>
+
+      ##REGULARJACKPOTCONTRIBUTIONINFO##
+    </ul>
+  </section>
+
+  <section class="generalSection">
+    <h2>All Jackpot Rules<!-- ###313### --></h2>
+    <ul>
+      <li class="raceProgressive">A portion of the bet is allocated to the Jackpots.<!-- ###314### --></li>
+
+      <li class="raceProgressive">Jackpots update with every debit action.<!-- ###315### --></li>
+
+      <li class="raceProgressive">Jackpots do not have a ceiling or upper limit.<!-- ###316### --></li>
+
+      <li class="raceProgressive">Jackpots are triggered at random.<!-- ###317### --></li>
+
+      <li class="progressiveJackpotOnly">The chances of winning a Jackpot will increase in correlation with the amount contributed.<!-- ###318### --></li>
+
+      <li class="progressiveJackpotOnly">If a Jackpot is won, no other player can win the Jackpot at the same time.<!-- ###319### --></li>
+
+      <li class="progressiveJackpotOnly">If a Jackpot is won, it will be re-seeded to its initial value on the server.<!-- ###320### --></li>
+
+      <li class="removeJurisZA">The Jackpot win amount is the Jackpot value on the server, rounded up to 2 decimals.<!-- ###321### --></li>
+
+      <li class="removeJurisZA">Jackpots can be of a different currency to the player's currency. If this is the case, the Jackpot display and win amount will be converted using exchange rates from <b>https://openexchangerates.org/</b>.<!-- ###322### --></li>
+
+      <li>Jackpot wins are added to other wins.<!-- ###323### --></li>
+
+      <li>Jackpots cannot be won during Fun Play or Bonus Play.<!-- ###324### --></li>
+    </ul>
+  </section>
+
+  <section class="disconnectSection">
+    <h2>Jackpot Disconnection Policy<!-- ###325### --></h2>
+    <ul>
+      <li class="progressiveJackpotOnly">Should disconnection occur at any time during play, the Jackpot will stop updating until the next debit action.<!-- ###326### --></li>
+
+      <li>If the server received the placed bet, the Jackpot can still be won, and the winnings will be reflected in the player balance once reconnected.<!-- ###327### --></li>
+    </ul>
+  </section>
+
+</section>
+
+
+<section class="rtpSection">
+  <h1>Return to Player (RTP)<!-- ###375### --></h1>
+  <ul>
+    <li class="notCustomRTP">The theoretical RTP for "##NAME##" is ##RTP##%<!-- ###376### --></li>
+
+    ##GAMECUSTOMRTP##
+
+    ##JACKPOTRTPLIST##
+
+    <li class="gamble">The theoretical RTP for the Gamble game is ##GAMBLERTP##%<!-- ###414### --></li>
+
+    <li>RTP calculation is based on the statistical analysis of the game logic and can not be affected by the player strategy (unless stated otherwise)<!-- ###377### --></li>
+    <li>RTP calculation is based on the average results of ##GAME_RTP_NUMCYCLES## game cycles.<!-- ###695### --></li>
+  </ul>
+</section>
+
+<section class="dateStamp">
+  <h2>File Date<!-- ###49### --></h2>
+
+  <span>2026/11/19 16:10:20 (UTC)</span>
+
+</section>

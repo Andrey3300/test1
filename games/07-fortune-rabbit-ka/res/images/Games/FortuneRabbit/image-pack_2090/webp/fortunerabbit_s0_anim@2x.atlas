@@ -1,0 +1,97 @@
+
+fortunerabbit_s0_anim@2x.webp
+size: 1955,974
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: true
+  xy: 2, 351
+  size: 300, 1120
+  orig: 300, 1120
+  offset: 0, 0
+  index: -1
+body
+  rotate: true
+  xy: 1147, 665
+  size: 307, 602
+  orig: 307, 602
+  offset: 0, 0
+  index: -1
+en
+  rotate: true
+  xy: 1126, 420
+  size: 231, 68
+  orig: 231, 68
+  offset: 0, 0
+  index: -1
+en_glow
+  rotate: false
+  xy: 1298, 17
+  size: 273, 109
+  orig: 273, 109
+  offset: 0, 0
+  index: -1
+eyelid
+  rotate: false
+  xy: 500, 2
+  size: 395, 345
+  orig: 395, 345
+  offset: 0, 0
+  index: -1
+hans
+  rotate: false
+  xy: 1753, 673
+  size: 185, 97
+  orig: 185, 97
+  offset: 0, 0
+  index: -1
+hans_glow
+  rotate: false
+  xy: 1710, 120
+  size: 227, 139
+  orig: 227, 139
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 899, 2
+  size: 395, 345
+  orig: 395, 345
+  offset: 0, 0
+  index: -1
+ingot
+  rotate: true
+  xy: 1710, 263
+  size: 398, 214
+  orig: 398, 214
+  offset: 0, 0
+  index: -1
+ingot_glow
+  rotate: false
+  xy: 2, 33
+  size: 494, 314
+  orig: 494, 314
+  offset: 0, 0
+  index: -1
+rim
+  rotate: true
+  xy: 2, 655
+  size: 317, 1141
+  orig: 317, 1141
+  offset: 0, 0
+  index: -1
+robbin
+  rotate: false
+  xy: 1298, 130
+  size: 408, 531
+  orig: 408, 531
+  offset: 0, 0
+  index: -1
+star2
+  rotate: false
+  xy: 1753, 774
+  size: 200, 198
+  orig: 200, 198
+  offset: 0, 0
+  index: -1

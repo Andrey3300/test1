@@ -1,0 +1,737 @@
+{"frames": {
+
+"Bronze_Coin_00000":
+{
+	"frame": {"x":1,"y":1,"w":69,"h":70},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":9,"y":7,"w":69,"h":70},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00001":
+{
+	"frame": {"x":72,"y":1,"w":69,"h":70},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":8,"y":7,"w":69,"h":70},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00002":
+{
+	"frame": {"x":352,"y":1,"w":67,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":8,"y":7,"w":67,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00003":
+{
+	"frame": {"x":421,"y":1,"w":63,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":9,"y":7,"w":63,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00004":
+{
+	"frame": {"x":486,"y":1,"w":57,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":11,"y":7,"w":57,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00005":
+{
+	"frame": {"x":545,"y":1,"w":49,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":15,"y":7,"w":49,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00006":
+{
+	"frame": {"x":596,"y":1,"w":39,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":20,"y":7,"w":39,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00007":
+{
+	"frame": {"x":637,"y":1,"w":28,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":26,"y":6,"w":28,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00008":
+{
+	"frame": {"x":667,"y":1,"w":19,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":34,"y":6,"w":19,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00009":
+{
+	"frame": {"x":688,"y":1,"w":29,"h":72},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":31,"y":6,"w":29,"h":72},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00010":
+{
+	"frame": {"x":606,"y":74,"w":40,"h":72},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":26,"y":6,"w":40,"h":72},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00011":
+{
+	"frame": {"x":1,"y":146,"w":50,"h":72},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":21,"y":6,"w":50,"h":72},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00012":
+{
+	"frame": {"x":1,"y":73,"w":58,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":17,"y":7,"w":58,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00013":
+{
+	"frame": {"x":61,"y":73,"w":63,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":14,"y":7,"w":63,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00014":
+{
+	"frame": {"x":143,"y":1,"w":66,"h":70},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":11,"y":7,"w":66,"h":70},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00015":
+{
+	"frame": {"x":211,"y":1,"w":69,"h":70},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":8,"y":7,"w":69,"h":70},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00016":
+{
+	"frame": {"x":282,"y":1,"w":68,"h":70},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":8,"y":7,"w":68,"h":70},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00017":
+{
+	"frame": {"x":126,"y":73,"w":66,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":8,"y":7,"w":66,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00018":
+{
+	"frame": {"x":194,"y":73,"w":63,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":8,"y":7,"w":63,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00019":
+{
+	"frame": {"x":259,"y":73,"w":57,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":10,"y":7,"w":57,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00020":
+{
+	"frame": {"x":318,"y":74,"w":50,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":13,"y":7,"w":50,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00021":
+{
+	"frame": {"x":370,"y":74,"w":40,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":19,"y":7,"w":40,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00022":
+{
+	"frame": {"x":648,"y":74,"w":28,"h":72},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":26,"y":6,"w":28,"h":72},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00023":
+{
+	"frame": {"x":678,"y":75,"w":19,"h":72},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":34,"y":6,"w":19,"h":72},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00024":
+{
+	"frame": {"x":148,"y":146,"w":29,"h":73},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":31,"y":5,"w":29,"h":73},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00025":
+{
+	"frame": {"x":53,"y":146,"w":41,"h":72},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":26,"y":6,"w":41,"h":72},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00026":
+{
+	"frame": {"x":96,"y":146,"w":50,"h":72},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":22,"y":6,"w":50,"h":72},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00027":
+{
+	"frame": {"x":412,"y":74,"w":58,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":18,"y":7,"w":58,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00028":
+{
+	"frame": {"x":472,"y":74,"w":63,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":14,"y":7,"w":63,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Bronze_Coin_00029":
+{
+	"frame": {"x":537,"y":74,"w":67,"h":71},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":11,"y":7,"w":67,"h":71},
+	"sourceSize": {"w":85,"h":85}
+},
+"Gold_Coin_00000":
+{
+	"frame": {"x":1,"y":394,"w":95,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":11,"y":9,"w":95,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00001":
+{
+	"frame": {"x":165,"y":406,"w":95,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":10,"y":9,"w":95,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00002":
+{
+	"frame": {"x":262,"y":406,"w":92,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":10,"y":9,"w":92,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00003":
+{
+	"frame": {"x":137,"y":604,"w":87,"h":98},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":11,"y":8,"w":87,"h":98},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00004":
+{
+	"frame": {"x":639,"y":323,"w":79,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":14,"y":9,"w":79,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00005":
+{
+	"frame": {"x":226,"y":604,"w":68,"h":98},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":19,"y":8,"w":68,"h":98},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00006":
+{
+	"frame": {"x":437,"y":407,"w":55,"h":98},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":26,"y":8,"w":55,"h":98},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00007":
+{
+	"frame": {"x":125,"y":397,"w":38,"h":99},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":35,"y":7,"w":38,"h":99},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00008":
+{
+	"frame": {"x":98,"y":395,"w":25,"h":99},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":46,"y":7,"w":25,"h":99},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00009":
+{
+	"frame": {"x":583,"y":411,"w":40,"h":99},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":41,"y":7,"w":40,"h":99},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00010":
+{
+	"frame": {"x":517,"y":507,"w":56,"h":99},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":34,"y":7,"w":56,"h":99},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00011":
+{
+	"frame": {"x":468,"y":608,"w":69,"h":99},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":28,"y":7,"w":69,"h":99},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00012":
+{
+	"frame": {"x":356,"y":406,"w":79,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":23,"y":9,"w":79,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00013":
+{
+	"frame": {"x":494,"y":408,"w":87,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":18,"y":9,"w":87,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00014":
+{
+	"frame": {"x":625,"y":422,"w":92,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":13,"y":9,"w":92,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00015":
+{
+	"frame": {"x":1,"y":493,"w":95,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":10,"y":9,"w":95,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00016":
+{
+	"frame": {"x":156,"y":505,"w":95,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":9,"y":9,"w":95,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00017":
+{
+	"frame": {"x":253,"y":505,"w":92,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":9,"y":9,"w":92,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00018":
+{
+	"frame": {"x":347,"y":505,"w":87,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":10,"y":9,"w":87,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00019":
+{
+	"frame": {"x":436,"y":507,"w":79,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":13,"y":9,"w":79,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00020":
+{
+	"frame": {"x":614,"y":521,"w":69,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":17,"y":9,"w":69,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00021":
+{
+	"frame": {"x":98,"y":498,"w":56,"h":98},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":25,"y":8,"w":56,"h":98},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00022":
+{
+	"frame": {"x":575,"y":512,"w":37,"h":99},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":35,"y":7,"w":37,"h":99},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00023":
+{
+	"frame": {"x":685,"y":521,"w":26,"h":99},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":45,"y":7,"w":26,"h":99},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00024":
+{
+	"frame": {"x":95,"y":598,"w":40,"h":100},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":42,"y":6,"w":40,"h":100},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00025":
+{
+	"frame": {"x":610,"y":620,"w":57,"h":100},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":34,"y":6,"w":57,"h":100},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00026":
+{
+	"frame": {"x":539,"y":613,"w":69,"h":99},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":29,"y":7,"w":69,"h":99},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00027":
+{
+	"frame": {"x":296,"y":604,"w":80,"h":98},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":23,"y":8,"w":80,"h":98},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00028":
+{
+	"frame": {"x":378,"y":606,"w":88,"h":98},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":18,"y":8,"w":88,"h":98},
+	"sourceSize": {"w":115,"h":115}
+},
+"Gold_Coin_00029":
+{
+	"frame": {"x":1,"y":592,"w":92,"h":97},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":14,"y":9,"w":92,"h":97},
+	"sourceSize": {"w":115,"h":115}
+},
+"Silver_Coin_00000":
+{
+	"frame": {"x":179,"y":146,"w":82,"h":84},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":10,"y":8,"w":82,"h":84},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00001":
+{
+	"frame": {"x":263,"y":147,"w":82,"h":84},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":9,"y":8,"w":82,"h":84},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00002":
+{
+	"frame": {"x":347,"y":147,"w":80,"h":84},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":9,"y":8,"w":80,"h":84},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00003":
+{
+	"frame": {"x":429,"y":147,"w":75,"h":84},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":10,"y":8,"w":75,"h":84},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00004":
+{
+	"frame": {"x":506,"y":147,"w":69,"h":84},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":12,"y":8,"w":69,"h":84},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00005":
+{
+	"frame": {"x":79,"y":220,"w":59,"h":85},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":16,"y":7,"w":59,"h":85},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00006":
+{
+	"frame": {"x":506,"y":233,"w":47,"h":85},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":23,"y":7,"w":47,"h":85},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00007":
+{
+	"frame": {"x":140,"y":221,"w":32,"h":86},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":31,"y":6,"w":32,"h":86},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00008":
+{
+	"frame": {"x":693,"y":235,"w":22,"h":86},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":40,"y":6,"w":22,"h":86},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00009":
+{
+	"frame": {"x":136,"y":309,"w":35,"h":86},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":36,"y":6,"w":35,"h":86},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00010":
+{
+	"frame": {"x":502,"y":320,"w":48,"h":86},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":30,"y":6,"w":48,"h":86},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00011":
+{
+	"frame": {"x":632,"y":235,"w":59,"h":85},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":25,"y":7,"w":59,"h":85},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00012":
+{
+	"frame": {"x":577,"y":148,"w":69,"h":84},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":20,"y":8,"w":69,"h":84},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00013":
+{
+	"frame": {"x":1,"y":220,"w":76,"h":84},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":15,"y":8,"w":76,"h":84},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00014":
+{
+	"frame": {"x":174,"y":232,"w":79,"h":84},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":12,"y":8,"w":79,"h":84},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00015":
+{
+	"frame": {"x":255,"y":233,"w":83,"h":84},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":9,"y":8,"w":83,"h":84},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00016":
+{
+	"frame": {"x":340,"y":233,"w":82,"h":84},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":8,"y":8,"w":82,"h":84},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00017":
+{
+	"frame": {"x":424,"y":233,"w":80,"h":84},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":8,"y":8,"w":80,"h":84},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00018":
+{
+	"frame": {"x":555,"y":234,"w":75,"h":84},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":9,"y":8,"w":75,"h":84},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00019":
+{
+	"frame": {"x":648,"y":149,"w":69,"h":84},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":11,"y":8,"w":69,"h":84},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00020":
+{
+	"frame": {"x":1,"y":306,"w":60,"h":85},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":15,"y":7,"w":60,"h":85},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00021":
+{
+	"frame": {"x":63,"y":307,"w":47,"h":85},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":22,"y":7,"w":47,"h":85},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00022":
+{
+	"frame": {"x":467,"y":319,"w":33,"h":86},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":30,"y":6,"w":33,"h":86},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00023":
+{
+	"frame": {"x":112,"y":307,"w":22,"h":86},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":40,"y":6,"w":22,"h":86},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00024":
+{
+	"frame": {"x":602,"y":322,"w":35,"h":87},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":36,"y":5,"w":35,"h":87},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00025":
+{
+	"frame": {"x":552,"y":320,"w":48,"h":86},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":31,"y":6,"w":48,"h":86},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00026":
+{
+	"frame": {"x":173,"y":318,"w":60,"h":85},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":25,"y":7,"w":60,"h":85},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00027":
+{
+	"frame": {"x":235,"y":319,"w":70,"h":85},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":20,"y":7,"w":70,"h":85},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00028":
+{
+	"frame": {"x":307,"y":319,"w":76,"h":85},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":16,"y":7,"w":76,"h":85},
+	"sourceSize": {"w":100,"h":100}
+},
+"Silver_Coin_00029":
+{
+	"frame": {"x":385,"y":319,"w":80,"h":85},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":12,"y":7,"w":80,"h":85},
+	"sourceSize": {"w":100,"h":100}
+}},
+"animations": {
+	"Bronze_Coin": ["Bronze_Coin_00000","Bronze_Coin_00001","Bronze_Coin_00002","Bronze_Coin_00003","Bronze_Coin_00004","Bronze_Coin_00005","Bronze_Coin_00006","Bronze_Coin_00007","Bronze_Coin_00008","Bronze_Coin_00009","Bronze_Coin_00010","Bronze_Coin_00011","Bronze_Coin_00012","Bronze_Coin_00013","Bronze_Coin_00014","Bronze_Coin_00015","Bronze_Coin_00016","Bronze_Coin_00017","Bronze_Coin_00018","Bronze_Coin_00019","Bronze_Coin_00020","Bronze_Coin_00021","Bronze_Coin_00022","Bronze_Coin_00023","Bronze_Coin_00024","Bronze_Coin_00025","Bronze_Coin_00026","Bronze_Coin_00027","Bronze_Coin_00028","Bronze_Coin_00029"],
+	"Gold_Coin": ["Gold_Coin_00000","Gold_Coin_00001","Gold_Coin_00002","Gold_Coin_00003","Gold_Coin_00004","Gold_Coin_00005","Gold_Coin_00006","Gold_Coin_00007","Gold_Coin_00008","Gold_Coin_00009","Gold_Coin_00010","Gold_Coin_00011","Gold_Coin_00012","Gold_Coin_00013","Gold_Coin_00014","Gold_Coin_00015","Gold_Coin_00016","Gold_Coin_00017","Gold_Coin_00018","Gold_Coin_00019","Gold_Coin_00020","Gold_Coin_00021","Gold_Coin_00022","Gold_Coin_00023","Gold_Coin_00024","Gold_Coin_00025","Gold_Coin_00026","Gold_Coin_00027","Gold_Coin_00028","Gold_Coin_00029"],
+	"Silver_Coin": ["Silver_Coin_00000","Silver_Coin_00001","Silver_Coin_00002","Silver_Coin_00003","Silver_Coin_00004","Silver_Coin_00005","Silver_Coin_00006","Silver_Coin_00007","Silver_Coin_00008","Silver_Coin_00009","Silver_Coin_00010","Silver_Coin_00011","Silver_Coin_00012","Silver_Coin_00013","Silver_Coin_00014","Silver_Coin_00015","Silver_Coin_00016","Silver_Coin_00017","Silver_Coin_00018","Silver_Coin_00019","Silver_Coin_00020","Silver_Coin_00021","Silver_Coin_00022","Silver_Coin_00023","Silver_Coin_00024","Silver_Coin_00025","Silver_Coin_00026","Silver_Coin_00027","Silver_Coin_00028","Silver_Coin_00029"]
+},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.0",
+	"image": "symbols_coinwWave.png",
+	"format": "RGBA8888",
+	"size": {"w":721,"h":721},
+	"scale": "0.5",
+	"smartupdate": "$TexturePacker:SmartUpdate:2cc6d619a163997827acc1edcf7a592d:65a610348ac3bd6ca8684070fc1b5b2f:87891cafa8184b5474a5b5bc8eb1b1d1$"
+}
+}

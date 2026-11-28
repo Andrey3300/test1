@@ -1,0 +1,36 @@
+{"frames": {
+
+"arrowL.png":
+{
+	"frame": {"x":1,"y":1,"w":14,"h":16},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":0,"y":0,"w":14,"h":16},
+	"sourceSize": {"w":20,"h":16}
+},
+"arrowR.png":
+{
+	"frame": {"x":17,"y":1,"w":16,"h":16},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":0,"y":0,"w":16,"h":16},
+	"sourceSize": {"w":20,"h":16}
+},
+"bgr_L.png":
+{
+	"frame": {"x":1,"y":19,"w":113,"h":170},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":113,"h":170},
+	"sourceSize": {"w":113,"h":170}
+}},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.0",
+	"image": "gameSelector.png",
+	"format": "RGBA8888",
+	"size": {"w":128,"h":256},
+	"scale": "1",
+	"smartupdate": "$TexturePacker:SmartUpdate:6b5d4588a10b059d470325886c0ee6eb:c799c87e89c68b257feead6f5091d5b9:08e0f7b21691659933a6314a1d4e582b$"
+}
+}

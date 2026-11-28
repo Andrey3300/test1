@@ -1,0 +1,19 @@
+fs_splash.png
+size: 2048, 2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+fs_splash
+  rotate: false
+  xy: 1, 1
+  size: 1369, 1144
+  orig: 1369, 1144
+  offset: 0, 0
+  index: -1
+photo
+  rotate: false
+  xy: 1, 1147
+  size: 742, 900
+  orig: 742, 900
+  offset: 0, 0
+  index: -1

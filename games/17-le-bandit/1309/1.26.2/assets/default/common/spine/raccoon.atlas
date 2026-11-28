@@ -1,0 +1,307 @@
+
+raccoon.png
+size: 2048,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Body
+  rotate: false
+  xy: 2, 1364
+  size: 726, 675
+  orig: 726, 675
+  offset: 0, 0
+  index: -1
+Crowbar
+  rotate: true
+  xy: 730, 1525
+  size: 514, 500
+  orig: 514, 500
+  offset: 0, 0
+  index: -1
+Crowbar_back
+  rotate: true
+  xy: 1221, 1262
+  size: 261, 665
+  orig: 261, 665
+  offset: 0, 0
+  index: -1
+Eyes
+  rotate: false
+  xy: 1538, 308
+  size: 284, 162
+  orig: 284, 162
+  offset: 0, 0
+  index: -1
+Head_grr
+  rotate: true
+  xy: 2, 229
+  size: 564, 456
+  orig: 564, 456
+  offset: 0, 0
+  index: -1
+L_arm
+  rotate: true
+  xy: 474, 740
+  size: 346, 241
+  orig: 346, 241
+  offset: 0, 0
+  index: -1
+L_hand
+  rotate: true
+  xy: 1221, 869
+  size: 167, 226
+  orig: 167, 226
+  offset: 0, 0
+  index: -1
+L_hand_back
+  rotate: false
+  xy: 1286, 667
+  size: 161, 200
+  orig: 161, 200
+  offset: 0, 0
+  index: -1
+Pupil
+  rotate: false
+  xy: 653, 5
+  size: 198, 94
+  orig: 198, 94
+  offset: 0, 0
+  index: -1
+R_arm
+  rotate: true
+  xy: 460, 508
+  size: 230, 224
+  orig: 230, 224
+  offset: 0, 0
+  index: -1
+R_hand
+  rotate: false
+  xy: 2, 53
+  size: 177, 174
+  orig: 177, 174
+  offset: 0, 0
+  index: -1
+Shoe_down
+  rotate: false
+  xy: 1563, 1534
+  size: 281, 187
+  orig: 281, 187
+  offset: 0, 0
+  index: -1
+Shoe_up
+  rotate: true
+  xy: 1799, 1757
+  size: 282, 194
+  orig: 282, 194
+  offset: 0, 0
+  index: -1
+Tail
+  rotate: false
+  xy: 730, 867
+  size: 489, 656
+  orig: 489, 656
+  offset: 0, 0
+  index: -1
+_0000s_0000_Angry_head
+  rotate: true
+  xy: 2, 795
+  size: 567, 470
+  orig: 567, 470
+  offset: 0, 0
+  index: -1
+_0000s_0001_Ohh_head
+  rotate: false
+  xy: 717, 448
+  size: 567, 417
+  orig: 567, 417
+  offset: 0, 0
+  index: -1
+_0000s_0002_Face_hand
+  rotate: false
+  xy: 474, 1088
+  size: 243, 274
+  orig: 243, 274
+  offset: 0, 0
+  index: -1
+_0000s_0003_Forearm
+  rotate: false
+  xy: 1538, 134
+  size: 183, 172
+  orig: 183, 172
+  offset: 0, 0
+  index: -1
+_0000s_0004_stretched_arm
+  rotate: true
+  xy: 674, 319
+  size: 127, 427
+  orig: 127, 427
+  offset: 0, 0
+  index: -1
+_0000s_0005_Down_hand
+  rotate: false
+  xy: 653, 101
+  size: 309, 143
+  orig: 309, 143
+  offset: 0, 0
+  index: -1
+bien
+  rotate: true
+  xy: 581, 77
+  size: 179, 70
+  orig: 179, 70
+  offset: 0, 0
+  index: -1
+bleep
+  rotate: true
+  xy: 460, 21
+  size: 235, 69
+  orig: 235, 69
+  offset: 0, 0
+  index: -1
+bonjour
+  rotate: false
+  xy: 674, 246
+  size: 339, 71
+  orig: 339, 71
+  offset: 0, 0
+  index: -1
+bonjour_hand
+  rotate: false
+  xy: 460, 258
+  size: 212, 248
+  orig: 212, 248
+  offset: 0, 0
+  index: -1
+bubble
+  rotate: false
+  xy: 181, 64
+  size: 269, 163
+  orig: 269, 163
+  offset: 0, 0
+  index: -1
+cava
+  rotate: true
+  xy: 1846, 1527
+  size: 228, 94
+  orig: 228, 94
+  offset: 0, 0
+  index: -1
+conneries
+  rotate: true
+  xy: 1335, 480
+  size: 185, 73
+  orig: 185, 73
+  offset: 0, 0
+  index: -1
+dollar
+  rotate: false
+  xy: 1087, 2
+  size: 154, 192
+  orig: 154, 192
+  offset: 0, 0
+  index: -1
+happy_mouth
+  rotate: false
+  xy: 1232, 1723
+  size: 565, 316
+  orig: 565, 316
+  offset: 0, 0
+  index: -1
+hat
+  rotate: false
+  xy: 1232, 1534
+  size: 329, 187
+  orig: 329, 187
+  offset: 0, 0
+  index: -1
+hmm_mouth
+  rotate: false
+  xy: 1221, 1038
+  size: 564, 222
+  orig: 564, 222
+  offset: 0, 0
+  index: -1
+incroyable
+  rotate: true
+  xy: 531, 34
+  size: 222, 48
+  orig: 222, 48
+  offset: 0, 0
+  index: -1
+lepain
+  rotate: true
+  xy: 1477, 83
+  size: 204, 46
+  orig: 204, 46
+  offset: 0, 0
+  index: -1
+leprechaun_hat_back
+  rotate: false
+  xy: 1103, 196
+  size: 177, 250
+  orig: 177, 250
+  offset: 0, 0
+  index: -1
+leprechaun_hat_front
+  rotate: true
+  xy: 1286, 289
+  size: 181, 250
+  orig: 181, 250
+  offset: 0, 0
+  index: -1
+merci
+  rotate: true
+  xy: 1015, 116
+  size: 201, 70
+  orig: 201, 70
+  offset: 0, 0
+  index: -1
+merde
+  rotate: true
+  xy: 1286, 472
+  size: 193, 47
+  orig: 193, 47
+  offset: 0, 0
+  index: -1
+mondieu
+  rotate: false
+  xy: 1723, 261
+  size: 209, 45
+  orig: 209, 45
+  offset: 0, 0
+  index: -1
+mustache
+  rotate: false
+  xy: 181, 4
+  size: 221, 58
+  orig: 221, 58
+  offset: 0, 0
+  index: -1
+non
+  rotate: true
+  xy: 1407, 111
+  size: 176, 68
+  orig: 176, 68
+  offset: 0, 0
+  index: -1
+oui
+  rotate: true
+  xy: 1282, 4
+  size: 283, 123
+  orig: 283, 123
+  offset: 0, 0
+  index: -1
+smirk
+  rotate: true
+  xy: 1449, 472
+  size: 564, 221
+  orig: 564, 221
+  offset: 0, 0
+  index: -1
+zutalors
+  rotate: true
+  xy: 964, 25
+  size: 219, 47
+  orig: 219, 47
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,94 @@
+{
+    "mainLayerName": "freeSpinReel",
+    "bleedLayerName": "freeSpinReelBleed",
+    "useRegistryModel":false,
+    "layoutContainer":"freespin_reel",
+    "configs": ["reels_graphics.viewbuilder_json", "fs_fireball_labels_json"],
+    "mask": {
+        "x": 0,
+        "y": 0,
+        "width": 797,
+        "height": 714
+    },
+    "boundsWidth": 797,
+    "boundsHeight": 714,
+    "marginWidth": 60,
+    "nonBlockSymbols": ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "v01", "v02"],
+    "symbolAssetIdSuffix":"_b",
+    "cellShade": {
+        "symbols": [],
+        "shadeAlpha": 0,
+        "symbolAlpha": 1,
+        "color": "0x000000",
+        "width": 261,
+        "height": 238,
+        "xOffset": 0
+    },
+    "stackedSymbolsPerReelSet":[
+        {
+            "reelSetStartIndex": 0,
+            "reelSetEndIndex": 51,
+            "symbols": [{
+              "id": "s01",
+              "block": null
+            },
+            {
+              "id": "v01",
+              "block": null
+            },
+            {
+              "id": "v02",
+              "block": null
+            }]
+        }
+    ],
+    "defaultReelConfig": {
+        "cellsNum": 1,
+        "cellWidth": 797,
+        "cellHeight": 714,
+        "boundsCellWidth": 797,
+        "boundsCellHeight": 714,
+        "cellSpacing": 7,
+        "stopDelay": 0,
+        "leftMargin": 0,
+        "direction": 1,
+        "defaultSpeed": 5,
+        "startingFunction": [
+            "0:0",
+            "5:100"
+        ],
+        "stoppingFunction": [
+            "3:0",
+            "1:300",
+            "-1.7:100",
+            "0:90"
+        ],
+        "extendedSpinSpeed": 32,
+        "extendedSpinDuration": 2500
+    },
+
+    "reels": [
+        {
+            "cellsNum": 1,
+            "cellWidth": 797,
+            "cellHeight": 714,
+            "cellSpacing": 7,
+            "stopDelay": 0,
+            "leftMargin": 0,
+            "direction": 1,
+            "defaultSpeed": 5,
+            "startingFunction": [
+                "0:0",
+                "5:100"
+            ],
+            "stoppingFunction": [
+                "3:0",
+                "1:300",
+                "-1.7:100",
+                "0:90"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 2500
+        }
+    ]
+}

@@ -1,0 +1,56 @@
+{
+  "mobileVideoDisabled": false,
+  "sources": [
+    {
+      "id": "mainBkg",
+      "type": "video",
+      "path": "bg",
+      "loop": true,
+      "autoplay": true,
+      "visible": true,
+      "poster": "mainBkgImg",
+      "defaultBg": true
+    },
+    {
+      "id": "fsBkg",
+      "type": "video",
+      "path": "bg_fs",
+      "loop": true,
+      "autoplay": true,
+      "visible": false,
+      "poster": "fsBkgImg"
+    },
+    {
+      "id": "bonusBkg",
+      "type": "img",
+      "path": "bgd_bg.jpg"
+    },
+	{
+	   "id":"mainBkgImg",
+	   "type":"img",
+	   "path": "bgd.jpg"
+	},
+	{
+	   "id":"fsBkgImg",
+	   "type":"img",
+	   "path": "bgd_fs.jpg"
+	}
+  ],
+  "transitions": [
+    {
+      "id": "mainBkgImg",
+      "duration": 300,
+      "type": "fade"
+    },
+    {
+      "id": "fsBkgImg",
+      "duration": 300,
+      "type": "fade"
+    },
+    {
+      "id": "bonusBkg",
+      "duration": 300,
+      "type": "fade"
+    }
+  ]
+}

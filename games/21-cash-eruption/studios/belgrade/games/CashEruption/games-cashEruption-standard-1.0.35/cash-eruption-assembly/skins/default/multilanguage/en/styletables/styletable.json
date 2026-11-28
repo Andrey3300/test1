@@ -1,0 +1,1534 @@
+
+{
+  "styles": {
+    "defaultStyle": {
+      "fontSize": "28",
+      "fontFamily": "Oswald-Bold",
+      "top": "0",
+      "left": "0",
+      "align": "CENTER",
+      "width": "158",
+      "color": "#FFFFFF",
+      "forceSingleLine": false,
+      "characterSpacing": "0"
+    },
+    "bonus_game_style": {
+      "fontFamily": "Oswald-Regular",
+      "align": "CENTER",
+      "width": 350,
+      "fontSize": 36,
+      "color": "#ffe400",
+      "forceSingleLine": false
+    },
+    "bonus_grand_treasureLabel": {
+      "extendStyle": "bonus_game_style",
+      "width": 350
+    },
+    "bonus_respinsLeftLabel": {
+      "extendStyle": "bonus_game_style",
+      "width": 350
+    },
+    "bonus_collectedLabel": {
+      "extendStyle": "bonus_game_style",
+      "fontFamily": "Oswald-Bold",
+      "width": 387,
+      "textfillDef": {
+        "gradient": {
+          "type": "LINEAR",
+          "stops": [
+            {
+              "pos": 0.4,
+              "color": "#ffe400"
+            },
+            {
+              "pos": 1,
+              "color": "#ff6e02"
+            }
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    "fireball_treasure_style": {
+      "fontFamily": "Oswald-Bold",
+      "align": "CENTER",
+      "width": 240,
+      "fontSize": 70,
+      "color": "#FFFFFF",
+      "forceSingleLine": false,
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 5,
+          "color": "#000000"
+        }
+      }
+    },
+    "fireball_value_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#000000",
+      "forceSingleLine": false,
+      "align": "CENTER",
+      "width": 240,
+      "fontSize": 80,
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 5,
+          "color": "#FF9900"
+        }
+      }
+    },
+    "respinsLeftValue": {
+      "extendStyle": "bonus_game_style",
+      "width": 50
+    },
+    "bonus_press_button": {
+      "extendStyle": "bonus_game_style",
+      "width": 410
+    },
+    "bonus_respins_complete": {
+      "extendStyle": "bonus_game_style",
+      "width": 410
+    },
+    "bonus_grand_treasureAmount": {
+      "extendStyle": "bonus_game_style",
+      "width": 77
+    },
+    "fireball_treasure_1": {  
+      "extendStyle": "treasures_mini_style",
+      "top": 15,
+      "width": 240,
+      "fontSize": 70,
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 5,
+          "color": "#000000"
+        }
+      }
+    },
+    "fireball_treasure_2": {
+      "extendStyle": "treasures_minor_style",
+      "top": 15,
+      "width": 240,
+      "fontSize": 70,
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 5,
+          "color": "#000000"
+        }
+      }
+    },
+    "fireball_treasure_3": {
+      "extendStyle": "treasures_major_style",
+      "top": 15,
+      "width": 240,
+      "fontSize": 70,
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 5,
+          "color": "#000000"
+        }
+      }
+    },
+    "big_fireball_treasure_1": {
+      "extendStyle": "treasures_mini_style",
+      "fontSize": 130,
+      "width": 646,
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 5,
+          "color": "#000000"
+        }
+      }
+    },
+    "big_fireball_treasure_2": {
+      "extendStyle": "treasures_minor_style",
+      "fontSize": 130,
+      "width": 646,
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 5,
+          "color": "#000000"
+        }
+      }
+    },
+    "big_fireball_treasure_3": {
+      "extendStyle": "treasures_major_style",
+      "fontSize": 130,
+      "width": 646,
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 5,
+          "color": "#000000"
+        }
+      }
+    },
+    "fireball_value": {
+      "extendStyle": "fireball_value_style",
+      "forceSingleLine": true,
+	  "textAlign": "CENTER",
+	  "width": 205
+    },
+    "big_fireball_value": {
+      "extendStyle": "fireball_value_style",
+      "width": 646,
+      "fontSize": 200,
+	  "top": 16,
+	  "height": 230
+    },
+    "bonus_winner_label":{
+      "fontFamily":"Oswald-Bold",
+      "fontColor":"#FFFF00",
+      "fontSize":80,
+      "width":675.3,
+      "height":122.55,
+      "forceSingleLine":false,
+      "characterSpacing":0,
+      "align":"CENTER"
+    },
+    "free_spins_scroll_text": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#2F0900",
+      "fontSize": 40,
+      "width": 199.25,
+      "forceSingleLine": false,
+      "characterSpacing": 0,
+      "align": "CENTER"
+    },
+    "PromotionalSpinsLeft": {
+      "fontFamily": "Oswald-Regular",
+      "fontColor": "#ffe400",
+      "fontSize": 36,
+      "width": 1330,
+      "forceSingleLine": false,
+      "align": "CENTER"
+    },
+    "tutorial_panel_dont_show": {
+      "fontFamily": "Oswald-Regular",
+      "fontColor": "#fff496",
+      "fontSize": 35,
+      "width": 477,
+      "forceSingleLine": false,
+      "align": "LEFT",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "tutorial_panel_dont_show_portrait": {
+        "extendStyle": "tutorial_panel_dont_show",
+         "fontSize": 50,
+         "width": 1000
+    },
+    "Tutorial_MainText_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FFFFFF",
+      "fontSize": 95,
+      "width": 120,
+      "forceSingleLine": false,
+      "align": "CENTER",
+      "shadow": {
+        "color": "#000000",
+        "blur": 1,
+        "offsetX": 0,
+        "offsetY": 2
+      },
+      "textfillDef": {
+        "gradient": {
+          "type": "LINEAR",
+          "stops": [
+            {
+              "pos": 0.2,
+              "color": "#ff6e02"
+            },
+            {
+              "pos": 0.5,
+              "color": "#ffe400"
+            },
+            {
+              "pos": 0.9,
+              "color": "#ff6e02"
+            }
+          ],
+          "rotation": 90
+        },
+        "stroke": {
+          "outerStroke": true,
+          "weight": 3,
+          "color": "#000000"
+        }
+      }
+    },
+    "Tutorial_MainText_1": {
+        "extendStyle": "Tutorial_MainText_style",
+         "fontSize": 70,
+         "width": 1000
+    },
+    "Tutorial_MainText_2": {
+        "extendStyle": "Tutorial_MainText_style"
+    },
+    "Tutorial_MainText_3": {
+        "extendStyle": "Tutorial_MainText_style"
+    },
+    "Tutorial_MainText_4": {
+        "extendStyle": "Tutorial_MainText_style",
+         "fontSize": 65,
+         "width": 305
+    },
+    "Tutorial_MainText_5": {
+        "extendStyle": "Tutorial_MainText_style",
+         "fontSize": 65,
+         "width": 365
+    },
+    "Tutorial_MainText_1_portrait": {
+        "extendStyle": "Tutorial_MainText_style",
+         "fontSize": 100,
+         "width": 940
+    },
+    "Tutorial_MainText_2_portrait": {
+        "extendStyle": "Tutorial_MainText_style"
+    },
+    "Tutorial_MainText_3_portrait": {
+        "extendStyle": "Tutorial_MainText_style"
+    },
+    "Tutorial_MainText_4_portrait": {
+        "extendStyle": "Tutorial_MainText_style",
+         "fontSize": 75,
+         "width": 385
+    },
+    "Tutorial_MainText_5_portrait": {
+        "extendStyle": "Tutorial_MainText_style",
+         "fontSize": 75,
+         "width": 425
+    },
+    "info_banner_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FFED00",
+      "fontSize": 57,
+      "width": 546.1,
+      "height": 88.45,
+      "forceSingleLine": false,
+      "characterSpacing": 0,
+      "align": "CENTER",
+      "shadow": {
+        "color": "#000000",
+        "blur": 5,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "info_banner_message":{
+        "extendStyle": "info_banner_style"
+    },
+    "bonus_GT_winner_label": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#CCCCCC",
+      "fontSize": 85,
+      "width": 1042,
+      "forceSingleLine": false,
+      "characterSpacing": 0,
+      "align": "CENTER",
+      "top": 0,
+      "textfillDef": {
+        "gradient": {
+          "type": "LINEAR",
+          "stops": [
+            {
+              "pos": 0,
+              "color": "#ffde00"
+            },
+            {
+              "pos": 0.25,
+              "color": "#ffa819"
+            },
+            {
+              "pos": 0.4,
+              "color": "#ffffd5"
+            },
+            {
+              "pos": 0.75,
+              "color": "#ffa819"
+            },
+            {
+              "pos": 1,
+              "color": "#ffde00"
+            }
+          ],
+          "rotation": 90
+        },
+        "stroke": {
+          "outerStroke": true,
+          "weight": 10,
+          "color": "#ff0000"
+        }
+      }
+    },
+    "bonus_CE_winner_label": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#CCCCCC",
+      "fontSize": 85,
+      "width": 1042,
+      "forceSingleLine": false,
+      "characterSpacing": 0,
+      "align": "CENTER",
+      "top": 0,
+      "textfillDef": {
+        "gradient": {
+          "type": "LINEAR",
+          "stops": [
+            {
+              "pos": 0,
+              "color": "#f26522"
+            },
+            {
+              "pos": 0.5,
+              "color": "#ffff00"
+            },
+            {
+              "pos": 1,
+              "color": "#f26522"
+            }
+          ],
+          "rotation": 90
+        },
+        "stroke": {
+          "outerStroke": true,
+          "weight": 10,
+          "color": "#ff0000"
+        }
+      }
+    },
+    "bonus_info_text_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FFEA00",
+      "fontSize": 40,
+      "width": 222,
+      "forceSingleLine": false,
+      "characterSpacing": 0,
+      "align": "CENTER"
+    },
+    "bonus_info_text": {
+      "extendStyle": "Betpanel_value_style",
+      "top": 10,
+      "fontSize": 40,
+      "width": 1170
+    },
+    "bs_popup_title": {
+      "extendStyle": "bonus_info_text_style",
+      "fontSize":45
+    },
+    "bs_popup_value": {
+      "extendStyle": "bonus_info_text_style",
+      "fontSize":55
+    },
+    "popups_title_style": {
+      "fontFamily": "Oswald-Regular",
+      "fontColor": "#CCCCCC",
+      "fontSize": 80,
+      "width": 850,
+      "forceSingleLine": false,
+      "characterSpacing": 0,
+      "align": "CENTER",
+      "textfillDef": {
+        "gradient": {
+          "type": "LINEAR",
+          "stops": [
+            {
+              "pos": 0,
+              "color": "#ffac00"
+            },
+            {
+              "pos": 0.5,
+              "color": "#ffe000"
+            },
+            {
+              "pos": 1,
+              "color": "#ffac00"
+            }
+          ],
+          "rotation": 90
+        },
+        "stroke": {
+          "outerStroke": true,
+          "weight": 9,
+          "color": "#d10000"
+        }
+      }
+    },
+    "popups_txt_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#CCCCCC",
+      "fontSize": 50,
+      "width": 850,
+      "forceSingleLine": false,
+      "characterSpacing": 5,
+      "align": "CENTER",
+      "textfillDef": {
+        "gradient": {
+          "type": "LINEAR",
+          "stops": [
+            {
+              "pos": 0,
+              "color": "#ffac00"
+            },
+            {
+              "pos": 0.5,
+              "color": "#ffe000"
+            },
+            {
+              "pos": 1,
+              "color": "#ffac00"
+            }
+          ],
+          "rotation": 90
+        },
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#FF0000"
+        }
+      }
+    },
+    "popups_amount_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#ffffff",
+      "fontSize": 180,
+      "width": 850,
+      "forceSingleLine": false,
+      "characterSpacing": 0,
+      "align": "CENTER",
+      "textfillDef": {
+        "gradient": {
+          "type": "LINEAR",
+          "stops": [
+            {
+              "pos": 0,
+              "color": "#f57313"
+            },
+            {
+              "pos": 0.5,
+              "color": "#e0a956"
+            },
+            {
+              
+              "pos": 1,
+              "color": "#f57313"
+            }
+          ],
+          "rotation": 90
+        },
+        "stroke": {
+          "outerStroke": true,
+          "weight": 3,
+          "color": "#c12004"
+        }
+      }
+    },
+    "popups_AwardCap_maximum": {
+      "extendStyle": "popups_txt_style"
+    },
+    "popups_AwardCap_amount": {
+      "extendStyle": "popups_amount_style",
+      "fontColor": "#FFFFFF",
+      "fontSize": 100
+    },
+    "popups_AwardCap_title": {
+      "extendStyle": "popups_title_style",
+      "fontSize": 80
+    },
+    "popups_AwardCap_isFreespins_finished": {
+      "extendStyle": "popups_txt_style",
+      "fontSize": 50
+    },
+    "popups_AwardCap_isBonusgame_finished": {
+      "extendStyle": "popups_txt_style",
+      "fontSize": 50
+    },
+    "popups_AwardCap_you_won": {
+      "extendStyle": "popups_txt_style",
+      "fontSize": 50
+    },
+    "popups_BonusIntro_press": {
+      "extendStyle": "popups_txt_style",
+      "fontSize": 40
+    },
+    "popups_BonusIntro_selection": {
+      "extendStyle": "popups_txt_style",
+      "fontSize": 40
+    },
+    "popups_BonusIntro_tr_line": {
+      "extendStyle": "popups_txt_style"
+    },
+    "popups_BonusIntro_tr_lines": {
+      "extendStyle": "popups_txt_style"
+    },
+    "popups_BonusIntro_amount": {
+      "extendStyle": "popups_txt_style",
+      "fontSize": 50
+    },
+
+    "popups_BonusOutro_amount": {
+      "extendStyle": "popups_txt_style",
+      "fontSize": 70
+    },
+    "popups_BonusOutro_tr_line": {
+      "extendStyle": "popups_txt_style",
+      "fontFamily": "Oswald-Regular",
+      "fontSize": 50
+    },
+    "popups_BonusOutro_selection": {
+      "extendStyle": "popups_txt_style",
+      "fontSize": 50
+    },
+    "popups_Fsintro_free_games": {
+      "extendStyle": "popups_txt_style",
+      "fontSize": 60
+    },
+    "popups_Fsintro_amount": {
+      "extendStyle": "popups_amount_style",
+      "fontSize": 205,
+      "fontColor": "#FFFFFF",
+      "width": 850
+    },
+    "popups_Fsintro_you_won": {
+      "extendStyle": "popups_txt_style",
+      "fontSize": 60
+    },
+    "popup_FSIntro_Start_press": {
+      "extendStyle": "popups_txt_style",
+      "fontFamily": "Oswald-Regular",
+      "fontSize": 110
+    },
+    "popups_Fsintro_congrat": {
+      "extendStyle": "popups_title_style",
+      "fontSize": 80
+    },
+    "popups_FsOutro_total_win": {
+      "extendStyle": "popups_txt_style",
+      "lineHeight": 110,
+      "top": 15,
+      "fontSize": 104
+    },
+    "popups_FsOutro_winAmount": {
+      "extendStyle": "popups_amount_style",
+      "fontColor": "#FFFFFF",
+      "fontSize": 180
+    },
+    "popups_Fs_retrigger_you_won": {
+      "extendStyle": "popups_txt_style",
+      "fontSize": 80
+    },
+    "popups_Fs_retrigger_additional": {
+      "extendStyle": "popups_txt_style",
+      "fontSize": 80
+    },
+    "popups_Fs_retrigger_amount": {
+      "extendStyle": "popups_amount_style",
+      "fontSize": 150
+    },
+    "popups_Fs_max_retrigger_FSLimitIs": {
+      "extendStyle": "popups_txt_style",
+      "fontSize": 80
+    },
+    "popups_Fs_max_retrigger_amount": {
+      "extendStyle": "popups_amount_style",
+      "fontSize": 150
+    },
+    "popups_Fs_max_retrigger_noMoreFS": {
+      "extendStyle": "popups_txt_style",
+      "forceSingleLine": false,
+      "fontSize": 80
+    },
+    "freespin_panel_counter_title": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#340200",
+      "fontSize": 35,
+      "width": 205.3,
+      "forceSingleLine": false,
+      "characterSpacing": 0.7,
+      "align": "CENTER"
+    },
+    "lines_detail_win_style": {
+      "fontFamily": "Oswald-Regular",
+      "fontColor": "#FFFFDE",
+      "backgroundColor": "RGBA(0, 0, 0, 0.5)",
+      "fontSize": 60,
+      "width": 234,
+      "height": 110,
+      "forceSingleLine": false,
+      "characterSpacing": 1,
+      "align": "CENTER",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 3,
+          "color": "#FF9900"
+        }
+      }
+    },
+    "mobile_lines_detail_win_style": {
+      "extendStyle": "lines_detail_win_style",
+      "fontSize": 60,
+      "width": 180,
+      "height": 85
+    },    
+    "winMeter_style": {
+      "fontFamily": "Oswald-Regular",
+      "fontSize": 50,
+      "width": 253,
+      "fontColor": "#FFEA00",
+      "lineHeight": 85,
+      "textfillDef": {
+        "gradient": {
+          "type": "LINEAR",
+          "stops": [{
+            "pos": 0.8,
+            "color": "#ff6d00"
+          }, {
+            "pos": 0.5,
+            "color": "#ffff00"
+          }, {
+            "pos": 0.2,
+            "color": "#ff6d00"
+          }],
+          "rotation": 90
+        },
+        "stroke": {
+          "outerStroke": true,
+          "weight": 1,
+          "color": "#180200"
+        }
+      },
+      "align": "CENTER",
+      "forceSingleLine": true
+    },
+    "winMeterLabel": {
+      "extendStyle": "winMeter_style",
+      "monospaceLetters": "0123456789",
+      "top": -1
+    },
+    "winMeterLabelBottom": {
+      "extendStyle": "winMeter_style"
+    },
+    "win_meter_tier": {
+      "fontFamily": "Oswald-Bold",
+      "fontSize": 150,
+      "width": 1100,
+      "height": 200,
+      "textfillDef": {
+        "gradient": {
+          "type": "LINEAR",
+          "stops": [{
+            "pos": 1,
+            "color": "#ff6d00"
+          }, {
+            "pos": 0.5,
+            "color": "#ffff00"
+          }, {
+            "pos": 0,
+            "color": "#ff6d00"
+          }],
+          "rotation": 90
+        },
+        "stroke": {
+          "outerStroke": true,
+          "weight": 5,
+          "color": "#ff0000"
+        }
+      },
+      "align": "CENTER",
+      "forceSingleLine": true
+  },
+    "win_meter_tier_12": {
+      "extendStyle": "win_meter_tier"
+    },
+    "win_meter_tier_3": {
+      "extendStyle": "win_meter_tier"
+    },
+    "win_meter_tier_4": {
+      "extendStyle": "win_meter_tier"
+    },
+    "win_meter_tier_5": {
+      "extendStyle": "win_meter_tier"
+    },
+    "win_meter_tier_6": {
+      "extendStyle": "win_meter_tier"
+    },
+    "win_meter_tier_7": {
+      "extendStyle": "win_meter_tier"
+    },
+    "Betpanel_value_style":{
+      "fontFamily":"Oswald-Regular",
+      "fontColor":"#FFEA00",
+      "fontSize":32,
+      "width":170.15,
+      "forceSingleLine":false,
+      "characterSpacing":0,
+      "align":"CENTER",
+      "textfillDef": {
+        "stroke": {
+          "innerStroke": true,
+          "weight": 1,
+          "color": "#000000"
+        }
+      }
+    },
+    "Betpanel_title_style":{
+      "fontFamily":"Oswald-Regular",
+      "fontColor":"#FFBC66",
+      "fontSize":28,
+      "width":328,
+      "kerning": 2,
+      "forceSingleLine":false,
+      "characterSpacing":0,
+      "align":"CENTER",
+      "shadow": {
+        "color": "#000000",
+        "blur": 3,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 1,
+          "color": "#000000"
+        }
+      }
+    },
+    "BalanceTitle":{
+      "extendStyle": "Betpanel_title_style"
+    },
+    "BalanceValue":{
+      "extendStyle": "Betpanel_value_style",
+      "width":250,
+      "fontSize":48
+    },
+    "free_spin_bp_title_style": {
+      "fontFamily": "Oswald-Regular",
+      "fontColor": "#FFBC66",
+      "fontSize": 28,
+      "width": 300,
+      "align": "CENTER",
+      "shadow": {
+        "color": "#000000",
+        "blur": 3,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 1,
+          "color": "#000000"
+        }
+      }
+      },
+    "free_spin_bp_value_style": {
+      "fontFamily":"Oswald-Regular",
+      "fontColor":"#FFEA00",
+      "fontSize": 40,
+      "width": 300,
+      "characterSpacing": 0,
+      "align": "CENTER",
+      "textfillDef": {
+        "stroke": {
+          "innerStroke": true,
+          "weight": 1,
+          "color": "#000000"
+        }
+      }
+    },
+    "freespin_panel_win_title":{
+      "extendStyle": "Betpanel_value_style",
+      "fontFamily":"Oswald-Bold",
+      "fontSize":30,
+      "width":350,
+      "align":"CENTER",
+      "fontColor":"#FFFFFF",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 3,
+          "color": "#000000"
+        }
+      }
+    },
+    "freespin_panel_counter_title":{
+      "extendStyle": "free_spin_bp_title_style",
+      "width": 326
+    },
+    "freespin_panel_balance_title":{
+      "extendStyle": "free_spin_bp_title_style"
+    },
+    "freespin_panel_win_amount":{
+      "extendStyle": "winMeter_style",
+      "monospaceLetters": "0123456789",
+      "top": -1
+    },
+    "freespin_panel_counter_value":{
+      "extendStyle": "free_spin_bp_value_style",
+      "width": 326
+    },
+    "freespin_panel_balance_value":{
+      "extendStyle": "free_spin_bp_value_style"
+    },
+    "WinDisplayTitleLabel":{
+      "extendStyle": "Betpanel_value_style",
+      "fontFamily":"Oswald-Bold",
+      "fontSize":30,
+      "width":356,
+      "align":"CENTER",
+      "fontColor":"#FFFFFF",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 3,
+          "color": "#000000"
+        }
+      }
+    },
+    "ComponentLabel":{
+      "extendStyle": "Betpanel_value_style",
+      "fontSize":48,
+      "width":166
+    },
+    "ComponentTitleLabel":{
+      "extendStyle": "Betpanel_title_style",
+      "fontSize":28,
+      "width":179
+    },
+    "StepperValueLabel":{
+      "extendStyle": "Betpanel_value_style",
+      "fontSize":48,
+      "width":210
+    },
+    "BetPerLineTitle":{
+      "extendStyle": "Betpanel_title_style",
+      "fontSize":28,
+      "width":312
+    },
+    "LinesTitle":{
+      "extendStyle": "Betpanel_title_style",
+      "fontSize":28,
+      "width":97
+    },
+    "NumberOfAutoSpinsLabel": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FFFFFF",
+      "fontSize": 35,
+      "width": 84,
+      "monospaceLetters": "123456789",
+      "forceSingleLine": false,
+      "characterSpacing": 0,
+      "align": "CENTER"
+    },
+    "SpinInfoLabel": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FFFFFF",
+      "fontSize": 40,
+      "width": 1335,
+      "height": 69.05,
+      "top": 7,
+      "forceSingleLine": false,
+      "kerning": 4,
+      "align": "CENTER"
+    },
+
+    "paytable_title_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FDE600",
+      "fontSize": 60,
+      "width": 940,
+      "forceSingleLine": false,
+      "align": "CENTER",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "paytable_caunter_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FDE600",
+      "fontSize": 45,
+      "width": 58,
+      "forceSingleLine": false,
+      "align": "CENTER",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "paytable_valuer_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FDE600",
+      "fontSize": 45,
+      "width": 132,
+      "forceSingleLine": false,
+      "align": "RIGHT",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "paytable_text_1_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FFFF33",
+      "width": 940,
+      "fontSize": 40,
+      "align": "CENTER",
+      "forceSingleLine": false,
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "paytable_text_2_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FDE600",
+      "width": 940,
+      "fontSize": 40,
+      "align": "CENTER",
+      "forceSingleLine": false,
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "paytable_payline_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FFFF66",
+      "fontSize": 35,
+      "top": 10,
+      "width": 163,
+      "forceSingleLine": false,
+      "characterSpacing": 0,
+      "align": "CENTER"
+    },
+    "paytable_page_0_title":{
+      "extendStyle": "paytable_title_style"
+    },
+    "paytable_page_1_title":{
+      "extendStyle": "paytable_title_style"
+    },
+    "paytable_page_3_title":{
+      "extendStyle": "paytable_title_style"
+    },
+    "paytable_page_4_title":{
+      "extendStyle": "paytable_title_style"
+    },
+    "paytable_page_5_title":{
+      "extendStyle": "paytable_title_style"
+    },
+    "paytable_page_6_title":{
+      "extendStyle": "paytable_title_style"
+    },
+    "paytable_page_7_title":{
+      "extendStyle": "paytable_title_style"
+    },
+    "paytable_page_8_title":{
+      "extendStyle": "paytable_title_style"
+    },
+    "paytable_page_10_title":{
+      "extendStyle": "paytable_title_style"
+    },
+    "paytable_page_11_title":{
+      "extendStyle": "paytable_title_style"
+    },
+    "paytable_page_0_txt_1":{
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FDE600",
+      "width": 940,
+      "fontSize": 50,
+      "align": "CENTER",
+      "forceSingleLine": false,
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "paytable_page_0_txt_2":{
+      "extendStyle": "paytable_text_2_style"
+    },
+    "paytable_page_1_valuer_1":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_1_valuer_2":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_1_valuer_3":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_1_valuer_4":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_1_caunter_1":{
+      "extendStyle": "paytable_caunter_style"
+    },
+    "paytable_page_1_caunter_2":{
+      "extendStyle": "paytable_caunter_style"
+    },
+    "paytable_page_1_caunter_3":{
+      "extendStyle": "paytable_caunter_style"
+    },
+    "paytable_page_1_caunter_4":{
+      "extendStyle": "paytable_caunter_style"
+    },
+    "paytable_page_1_txt":{
+      "extendStyle": "paytable_text_2_style"
+    },
+    "paytable_page_2_caunter":{
+      "extendStyle": "paytable_caunter_style"
+    },
+    "paytable_page_2_valuer_1":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_2_valuer_2":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_2_valuer_3":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_2_valuer_4":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_2_valuer_5":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_3_valuer_1":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_3_valuer_2":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_3_valuer_3":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_3_valuer_4":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_3_caunter_1":{
+      "extendStyle": "paytable_caunter_style"
+    },
+    "paytable_page_3_caunter_2":{
+      "extendStyle": "paytable_caunter_style"
+    },
+    "paytable_page_3_caunter_3":{
+      "extendStyle": "paytable_caunter_style"
+    },
+    "paytable_page_3_caunter_4":{
+      "extendStyle": "paytable_caunter_style"
+    },
+    "paytable_page_4_caunter":{
+      "extendStyle": "paytable_caunter_style"
+    },
+    "paytable_page_4_valuer_1":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_4_valuer_2":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_4_valuer_3":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_4_valuer_4":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_4_valuer_5":{
+      "extendStyle": "paytable_valuer_style"
+    },
+    "paytable_page_5_txt_1":{
+      "extendStyle": "paytable_text_1_style",
+      "width": 705
+    },
+    "paytable_page_5_txt_2":{
+      "extendStyle": "paytable_text_1_style",
+      "width": 705,
+      "forceSingleLine": false
+    },
+    "paytable_page_5_txt_3":{
+      "extendStyle": "paytable_text_2_style",
+      "fontSize": 35,
+      "width": 280
+    },
+    "paytable_page_5_txt_4":{
+      "extendStyle": "paytable_text_2_style",
+      "fontSize": 35,
+      "width": 280
+    },
+
+    "paytable_page_6_txt_1":{
+      "extendStyle": "paytable_text_1_style"
+    },
+    "paytable_page_6_txt_2":{
+      "extendStyle": "paytable_text_1_style"
+    },
+    "paytable_page_6_caunter":{
+      "extendStyle": "paytable_caunter_style",
+      "lineHeight": 60
+    },
+	"paytable_page_6_WINS":{
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FDE600",
+      "fontSize": 45,
+      "width": 132,
+      "forceSingleLine": false,
+      "align": "RIGHT",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "paytable_page_6_valuer":{
+      "extendStyle": "paytable_valuer_style",
+      "lineHeight": 60
+    },
+
+    "paytable_page_7_txt_1":{
+      "extendStyle": "paytable_text_1_style",
+      "width": 700
+    },
+    "paytable_page_7_txt_2":{
+      "extendStyle": "paytable_text_1_style",
+      "top": 30
+    },
+
+    "paytable_page_8_txt_1":{
+      "extendStyle": "paytable_text_1_style",
+      "fontSize": 37,
+      "width": 664
+    },
+    "paytable_page_8_fire_1":{
+      "extendStyle": "treasures_major_style",
+      "width": 186,
+      "fontSize": 45,
+      "shadow": {
+        "color": "#000000",
+        "blur": 3,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 1,
+          "color": "#000000"
+        }
+      }
+    },
+    "paytable_page_8_fire_2":{
+      "extendStyle": "treasures_minor_style",
+      "fontSize": 45,
+      "width": 186,
+      "shadow": {
+        "color": "#000000",
+        "blur": 3,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 1,
+          "color": "#000000"
+        }
+      }
+    },
+    
+    "bonus_winner_value_text": {
+      "extendStyle": "popups_txt_style",
+      "monospaceLetters": "0123456789",
+      "fontSize": 110,
+      "width": 675
+    },
+    "paytable_page_8_fire_3":{
+      "extendStyle": "treasures_mini_style",
+      "fontSize": 45,
+      "width": 186,
+      "shadow": {
+        "color": "#000000",
+        "blur": 3,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 1,
+          "color": "#000000"
+        }
+      }
+    },
+    "paytable_page_8_fire_4":{
+      "extendStyle": "paytable_text_2_style",
+      "fontColor": "#000000",
+      "fontSize": 45,
+      "width": 186,
+      "shadow": {
+        "color": "#FFCC00",
+        "blur": 3,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 1,
+          "color": "#FFCC00"
+        }
+      }
+    },
+    "paytable_text_2_title_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FFFF00",
+      "fontSize": 50,
+      "width": 260,
+      "align": "CENTER",
+      "forceSingleLine": false,
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 4,
+          "color": "#000000"
+        }
+      }
+    },
+    "payline_number_1": {
+      "extendStyle": "paytable_payline_style",
+      "lineHeight": 90
+    },
+    "payline_number_2": {
+      "extendStyle": "paytable_payline_style",
+      "lineHeight": 90
+    },
+    "payline_number_3": {
+      "extendStyle": "paytable_payline_style",
+      "lineHeight": 90
+    },
+    "payline_number_4": {
+      "extendStyle": "paytable_payline_style",
+      "lineHeight": 90
+    },
+    "payline_number_5": {
+      "extendStyle": "paytable_payline_style",
+      "lineHeight": 90
+    },
+    "paytable_page_11_txt_1": {
+      "extendStyle": "paytable_text_1_style",
+      "fontSize": 37,
+      "top": 20
+    },
+    "PaytableContent_7_0": {
+      "extendStyle": "paytable_text_1_style",
+      "fontSize": 37,
+      "top": 20
+    },
+    "PaytableContent_7_0_singleRTP": {
+      "extendStyle": "paytable_text_1_style",
+      "fontSize": 37,
+      "top": 20
+    },
+    "pageCounter": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FFFF33",
+      "fontSize": 56,
+      "width": 149,
+      "monospaceLetters": "123456789 /",
+      "forceSingleLine": false,
+      "characterSpacing": 0,
+      "align": "CENTER",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#ff0000"
+        }
+      }
+    },
+    "multi_picker_choose": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FFFABE",
+      "fontSize": 80,
+      "width": 1402,
+      "forceSingleLine": false,
+      "characterSpacing": 0,
+      "align": "CENTER",
+      "shadow": {
+        "color": "#FF0000",
+        "blur": 7,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 4,
+          "color": "#000000"
+        }
+      }
+    },
+    "multi_picker_win_value": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#000000",
+      "fontSize": 35,
+      "width": 282,
+      "forceSingleLine": false,
+      "characterSpacing": 0,
+      "align": "CENTER",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 4,
+          "color": "#FFE000"
+        }
+      }
+    },
+    "treasures_grand_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#ff0000",
+      "fontSize": 35,
+      "align": "CENTER",
+      "width": 140,
+	  "forceSingleLine": false,
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "treasures_major_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FF69B4",
+      "fontSize": 35,
+      "align": "CENTER",
+      "width": 140,
+      "forceSingleLine": false,
+      "characterSpacing": "0",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "treasures_minor_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#33FF66",
+      "fontSize": 35,
+      "align": "CENTER",
+      "width": 140,
+      "forceSingleLine": false,
+      "characterSpacing": "0",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "treasures_mini_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#33CCFF",
+      "fontSize": 35,
+      "align": "CENTER",
+      "width": 140,
+      "forceSingleLine": false,
+      "characterSpacing": "0",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "treasures_grand_label": {
+      "extendStyle": "treasures_grand_style",
+      "align": "LEFT"
+    },
+
+    "treasures_grand_value": {
+      "extendStyle": "treasures_grand_style",      
+      "width": 248,
+      "align": "RIGHT"
+    },
+    "treasures_major_label": {
+      "extendStyle": "treasures_major_style",
+      "align": "RIGHT"
+    },
+    "treasures_major_value": {
+      "extendStyle": "treasures_major_style",      
+      "width": 248,
+      "align": "LEFT"
+    },
+    "treasures_minor_label": {
+      "extendStyle": "treasures_minor_style",
+      "align": "LEFT"
+    },
+    "treasures_minor_value": {
+      "extendStyle": "treasures_minor_style",
+      "fontColor": "#33FF66",
+      "align": "RIGHT",
+      "top": 12,
+      "width": 248
+    },
+    "treasures_mini_label": {
+      "extendStyle": "treasures_mini_style",
+      "align": "RIGHT"
+    },
+    "treasures_mini_value": {
+      "extendStyle": "treasures_mini_style",
+      "align": "LEFT",
+      "top": 12,
+      "width": 248
+    },
+    "win_label":{
+      "extendStyle": "Betpanel_value_style",
+      "fontSize":40,
+      "width":253
+    }
+  }
+}
+

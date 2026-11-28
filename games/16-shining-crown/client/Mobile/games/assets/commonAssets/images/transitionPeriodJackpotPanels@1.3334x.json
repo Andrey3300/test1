@@ -1,0 +1,52 @@
+{"frames": {
+
+"transitionPeriodClubPanel.png":
+{
+	"frame": {"x":1,"y":1,"w":198,"h":53},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":198,"h":53},
+	"sourceSize": {"w":198,"h":53}
+},
+"transitionPeriodDiamondPanel.png":
+{
+	"frame": {"x":201,"y":1,"w":198,"h":53},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":198,"h":53},
+	"sourceSize": {"w":198,"h":53}
+},
+"transitionPeriodDropdown.png":
+{
+	"frame": {"x":1,"y":56,"w":198,"h":232},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":198,"h":232},
+	"sourceSize": {"w":198,"h":232}
+},
+"transitionPeriodHeartPanel.png":
+{
+	"frame": {"x":201,"y":56,"w":198,"h":53},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":198,"h":53},
+	"sourceSize": {"w":198,"h":53}
+},
+"transitionPeriodSpadePanel.png":
+{
+	"frame": {"x":1,"y":290,"w":198,"h":53},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":198,"h":53},
+	"sourceSize": {"w":198,"h":53}
+}},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.0",
+	"image": "transitionPeriodJackpotPanels@1.3334x.png",
+	"format": "RGBA8888",
+	"size": {"w":512,"h":512},
+	"scale": "1",
+	"smartupdate": "$TexturePacker:SmartUpdate:8f6f54406c2d71bb36def382371dfaf0:5337d907cce7418e16a4b8e315e31056:37263cd87dbbc0e32da46a2ab324ad4d$"
+}
+}

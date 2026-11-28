@@ -1,0 +1,197 @@
+{
+  "win_mapping":{
+    "BIG" : [5,6],
+    "MEDIUM" : [2,3,4],
+    "LOW" : [1]
+  },
+  "defaultLabelProperties":{
+    "winMeterLabel":{"x":650, "y":800, "scaleX":1, "scaleY":1, "alpha":1},
+    "winMeterLabelBottom":{"x":660, "y":804, "scaleX":1, "scaleY":1,"alpha":0},
+    "WinMeterLabelStatic":{"alpha":0}
+  },
+  "counter_properties":[
+    {
+      "id":6,
+      "time":10500,
+      "max_steps":420,
+      "delay":5
+    },
+    {
+      "id":5,
+      "time":9000,
+      "max_steps":410,
+      "delay":5
+    },
+    {
+      "id":4,
+      "time":7000,
+      "max_steps":350,
+      "delay":5
+    },
+    {
+      "id":3,
+      "time":5000,
+      "max_steps":300,
+      "delay":5
+    },
+    {
+      "id":2,
+      "time":2500,
+      "max_steps":80,
+      "delay":5
+    },
+    {
+      "id":1,
+      "time":1000,
+      "max_steps":50,
+      "delay":5
+    }
+  ],
+  "animations": {
+    "BIG":{
+      "INTRO":{
+        "label":{"alpha":1, "x":670, "y":347, "scaleX":1.5, "scaleY":1.5, "time":200},
+        "bkg":{"alpha":1, "x":667, "y":356, "scaleX":1, "scaleY":1, "time":0},
+        "globalBkg":{"alpha":0.8, "time":500}
+      },
+      "OUTRO":{
+        "label":{"x":650, "y":800, "delay":500, "scaleX":1, "scaleY":1, "time":1000},
+        "bkg":{"alpha":0, "scaleX":1, "scaleY":1, "time":300},
+        "globalBkg":{"alpha":0, "time":400}
+      }
+    },
+    "MEDIUM":{
+      "INTRO":{
+        "label":{"alpha":1, "x":670, "y":347, "scaleX":1.5, "scaleY":1.5, "time":500},
+        "bkg":{"alpha":1, "x":667, "y":356, "scaleX":1, "scaleY":1, "time":0},
+        "globalBkg":{"alpha":0.6, "time":1000}
+      },
+      "OUTRO":{
+        "label":{"x":650, "y":800, "delay":500, "scaleX":1, "scaleY":1, "time":1000},
+        "bkg":{"alpha":0,"scaleX":1, "scaleY":1, "time":500},
+        "globalBkg":{"alpha":0, "time":400}
+      }
+    },
+    "LOW":{
+      "INTRO":{
+        "label":{"alpha":1, "x":650, "y":800, "scaleX":1, "scaleY":1, "time":100}
+      },
+      "OUTRO":{
+        "label":{"alpha":1, "x":655, "y":800, "scaleX":1, "scaleY":1, "time":100}
+      }
+    }
+  },
+  "skip_properties":[
+    {"id":1, "time":0},
+    {"id":2, "time":0},
+    {"id":3, "time":2000},
+    {"id":4, "time":2000},
+    {"id":5, "time":5000},
+    {"id":6, "time":5000}
+  ],
+  "tier": {
+    "assetsToLoad": [
+      "winmeter-assets/winmeter_flame",
+      "winmeter-assets/TEXT_CONTAINER"
+    ],
+    "decorations": [
+      {
+        "ids": [1,2],
+        "backgroundAnimations": [{
+          "assetId": "winmeter_flame",
+          "stopEvent": "anim::end",
+          "offsetX": -363, "offsetY": -251, "scale": 1, "alpha": 1, "rotation": 0,
+          "bringToTop": false, "sendToBottom": true
+        }],
+        "textContainer": {
+          "textStyle": "win_meter_tier_12",
+          "assetId": "textContainer",
+          "translationTextId": "win_meter_tier_12",
+          "offsetX": -242, "offsetY": -172, "scale": 1, "alpha": 1, "rotation": 0,
+          "bringToTop": false, "sendToBottom": false
+        },
+        "particles": false
+      },{
+        "ids": [3],
+        "backgroundAnimations": [{
+          "assetId": "winmeter_flame",
+          "stopEvent": "anim::end",
+          "offsetX": -363, "offsetY": -251, "scale": 1, "alpha": 1, "rotation": 0,
+          "bringToTop": false, "sendToBottom": true
+        }],
+        "textContainer": {
+          "textStyle": "win_meter_tier_3",
+          "assetId": "textContainer",
+          "translationTextId": "win_meter_tier_3",
+          "offsetX": -242, "offsetY": -172, "scale": 1, "alpha": 1, "rotation": 0,
+          "bringToTop": false, "sendToBottom": false
+        },
+        "particles": false
+      },{
+        "ids": [4],
+        "backgroundAnimations": [{
+          "assetId": "winmeter_flame",
+          "stopEvent": "anim::end",
+          "offsetX": -363, "offsetY": -251, "scale": 1, "alpha": 1, "rotation": 0,
+          "bringToTop": false, "sendToBottom": true
+        }],
+        "textContainer": {
+          "textStyle": "win_meter_tier_4",
+          "assetId": "textContainer",
+          "translationTextId": "win_meter_tier_4",
+          "offsetX": -242, "offsetY": -172, "scale": 1, "alpha": 1, "rotation": 0,
+          "bringToTop": false, "sendToBottom": false
+        },
+        "particles": false
+      },{
+        "ids": [5],
+        "backgroundAnimations": [{
+          "assetId": "winmeter_flame",
+          "stopEvent": "anim::end",
+          "offsetX": -363, "offsetY": -251, "scale": 1, "alpha": 1, "rotation": 0,
+          "bringToTop": false, "sendToBottom": true
+        }],
+        "textContainer": {
+          "textStyle": "win_meter_tier_5",
+          "assetId": "textContainer",
+          "translationTextId": "win_meter_tier_5",
+          "offsetX": -242, "offsetY": -172, "scale": 1, "alpha": 1, "rotation": 0,
+          "bringToTop": false, "sendToBottom": false
+        },
+        "particles": false
+      },{
+        "ids": [6],
+        "backgroundAnimations": [{
+          "assetId": "winmeter_flame",
+          "stopEvent": "anim::end",
+          "offsetX": -363, "offsetY": -251, "scale": 1, "alpha": 1, "rotation": 0,
+          "bringToTop": false, "sendToBottom": true
+        }],
+        "textContainer": {
+          "textStyle": "win_meter_tier_6",
+          "assetId": "TEXT_CONTAINER",
+          "translationTextId": "win_meter_tier_6",
+          "offsetX": -242, "offsetY": -172, "scale": 1, "alpha": 1, "rotation": 0,
+          "bringToTop": false, "sendToBottom": false
+        },
+        "particles": false
+      },{
+        "ids": [7],
+        "backgroundAnimations": [{
+          "assetId": "winmeter_flame",
+          "stopEvent": "anim::end",
+          "offsetX": -363, "offsetY": -251, "scale": 1, "alpha": 1, "rotation": 0,
+          "bringToTop": false, "sendToBottom": true
+        }],
+        "textContainer": {
+          "textStyle": "win_meter_tier_7",
+          "assetId": "TEXT_CONTAINER",
+          "translationTextId": "win_meter_tier_7",
+          "offsetX": -242, "offsetY": -172, "scale": 1, "alpha": 1, "rotation": 0,
+          "bringToTop": false, "sendToBottom": false
+        },
+        "particles": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+Path: studios/belgrade/games/CashEruption/games-cashEruption-standard-1.0.35/cash-eruption-help/help_1551_0_en.html
+Original SHA-256: 899b2bca2dd239400be6ec60b74df7f3a49e0d61101df000ff2a08644f5ea4ee
+Patched SHA-256: 6f083b785faa07469e74536182fa65642d0e15a79eeb8fd2a5937188fc7f5a6f
+Changed only the close control from a javascript: form action to an onclick button for the offline CSP.

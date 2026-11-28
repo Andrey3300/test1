@@ -1,0 +1,339 @@
+{
+  "soundsVolume":0.1,
+  "soundList":{
+    "landingFireball":[
+      "coinland_01",
+      "coinland_02",
+      "coinland_03"
+    ],
+    "tensionSound":[
+      "tension_spin_ahh",
+      "tension_spin_ohh"
+    ]
+  },
+  "reflectionMap":{
+  },
+  "additionalSoundActions":{
+    "doNothing":[{"id":"none", "action":"doNothing"}],
+    "initialize":[
+      {"id":"none", "value":"hidePaytable", "action":"lockAction"},
+      {"id":"none", "value":"changePagePaytable", "action":"lockAction"},
+      {"id":"none", "value":"smallCountupTerminator", "action":"lockAction"},
+      {"id":"none", "value":"bigWinTerminator", "action":"lockAction"}
+    ],
+    "playSpinButton":[
+      {"id":"click", "action":"play"},
+      {"id":"none", "value":"playBaseGameMusic", "action":"executeAction"}
+    ],
+    "hideTutorial":[{"id":"click", "action":"play"}],
+    "showPaytable":[
+      {"id":"click", "action":"play"},
+      {"id":"none", "value":"hidePaytable", "action":"unlockAction"},
+      {"id":"none", "value":"changePagePaytable", "action":"unlockAction"}
+    ],
+    "hidePaytable":[
+      {"id":"click", "action":"play"},
+      {"id":"none", "value":"hidePaytable", "action":"lockAction"},
+      {"id":"none", "value":"changePagePaytable", "action":"lockAction"}
+    ],
+    "changePagePaytable":[{"id":"click", "action":"play"}],
+    "skipButtonPressed":[
+      {"id":"none", "value":"stopWinmeterCountup", "action":"executeAction"}
+    ],
+	"instantWin":[
+      {"id":"rollup_term", "action":"play"}
+    ],
+    "playAutoPlayButton":[
+      {"id":"autoplay", "action":"play"}
+    ],
+    "stopAutoPlayButton":[
+      {"id":"autoplay", "action":"play"}
+    ],
+    "reelStop1":[{"id":"reelstop01", "action":"play"}],
+    "reelStop2":[{"id":"reelstop02", "action":"play"}],
+    "reelStop3":[{"id":"reelstop03", "action":"play"}],
+    "reelStop4":[{"id":"reelstop04", "action":"play"}],
+    "reelStop5":[{"id":"reelstop05", "action":"play"}],
+    "reelStopScatter":[{"id":"trigger", "action":"play"}],
+    "randomLandingFireball":[{"id":"landingFireball", "action":"playRandom"}],
+    "bigReelStopped":[
+      {"id":"none", "value":"bigReelRegular", "action":"executeAction"},
+      {"id":"none", "value":"bigReelWild", "action":"executeAction"},
+      {"id":"none", "value":"bigReelFireball", "action":"executeAction"},
+      {"id":"none", "value":"bigReelRetrigger", "action":"executeAction"}
+    ],
+    "unlockBigReelRegular":[{"id":"none", "value":"bigReelRegular", "action":"unlockAction"}],
+    "unlockBigReelWild":[{"id":"none", "value":"bigReelWild", "action":"unlockAction"}],
+    "unlockBigReelFireball":[{"id":"none", "value":"bigReelFireball", "action":"unlockAction"}],
+    "unlockBigReelRetrigger":[{"id":"none", "value":"bigReelRetrigger", "action":"unlockAction"}],
+    "bigReelRegular":[{"id":"reelstop03", "action":"play"}],
+    "bigReelWild":[{"id":"reelstop03", "action":"play"}, {"id":"fire", "action":"play"}],
+    "bigReelFireball":[{"id":"landingFireball", "action":"playRandom"}],
+    "bigReelRetrigger":[{"id":"trigger", "action":"play"}],
+    "winMeterLow":[
+      {"id":"none", "value":"winMeter:onCountUpFinished", "action":"unlockAction"},
+      {"id":"none", "value":"unlockSmallCountupTerminator", "action":"executeAction"},
+      {"id":"rollup_loop1", "action":"play"}
+    ],
+    "winMeterMedium_rollup1":[
+      {"id":"none", "value":"winMeterMedium", "action":"executeAction"},
+      {"id":"rollup_loop1", "action":"play"}
+    ],
+    "winMeterMedium_rollup2":[
+      {"id":"none", "value":"winMeterMedium", "action":"executeAction"},
+      {"id":"rollup_loop2", "action":"play"}
+    ],
+    "winMeterMedium":[
+      {"id":"none", "value":"winMeter:onCountUpFinished", "action":"lockAction"},
+      {"id":"none", "value":"winMeter:onMediumAnimationStart", "action":"unlockAction"},
+      {"id":"none", "value":"unlockSmallCountupTerminator", "action":"executeAction"}
+    ],
+    "winMeterBig_rollup2":[
+      {"id":"none", "value":"winMeterBig", "action":"executeAction"},
+      {"id":"none", "value":"unlockSmallCountupTerminator", "action":"executeAction"},
+      {"id":"rollup_loop2", "action":"play"}
+    ],
+    "winMeterBig_max":[
+      {"id":"none", "value":"winMeterBig", "action":"executeAction"},
+      {"id":"none", "value":"stopAndLockBaseGameMusic", "action":"executeAction"},
+      {"id":"none", "value":"unlockBigWinTerminator", "action":"executeAction"},
+      {"id":"big_win_intro", "action":"play"},
+      {"id":"big_win_loop", "action":"play", "timeout":"1655"}
+    ],
+    "winMeterBig":[
+      {"id":"none", "value":"winMeter:onCountUpFinished", "action":"lockAction"},
+      {"id":"none", "value":"winMeter:onMediumAnimationStart", "action":"lockAction"}
+    ],
+    "stopWinmeterCountup":[
+      {"id":"none", "value":"smallCountupTerminator", "action":"executeAction"},
+      {"id":"none", "value":"bigWinTerminator", "action":"executeAction"}
+    ],
+    "unlockSmallCountupTerminator":[
+      {"id":"none", "value":"smallCountupTerminator", "action":"unlockAction"},
+      {"id":"none", "value":"bigWinTerminator", "action":"lockAction"}
+    ],
+    "unlockBigWinTerminator":[
+      {"id":"none", "value":"smallCountupTerminator", "action":"lockAction"},
+      {"id":"none", "value":"bigWinTerminator", "action":"unlockAction"}
+    ],
+    "smallCountupTerminator":[
+      {"id":"rollup_loop1", "action":"stop"},
+      {"id":"rollup_loop2", "action":"stop"},
+      {"id":"rollup_term", "action":"play"},
+      {"id":"none", "value":"smallCountupTerminator", "action":"lockAction"}
+    ],
+    "bigWinTerminator":[
+      {"id":"big_win_intro", "action":"stop"},
+      {"id":"big_win_loop", "action":"stop"},
+      {"id":"big_win_term", "action":"play"},
+      {"id":"none", "value":"playBaseGameMusic", "action":"unlockAction"},
+      {"id":"none", "value":"bigWinTerminator", "action":"lockAction"}
+    ],
+    "showFreeSpins":[
+      {"id":"none", "value":"stopAndLockBaseGameMusic", "action":"executeAction"},
+      {"id":"freegame_transtition", "action":"play"}
+    ],
+    "showBonusGame":[
+      {"id":"none", "value":"stopAndLockBaseGameMusic", "action":"executeAction"},
+      {"id":"freegame_loop", "action":"stop"},
+      {"id":"none", "value":"pressButtonPayloadActionMap", "action":"lockAction"},
+      {"id":"none", "value":"playBonusGameMusic_1", "action":"unlockAction"},
+      {"id":"none", "value":"playBonusGameMusic_2", "action":"unlockAction"},
+      {"id":"none", "value":"playBonusGameMusic_3", "action":"unlockAction"},
+      {"id":"none", "value":"playBonusGameMusic_4", "action":"unlockAction"},
+      {"id":"none", "value":"playBonusGameMusic_5", "action":"unlockAction"}
+    ],
+    "playBonusGameMusic_1":[
+      {"id":"none", "value":"stopBonusMusic", "action":"executeAction"},
+      {"id":"feature_loop_level_1", "action":"play"},
+      {"id":"none", "value":"playBonusGameMusic_1", "action":"lockAction"}
+    ],
+    "playBonusGameMusic_2":[
+      {"id":"none", "value":"stopBonusMusic", "action":"executeAction"},
+      {"id":"feature_loop_level_2", "action":"play"},
+      {"id":"none", "value":"playBonusGameMusic_2", "action":"lockAction"}
+    ],
+    "playBonusGameMusic_3":[
+      {"id":"none", "value":"stopBonusMusic", "action":"executeAction"},
+      {"id":"feature_loop_level_3", "action":"play"},
+      {"id":"none", "value":"playBonusGameMusic_3", "action":"lockAction"}
+    ],
+    "playBonusGameMusic_4":[
+      {"id":"none", "value":"stopBonusMusic", "action":"executeAction"},
+      {"id":"feature_loop_level_4", "action":"play"},
+      {"id":"none", "value":"playBonusGameMusic_4", "action":"lockAction"}
+    ],
+    "playBonusGameMusic_5":[
+      {"id":"none", "value":"stopBonusMusic", "action":"executeAction"},
+      {"id":"feature_loop_level_5", "action":"play"},
+      {"id":"none", "value":"playBonusGameMusic_5", "action":"lockAction"}
+    ],
+    "stopBonusMusic":[
+      {"id":"feature_loop_level_1", "action":"stop"},
+      {"id":"feature_loop_level_2", "action":"stop"},
+      {"id":"feature_loop_level_3", "action":"stop"},
+      {"id":"feature_loop_level_4", "action":"stop"},
+      {"id":"feature_loop_level_5", "action":"stop"}
+    ],
+    "playBaseGameMusic":[
+      {"id":"basegame_loop", "action":"playOnce"},
+      {"id":"none", "value":"fadeBaseGameMusic", "action":"unlockAction"}
+    ],
+    "fadeBaseGameMusic":[
+      {"id":"basegame_loop", "action":"fadeOut", "value":"3000"}
+    ],
+    "stopAndLockBaseGameMusic":[
+      {"id":"basegame_loop", "action":"fadeOut", "value":"100"},
+      {"id":"none", "value":"fadeBaseGameMusic", "action":"lockAction"},
+      {"id":"none", "value":"playBaseGameMusic", "action":"lockAction"}
+    ]
+  },
+  "stopReelMap":{
+    "stopReel0":"reelStop1",
+    "stopReel1":"reelStop2",
+    "stopReel2":"reelStop3",
+    "stopReel3":"reelStop4",
+    "stopReel4":"reelStop5",
+    "stopReelFireball":"randomLandingFireball",
+    "stopReelScatter":"reelStopScatter"
+  },
+  "genericBackgroundMap":{
+    "fsBkg":"showFreeSpins"
+  },
+  "pressButtonPayloadActionMap":{
+    "SKIP":"skipButtonPressed",
+    "SPIN":"playSpinButton",
+    "AUTO_PLAY_BUTTON_PLAY":"playAutoPlayButton",
+    "AUTO_PLAY_BUTTON_STOP":"stopAutoPlayButton"
+  },
+  "events":{
+    "slotmodel:gameInitialized":[
+      {"id":"none", "value":"initialize", "action":"executeAction"},
+      {"id":"none", "value":"playBaseGameMusic", "action":"executeAction"},
+      {"id":"none", "value":"fadeBaseGameMusic", "action":"executeAction", "timeout":"10000"}
+    ],
+    "slotmodel:prepareResume":[
+      {"id":"none","value":"initialize","action":"executeAction"}
+    ],
+    "slotmodel:openHelp":[{"id":"click", "action":"play"}],
+    "betpanel:onButtonPressed":[{"id":"pressButtonPayloadActionMap", "action":"invokePayloadActionMap"}],
+    "WinControllerPlugin:expandWilds":[{"id":"wild_expansion", "action":"play"}],
+    "WinControllerPlugin:anticipation_fs":[{"id":"tensionSound", "action":"playRandom"}],
+
+    "betButtonPressed:previousBet":[{"id":"bet_down", "action":"play"}],
+    "betButtonPressed:nextBet":[{"id":"bet_up", "action":"play"}],
+    "betButtonPressed:maxBet":[{"id":"bet_max", "action":"play"}],
+
+    "skippingTutorial:true":[{"id":"none", "value":"hideTutorial", "action":"lockAction"}],
+    "tutorial:hide":[{"id":"none", "value":"hideTutorial", "action":"executeAction"}],
+
+    "slotmodel:autoSpinStarted":[
+      {"id":"none", "value":"playBaseGameMusic", "action":"executeAction"}
+    ],
+    "reels:stopSpin":[],
+    "reels:spinStopped":[
+      {"id":"none", "value":"fadeBaseGameMusic", "action":"executeAction", "timeout":"10000"}
+    ],
+    "slotmodel:spinAborted":[
+      {"id":"none", "value":"fadeBaseGameMusic", "action":"executeAction", "timeout":"10000"},
+      {"id":"drumroll", "action":"stop"}
+    ],
+    "gameController:ReelStopSound":[{"id":"stopReelMap", "action":"invokePayloadActionMap"}],
+
+    "paytable:show":[{"id":"none", "value":"showPaytable", "action":"executeAction"}],
+    "paytable:onPageChanged":[{"id":"none", "value":"changePagePaytable", "action":"executeAction"}],
+    "paytable:hide":[{"id":"none", "value":"hidePaytable", "action":"executeAction"}],
+
+    "gameController:winCountUp_1":[{"id":"none", "value":"winMeterLow", "action":"executeAction"}],
+    "gameController:winCountUp_2":[{"id":"none", "value":"winMeterMedium_rollup1", "action":"executeAction"}],
+    "gameController:winCountUp_3":[{"id":"none", "value":"winMeterMedium_rollup1", "action":"executeAction"}],
+    "gameController:winCountUp_4":[{"id":"none", "value":"winMeterMedium_rollup2", "action":"executeAction"}],
+    "gameController:winCountUp_5":[{"id":"none", "value":"winMeterBig_max", "action":"executeAction"}],
+    "gameController:winCountUp_6":[{"id":"none", "value":"winMeterBig_max", "action":"executeAction"}],
+    "gameController:winCountUp_7":[{"id":"none", "value":"winMeterBig_max", "action":"executeAction"}],
+    "gameController:winCountUpEnd":[{"id":"none", "value":"stopWinmeterCountup", "action":"executeAction"}],
+    "winMeter:onCountUpFinished":[{"id":"none", "value":"stopWinmeterCountup", "action":"executeAction"}],
+    "winMeter:onMediumAnimationStart":[{"id":"none", "value":"winMeter:onCountUpFinished", "action":"unlockAction"}],
+    "winMeter:onBigAnimationStart":[{"id":"none", "value":"winMeter:onCountUpFinished", "action":"unlockAction"}],
+
+    "genericbackground:show":[{"id":"genericBackgroundMap", "action":"invokePayloadActionMap"}],
+    "popups:showFreeSpinOutro":[
+      {"id":"none", "value":"playBaseGameMusic", "action":"unlockAction"},
+      {"id":"freegame_loop", "action":"stop"},
+      {"id":"freegame_end_jingle", "action":"play"},
+      {"id":"brickwall_explosion", "action":"play", "timeout":"5200"}
+    ],
+    "fsreels:startSpin":[
+      {"id":"none", "value":"bigReelRegular", "action":"lockAction"},
+      {"id":"none", "value":"bigReelWild", "action":"lockAction"},
+      {"id":"none", "value":"bigReelFireball", "action":"lockAction"},
+      {"id":"none", "value":"bigReelRetrigger", "action":"lockAction"},
+      {"id":"freegame_loop", "action":"playOnce"}
+    ],
+    "fsreels:stopSpin":[
+      {"id":"s0", "value":"unlockBigReelRegular", "action":"executeActionIfMatches"},
+      {"id":"w0", "value":"unlockBigReelWild", "action":"executeActionIfMatches"},
+      {"id":"v0", "value":"unlockBigReelFireball", "action":"executeActionIfMatches"},
+      {"id":"b0", "value":"unlockBigReelRetrigger", "action":"executeActionIfMatches"}
+    ],
+    "reels:FREE_SPINS:reelStopped":[{"id":"none", "value":"bigReelStopped", "action":"executeAction"}],
+
+    "gameController:hideFreeSpinIntro":[{"id":"brickwall_explosion", "action":"play"}],
+    "popups:showFreeSpinIntro":[{"id":"feature_bell", "action":"play"}],
+    "popups:showAwardCap":[
+      {"id":"freegame_loop", "action":"stop"},
+      {"id":"none", "value":"stopAndLockBaseGameMusic", "action":"executeAction"},
+      {"id":"none", "value":"playBaseGameMusic", "action":"unlockAction"},	  
+	  {"id":"none", "value":"stopBonusMusic", "action":"executeAction"},
+	  {"id":"none", "value":"pressButtonPayloadActionMap", "action":"unlockAction"}
+    ],
+    "bonusreels:show":[
+      {"id":"none", "value":"showBonusGame", "action":"executeAction"},
+      {"id":"feature_bell", "action":"play"}
+    ],
+
+    "bonus:setMusic_6":[{"id":"none", "value":"playBonusGameMusic_1", "action":"executeAction"}],
+    "bonus:setMusic_7":[{"id":"none", "value":"playBonusGameMusic_1", "action":"executeAction"}],
+    "bonus:setMusic_8":[{"id":"none", "value":"playBonusGameMusic_2", "action":"executeAction"}],
+    "bonus:setMusic_9":[{"id":"none", "value":"playBonusGameMusic_2", "action":"executeAction"}],
+    "bonus:setMusic_10":[{"id":"none", "value":"playBonusGameMusic_3", "action":"executeAction"}],
+    "bonus:setMusic_11":[{"id":"none", "value":"playBonusGameMusic_3", "action":"executeAction"}],
+    "bonus:setMusic_12":[{"id":"none", "value":"playBonusGameMusic_4", "action":"executeAction"}],
+    "bonus:setMusic_13":[{"id":"none", "value":"playBonusGameMusic_5", "action":"executeAction"}],
+    "bonus:setMusic_14":[{"id":"none", "value":"playBonusGameMusic_5", "action":"executeAction"}],
+    "bonus:setMusic_15":[{"id":"none", "value":"playBonusGameMusic_5", "action":"executeAction"}],
+
+    "bonus:onStartClicked":[{"id":"click", "action":"play"}],
+    "bonus:onRespinsRefilled":[{"id":"fireball_treasure_animation", "action":"play"}],
+    "bonus:onRespinsComplete":[
+      {"id":"none", "value":"stopBonusMusic", "action":"executeAction"},
+      {"id":"feature_spins_complete", "action":"play"}
+    ],
+    "bonusreels:startSpin":[{"id":"feature_start_spin", "action":"play"}],
+    "bonusreel:onFireballLanded":[{"id":"feature_value_land", "action":"play"}],
+    "bonusreel:onSymbolLanded":[{"id":"feature_blank_land", "action":"play"}],
+    "WinControllerPlugin:anticipation_ce":[
+      {"id":"drumroll", "action":"play"},
+      {"id":"none", "value":"stopBonusMusic", "action":"executeAction"}
+    ],
+    "bonusreels:spinStopped":[{"id":"drumroll", "action":"stop"}],
+    "flyingfireballs:onCounterEnd":[{"id":"feature_end_jingle", "action":"play"}],
+    "flyingfireballs:onEnd":[
+      {"id":"none", "value":"fadeBaseGameMusic", "action":"unlockAction"},
+      {"id":"none", "value":"playBaseGameMusic", "action":"unlockAction"},
+      {"id":"none", "value":"pressButtonPayloadActionMap", "action":"unlockAction"}
+    ],
+    "flyingfireballs:onFireballFly_1":[{"id":"fireball_animation_01", "action":"play"}],
+    "flyingfireballs:onFireballFly_2":[{"id":"fireball_animation_02", "action":"play"}],
+    "flyingfireballs:onFireballFly_3":[{"id":"fireball_animation_03", "action":"play"}],
+    "flyingfireballs:onFireballFly_4":[{"id":"fireball_animation_04", "action":"play"}],
+    "flyingfireballs:onFireballFly_5":[{"id":"fireball_animation_05", "action":"play"}],
+    "flyingfireballs:onHit":[{"id":"fireball_treasure_kaching", "action":"play"}],
+    "flyingfireballs:onGrandTreasureWin":[
+      {"id":"none", "value":"stopBonusMusic", "action":"executeAction"},
+      {"id":"basegame_loop", "action":"stop"},
+      {"id":"screenshake", "action":"play"},
+      {"id":"grand_fanfare_all_in", "action":"play"}
+    ]
+  }
+}

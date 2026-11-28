@@ -1,0 +1,455 @@
+html {
+	margin:0;
+	padding:0;
+	border:0;
+	width:100%;
+	overflow-x:visible;
+	overflow-y:hidden;
+}
+body {
+	margin:0;
+	padding:0;
+	border:0;
+	width:100%;
+	overflow-x:visible;
+	overflow-y:hidden;
+	color:white;
+	text-align:center;
+	-webkit-user-select:none;
+	-webkit-text-size-adjust:none;
+	-webkit-backface-visibility:visible;
+	-moz-text-size-adjust:none;
+	-moz-backface-visibility:visible;
+	background-color: transparent;
+	font-size:.9em;
+	font-family: helvetica, sans-serif;
+}
+fieldset {
+	display:inline-block;
+}
+
+input, textarea, select, label, label + span {
+	padding: 0.2em;
+	line-height: 1.2em;
+}
+
+label {
+	line-height: 2em;
+}
+
+input, textarea, label + span {
+	border: 1px solid #111;
+	background: #444;
+	color: #fff;
+	background: -webkit-gradient(linear, left top, left bottom, from(#222), to(#444));
+	-webkit-appearance: none;
+	-webkit-box-shadow: 1px 1px 1px #333;
+	-moz-appearance: none;
+	-moz-box-shadow: 1px 1px 1px #333;
+	box-shadow: 1px 1px 1px #333;
+}
+
+input:focus, textarea:focus, select:focus {outline-color: #c00;}
+
+textarea {
+	height: 55px;
+	background: #222222; /* Old browsers */
+	background: -moz-linear-gradient(top,  #222222 0%, #333333 5%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #222222 0%,#333333 5%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #222222 0%,#333333 5%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	}
+
+input[type=text], label + span {
+	background: #222222; /* Old browsers */
+	background: -moz-linear-gradient(top,  #222222 0%, #333333 12%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #222222 0%,#333333 12%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #222222 0%,#333333 12%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	}
+
+input[type=text], textarea {
+	-webkit-user-modify: read-write-plaintext-only;
+}
+
+input[type=reset] {
+	width: auto;
+	line-height: 1.5em;
+	background: -webkit-gradient(linear, left top, left bottom, from(#333), to(#222));
+	border: 2px solid #444;
+	text-shadow: 0 0 2px #300;
+	font-weight: bold;
+	color: #999;
+	-webkit-box-shadow: 1px 1px 3px #000;
+	-moz-box-shadow: 1px 1px 3px #000;
+	box-shadow: 1px 1px 3px #000;
+}
+input[type=checkbox] {
+	-webkit-appearance: checkbox;
+	-moz-appearance: checkbox;
+}
+input[type=radio] {
+	-webkit-appearance: radio;
+	-moz-appearance: radio;
+}
+
+*[disabled] {
+	background: #888;
+}
+
+#content {
+	position: relative;
+	background-color:rgba(0,0,0,0.6);
+	text-align:center;
+	overflow-y:hidden;
+}
+#content::-webkit-scrollbar {
+	display:none;
+}
+}
+#activate.enabled
+{
+	//color:white;
+	//background-color:rgba(0,255,0,0.8);
+}
+
+
+
+#activateContainer {
+	position: relative;
+	text-align:right;	
+}
+		
+#activate {
+	position: relative;
+	display: inline-block;
+	border:2px solid #556062;
+	border-top:0;
+	border-radius: 0 0 5px 5px;
+	min-width:70px;
+	text-align:center;
+	background-image:linear-gradient(bottom,#c8c8c8 0%,#fff 80%);
+	/* TODO make prefix free handle these */
+	background-image:-webkit-gradient(linear, left bottom, left top, color-stop(0%,#c8c8c8), color-stop(80%,#fff));
+	padding:6px 0 3px;
+}
+
+#activate:after {
+	position: relative;
+	display:inline-block;
+	width:13px;
+	height:14px;
+	background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAcCAYAAAB/E6/TAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAABC5JREFUeNrsVn1oW1UUPy8vyct7SfPRfKeL1m7IBhuoFFplc3QgfuGmzlGCDnSOTdY5QUFk0/3hahFBwbmObWAVv0KZww9Q3D8T16EZFBEcTERKtVuTNMlekub75b3nOa8vpV07l67TvzxweJd7z/397rnn3B+PUVUVyOxd77H588/LsIjhGtygsegy4oJhzuROBIyhc7B8I4wYYTYmNCLnPUfXWXhhp2CzdRlNJhHJepZB0kMYhEWYBpZdpxE5uo8InIV/ydsWurPttpXg9gd4judPO7oH+5fKwDCGftpLGIRFmIRNHEZkP+Ryu7f4QmG2xekCp8cLFkEwZZKJA5jpxuyPezY0Q4InH8Es1iMJ+NrCYG2xw3RWZOWatCUl1TJM5/avVhvtgYv+FWHgrVaQ6zIFQCo+CanJyzAtimK9Lt2FWOPX4GjH0/7c4nK5vKE28AZDQAdmjSyUi0VIXpqAej6xhsGuux+D74gczr3B4LFopyLLUCoWIJNIQGLiT8hl0pJUq+3C2A/nXxXztMlsPuFwe0yB8K3gDgRAsNpAhwEVgaL7HAdw+AsRteJgHy3sHy71jqeU1VqQqkC1UgFxagrJ/gIxlZQrpVJUUZTt2lUZDB/jFUdcXj8bCN8CLp8POIuF6jSTptfw20CvMKyf6TDTeEdor1Hfn4xV134xKm1tTGImkLuSganLlyCdmIRiPj9G81a7vcMTCGE9VoCj1Q2Y2Wymj3WaTm3r5i7QG7p929eHfj+5GeYSkfWir8mXVdNz7xf3Nyblep0INKJMMqnNuf1+ICIkxHoYZwGOPWsdsPOMhMOLKx89NZzNpCEzsnsBEdla9CdogGR9SOrR6qYogFcHpcK0FiTYWqg76Qpn1INn0kgyqGN8Hn7wswuFfE47JCkDcw0JonvQMnrn2/Km0TF5w0zdVGjEYyNoTtbZwY68+BB/Rt874OsZqlUrZWwGZVaC5hLtxs8z6Btxoapv2ovuOf+HFHz3u+quxXr7hQe4E12rTHEcplc9/uURbBqqK0nQD+gfoB+fJSIJMpu5IQNr6KxVq+W6JD2Mi9/rWJvQ76XBk4OFgxjOzGQE6qd9ttf1mLPtjwyfyYsi4F6SoG/MHMcrsjJaq1V34KP/lcFMBItgPeoJBp6y8FY2L14BLKBUq1TfysX6XtWBguiUMbwSLUXo+2ZEiOprx0P3fRSnd6cqar/Zwr3sxHdld7VCpVyU0/HEJ5VScQ/Tuv7Y295AcEewvcNJL7o4ncdWnsDuSmDhC+eukqCDDSGm/kBvZES3spgEQXx8LJtKxIealiC8yoYERfRvVK/tzZegXGzvPAlCVf73JCj7U58mQc67B/+XoP9Ygq6ymyVB2sQ/EcEyJWheTDNENyJBCwCaJWpaguj9LWZLIbquBF33V2yJRAskqFn7W4ABAHxh1VjkKM8QAAAAAElFTkSuQmCC);
+	background-size:contain;/*width and height must be exactly 1/2 the image size*/
+	content: ' '
+}
+
+#slider {
+	position:relative;
+	width:inherit;
+	text-align:right;
+}
+.popup {
+	position:absolute;
+	top:0;
+	width:100%;
+	display:none;
+	height:100%;
+	min-height:90px;
+	background-color:rgba(0,0,0,0.8);
+}
+.vcentered {
+	min-width: 2.5em; 
+	max-width: 16.5em; 
+	margin: 0px 11%;
+	padding-bottom:10px;
+	font-size: 16px;
+	background-color:black;
+	border-radius: 20px;
+	border: 2px white solid;
+	padding: 20px;	
+}
+button {
+	margin: 5px 10px;
+    width: auto;
+    padding: 3px 28px;
+	background: white;
+}
+
+fieldset > * {
+	width:100%;
+	float:left;
+	clear:left;
+}
+fieldset > legend {
+	width:auto;
+	float:none;
+	clear:none;
+}
+
+label {
+	width:100%;
+}
+form {
+	display:none;
+	background-color:black;
+}
+
+#dialogBox {
+	display: block;
+	//position: relative;
+	display: none;
+	height: 100%;
+	width: 100%;
+	text-align: center;
+	background-color: rgba(0,0,0,0.6);
+}
+
+#dialogFrame {
+	display: inline-block;
+	position: relative;
+	height: 100%;
+	width: 90%;
+	max-width: 24em;
+	//min-height: 10em;
+	background-color: rgba(255,255,255,0.9);
+	border-radius: 15px;
+	color: #000;
+	text-align: left;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 1.0em;
+	line-height: 1.3em;
+	margin: 10% 0 90% 0;
+}
+
+#dialogStrong {
+	position: relative;
+	margin: 0;
+	padding: 1.5em 1em 0;
+	font-weight: bold;
+	-webkit-user-select: none;
+}
+
+#dialogNormal {
+	position: relative;
+	font-weight: normal;
+	padding: 1em;
+	-webkit-user-select: none;
+}
+
+#dialogNav {
+	display: inline-block;
+	position: relative;
+	//position: absolute;
+	//bottom: 1em;
+	left: 0;
+	width: 100%;
+	margin: 0 0 .5em;
+}
+
+#dialogSpacer {
+	position: relative;
+	height: 4em;
+}
+
+#dialogButton1 {
+	//position: relative;
+	float: left;
+	margin: 0 1em;
+}
+
+#dialogButton2 {
+	//position: relative;
+	float: right;
+	margin: 0 2em;
+}
+
+#dialogButton1Text, #dialogButton2Text {
+	line-height: 1.2em;
+}
+
+
+#uxItems {
+	display: block;
+	position: relative;
+	//text-align: -webkit-right;
+	background: #ddd;
+}
+
+.button {
+	display: block;
+	width: initial;
+	text-decoration:none;
+	background: #aaa;
+	margin: 4px 0;
+	padding: 0 0 0 8px;
+	border-radius: 6px;
+}
+
+.button:after {
+	position:			relative;
+	height:				16px;
+	width:				10px;
+	float:				right;
+	margin:				7px 6px 0 0;
+	background-size:	contain;
+	content:			' ';
+	background-image:	url(../DV08/assets/arrowWhite.png);
+}
+
+
+.dialogButton {
+		display: inline-block;
+		padding: 6px 4px;
+		color: #fff;
+		text-shadow: 2px 2px 3px #008;
+		box-shadow: inset 0 0 0 1px #27496d;
+		border: none;
+		border-radius: 15px;
+		margin: 0;
+		min-width: 5em;
+		text-align: center;
+		cursor: pointer;
+		border: 2px #55d solid;
+		background: #005ca9; /* Old browsers */
+		background: -moz-linear-gradient(top,  #2055c5 0%, #12389f 100%); /* FF3.6-15 */
+		background: -webkit-linear-gradient(top,  #2055c5 0%,#12389f 100%); /* Chrome10-25,Safari5.1-6 */
+		background: linear-gradient(to bottom,  #2055c5 0%,#12389f 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+}
+
+.rightAligned {
+	display: block;
+	padding: 0 8px;
+	text-align: left;
+	//border-radius: 6px;
+}
+
+#deactivateContainer {
+	position: relative;
+	display: block;
+	margin: 0;
+	text-align: right;
+	padding: 4px 6px;
+	border-bottom: 2px solid #444;
+	background: -moz-linear-gradient(top,  #12389F 0%, #205FC5 100%); 
+	background: -webkit-linear-gradient(top,  #12389F 0%, #205FC5 100%); 
+	background: linear-gradient(to bottom,  #12389F 0%, #205FC5 100%); 
+}
+		
+#deactivate {
+	position: relative;
+	display:inline-block;
+	//width:64px;
+	width: 15%;
+	color: white;
+	border-top:solid 1px #5a89d4;
+	border-radius:4px;
+	text-align:center;
+	background: -moz-linear-gradient(top,  #205FC5 0%, #12389F 100%); 
+	background: -webkit-linear-gradient(top,  #205FC5 0%, #12389F 100%); 
+	background: linear-gradient(to bottom,  #205FC5 0%, #12389F 100%); 
+	box-shadow: 0px 1px #050f29;
+}
+
+#deactivate:after {
+	line-height:32px;
+	font-weight: bold;
+	font-size:20px;
+	content: 'X';
+}
+
+/* TODO: Not sure why CSS is failing to size mobile slider properly. */
+#menuPadding {
+	height: 40px;
+}
+
+#timerSpan {
+	float: left;
+	border: 2px #55d solid;
+	border-radius: 3px;
+	margin: 1px;
+	font-size: .6em;
+	line-height: 1.25em;
+	padding: 1px 5px 1px 4px;
+	text-align: center;
+	text-shadow: 1px 1px 2px #008;
+	box-shadow: inset 0 0 0 1px #27496d
+	background: -moz-linear-gradient(top,  #2055c5 0%, #12389f 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #2055c5 0%,#12389f 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #2055c5 0%,#12389f 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+}
+
+#logoSpan {
+	display: inline-block;
+	float: left;
+	height: 30px;
+	width: 70%;
+	margin-left: 15%;
+	background-repeat: no-repeat;
+	background-position: center center;
+}
+
+#howToPlay, #paytable, #responsibleLink, #lobbyLink, #custom1Link, #custom2Link, #custom3Link, .soundDiv:before, .soundDiv:after {
+	color: #000;
+	text-decoration: none;
+}
+
+		#soundSpan {
+			display: block;
+			-webkit-user-select:none;
+			-moz-user-select:none;
+			-ms-user-select: none;
+		}
+		
+		#soundSpan input[type=checkbox] {
+			display: none;
+		}
+		
+		.soundLabel {
+			display: block;
+			overflow: hidden;
+			cursor: pointer;
+			height: 2em;
+			//margin: 4px 0;
+			//padding: 0 8px;
+			white-space: normal;
+			//width: 7em;
+		}
+		
+		.soundDiv {
+			width: 200%;
+			margin-left: -100%;
+		}
+		
+		.soundDiv:before, .soundDiv:after {
+			float: left;
+			width: 50%;
+			//margin: 2px 0;
+			//padding: 0 10px;
+			//color: white;
+			-moz-box-sizing: border-box;
+			-webkit-box-sizing: border-box;
+			box-sizing: border-box;
+			//height: 19px;
+			
+		}
+		
+		.soundDiv:before {
+			content: "Turn Audio Off";
+		}
+		
+		.soundDiv:after {
+			content: "Turn Audio On";
+		}
+
+		.sound-cb:checked + .soundLabel .soundDiv {
+			margin-left: 0;
+		}
+		
+		.sound-cb:checked + .soundLabel {
+			right: 0;
+		}
+		
+		.soundLabel:before {
+			position: absolute;
+			left: -9999px;
+		}
+		

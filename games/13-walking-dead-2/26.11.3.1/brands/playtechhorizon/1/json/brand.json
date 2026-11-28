@@ -1,0 +1,356 @@
+{
+    "showSingleFSBOptionChoice": false,
+    "allowFsbAutoActivate": true,
+    "mainMenuItems": [
+        {
+            "id": "lobby",
+            "desktop": {
+                "mode": "close-window",
+                "hideFromMenu": [
+                    "always"
+                ]
+            },
+            "mobile": {
+                "mode": "redirect",
+                "href": "get-from-ims"
+            },
+            "native": {
+                "mode": "close-window",
+                "href": "htcmd://goToHomePage"
+            }
+        },
+        {
+            "id": "sound"
+        },
+        {
+            "id": "freespins",
+            "desktop": {
+                "hideFromMenu": [
+                    "demoplay"
+                ]
+            },
+            "mobile": {
+                "hideFromMenu": [
+                    "demoplay"
+                ]
+            }
+        },
+        {
+            "id": "paytable"
+        },
+        {
+            "id": "rules"
+        },
+        {
+            "id": "history",
+            "download": {
+                "mode": "overlay-with-close",
+                "href": "get-from-ims",
+                "update": "before-use",
+                "templatename": "pop_history",
+                "hideFromMenu": [
+                    "demoplay"
+                ]
+            },
+            "desktop": {
+                "mode": "overlay-with-close",
+                "href": "get-from-ims",
+                "update": "before-use",
+                "templatename": "pop_history",
+                "hideFromMenu": [
+                    "demoplay"
+                ]
+            },
+            "mobile": {
+                "mode": "overlay-with-close",
+                "href": "get-from-ims",
+                "update": "before-use",
+                "templatename": "pop_history",
+                "hideFromMenu": [
+                    "demoplay"
+                ]
+            },
+            "native": {
+                "mode": "overlay-with-close",
+                "href": "get-from-ims",
+                "update": "before-use",
+                "templatename": "pop_history",
+                "hideFromMenu": [
+                    "demoplay"
+                ]
+            }
+        },
+        {
+            "id": "playForReal",
+            "native": {
+                "mode": "redirect",
+                "href": "htcmd://playForReal",
+                "hideFromMenu": [
+                    "realplay"
+                ]
+            },
+            "download": {
+                "hideFromMenu": [
+                    "always"
+                ]
+            },
+            "desktop": {
+                "hideFromMenu": [
+                    "always"
+                ]
+            },
+            "mobile": {
+                "hideFromMenu": [
+                    "always"
+                ]
+            }
+        },
+        {
+            "id": "cashier",
+            "download": {
+                "hideFromMenu": [
+                    "always"
+                ]
+            },
+            "desktop": {
+                "mode": "overlay-with-close",
+                "href": "get-from-ims",
+                "hideFromMenu": [
+                    "demoplay"
+                ]
+            },
+            "native": {
+                "mode": "redirect",
+                "href": "htcmd://deposit",
+                "hideFromMenu": [
+                    "demoplay"
+                ]
+            },
+            "mobile": {
+                "mode": "overlay-with-close",
+                "href": "get-from-ims",
+                "popupWindowFeatures": "scrollbars=true&transparentbackground=true",
+                "hideFromMenu": [
+                    "demoplay"
+                ]
+            }
+        },
+        {
+            "id": "widget-promotions",
+            "desktop": {
+                "hideFromMenu": [
+                    "demoplay"
+                ]
+            },
+            "mobile": {
+                "hideFromMenu": [
+                    "demoplay"
+                ]
+            },
+            "download": {
+                "hideFromMenu": [
+                    "always"
+                ]
+            },
+            "native": {
+                "mode": "redirect",
+                "href": "htcmd://leaderboards",
+                "hideFromMenu": [
+                    "demoplay"
+                ]
+            }
+        },
+        {
+            "id": "Shop",
+            "type": "custom",
+            "display": "label",
+            "label": "shop_label",
+            "href": "https://platechtest1.ir-uat-ms-bootstrap.ec-internal.com/#/",
+            "desktop": {
+                "display": "icon&label",
+                "icon": "promotion",
+                "mode": "overlay-with-close",
+                "hideFromMenu": [
+                    "always"
+                ]
+            },
+            "mobile": {
+                "display": "icon&label",
+                "icon": "promotion",
+                "mode": "overlay-with-close",
+                "hideFromMenu": [
+                    "always"
+                ]
+            }
+        },
+        {
+            "id": "goldenChips"
+        },
+        {
+            "id": "gameSettings"
+        },
+        {
+            "id": "gamechat"
+        }
+    ],
+    "inhouseMonitoringId":"playtechone-com",
+    "boostPotsEnabled": true,
+    "chatService": {
+        "type": "gps-chat",
+        "host": "gpas-chat.estpgstg1.ptplatforms.com"
+    },
+    "defaultUrlBehaviour": {
+        "desktop": {
+            "mode": "open-popup"
+        },
+        "mobile": {
+            "mode": "overlay-with-close"
+        }
+    },
+    "crossLaunch": {
+        "enabled": true,
+        "forceRedirect": false
+    },
+    "enableMissions": [
+        "desktop",
+        "mobile",
+        "tablet",
+        "native"
+    ],
+    "collectEmGameSuiteButtonEnabled": true,
+    "ageOfTheGodsGameSuiteButtonEnabled": true,
+    "goldGameSuiteButtonEnabled": true,
+    "fireblazeGameSuiteButtonEnabled": true,
+    "blitzGameSuiteButtonEnabled": true,
+    "enableLeaderboards": [
+        "desktop",
+        "mobile",
+        "tablet",
+        "native"
+    ],
+    "enableParcel": [
+        "desktop",
+        "mobile",
+        "tablet"
+    ],
+    "enableTickets": true,
+    "enableNewFsButtonBehavior": true,
+    "relaunchUrl": "https://gamelauncher-uu-pop-stg.playtechone.com",
+    "mpEndpoint": "api.mixpanel.com",
+    "mpToken": "ca523c301d737814c1b56eb9236880b9",
+    "mpUcipDataUsageToken": "40b77756755d0de092a55c43c369e819",
+    "mpEventsList": [
+        "Game.Launching",
+        "Game.Launched",
+        "Game.Ended",
+        "Overlay.Open",
+        "Overlay.Close",
+        "Game.Switch",
+        "Message.Dismissed"
+    ],
+    "cashCollectGameSuiteButtonEnabled": true,
+    "powerplayMapButtonEnabled": true,
+    "enableIframeIntegration": "native",
+    "switchGameMode": [
+        "native"
+    ],
+    "insight": {
+        "widgetManager": {
+            "branding": {
+                "missions": {
+                    "notificationPrimaryColor": "#9358F7",
+                    "notificationSecondaryColor": "#10D7E2",
+                    "notificationTextColor": "#FFFFFF"
+                }
+            }
+        },
+        "navigator": {
+            "disableCrossLaunch": [
+                "download"
+            ],
+            "urls": {
+                "game_suite_client": "https://cachedownload.playtechone.com/ngmdesktop/casinoclient.html?gamesuite=[gamesuite]&subpage=[subpage]&soundmuted=[soundmuted]&soundlevel=[soundlevel]&language=[language]&clientPlatform=[clientplatform]&clientType=[clienttype]&fromgame=[game]&mode=[mode]&preview=[preview]&"
+            }
+        },
+        "ogw": {
+            "endPoint": "https://oapi.playtechhorizon.com:443"
+        },
+        "pushnotifications": {
+            "requestPendingMessages": [
+                "bonus:4"
+            ],
+            "subscriptions": [
+                "alert",
+                "advanced-dialog",
+                "bonus:2",
+                "rg:realitycheck",
+                "bonus:4"
+            ],
+            "subscriptionsPerChannel": {
+                "download": [
+                    "alert"
+                ],
+                "native": []
+            },
+            "branding": {
+                "enhanced": {
+                    "messageBackgroundColor": "#0d395e",
+                    "messageFontColor": "#ffffff",
+                    "buttonColorCancel": "#f66464",
+                    "buttonHoverColorCancel": "#cb4141",
+                    "buttonFontColorCancel": "#1e1e1e",
+                    "buttonColorAction": "#6ecc8d",
+                    "buttonHoverColorAction": "#4da36a",
+                    "buttonFontColorAction": "#ffffff",
+                    "xCloseButtonColor": "#70b7e5",
+                    "scrollbarColor": "#70b7e5"
+                },
+                "toasters": {
+                    "messageBackgroundColor": "#0d395e",
+                    "messageFontColor": "#ffffff",
+                    "xCloseButtonColor": "#70b7e5"
+                }
+            }
+        },
+        "wrapper": {
+            "adapter": "default"
+        },
+        "ucip": {
+            "permittedInternals": [
+                "gamestandby"
+            ],
+            "enableBalanceRefresh": true,
+            "adapter": "default",
+            "supportedOpenPages": [
+                "history",
+                "cashier",
+                "transfer-funds",
+                "bank",
+                "withdraw",
+                "support",
+                "responsible-gambling",
+                "lobby",
+                "quickDeposit",
+                "fs_bonuses"
+            ],
+            "openPageConfig": {
+                "lobby": "lobby",
+                "cashier": "toBanking",
+                "quickDeposit": "showQuickDeposit"
+            }
+        },
+        "frontend": {
+            "servers": {
+                "host": "frontend.playtechhorizon.com",
+                "port": 443,
+                "secure": 1
+            }
+        }
+    },
+    "sendStats": "sendStats",
+    "ieDeprecation": {
+        "state": "active",
+        "date": "1635724801"
+    },
+    "mpUcipDataEndpoint": "api-eu.mixpanel.com"
+}

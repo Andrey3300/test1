@@ -1,0 +1,660 @@
+(node:9348) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+^C(node:4364) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+(node:5896) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+(node:23292) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+(node:8824) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+(node:6308) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+(node:13456) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+(node:12744) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+(node:15192) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+(node:1664) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+(node:23264) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+^C(node:22324) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+^C(node:11448) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+^C(node:18436) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+(node:9660) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+(node:25276) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+(node:17756) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+^C(node:23532) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+^C(node:23656) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+
+(node:12596) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  AURUM PlayDemo — локальный сервер игр
+
+  [ok] САЙТ + АДМИНКА               http://127.0.0.1:8870/
+  [ok] Fortune Tiger                http://127.0.0.1:9001/
+  [ok] Hot Hot Fruit                http://127.0.0.1:9002/
+  [ok] Gates of Olympus 1000        http://127.0.0.1:9003/
+  [ok] Gates of Olympus             http://127.0.0.1:9004/
+  [ok] Sugar Rush 1000              http://127.0.0.1:9005/
+  [ok] Big Bass Splash              http://127.0.0.1:9006/
+  [ok] Fortune Rabbit               http://127.0.0.1:9007/
+  [ok] Gates of Olympus Super Scatter http://127.0.0.1:9008/
+  [ok] Sweet Bonanza 1000           http://127.0.0.1:9009/
+  [ok] Big Bass Bonanza             http://127.0.0.1:9022/  (порт 9010 занят → 9022)
+  [ok] Book of Dead                 http://127.0.0.1:9011/
+  [ok] Zeus vs Hades Gods of War    http://127.0.0.1:9012/
+  [ok] The Walking Dead 2           http://127.0.0.1:9013/
+  [ok] Fortune Ox                   http://127.0.0.1:9014/
+  [ok] Wild Bounty Showdown         http://127.0.0.1:9015/
+  [ok] Shining Crown                http://127.0.0.1:9016/
+  [ok] Le Bandit                    http://127.0.0.1:9017/
+  [ok] Lucky Streak 3               http://127.0.0.1:9018/
+  [ok] Crown Coins                  http://127.0.0.1:9019/
+  [ok] Book of the Fallen           http://127.0.0.1:9020/
+  [ok] Cash Eruption                http://127.0.0.1:9021/
+
+  Готово. Сайт: http://127.0.0.1:8870/
+  Админка: http://127.0.0.1:8870/admin · superadmin@admin.com / 654321
+  Игр поднято: 21 из 21.
+  Закройте это окно, чтобы остановить все серверы.
+

@@ -1,0 +1,17 @@
+{
+  "cellWidth": 261,
+  "cellHeight": 238,
+  "cellSpacing": 0,
+  "reelLeftMargin": 7,
+  "valueLabelTweenTime": 120,
+  "valueLabelZoomTo": 1.35,
+  "fireballSpeed": 0.8,
+  "fireballDelay": 500,
+  "counterTime": 1000,
+  "counterSteps": 100,
+  "exitDelay": 2500,
+  "grandTreasureIntroDelay": 4000,
+  "grandTreasureExitDelay": 1000,
+  "grandTreasureCounterTime": 5000,
+  "grandTreasureCounterSteps": 100
+}

@@ -1,0 +1,1 @@
+/* No external telemetry in local test. */

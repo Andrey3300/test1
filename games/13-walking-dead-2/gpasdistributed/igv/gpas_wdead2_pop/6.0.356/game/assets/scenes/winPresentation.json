@@ -1,0 +1,163 @@
+{
+  "id": "scene",
+  "x": 0,
+  "y": 0,
+  "width": 1600,
+  "height": 878,
+  "origin": {
+    "x": 0.5,
+    "y": 0.5
+  },
+  "sceneType": "container",
+  "children": [
+    {
+      "id": "backgroundContainer",
+      "x": 0,
+      "y": 0,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "children": []
+    },
+    {
+      "id": "safeArea",
+      "x": 0,
+      "y": 0,
+      "width": 1600,
+      "height": 878,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "layouts": {
+        "landscape": {
+          "width": 1600,
+          "height": 878
+        },
+        "portrait": {
+          "width": 1300,
+          "height": 878
+        }
+      },
+      "sceneType": "container",
+      "children": []
+    },
+    {
+      "id": "main",
+      "x": 0,
+      "y": 0,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "layouts": {
+        "portrait": {
+          "y": -175
+        }
+      },
+      "children": [
+        {
+          "id": "bigWinDimmer",
+          "x": 800,
+          "y": 438,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        },
+        {
+          "id": "backBigWinParticles",
+          "x": 800,
+          "y": 550,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        },
+        {
+          "id": "bigWin",
+          "x": 0,
+          "y": -150,
+          "width": 832,
+          "height": 210,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "BigWin"
+        },
+        {
+          "id": "banner",
+          "x": 10,
+          "y": 59,
+          "width": 1145,
+          "height": 440,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "alpha":0,
+          "sceneType": "image",
+          "textureName": "banner",
+          "textureAtlasName": "mainReels_spritesheet0"
+        },
+        {
+          "id": "megaWin",
+          "x": 0,
+          "y": -150,
+          "width": 617,
+          "height": 205,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "Mega"
+        },
+        {
+          "id": "countup",
+          "x": 0,
+          "y": 123,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": " ",
+          "previewText": "12345",
+          "tint": "#ffffff",
+          "align": "center",
+          "fontSize": 200,
+          "wordWrap": false,
+          "font": "CountupFont",
+          "maxWidth": 1000
+        },
+        {
+          "id": "frontBigWinParticles",
+          "x": 0,
+          "y": 0,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        }
+      ]
+    }
+  ]
+}

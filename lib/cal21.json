@@ -1,0 +1,93 @@
+{
+ "01-fortune-tiger": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 4.532
+ },
+ "02-hot-hot-fruit": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 13.224
+ },
+ "03-gates-olympus-1000": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 2.443
+ },
+ "04-gates-olympus": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 2.454
+ },
+ "05-sugar-rush-1000": {
+  "scatterW": 0.050732421875,
+  "wHigh": 0.30263671875,
+  "wLow": 0.052880859375000006,
+  "rtpAdj": 0.063
+ },
+ "06-big-bass-splash": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 9.269
+ },
+ "07-fortune-rabbit-ka": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 3.141
+ },
+ "08-gates-super-scatter": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 2.454
+ },
+ "09-sweet-bonanza-1000": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 5.474
+ },
+ "10-big-bass-bonanza": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 9.291
+ },
+ "11-book-of-dead": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 5.471
+ },
+ "12-zeus-vs-hades": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 14.444
+ },
+ "13-walking-dead-2": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 8.982
+ },
+ "14-fortune-ox": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 4.266
+ },
+ "15-wild-bounty-showdown": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 20.582
+ },
+ "16-shining-crown": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 14.181
+ },
+ "20-book-of-the-fallen": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 5.487
+ },
+ "21-cash-eruption": {
+  "scatterW": 0.799267578125,
+  "orbP": 0.5994140625,
+  "rtpAdj": 4.189
+ }
+}

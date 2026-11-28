@@ -1,0 +1,76 @@
+
+fortunerabbit_s3_anim@2x.webp
+size: 470,1052
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ani/0000
+  rotate: false
+  xy: 2, 879
+  size: 284, 171
+  orig: 284, 171
+  offset: 0, 0
+  index: -1
+ani/0001
+  rotate: false
+  xy: 2, 704
+  size: 284, 171
+  orig: 284, 171
+  offset: 0, 0
+  index: -1
+ani/0002
+  rotate: true
+  xy: 290, 766
+  size: 284, 171
+  orig: 284, 171
+  offset: 0, 0
+  index: -1
+ani/0003
+  rotate: false
+  xy: 2, 529
+  size: 284, 171
+  orig: 284, 171
+  offset: 0, 0
+  index: -1
+ani/0004
+  rotate: false
+  xy: 2, 354
+  size: 284, 171
+  orig: 284, 171
+  offset: 0, 0
+  index: -1
+ani/0005
+  rotate: true
+  xy: 290, 478
+  size: 284, 171
+  orig: 284, 171
+  offset: 0, 0
+  index: -1
+ani/0006
+  rotate: false
+  xy: 2, 179
+  size: 284, 171
+  orig: 284, 171
+  offset: 0, 0
+  index: -1
+ani/0007
+  rotate: true
+  xy: 290, 190
+  size: 284, 171
+  orig: 284, 171
+  offset: 0, 0
+  index: -1
+ingot
+  rotate: false
+  xy: 2, 4
+  size: 284, 171
+  orig: 284, 171
+  offset: 0, 0
+  index: -1
+star2
+  rotate: true
+  xy: 290, 2
+  size: 184, 178
+  orig: 200, 198
+  offset: 6, 14
+  index: -1

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:8870 http://localhost:8870 https://play.binarytest.top; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'">
+        <title>Game</title>
+        <style>
+            * {
+                -webkit-touch-callout: none;
+                -webkit-user-select: none;
+                -moz-user-select: none;
+                -o-user-select: none;
+                user-select: none;
+                /*-ms-touch-action: none;*/
+                /*touch-action: none;*/
+            }
+
+            body,
+            html {
+                margin: 0;
+                padding: 0;
+                background: black;
+                /*overflow: hidden;*/
+                width: 100%;
+                height: 100%;
+            }
+
+            p {
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                overflow: visible;
+            }
+
+            html:-moz-full-screen,
+            html:-webkit-full-screen,
+            html:-ms-fullscreen,
+            html:fullscreen {
+                overflow: hidden;
+            }
+
+            canvas {
+                position: absolute;
+            }
+
+            #gpts {
+                transform-origin: 0 0;
+                position: fixed;
+            }
+            #content {
+                transform-origin: 0 0;
+                position: fixed;
+            }
+
+            div,
+            body,
+            html {
+                margin: 0;
+                padding: 0;
+            }
+        </style>
+
+        <script>
+            document.addEventListener(
+                'wheel',
+                (event) => {
+                    event.preventDefault()
+                },
+                { passive: false }
+            )
+            // Load scripts dynamically START
+            // Load all scripts dynamically in order to be able to use different version of pixi and other scripts
+            const path = `/${getParameterBy('pixiVersion')}/`
+            const scriptPaths = [
+                'lib/leftclickonly.js',
+                'lib/jquery.min.js',
+                `lib${path}pixi.js`,
+                'lib/Tone.js',
+                'lib/pixi-filters.js',
+                `lib${path}pixi-layers.js`,
+                `lib${path}pixi-compressed-textures.js`,
+                `lib${path}egt-library.min.js`,
+                'lib/TweenMax.min.js',
+                'lib/CustomEase.min.js',
+                'lib/Physics2DPlugin.min.js',
+                'lib/PixiPlugin.min.js',
+                'lib/webfontloader.js',
+                'lib/bottle.min.js',
+                '../lib/game-init.js',
+            ]
+
+            if (getParameterBy('pixiVersion') !== 'v4') {
+                scriptPaths.push(`lib${path}pixi3d.js`)
+            }
+
+            const getScript = (url) => {
+                const head = document.getElementsByTagName('head')[0]
+
+                return new Promise((resolve, reject) => {
+                    let scriptHTML = document.createElement('script')
+
+                    scriptHTML.type = 'text/javascript'
+                    scriptHTML.charset = 'utf-8'
+                    scriptHTML.async = false
+                    scriptHTML.src = url
+
+                    scriptHTML.onload = () => {
+                        resolve(url)
+                    }
+
+                    scriptHTML.onerror = () => {
+                        reject(`Error loading ${url}`)
+                    }
+
+                    head.appendChild(scriptHTML)
+                })
+            }
+
+            const buildTimestamp = getParameterBy('buildTimestamp')
+            const loadScripts = async () => {
+                await Promise.all(scriptPaths.map(async (path) => await getScript(`${path}?${buildTimestamp}`)))
+
+                start()
+            }
+
+            loadScripts()
+            // Load scrips dynamically END
+
+            var gameInit = null
+            var gpts = {}
+
+            function getParameterBy(name, url) {
+                if (!url) {
+                    url = window.location.href
+                }
+                name = name.replace(/[\[\]]/g, '\\$&')
+                var regex = new RegExp('[?&]' + name + '(=([^&#]*)|&|#|$)'),
+                    results = regex.exec(url)
+                if (!results) return null
+                if (!results[2]) return ''
+                return decodeURIComponent(results[2].replace(/\+/g, ' '))
+            }
+
+            function start() {
+                // Sentry.init({
+                //     dsn: 'https://58bc1701431d43da9d198f4dc4be96a3@o914003.ingest.sentry.io/6049237',
+                //     integrations: [new Sentry.Integrations.BrowserTracing()],
+                //     tracesSampleRate: 0.01,
+                // })
+
+                const isUsingLegacyPixi = getParameterBy('pixiVersion') === 'v4'
+                const fullHD = getParameterBy('fullHD').indexOf('true') !== -1
+                const isMobile = !fullHD
+                const supportTallDevice = getParameterBy('supportTallDevice').indexOf('true') !== -1
+                const isUsingSingleCodeBase = getParameterBy('isUsingSingleCodeBase').indexOf('true') !== -1
+                const shouldNotUsePixiResolution = getParameterBy('shouldNotUsePixiResolution').indexOf('true') !== -1
+                const shouldRoundPixels = getParameterBy('shouldRoundPixels').indexOf('false') === -1
+                const isTallDevice = gpts.StageInfo.isTallDevice
+                let screenSettings = undefined
+                window['isTallDeviceGame'] = supportTallDevice
+
+                if (fullHD) {
+                    screenSettings = {
+                        canvasWidth: 1920,
+                        canvasHeight: 1080,
+                        stageWidth: 1920,
+                        stageHeight: 1080,
+                        visibleWidth: 1780,
+                        visibleHeight: 1080,
+                    }
+                }
+
+                //TODO: temporary done, so stage options in Stage.ts are overridden when game is opened on tall mobile device
+                if (isTallDevice && supportTallDevice) {
+                    screenSettings = {
+                        canvasWidth: 1170,
+                        canvasHeight: 540,
+                        stageWidth: 1170,
+                        stageHeight: 540,
+                        visibleWidth: 1170,
+                        visibleHeight: 540,
+                    }
+                }
+
+                gameInit = new GameInit.Main(
+                    getParameterBy('gin'),
+                    getParameterBy('engine'),
+                    isMobile,
+                    screenSettings,
+                    isUsingSingleCodeBase,
+                    shouldNotUsePixiResolution,
+                    shouldRoundPixels,
+                    isUsingLegacyPixi
+                )
+
+                fetch(`games/${getParameterBy('engine')}/game-version.json?${new Date().getTime()}`)
+                    .then((response) => {
+                        response
+                            .json()
+                            .then((json) => {
+                                loadGameJs(json.version)
+                            })
+                            .catch(() => {
+                                loadGameJs(buildTimestamp)
+                            })
+                    })
+                    .catch((reason) => {
+                        loadGameJs(buildTimestamp)
+                    })
+            }
+
+            function loadGameJs(version) {
+                getScript(`games/${getParameterBy('engine')}/game.min.js?${version}`).then(startGame)
+            }
+
+            function startGame() {
+                gameInit.createEngine()
+            }
+
+            var StageInfo = (function () {
+                function StageInfo() {
+                    this.isTallDeviceInit = null
+                }
+
+                Object.defineProperty(StageInfo.prototype, 'isTallDevice', {
+                    get: function () {
+                        const isMobile = egtLibrary.Device.isMobile
+                        var w = screen.width
+                        var h = screen.height
+                        if (w > h) {
+                            w = h + ((h = w), 0)
+                        }
+                        this.isTallDeviceInit = Math.round((w / h) * 1e2) / 1e2 <= 0.49 // Tall Device Portrait Aspect Minimum
+
+                        return isMobile && this.isTallDeviceInit
+                    },
+                    enumerable: true,
+                    configurable: true,
+                })
+                return StageInfo
+            })({})
+            gpts.StageInfo = new StageInfo()
+        </script>
+    </head>
+    <body>
+        <div id="content">
+            <div id="gpts"></div>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Skateboard Framework Game</title>
+  <!-- http://vorlonjs.com/ -->
+  <!-- "An open source, extensible, platform-agnostic tool for remotely debugging and testing your JavaScript" -->
+  <!-- to enable Vorlon uncomment the following line and enter vorlon server's IP address -->
+  <!--
+  <script src="http://VORLON-SERVER:1337/vorlon.max.js"></script>
+  -->
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="minimum-scale=1, width=device-width, maximum-scale=1, user-scalable=no" />
+  <meta http-equiv="cleartype" content="on">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="format-detection" content="telephone=no">
+  <style>
+    html {
+      height:100%;
+      min-height:100%;
+    }
+    body {
+    background: #000;
+	background-position:center;
+    background-size: contain;
+    -webkit-background-size: cover;
+    -moz-background-size: cover;
+    -o-background-size: cover;
+	background-size: cover;
+    background-attachment: fixed;
+    background-repeat:  no-repeat;
+  	margin:0px;
+  	padding: 0px;
+  	border: none;
+  	overflow:hidden;
+    min-height:100%;
+    height:100%;	
+
+    }
+
+	canvas {
+		-webkit-user-select: none;
+		-moz-user-select: none;
+		-ms-user-select: none;
+		-o-user-select: none;
+		user-select: none;
+    position:absolute;
+    top:0px;
+    left:0px;
+    z-index:1;
+	}
+  </style>
+   <script>
+
+	var scripts = [];
+	var scriptIds = [];
+	var inlinedCount = 0;   
+	if(window.document.location.search.split("&").indexOf("bundle=true") != -1) {
+		var script = document.createElement('script');
+		script.src = "bundle-launcher.js";
+		document.getElementsByTagName("head")[0].appendChild(script);
+	} else {
+		var xmlhttp = new XMLHttpRequest();
+		xmlhttp.onreadystatechange = function() {
+			if (xmlhttp.readyState === XMLHttpRequest.DONE ) {
+			   if (xmlhttp.status === 200) {
+					scripts = xmlhttp.responseText.match(/(\<script[\s\S]*?\<\/script\>)/g);
+					for(var i = 0; i < scripts.length; i++) {
+						var inlineSrc = scripts[i].replace(/(\<script[\s\S]*?\>)([\s\S]*?)(\<\/script\>$)/gm, "$2");	
+						var id = scripts[i].replace(/([\s\S]*?)(id\=(\"|\'))(.*?)(\"|\')([\s\S]*)?/, "$4");	
+						scriptIds[i] = id !== scripts[i] ? id : "";					
+						if(inlineSrc !== "") {
+							scripts[i] = inlineSrc;
+							inlinedCount ++;
+						} else {
+							loadSrc(scripts[i].replace(/([\s\S]*?)(src\=(\"|\'))(.*?)(\"|\')([\s\S]*)?/, "$4"), i);
+						}
+					}					
+			   }
+			}
+		};
+		xmlhttp.open("GET", "devHeader.html", true);
+		xmlhttp.send();		
+	}
+	function closeHelp(windowElement){
+		var frame = document.getElementById("rulesInstance");
+		frame.parentNode.removeChild(frame);
+		var closeHelpEvt = document.createEvent('Event');  
+		closeHelpEvt.initEvent('closeHelp', false, false);  
+		window.dispatchEvent(closeHelpEvt);
+	}
+	function loadSrc(url, index) {
+		var xmlhttp = new XMLHttpRequest();
+		xmlhttp.onreadystatechange = function() {
+			if (xmlhttp.readyState === XMLHttpRequest.DONE ) {
+			   if (xmlhttp.status === 200) {
+					scripts[index] = xmlhttp.responseText;
+					inlinedCount ++;
+					if(inlinedCount === scripts.length) {
+						evalScripts();
+					}
+			   }
+			   else if (xmlhttp.status === 400) {
+					throw new Error('Error 400 loading launcher scripts');
+			   }
+			   else {
+					throw new Error('Error loading launcher script');
+			   }
+			}
+		};
+		xmlhttp.open("GET", url, true);
+		xmlhttp.send();
+	}
+	function evalScripts() {			
+		for(var i = 0; i < scripts.length; i++ ){
+			var script = document.createElement("script");
+			if(scriptIds[i] !== "") {
+				script.id = scriptIds[i];
+			}
+			script.appendChild(document.createTextNode(scripts[i]));
+			document.head.appendChild(script);
+		}	
+		var loadEvt = document.createEvent('Event');  
+		loadEvt.initEvent('load', false, false);  
+		window.dispatchEvent(loadEvt);	
+	}
+  </script>
+
+</head>
+<body>
+  <img id="preloader" style="display:none" src="core-clientKernel-standard-1.6.80/launcher/images/preloader.jpg"></img>
+</body>
+</html>

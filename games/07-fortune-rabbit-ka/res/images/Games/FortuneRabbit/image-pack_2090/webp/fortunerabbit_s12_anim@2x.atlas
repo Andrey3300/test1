@@ -1,0 +1,125 @@
+
+fortunerabbit_s12_anim@2x.webp
+size: 1941,612
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ani/0000
+  rotate: false
+  xy: 271, 5
+  size: 300, 300
+  orig: 300, 300
+  offset: 0, 0
+  index: -1
+ani/0001
+  rotate: false
+  xy: 388, 310
+  size: 300, 300
+  orig: 300, 300
+  offset: 0, 0
+  index: -1
+ani/0002
+  rotate: false
+  xy: 575, 6
+  size: 300, 300
+  orig: 300, 300
+  offset: 0, 0
+  index: -1
+ani/0003
+  rotate: false
+  xy: 692, 310
+  size: 300, 300
+  orig: 300, 300
+  offset: 0, 0
+  index: -1
+ani/0004
+  rotate: false
+  xy: 879, 6
+  size: 300, 300
+  orig: 300, 300
+  offset: 0, 0
+  index: -1
+ani/0005
+  rotate: false
+  xy: 996, 310
+  size: 300, 300
+  orig: 300, 300
+  offset: 0, 0
+  index: -1
+ani/0006
+  rotate: false
+  xy: 1183, 6
+  size: 300, 300
+  orig: 300, 300
+  offset: 0, 0
+  index: -1
+ani/0007
+  rotate: false
+  xy: 1300, 310
+  size: 300, 300
+  orig: 300, 300
+  offset: 0, 0
+  index: -1
+bg
+  rotate: true
+  xy: 1487, 6
+  size: 300, 280
+  orig: 300, 280
+  offset: 0, 0
+  index: -1
+crack
+  rotate: false
+  xy: 2, 2
+  size: 265, 272
+  orig: 265, 272
+  offset: 0, 0
+  index: -1
+en
+  rotate: true
+  xy: 1604, 320
+  size: 290, 56
+  orig: 290, 56
+  offset: 0, 0
+  index: -1
+en_glow
+  rotate: true
+  xy: 2, 278
+  size: 332, 98
+  orig: 332, 98
+  offset: 0, 0
+  index: -1
+hans
+  rotate: false
+  xy: 1771, 10
+  size: 126, 68
+  orig: 126, 68
+  offset: 0, 0
+  index: -1
+hans_glow
+  rotate: false
+  xy: 1771, 241
+  size: 168, 110
+  orig: 168, 110
+  offset: 0, 0
+  index: -1
+rim
+  rotate: true
+  xy: 104, 309
+  size: 301, 280
+  orig: 301, 280
+  offset: 0, 0
+  index: -1
+smoke
+  rotate: true
+  xy: 1664, 355
+  size: 255, 253
+  orig: 255, 253
+  offset: 0, 0
+  index: -1
+star2
+  rotate: true
+  xy: 1771, 82
+  size: 155, 160
+  orig: 155, 160
+  offset: 0, 0
+  index: -1

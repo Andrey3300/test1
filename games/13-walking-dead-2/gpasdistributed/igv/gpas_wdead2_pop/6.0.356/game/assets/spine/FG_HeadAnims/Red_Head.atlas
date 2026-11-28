@@ -1,0 +1,27 @@
+
+Red_Head.png
+size: 851,574
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/FeatureSelect-assets/R_Head_Hair
+  rotate: false
+  xy: 2, 2
+  size: 281, 570
+  orig: 281, 570
+  offset: 0, 0
+  index: -1
+Images/FeatureSelect-assets/R_Head_Head
+  rotate: false
+  xy: 285, 2
+  size: 281, 570
+  orig: 281, 570
+  offset: 0, 0
+  index: -1
+Images/FeatureSelect-assets/RedOverlay
+  rotate: false
+  xy: 568, 2
+  size: 281, 570
+  orig: 281, 570
+  offset: 0, 0
+  index: -1

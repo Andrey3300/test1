@@ -1,0 +1,153 @@
+{
+"skeleton": {
+	"hash": "yO3QznVRf7w2d7PPVfEi8wzZeME",
+	"spine": "3.8.99",
+	"x": -855,
+	"y": -439,
+	"width": 1710,
+	"height": 878,
+	"images": "",
+	"audio": "/Users/markdavies/Dropbox/Playtech/WalkingDead/Animation/FG_Background_BG"
+},
+"bones": [
+	{ "name": "root" },
+	{ "name": "B_Master", "parent": "root", "length": 175.01 },
+	{ "name": "B_Fence", "parent": "B_Master", "length": 248.93 },
+	{ "name": "B_Backgradient", "parent": "B_Master", "length": 329.28 },
+	{ "name": "B_FrontGradient", "parent": "B_Master", "length": 239.89 }
+],
+"slots": [
+	{ "name": "Images/Freegames_background-assets/Backgradient", "bone": "B_Backgradient", "attachment": "Images/Freegames_background-assets/Backgradient" },
+	{ "name": "Images/Freegames_background-assets/Fence", "bone": "B_Fence", "attachment": "Images/Freegames_background-assets/Fence" },
+	{ "name": "Images/Freegames_background-assets/FrontGradient", "bone": "B_FrontGradient", "attachment": "Images/Freegames_background-assets/FrontGradient" }
+],
+"skins": [
+	{
+		"name": "default",
+		"attachments": {
+			"Images/Freegames_background-assets/Backgradient": {
+				"Images/Freegames_background-assets/B_Backgradient": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/Backgradient": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/G_Backgradient": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/P_Backgradient": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/R_Backgradient": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/Y_Backgradient": { "width": 1710, "height": 878 }
+			},
+			"Images/Freegames_background-assets/Fence": {
+				"Images/Freegames_background-assets/B_Fence": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/Fence": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/G_Fence": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/P_Fence": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/R_Fence": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/Y_Fence": { "width": 1710, "height": 878 }
+			},
+			"Images/Freegames_background-assets/FrontGradient": {
+				"Images/Freegames_background-assets/B_FrontGradient": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/FrontGradient": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/G_FrontGradient": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/P_FrontGradient": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/R_FrontGradient": { "width": 1710, "height": 878 },
+				"Images/Freegames_background-assets/Y_FrontGradient": { "width": 1710, "height": 878 }
+			}
+		}
+	}
+],
+"animations": {
+	"Freegame_CoinCollect_Yellow_Fence": {
+		"slots": {
+			"Images/Freegames_background-assets/Backgradient": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/Y_Backgradient" }
+				]
+			},
+			"Images/Freegames_background-assets/Fence": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/Y_Fence" }
+				]
+			},
+			"Images/Freegames_background-assets/FrontGradient": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/Y_FrontGradient" }
+				]
+			}
+		}
+	},
+	"Freegame_Mutlipliers_Purple_Fence": {
+		"slots": {
+			"Images/Freegames_background-assets/Backgradient": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/P_Backgradient" }
+				]
+			},
+			"Images/Freegames_background-assets/Fence": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/P_Fence" }
+				]
+			},
+			"Images/Freegames_background-assets/FrontGradient": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/P_FrontGradient" }
+				]
+			}
+		}
+	},
+	"Freegame_StackedSymbols_Green_Fence": {
+		"slots": {
+			"Images/Freegames_background-assets/Backgradient": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/G_Backgradient" }
+				]
+			},
+			"Images/Freegames_background-assets/Fence": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/G_Fence" }
+				]
+			},
+			"Images/Freegames_background-assets/FrontGradient": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/G_FrontGradient" }
+				]
+			}
+		}
+	},
+	"Freegame_StickyWild_Red_Fence": {
+		"slots": {
+			"Images/Freegames_background-assets/Backgradient": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/R_Backgradient" }
+				]
+			},
+			"Images/Freegames_background-assets/Fence": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/R_Fence" }
+				]
+			},
+			"Images/Freegames_background-assets/FrontGradient": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/R_FrontGradient" }
+				]
+			}
+		}
+	},
+	"Freegame_WalkingWild_Blue_Fence": {
+		"slots": {
+			"Images/Freegames_background-assets/Backgradient": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/B_Backgradient" }
+				]
+			},
+			"Images/Freegames_background-assets/Fence": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/B_Fence" }
+				]
+			},
+			"Images/Freegames_background-assets/FrontGradient": {
+				"attachment": [
+					{ "name": "Images/Freegames_background-assets/B_FrontGradient" }
+				]
+			}
+		}
+	},
+	"SplashScreen_Fence": {}
+}
+}

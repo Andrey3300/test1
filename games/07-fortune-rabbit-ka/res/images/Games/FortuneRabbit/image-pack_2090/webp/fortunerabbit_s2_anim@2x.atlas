@@ -1,0 +1,34 @@
+
+fortunerabbit_s2_anim@2x.webp
+size: 359,443
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bag
+  rotate: false
+  xy: 2, 218
+  size: 213, 223
+  orig: 213, 223
+  offset: 0, 0
+  index: -1
+coin
+  rotate: true
+  xy: 219, 167
+  size: 274, 90
+  orig: 274, 90
+  offset: 0, 0
+  index: -1
+rope
+  rotate: false
+  xy: 206, 2
+  size: 151, 161
+  orig: 151, 161
+  offset: 0, 0
+  index: -1
+star2
+  rotate: false
+  xy: 2, 16
+  size: 200, 198
+  orig: 200, 198
+  offset: 0, 0
+  index: -1

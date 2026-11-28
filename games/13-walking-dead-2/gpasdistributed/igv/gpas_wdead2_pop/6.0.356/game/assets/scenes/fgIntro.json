@@ -1,0 +1,196 @@
+{
+  "id": "scene",
+  "x": 0,
+  "y": 0,
+  "width": 1600,
+  "height": 878,
+  "origin": {
+    "x": 0.5,
+    "y": 0.5
+  },
+  "sceneType": "container",
+  "children": [
+    {
+      "id": "safeArea",
+      "x": 0,
+      "y": 0,
+      "width": 1600,
+      "height": 878,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "children": []
+    },
+    {
+      "id": "main",
+      "x": 0,
+      "y": 0,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "layouts": {
+        "portrait": {
+          "y": -140
+        }
+      },
+      "children": [
+        {
+          "id": "panel",
+          "x": 0,
+          "y": 0,
+          "width": 1138,
+          "height": 720,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "PopUp_Background",
+          "textureAtlasName": "freeGamesIntro_spritesheet0"
+        },
+        {
+          "id": "shadow_behind_text",
+          "x": 0,
+          "y": 0,
+          "width": 1097,
+          "height": 685,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "shadow_behind_text",
+          "textureAtlasName": "freeGamesIntro_spritesheet0"
+        },
+        {
+          "id": "headingText",
+          "x": 0,
+          "y": -170,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "bonus",
+          "previewText": "BONUS",
+          "tint": "#ffffff",
+          "align": "left",
+          "fontSize": 75,
+          "wordWrap": false,
+          "font": "fgGoldText",
+          "maxWidth": 850
+        },
+        {
+          "id": "fgExplain",
+          "x": 0,
+          "y": 11,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "fgIntroTextHighMultiplier",
+          "previewText": "EACH STACKED WALKER WILD WILL APPEAR WITH A MULTIPLIER VALUE.",
+          "tint": "#ffffff",
+          "align": "center",
+          "fontSize": 50,
+          "wordWrap": true,
+          "font": "fgSilverText",
+          "maxWidth": 940,
+          "maxHeight": 280,
+          "layouts": {
+            "portrait": {
+              "y": 20
+            }
+          }
+        },
+        {
+          "id": "continue",
+          "x": 0,
+          "y": 198,
+          "width": 232,
+          "height": 75,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "button",
+          "generator_id": "continue_up",
+          "up": "continue_up",
+          "upAtlasName": "freeGamesIntro_spritesheet0",
+          "over": "continue_over",
+          "overAtlasName": "freeGamesIntro_spritesheet0",
+          "down": "continue_down",
+          "downAtlasName": "freeGamesIntro_spritesheet0",
+          "disabled": "continue_disabled",
+          "disabledAtlasName": "freeGamesIntro_spritesheet0",
+          "layouts": {
+            "portrait": {
+              "height": 150,
+              "width": 460,
+              "y": 244
+            }
+          }
+        },
+        {
+          "id": "splash_page_Continue",
+          "x": 0,
+          "y": 186,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "splash_page_Continue",
+          "previewText": "Continue",
+          "tint": "#ffffff",
+          "align": "left",
+          "fontSize": 45,
+          "wordWrap": false,
+          "font": "RobotoGreen",
+          "maxWidth": 200,
+          "maxHeight": 100,
+          "layouts": {
+            "portrait": {
+              "maxWidth": 400,
+              "fontSize": 90,
+              "y": 220,
+              "maxHeight": 100
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "x": -440,
+      "y": -235,
+      "width": 70,
+      "height": 70,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "button",
+      "generator_id": "close",
+      "up": "close",
+      "upAtlasName": "freeGamesIntro_spritesheet0",
+      "over": "close",
+      "overAtlasName": "freeGamesIntro_spritesheet0",
+      "down": "close",
+      "downAtlasName": "freeGamesIntro_spritesheet0",
+      "disabled": "close",
+      "disabledAtlasName": "freeGamesIntro_spritesheet0",
+      "layouts": {
+        "portrait": {
+          "y": -375,
+          "x": -430
+        }
+      }
+    }
+  ]
+}

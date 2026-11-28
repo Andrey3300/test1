@@ -1,0 +1,12 @@
+epic_splash.png
+size: 2048, 2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+epic_fs_splash
+  rotate: false
+  xy: 1, 1
+  size: 1695, 1355
+  orig: 1695, 1355
+  offset: 0, 0
+  index: -1

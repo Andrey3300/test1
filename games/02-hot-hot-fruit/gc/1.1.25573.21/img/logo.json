@@ -1,0 +1,108 @@
+{"frames": {
+
+"InGameLogo_White_en.png":
+{
+	"frame": {"x":346,"y":977,"w":249,"h":52},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":249,"h":52},
+	"sourceSize": {"w":249,"h":52}
+},
+"InGameLogo_White_zh.png":
+{
+	"frame": {"x":597,"y":977,"w":148,"h":52},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":148,"h":52},
+	"sourceSize": {"w":148,"h":52}
+},
+"LoaderLogo_Black_en.png":
+{
+	"frame": {"x":346,"y":1,"w":480,"h":100},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":480,"h":100},
+	"sourceSize": {"w":480,"h":100}
+},
+"LoaderLogo_Black_zh.png":
+{
+	"frame": {"x":665,"y":483,"w":284,"h":100},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":284,"h":100},
+	"sourceSize": {"w":284,"h":100}
+},
+"LoaderLogo_ColorBlack_en.png":
+{
+	"frame": {"x":828,"y":1,"w":480,"h":100},
+	"rotated": true,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":480,"h":100},
+	"sourceSize": {"w":480,"h":100}
+},
+"LoaderLogo_ColorBlack_zh.png":
+{
+	"frame": {"x":665,"y":585,"w":284,"h":100},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":284,"h":100},
+	"sourceSize": {"w":284,"h":100}
+},
+"LoaderLogo_ColorWhite_en.png":
+{
+	"frame": {"x":346,"y":103,"w":480,"h":100},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":480,"h":100},
+	"sourceSize": {"w":480,"h":100}
+},
+"LoaderLogo_ColorWhite_zh.png":
+{
+	"frame": {"x":665,"y":687,"w":284,"h":100},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":284,"h":100},
+	"sourceSize": {"w":284,"h":100}
+},
+"LoaderLogo_Only_en.png":
+{
+	"frame": {"x":1,"y":1,"w":1031,"h":343},
+	"rotated": true,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":1031,"h":343},
+	"sourceSize": {"w":1031,"h":343}
+},
+"LoaderLogo_Only_zh.png":
+{
+	"frame": {"x":346,"y":307,"w":668,"h":317},
+	"rotated": true,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":668,"h":317},
+	"sourceSize": {"w":668,"h":317}
+},
+"LoaderLogo_White_en.png":
+{
+	"frame": {"x":346,"y":205,"w":480,"h":100},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":480,"h":100},
+	"sourceSize": {"w":480,"h":100}
+},
+"LoaderLogo_White_zh.png":
+{
+	"frame": {"x":665,"y":789,"w":284,"h":100},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":284,"h":100},
+	"sourceSize": {"w":284,"h":100}
+}},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.0",
+	"image": "logo.png",
+	"format": "RGBA8888",
+	"size": {"w":950,"h":1033},
+	"scale": "1",
+	"smartupdate": "$TexturePacker:SmartUpdate:b3777ad3f9e0f2d018e929f898ebfcb0:673029d9b799d13861a12ee43eab65a4:6364ef14a8fbfea741f45122167fa6a7$"
+}
+}

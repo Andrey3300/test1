@@ -1,0 +1,142 @@
+{
+  "id": "scene",
+  "x": 0,
+  "y": 0,
+  "width": 1600,
+  "height": 878,
+  "origin": {
+    "x": 0.435,
+    "y": 0.5
+  },
+  "sceneType": "container",
+  "children": [
+    {
+      "id": "safeArea",
+      "x": 0,
+      "y": 0,
+      "width": 1600,
+      "height": 878,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "children": []
+    },
+    {
+      "id": "backgroundContainer",
+      "x": 0,
+      "y": 0,
+      "width": 1600,
+      "height": 878,
+      "origin": {
+        "x": 0.435,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "children": [
+        {
+          "id": "background",
+          "x": 0,
+          "y": 0,
+          "width": 1600,
+          "height": 878,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "background"
+        },
+        {
+          "id": "splitBackground",
+          "x": 0,
+          "y": 0,
+          "width": 1600,
+          "height": 878,
+          "alpha": 0,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "In_game_feature_background"
+        },
+        {
+          "id": "backgroundFG",
+          "x": 0,
+          "y": 0,
+          "width": 1710,
+          "height": 878,
+          "visible": false,
+          "sceneType": "spine",
+          "spineCacheId": "FG_BG_Zombies",
+          "animationName": "SplashScreen",
+          "playNow": true,
+          "loop": true,
+          "delay": 0,
+          "timeScale": 1
+        },
+        {
+          "id": "sparksLayerBottom",
+          "x": -800,
+          "y": 500,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        },
+        {
+          "id": "sparksLayerLeft",
+          "x": -828,
+          "y": -437,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        },
+        {
+          "id": "sparksLayerRight",
+          "x": 828,
+          "y": -437,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        },
+        {
+          "id": "backgroundFenceFG",
+          "x": 0,
+          "y": 0,
+          "width": 1710,
+          "height": 878,
+          "visible": false,
+          "sceneType": "spine",
+          "spineCacheId": "FG_BG_Fence",
+          "animationName": "SplashScreen_Fence",
+          "playNow": true,
+          "loop": true,
+          "delay": 0,
+          "timeScale": 1
+        },
+        {
+          "id": "backgroundOverlay",
+          "x": 0,
+          "y": 0,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": []
+        }
+      ]
+    }
+  ]
+}

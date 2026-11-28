@@ -1,0 +1,188 @@
+{
+  "id": "scene",
+  "x": 0,
+  "y": 0,
+  "width": 1600,
+  "height": 878,
+  "origin": {
+    "x": 0.5,
+    "y": 0.5
+  },
+  "sceneType": "container",
+  "children": [
+    {
+      "id": "safeArea",
+      "x": 0,
+      "y": 0,
+      "width": 1600,
+      "height": 878,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "children": []
+    },
+    {
+      "id": "main",
+      "x": 0,
+      "y": 0,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "layouts": {
+        "portrait": {
+          "y": -140
+        }
+      },
+      "children": [
+        {
+          "id": "panel",
+          "x": 0,
+          "y": 0,
+          "width": 1138,
+          "height": 720,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "PopUp_Background",
+          "textureAtlasName": "freeGamesIntro_spritesheet0"
+        },
+        {
+          "id": "shadow_behind_text",
+          "x": 0,
+          "y": 0,
+          "width": 1097,
+          "height": 685,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "shadow_behind_text",
+          "textureAtlasName": "freeGamesIntro_spritesheet0"
+        },
+        {
+          "id": "youWonValue",
+          "x": 0,
+          "y": 40,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": " ",
+          "previewText": "10",
+          "tint": "#ffffff",
+          "align": "left",
+          "fontSize": 500,
+          "wordWrap": false,
+          "font": "CountupFont",
+          "maxWidth": 900,
+          "maxHeight": 200,
+          "layouts": {
+            "portrait": {
+              "y": 44,
+              "maxHeight": 221
+            }
+          }
+        },
+        {
+          "id": "continue",
+          "x": 0,
+          "y": 198,
+          "width": 232,
+          "height": 75,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "button",
+          "generator_id": "continue_up",
+          "up": "continue_up",
+          "upAtlasName": "freeGamesIntro_spritesheet0",
+          "over": "continue_over",
+          "overAtlasName": "freeGamesIntro_spritesheet0",
+          "down": "continue_down",
+          "downAtlasName": "freeGamesIntro_spritesheet0",
+          "disabled": "continue_disabled",
+          "disabledAtlasName": "freeGamesIntro_spritesheet0",
+          "layouts": {
+            "portrait": {
+              "y": 244,
+              "width": 460,
+              "height": 150
+            }
+          }
+        },
+        {
+          "id": "splash_page_Continue",
+          "x": 0,
+          "y": 186,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "splash_page_Continue",
+          "previewText": "Continue",
+          "tint": "#ffffff",
+          "align": "left",
+          "fontSize": 45,
+          "wordWrap": false,
+          "font": "RobotoGreen",
+          "maxWidth": 200,
+          "maxHeight": 100,
+          "layouts": {
+            "portrait": {
+              "y": 220,
+              "maxWidth": 400,
+              "fontSize": 90,
+              "maxHeight": 100
+            }
+          }
+        },
+        {
+          "id": "header",
+          "x": 0,
+          "y": -170,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "congratulations",
+          "previewText": "CONGRATULATIONS!",
+          "tint": "#ffffff",
+          "align": "left",
+          "fontSize": 75,
+          "wordWrap": false,
+          "font": "fgGoldText",
+          "maxWidth": 850
+        },
+        {
+          "id": "message",
+          "x": 0,
+          "y": -85,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "youHaveWon",
+          "previewText": "YOU HAVE WON:",
+          "tint": "#ffffff",
+          "align": "left",
+          "fontSize": 60,
+          "wordWrap": false,
+          "font": "fgSilverText",
+          "maxWidth": 850
+        }
+      ]
+    }
+  ]
+}

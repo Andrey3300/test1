@@ -1,0 +1,480 @@
+
+FG_BG_Zombies.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/B_FG_BackDrop
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/B_SecondRowWalkers
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies2.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/B_ThirdRowWalkers
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/B_Walker01
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies3.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/B_Walker02
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/B_Walker03
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies4.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/B_Walker04
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/B_Walker05
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies5.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/FG_BackDrop
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/G_FG_BackDrop
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies6.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/G_SecondRowWalkers
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/G_Walker01
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies7.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/G_Walker02
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/G_Walker03
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies8.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/G_Walker04
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/G_Walker05
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies9.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/P_FG_BackDrop
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/P_SecondRowWalkers
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies10.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/P_Walker01
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/P_Walker02
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies11.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/P_Walker03
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/P_Walker04
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies12.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/P_Walker05
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/R_FG_BackDrop
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies13.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/R_SecondRowWalkers
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/R_Walker01
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies14.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/R_Walker02
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/R_Walker03
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies15.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/R_Walker04
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/R_Walker05
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies16.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/SecondRowWalkers
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/ThirdRowWalkers
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies17.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/Walker01
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/Walker02
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies18.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/Walker03
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/Walker04
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies19.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/Walker05
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/Y_FG_BackDrop
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies20.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/Y_SecondRowWalkers
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/Y_ThirdRowWalkers
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies21.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/G_ThirdRowWalkers
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/R_ThirdRowWalkers
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies22.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/P_ThirdRowWalkers
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/Y_Walker01
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies23.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/Y_Walker02
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/Y_Walker03
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Zombies24.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/Y_Walker04
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/Y_Walker05
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1

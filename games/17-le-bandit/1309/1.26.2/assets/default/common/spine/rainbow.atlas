@@ -1,0 +1,20 @@
+
+rainbow.png
+size: 1024,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+rainbow
+  rotate: false
+  xy: 2, 514
+  size: 953, 441
+  orig: 953, 441
+  offset: 0, 0
+  index: -1
+sparkles
+  rotate: false
+  xy: 2, 157
+  size: 723, 355
+  orig: 723, 355
+  offset: 0, 0
+  index: -1

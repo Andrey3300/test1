@@ -1,0 +1,9 @@
+Три конфигурации адаптированы для локального теста:
+games_list_live.php
+26.11.3.1/logical_bundle.php
+26.11.3.1/brands/playtechhorizon/1/json/env_config.json
+Исходные SHA-256:
+ca86de8a0c2d386ed55fa242e5ae6e512dc1dc1232556c613334272ca7a9f9db  games_list_live.php
+944ec2800ab89ef64d48607798a341c2bf08647cc25f1c13e60f0f1a55808079  26.11.3.1/logical_bundle.php
+afb0423d09e2c9b4a39d92a744329940d71c0a14de63503d14423e0cd3337249  26.11.3.1/brands/playtechhorizon/1/json/env_config.json
+Файл gpasclient.html адаптирован отдельно; внешняя телеметрия удалена.

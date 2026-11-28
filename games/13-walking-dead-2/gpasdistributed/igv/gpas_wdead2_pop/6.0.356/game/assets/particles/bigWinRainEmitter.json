@@ -1,0 +1,147 @@
+{
+    "lifetime": {
+        "min": 10,
+        "max": 10
+    },
+    "frequency": 0.08,
+    "emitterLifetime": -1,
+    "maxParticles": 500,
+    "addAtBack": false,
+    "pos": {
+        "x": 0,
+        "y": 0
+    },
+    "behaviors": [
+        {
+            "type": "moveAcceleration",
+            "config": {
+                "accel": {
+                    "x": 0,
+                    "y": 150
+                },
+                "minStart": 10,
+                "maxStart": 10,
+                "rotate": false,
+                "maxSpeed": 0
+            }
+        },
+        {
+            "type": "scale",
+            "config": {
+                "scale": {
+                    "list": [
+                        {
+                            "time": 0,
+                            "value": 0.4
+                        },
+                        {
+                            "time": 1,
+                            "value": 1
+                        }
+                    ]
+                },
+                "minMult": 1
+            }
+        },
+        {
+            "type": "colorStatic",
+            "config": {
+                "color": "#ffffff"
+            }
+        },
+        {
+            "type": "rotation",
+            "config": {
+                "accel": 0,
+                "minSpeed": 100,
+                "maxSpeed": 480,
+                "minStart": 100,
+                "maxStart": 480
+            }
+        },
+        {
+            "type": "animatedSingle",
+            "config": {
+				"anim":{
+					"framerate":20,
+					"loop":true,
+					"textures": [
+						"gold coin animation_00000",
+						"gold coin animation_00001",
+						"gold coin animation_00002",
+						"gold coin animation_00003",
+						"gold coin animation_00004",
+						"gold coin animation_00005",
+						"gold coin animation_00006",
+						"gold coin animation_00007",
+						"gold coin animation_00008",
+						"gold coin animation_00009",
+						"gold coin animation_00010",
+						"gold coin animation_00011",
+						"gold coin animation_00012",
+						"gold coin animation_00013",
+						"gold coin animation_00014",
+						"gold coin animation_00015",
+						"gold coin animation_00016",
+						"gold coin animation_00017",
+						"gold coin animation_00018",
+						"gold coin animation_00019",
+						"gold coin animation_00020",
+						"gold coin animation_00021",
+						"gold coin animation_00022",
+						"gold coin animation_00023",
+						"gold coin animation_00024",
+						"gold coin animation_00025",
+						"gold coin animation_00026",
+						"gold coin animation_00027",
+						"gold coin animation_00028",
+						"gold coin animation_00029",
+						"gold coin animation_00030",
+						"gold coin animation_00031",
+						"gold coin animation_00032",
+						"gold coin animation_00033",
+						"gold coin animation_00034",
+						"gold coin animation_00035",
+						"gold coin animation_00036",
+						"gold coin animation_00037",
+						"gold coin animation_00038",
+						"gold coin animation_00039",
+						"gold coin animation_00040",
+						"gold coin animation_00041",
+						"gold coin animation_00042",
+						"gold coin animation_00043",
+						"gold coin animation_00044",
+						"gold coin animation_00045",
+						"gold coin animation_00046",
+						"gold coin animation_00047",
+						"gold coin animation_00048",
+						"gold coin animation_00049",
+						"gold coin animation_00050",
+						"gold coin animation_00051",
+						"gold coin animation_00052",
+						"gold coin animation_00053",
+						"gold coin animation_00054",
+						"gold coin animation_00055",
+						"gold coin animation_00056",
+						"gold coin animation_00057",
+						"gold coin animation_00058",
+						"gold coin animation_00059"
+					]
+				}
+                
+            }
+        },
+        {
+            "type": "spawnShape",
+            "config": {
+                "type": "rect",
+                "data": {
+                    "x": 0,
+                    "y": -100,
+                    "w": 2000,
+                    "h": 0
+                }
+            }
+        }
+    ]
+}

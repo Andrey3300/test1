@@ -1,0 +1,306 @@
+
+fortunerabbit_s33_anim@2x.webp
+size: 1991,2026
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+100x
+  rotate: false
+  xy: 541, 1921
+  size: 277, 103
+  orig: 279, 105
+  offset: 1, 1
+  index: -1
+10x
+  rotate: false
+  xy: 822, 1921
+  size: 208, 103
+  orig: 210, 105
+  offset: 1, 1
+  index: -1
+15x
+  rotate: false
+  xy: 1190, 1920
+  size: 198, 104
+  orig: 200, 105
+  offset: 1, 1
+  index: -1
+1x
+  rotate: false
+  xy: 89, 1922
+  size: 139, 102
+  orig: 141, 104
+  offset: 1, 1
+  index: -1
+200x
+  rotate: false
+  xy: 384, 1812
+  size: 287, 105
+  orig: 289, 107
+  offset: 1, 1
+  index: -1
+20x
+  rotate: false
+  xy: 675, 1812
+  size: 218, 105
+  orig: 219, 107
+  offset: 0, 1
+  index: -1
+2x
+  rotate: false
+  xy: 1392, 1920
+  size: 149, 104
+  orig: 151, 106
+  offset: 1, 1
+  index: -1
+300x
+  rotate: false
+  xy: 1056, 1810
+  size: 289, 106
+  orig: 291, 108
+  offset: 1, 1
+  index: -1
+30x
+  rotate: false
+  xy: 1349, 1810
+  size: 220, 106
+  orig: 221, 108
+  offset: 0, 1
+  index: -1
+3x
+  rotate: false
+  xy: 1573, 1810
+  size: 150, 106
+  orig: 152, 108
+  offset: 1, 1
+  index: -1
+4x
+  rotate: false
+  xy: 1034, 1921
+  size: 152, 103
+  orig: 154, 105
+  offset: 1, 1
+  index: -1
+500x
+  rotate: false
+  xy: 1545, 1920
+  size: 289, 104
+  orig: 291, 105
+  offset: 1, 1
+  index: -1
+50x
+  rotate: false
+  xy: 2, 1814
+  size: 219, 104
+  orig: 221, 105
+  offset: 1, 1
+  index: -1
+5x
+  rotate: false
+  xy: 1838, 1920
+  size: 151, 104
+  orig: 152, 105
+  offset: 0, 1
+  index: -1
+6x
+  rotate: false
+  xy: 897, 1812
+  size: 155, 105
+  orig: 157, 107
+  offset: 1, 1
+  index: -1
+7x
+  rotate: false
+  xy: 232, 1922
+  size: 148, 102
+  orig: 150, 104
+  offset: 1, 1
+  index: -1
+8x
+  rotate: false
+  xy: 225, 1814
+  size: 155, 104
+  orig: 156, 105
+  offset: 0, 1
+  index: -1
+9x
+  rotate: false
+  xy: 384, 1922
+  size: 153, 102
+  orig: 155, 104
+  offset: 1, 1
+  index: -1
+coin
+  rotate: false
+  xy: 572, 1492
+  size: 320, 316
+  orig: 320, 316
+  offset: 0, 0
+  index: -1
+in_01
+  rotate: false
+  xy: 2, 1952
+  size: 83, 72
+  orig: 83, 72
+  offset: 0, 0
+  index: -1
+in_02
+  rotate: false
+  xy: 1727, 1762
+  size: 159, 154
+  orig: 159, 154
+  offset: 0, 0
+  index: -1
+in_03
+  rotate: true
+  xy: 2, 1575
+  size: 235, 247
+  orig: 235, 247
+  offset: 0, 0
+  index: -1
+in_04
+  rotate: false
+  xy: 253, 1508
+  size: 315, 300
+  orig: 315, 301
+  offset: 0, 1
+  index: -1
+in_05
+  rotate: false
+  xy: 896, 1422
+  size: 385, 384
+  orig: 385, 384
+  offset: 0, 0
+  index: -1
+in_07
+  rotate: true
+  xy: 1285, 1355
+  size: 451, 435
+  orig: 451, 436
+  offset: 0, 1
+  index: -1
+in_08
+  rotate: false
+  xy: 2, 2
+  size: 512, 486
+  orig: 526, 507
+  offset: 6, 10
+  index: -1
+loop1_01
+  rotate: true
+  xy: 467, 492
+  size: 467, 466
+  orig: 502, 502
+  offset: 25, 18
+  index: -1
+loop1_02
+  rotate: true
+  xy: 2, 1058
+  size: 446, 462
+  orig: 501, 502
+  offset: 26, 24
+  index: -1
+loop1_03
+  rotate: true
+  xy: 1429, 413
+  size: 474, 488
+  orig: 502, 502
+  offset: 7, 8
+  index: -1
+loop1_04
+  rotate: true
+  xy: 937, 895
+  size: 456, 502
+  orig: 502, 502
+  offset: 19, 0
+  index: -1
+loop1_05
+  rotate: true
+  xy: 937, 423
+  size: 468, 488
+  orig: 502, 502
+  offset: 17, 14
+  index: -1
+loop1_06
+  rotate: false
+  xy: 2, 558
+  size: 461, 496
+  orig: 502, 502
+  offset: 23, 6
+  index: -1
+loop1_07
+  rotate: true
+  xy: 468, 963
+  size: 455, 465
+  orig: 502, 502
+  offset: 23, 13
+  index: -1
+loop1_08
+  rotate: false
+  xy: 1443, 891
+  size: 474, 460
+  orig: 502, 502
+  offset: 28, 19
+  index: -1
+
+fortunerabbit_s33_anim@2x2.webp
+size: 1533,1566
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+loop2_01
+  rotate: false
+  xy: 2, 4
+  size: 511, 511
+  orig: 545, 540
+  offset: 8, 1
+  index: -1
+loop2_02
+  rotate: false
+  xy: 518, 517
+  size: 495, 517
+  orig: 545, 540
+  offset: 15, 7
+  index: -1
+loop2_03
+  rotate: false
+  xy: 517, 2
+  size: 511, 511
+  orig: 542, 540
+  offset: 6, 4
+  index: -1
+loop2_04
+  rotate: false
+  xy: 2, 1038
+  size: 536, 526
+  orig: 545, 540
+  offset: 1, 2
+  index: -1
+loop2_05
+  rotate: false
+  xy: 1032, 13
+  size: 499, 509
+  orig: 545, 540
+  offset: 20, 5
+  index: -1
+loop2_06
+  rotate: false
+  xy: 1017, 526
+  size: 495, 521
+  orig: 544, 540
+  offset: 26, 4
+  index: -1
+loop2_07
+  rotate: false
+  xy: 542, 1051
+  size: 512, 513
+  orig: 545, 540
+  offset: 8, 18
+  index: -1
+loop2_08
+  rotate: false
+  xy: 2, 519
+  size: 512, 515
+  orig: 545, 536
+  offset: 15, 20
+  index: -1

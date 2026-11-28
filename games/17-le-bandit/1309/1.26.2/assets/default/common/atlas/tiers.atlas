@@ -1,0 +1,40 @@
+tiers.png
+size: 2048, 2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+big_win
+  rotate: false
+  xy: 1028, 900
+  size: 1006, 344
+  orig: 1006, 344
+  offset: 0, 0
+  index: -1
+epic_win
+  rotate: false
+  xy: 1, 1
+  size: 1456, 388
+  orig: 1456, 388
+  offset: 0, 0
+  index: -1
+mega_win
+  rotate: false
+  xy: 1, 1270
+  size: 1232, 341
+  orig: 1232, 341
+  offset: 0, 0
+  index: -1
+super_mega_win
+  rotate: false
+  xy: 1, 391
+  size: 1232, 507
+  orig: 1232, 507
+  offset: 0, 0
+  index: -1
+total_win
+  rotate: false
+  xy: 1, 900
+  size: 1025, 368
+  orig: 1025, 368
+  offset: 0, 0
+  index: -1

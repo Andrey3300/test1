@@ -1,0 +1,4 @@
+Path: studios/belgrade/games/CashEruption/games-cashEruption-standard-1.0.35/cash-eruption-assembly/skins/default/paytable/paytable_en.html
+Original SHA-256: eee14a88005543907f21a22b658b16a6c08e9c5bc90989ce5eb8be87084769cf
+Patched SHA-256: 8002126292c52e3556fae47ae0f1252fb78e8d5cb334dceaa2b7cd9b038a16da
+Corrected e> to e => in the touchmove callback, and made the close control an onclick button rather than a javascript: form action, which the offline CSP blocks.

@@ -1,0 +1,17 @@
+{
+    "shake": {
+        "tweens": [ 
+            {"dx":  0, "dy":  8, "time" : 20},
+            {"dx":  0, "dy": -4, "time" : 70},
+            {"dx": -7, "dy":  4, "time" : 40},
+            {"dx":  7, "dy": -5, "time" : 20},
+            {"dx": -1, "dy":  7, "time" : 40},
+            {"dx":  4, "dy": -4, "time" : 70},
+            {"dx": -5, "dy":  2, "time" : 20},
+            {"dx":  0, "dy":  0, "time" : 50}
+        ],
+        "repeat": 4,
+        "referenceObjectName": "bleed",
+        "epsilon": 0.02
+    }
+}

@@ -1,0 +1,41 @@
+
+FS.png
+size: 512,512
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+camera
+  rotate: false
+  xy: 2, 24
+  size: 230, 187
+  orig: 230, 187
+  offset: 0, 0
+  index: -1
+end
+  rotate: false
+  xy: 2, 213
+  size: 282, 273
+  orig: 282, 273
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 234, 2
+  size: 230, 187
+  orig: 230, 187
+  offset: 0, 0
+  index: -1
+photo
+  rotate: false
+  xy: 286, 191
+  size: 181, 132
+  orig: 181, 132
+  offset: 0, 0
+  index: -1
+top
+  rotate: false
+  xy: 286, 325
+  size: 217, 161
+  orig: 217, 161
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,491 @@
+{
+  "dependencies": {
+    "fortunerabbit_intro_anim@2x_atlas": [
+      "fortunerabbit_intro_anim@2x_png",
+      "fortunerabbit_intro_anim_json"
+    ],
+    "fortunerabbit_intro_anim_atlas": [
+      "fortunerabbit_intro_anim_png",
+      "fortunerabbit_intro_anim_json"
+    ],
+    "fortunerabbit_no_alpha_sheet0@2x_plist": [
+      "fortunerabbit_no_alpha_sheet0@2x_png"
+    ],
+    "fortunerabbit_no_alpha_sheet0_plist": [
+      "fortunerabbit_no_alpha_sheet0_png"
+    ],
+    "fortunerabbit_no_alpha_sheet1@2x_plist": [
+      "fortunerabbit_no_alpha_sheet1@2x_png"
+    ],
+    "fortunerabbit_no_alpha_sheet2@2x_plist": [
+      "fortunerabbit_no_alpha_sheet2@2x_png"
+    ],
+    "fortunerabbit_outro_anim@2x_atlas": [
+      "fortunerabbit_outro_anim@2x_png",
+      "fortunerabbit_outro_anim_json"
+    ],
+    "fortunerabbit_outro_anim_atlas": [
+      "fortunerabbit_outro_anim_png",
+      "fortunerabbit_outro_anim_json"
+    ],
+    "fortunerabbit_s0_anim@2x_atlas": [
+      "fortunerabbit_s0_anim@2x_png",
+      "fortunerabbit_s0_anim_json"
+    ],
+    "fortunerabbit_s0_anim_atlas": [
+      "fortunerabbit_s0_anim_png",
+      "fortunerabbit_s0_anim_json"
+    ],
+    "fortunerabbit_s12_anim@2x_atlas": [
+      "fortunerabbit_s12_anim@2x_png",
+      "fortunerabbit_s12_anim_json"
+    ],
+    "fortunerabbit_s12_anim_atlas": [
+      "fortunerabbit_s12_anim_png",
+      "fortunerabbit_s12_anim_json"
+    ],
+    "fortunerabbit_s1_anim@2x_atlas": [
+      "fortunerabbit_s1_anim@2x_png",
+      "fortunerabbit_s1_anim_json"
+    ],
+    "fortunerabbit_s1_anim_atlas": [
+      "fortunerabbit_s1_anim_png",
+      "fortunerabbit_s1_anim_json"
+    ],
+    "fortunerabbit_s2_anim@2x_atlas": [
+      "fortunerabbit_s2_anim@2x_png",
+      "fortunerabbit_s2_anim_json"
+    ],
+    "fortunerabbit_s2_anim_atlas": [
+      "fortunerabbit_s2_anim_png",
+      "fortunerabbit_s2_anim_json"
+    ],
+    "fortunerabbit_s33_anim@2x_atlas": [
+      "fortunerabbit_s33_anim@2x_png",
+      "fortunerabbit_s33_anim@2x2_png",
+      "fortunerabbit_s33_anim_json"
+    ],
+    "fortunerabbit_s33_anim_atlas": [
+      "fortunerabbit_s33_anim_png",
+      "fortunerabbit_s33_anim_json"
+    ],
+    "fortunerabbit_s3_anim@2x_atlas": [
+      "fortunerabbit_s3_anim@2x_png",
+      "fortunerabbit_s3_anim_json"
+    ],
+    "fortunerabbit_s3_anim_atlas": [
+      "fortunerabbit_s3_anim_png",
+      "fortunerabbit_s3_anim_json"
+    ],
+    "fortunerabbit_s4_anim@2x_atlas": [
+      "fortunerabbit_s4_anim@2x_png",
+      "fortunerabbit_s4_anim_json"
+    ],
+    "fortunerabbit_s4_anim_atlas": [
+      "fortunerabbit_s4_anim_png",
+      "fortunerabbit_s4_anim_json"
+    ],
+    "fortunerabbit_s5_anim@2x_atlas": [
+      "fortunerabbit_s5_anim@2x_png",
+      "fortunerabbit_s5_anim_json"
+    ],
+    "fortunerabbit_s5_anim_atlas": [
+      "fortunerabbit_s5_anim_png",
+      "fortunerabbit_s5_anim_json"
+    ],
+    "fortunerabbit_s6_anim@2x_atlas": [
+      "fortunerabbit_s6_anim@2x_png",
+      "fortunerabbit_s6_anim_json"
+    ],
+    "fortunerabbit_s6_anim_atlas": [
+      "fortunerabbit_s6_anim_png",
+      "fortunerabbit_s6_anim_json"
+    ],
+    "fortunerabbit_s7891011_anim@2x_atlas": [
+      "fortunerabbit_s7891011_anim@2x_png",
+      "fortunerabbit_s7891011_anim_json"
+    ],
+    "fortunerabbit_s7891011_anim_atlas": [
+      "fortunerabbit_s7891011_anim_png",
+      "fortunerabbit_s7891011_anim_json"
+    ],
+    "fortunerabbit_sheet0@2x_plist": [
+      "fortunerabbit_sheet0@2x_png"
+    ],
+    "fortunerabbit_sheet0_plist": [
+      "fortunerabbit_sheet0_png"
+    ],
+    "fortunerabbit_sheet1@2x_plist": [
+      "fortunerabbit_sheet1@2x_png"
+    ],
+    "fortunerabbit_sheet2@2x_plist": [
+      "fortunerabbit_sheet2@2x_png"
+    ],
+    "fortunerabbit_sheet3@2x_plist": [
+      "fortunerabbit_sheet3@2x_png"
+    ]
+  },
+  "generator": "game-image-pack",
+  "recall": [
+    "fortunerabbit_no_alpha_sheet0_plist",
+    "fortunerabbit_sheet0_plist"
+  ],
+  "resources": {
+    "fortunerabbit_intro_anim@2x_atlas": {
+      "png": "png/fortunerabbit_intro_anim@2x.atlas",
+      "webp": "webp/fortunerabbit_intro_anim@2x.atlas"
+    },
+    "fortunerabbit_intro_anim@2x_png": {
+      "png": "png/fortunerabbit_intro_anim@2x.png",
+      "webp": "webp/fortunerabbit_intro_anim@2x.webp"
+    },
+    "fortunerabbit_intro_anim_atlas": {
+      "png": "png/fortunerabbit_intro_anim.atlas",
+      "webp": "webp/fortunerabbit_intro_anim.atlas"
+    },
+    "fortunerabbit_intro_anim_json": {
+      "png": "shared/fortunerabbit_intro_anim.json",
+      "webp": "shared/fortunerabbit_intro_anim.json"
+    },
+    "fortunerabbit_intro_anim_png": {
+      "png": "png/fortunerabbit_intro_anim.png",
+      "webp": "webp/fortunerabbit_intro_anim.webp"
+    },
+    "fortunerabbit_no_alpha_sheet0@2x_plist": {
+      "png": "png/fortunerabbit_no_alpha_sheet0@2x.plist",
+      "webp": "webp/fortunerabbit_no_alpha_sheet0@2x.plist"
+    },
+    "fortunerabbit_no_alpha_sheet0@2x_png": {
+      "png": "png/fortunerabbit_no_alpha_sheet0@2x.png",
+      "webp": "webp/fortunerabbit_no_alpha_sheet0@2x.webp"
+    },
+    "fortunerabbit_no_alpha_sheet0_plist": {
+      "png": "png/fortunerabbit_no_alpha_sheet0.plist",
+      "webp": "webp/fortunerabbit_no_alpha_sheet0.plist"
+    },
+    "fortunerabbit_no_alpha_sheet0_png": {
+      "png": "png/fortunerabbit_no_alpha_sheet0.png",
+      "webp": "webp/fortunerabbit_no_alpha_sheet0.webp"
+    },
+    "fortunerabbit_no_alpha_sheet1@2x_plist": {
+      "png": "png/fortunerabbit_no_alpha_sheet1@2x.plist",
+      "webp": "webp/fortunerabbit_no_alpha_sheet1@2x.plist"
+    },
+    "fortunerabbit_no_alpha_sheet1@2x_png": {
+      "png": "png/fortunerabbit_no_alpha_sheet1@2x.png",
+      "webp": "webp/fortunerabbit_no_alpha_sheet1@2x.webp"
+    },
+    "fortunerabbit_no_alpha_sheet2@2x_plist": {
+      "png": "png/fortunerabbit_no_alpha_sheet2@2x.plist",
+      "webp": "webp/fortunerabbit_no_alpha_sheet2@2x.plist"
+    },
+    "fortunerabbit_no_alpha_sheet2@2x_png": {
+      "png": "png/fortunerabbit_no_alpha_sheet2@2x.png",
+      "webp": "webp/fortunerabbit_no_alpha_sheet2@2x.webp"
+    },
+    "fortunerabbit_outro_anim@2x_atlas": {
+      "png": "png/fortunerabbit_outro_anim@2x.atlas",
+      "webp": "webp/fortunerabbit_outro_anim@2x.atlas"
+    },
+    "fortunerabbit_outro_anim@2x_png": {
+      "png": "png/fortunerabbit_outro_anim@2x.png",
+      "webp": "webp/fortunerabbit_outro_anim@2x.webp"
+    },
+    "fortunerabbit_outro_anim_atlas": {
+      "png": "png/fortunerabbit_outro_anim.atlas",
+      "webp": "webp/fortunerabbit_outro_anim.atlas"
+    },
+    "fortunerabbit_outro_anim_json": {
+      "png": "shared/fortunerabbit_outro_anim.json",
+      "webp": "shared/fortunerabbit_outro_anim.json"
+    },
+    "fortunerabbit_outro_anim_png": {
+      "png": "png/fortunerabbit_outro_anim.png",
+      "webp": "webp/fortunerabbit_outro_anim.webp"
+    },
+    "fortunerabbit_s0_anim@2x_atlas": {
+      "png": "png/fortunerabbit_s0_anim@2x.atlas",
+      "webp": "webp/fortunerabbit_s0_anim@2x.atlas"
+    },
+    "fortunerabbit_s0_anim@2x_png": {
+      "png": "png/fortunerabbit_s0_anim@2x.png",
+      "webp": "webp/fortunerabbit_s0_anim@2x.webp"
+    },
+    "fortunerabbit_s0_anim_atlas": {
+      "png": "png/fortunerabbit_s0_anim.atlas",
+      "webp": "webp/fortunerabbit_s0_anim.atlas"
+    },
+    "fortunerabbit_s0_anim_json": {
+      "png": "shared/fortunerabbit_s0_anim.json",
+      "webp": "shared/fortunerabbit_s0_anim.json"
+    },
+    "fortunerabbit_s0_anim_png": {
+      "png": "png/fortunerabbit_s0_anim.png",
+      "webp": "webp/fortunerabbit_s0_anim.webp"
+    },
+    "fortunerabbit_s12_anim@2x_atlas": {
+      "png": "png/fortunerabbit_s12_anim@2x.atlas",
+      "webp": "webp/fortunerabbit_s12_anim@2x.atlas"
+    },
+    "fortunerabbit_s12_anim@2x_png": {
+      "png": "png/fortunerabbit_s12_anim@2x.png",
+      "webp": "webp/fortunerabbit_s12_anim@2x.webp"
+    },
+    "fortunerabbit_s12_anim_atlas": {
+      "png": "png/fortunerabbit_s12_anim.atlas",
+      "webp": "webp/fortunerabbit_s12_anim.atlas"
+    },
+    "fortunerabbit_s12_anim_json": {
+      "png": "shared/fortunerabbit_s12_anim.json",
+      "webp": "shared/fortunerabbit_s12_anim.json"
+    },
+    "fortunerabbit_s12_anim_png": {
+      "png": "png/fortunerabbit_s12_anim.png",
+      "webp": "webp/fortunerabbit_s12_anim.webp"
+    },
+    "fortunerabbit_s1_anim@2x_atlas": {
+      "png": "png/fortunerabbit_s1_anim@2x.atlas",
+      "webp": "webp/fortunerabbit_s1_anim@2x.atlas"
+    },
+    "fortunerabbit_s1_anim@2x_png": {
+      "png": "png/fortunerabbit_s1_anim@2x.png",
+      "webp": "webp/fortunerabbit_s1_anim@2x.webp"
+    },
+    "fortunerabbit_s1_anim_atlas": {
+      "png": "png/fortunerabbit_s1_anim.atlas",
+      "webp": "webp/fortunerabbit_s1_anim.atlas"
+    },
+    "fortunerabbit_s1_anim_json": {
+      "png": "shared/fortunerabbit_s1_anim.json",
+      "webp": "shared/fortunerabbit_s1_anim.json"
+    },
+    "fortunerabbit_s1_anim_png": {
+      "png": "png/fortunerabbit_s1_anim.png",
+      "webp": "webp/fortunerabbit_s1_anim.webp"
+    },
+    "fortunerabbit_s2_anim@2x_atlas": {
+      "png": "png/fortunerabbit_s2_anim@2x.atlas",
+      "webp": "webp/fortunerabbit_s2_anim@2x.atlas"
+    },
+    "fortunerabbit_s2_anim@2x_png": {
+      "png": "png/fortunerabbit_s2_anim@2x.png",
+      "webp": "webp/fortunerabbit_s2_anim@2x.webp"
+    },
+    "fortunerabbit_s2_anim_atlas": {
+      "png": "png/fortunerabbit_s2_anim.atlas",
+      "webp": "webp/fortunerabbit_s2_anim.atlas"
+    },
+    "fortunerabbit_s2_anim_json": {
+      "png": "shared/fortunerabbit_s2_anim.json",
+      "webp": "shared/fortunerabbit_s2_anim.json"
+    },
+    "fortunerabbit_s2_anim_png": {
+      "png": "png/fortunerabbit_s2_anim.png",
+      "webp": "webp/fortunerabbit_s2_anim.webp"
+    },
+    "fortunerabbit_s33_anim@2x2_png": {
+      "png": "png/fortunerabbit_s33_anim@2x2.png",
+      "webp": "webp/fortunerabbit_s33_anim@2x2.webp"
+    },
+    "fortunerabbit_s33_anim@2x_atlas": {
+      "png": "png/fortunerabbit_s33_anim@2x.atlas",
+      "webp": "webp/fortunerabbit_s33_anim@2x.atlas"
+    },
+    "fortunerabbit_s33_anim@2x_png": {
+      "png": "png/fortunerabbit_s33_anim@2x.png",
+      "webp": "webp/fortunerabbit_s33_anim@2x.webp"
+    },
+    "fortunerabbit_s33_anim_atlas": {
+      "png": "png/fortunerabbit_s33_anim.atlas",
+      "webp": "webp/fortunerabbit_s33_anim.atlas"
+    },
+    "fortunerabbit_s33_anim_json": {
+      "png": "shared/fortunerabbit_s33_anim.json",
+      "webp": "shared/fortunerabbit_s33_anim.json"
+    },
+    "fortunerabbit_s33_anim_png": {
+      "png": "png/fortunerabbit_s33_anim.png",
+      "webp": "webp/fortunerabbit_s33_anim.webp"
+    },
+    "fortunerabbit_s3_anim@2x_atlas": {
+      "png": "png/fortunerabbit_s3_anim@2x.atlas",
+      "webp": "webp/fortunerabbit_s3_anim@2x.atlas"
+    },
+    "fortunerabbit_s3_anim@2x_png": {
+      "png": "png/fortunerabbit_s3_anim@2x.png",
+      "webp": "webp/fortunerabbit_s3_anim@2x.webp"
+    },
+    "fortunerabbit_s3_anim_atlas": {
+      "png": "png/fortunerabbit_s3_anim.atlas",
+      "webp": "webp/fortunerabbit_s3_anim.atlas"
+    },
+    "fortunerabbit_s3_anim_json": {
+      "png": "shared/fortunerabbit_s3_anim.json",
+      "webp": "shared/fortunerabbit_s3_anim.json"
+    },
+    "fortunerabbit_s3_anim_png": {
+      "png": "png/fortunerabbit_s3_anim.png",
+      "webp": "webp/fortunerabbit_s3_anim.webp"
+    },
+    "fortunerabbit_s4_anim@2x_atlas": {
+      "png": "png/fortunerabbit_s4_anim@2x.atlas",
+      "webp": "webp/fortunerabbit_s4_anim@2x.atlas"
+    },
+    "fortunerabbit_s4_anim@2x_png": {
+      "png": "png/fortunerabbit_s4_anim@2x.png",
+      "webp": "webp/fortunerabbit_s4_anim@2x.webp"
+    },
+    "fortunerabbit_s4_anim_atlas": {
+      "png": "png/fortunerabbit_s4_anim.atlas",
+      "webp": "webp/fortunerabbit_s4_anim.atlas"
+    },
+    "fortunerabbit_s4_anim_json": {
+      "png": "shared/fortunerabbit_s4_anim.json",
+      "webp": "shared/fortunerabbit_s4_anim.json"
+    },
+    "fortunerabbit_s4_anim_png": {
+      "png": "png/fortunerabbit_s4_anim.png",
+      "webp": "webp/fortunerabbit_s4_anim.webp"
+    },
+    "fortunerabbit_s5_anim@2x_atlas": {
+      "png": "png/fortunerabbit_s5_anim@2x.atlas",
+      "webp": "webp/fortunerabbit_s5_anim@2x.atlas"
+    },
+    "fortunerabbit_s5_anim@2x_png": {
+      "png": "png/fortunerabbit_s5_anim@2x.png",
+      "webp": "webp/fortunerabbit_s5_anim@2x.webp"
+    },
+    "fortunerabbit_s5_anim_atlas": {
+      "png": "png/fortunerabbit_s5_anim.atlas",
+      "webp": "webp/fortunerabbit_s5_anim.atlas"
+    },
+    "fortunerabbit_s5_anim_json": {
+      "png": "shared/fortunerabbit_s5_anim.json",
+      "webp": "shared/fortunerabbit_s5_anim.json"
+    },
+    "fortunerabbit_s5_anim_png": {
+      "png": "png/fortunerabbit_s5_anim.png",
+      "webp": "webp/fortunerabbit_s5_anim.webp"
+    },
+    "fortunerabbit_s6_anim@2x_atlas": {
+      "png": "png/fortunerabbit_s6_anim@2x.atlas",
+      "webp": "webp/fortunerabbit_s6_anim@2x.atlas"
+    },
+    "fortunerabbit_s6_anim@2x_png": {
+      "png": "png/fortunerabbit_s6_anim@2x.png",
+      "webp": "webp/fortunerabbit_s6_anim@2x.webp"
+    },
+    "fortunerabbit_s6_anim_atlas": {
+      "png": "png/fortunerabbit_s6_anim.atlas",
+      "webp": "webp/fortunerabbit_s6_anim.atlas"
+    },
+    "fortunerabbit_s6_anim_json": {
+      "png": "shared/fortunerabbit_s6_anim.json",
+      "webp": "shared/fortunerabbit_s6_anim.json"
+    },
+    "fortunerabbit_s6_anim_png": {
+      "png": "png/fortunerabbit_s6_anim.png",
+      "webp": "webp/fortunerabbit_s6_anim.webp"
+    },
+    "fortunerabbit_s7891011_anim@2x_atlas": {
+      "png": "png/fortunerabbit_s7891011_anim@2x.atlas",
+      "webp": "webp/fortunerabbit_s7891011_anim@2x.atlas"
+    },
+    "fortunerabbit_s7891011_anim@2x_png": {
+      "png": "png/fortunerabbit_s7891011_anim@2x.png",
+      "webp": "webp/fortunerabbit_s7891011_anim@2x.webp"
+    },
+    "fortunerabbit_s7891011_anim_atlas": {
+      "png": "png/fortunerabbit_s7891011_anim.atlas",
+      "webp": "webp/fortunerabbit_s7891011_anim.atlas"
+    },
+    "fortunerabbit_s7891011_anim_json": {
+      "png": "shared/fortunerabbit_s7891011_anim.json",
+      "webp": "shared/fortunerabbit_s7891011_anim.json"
+    },
+    "fortunerabbit_s7891011_anim_png": {
+      "png": "png/fortunerabbit_s7891011_anim.png",
+      "webp": "webp/fortunerabbit_s7891011_anim.webp"
+    },
+    "fortunerabbit_sheet0@2x_plist": {
+      "png": "png/fortunerabbit_sheet0@2x.plist",
+      "webp": "webp/fortunerabbit_sheet0@2x.plist"
+    },
+    "fortunerabbit_sheet0@2x_png": {
+      "png": "png/fortunerabbit_sheet0@2x.png",
+      "webp": "webp/fortunerabbit_sheet0@2x.webp"
+    },
+    "fortunerabbit_sheet0_plist": {
+      "png": "png/fortunerabbit_sheet0.plist",
+      "webp": "webp/fortunerabbit_sheet0.plist"
+    },
+    "fortunerabbit_sheet0_png": {
+      "png": "png/fortunerabbit_sheet0.png",
+      "webp": "webp/fortunerabbit_sheet0.webp"
+    },
+    "fortunerabbit_sheet1@2x_plist": {
+      "png": "png/fortunerabbit_sheet1@2x.plist",
+      "webp": "webp/fortunerabbit_sheet1@2x.plist"
+    },
+    "fortunerabbit_sheet1@2x_png": {
+      "png": "png/fortunerabbit_sheet1@2x.png",
+      "webp": "webp/fortunerabbit_sheet1@2x.webp"
+    },
+    "fortunerabbit_sheet2@2x_plist": {
+      "png": "png/fortunerabbit_sheet2@2x.plist",
+      "webp": "webp/fortunerabbit_sheet2@2x.plist"
+    },
+    "fortunerabbit_sheet2@2x_png": {
+      "png": "png/fortunerabbit_sheet2@2x.png",
+      "webp": "webp/fortunerabbit_sheet2@2x.webp"
+    },
+    "fortunerabbit_sheet3@2x_plist": {
+      "png": "png/fortunerabbit_sheet3@2x.plist",
+      "webp": "webp/fortunerabbit_sheet3@2x.plist"
+    },
+    "fortunerabbit_sheet3@2x_png": {
+      "png": "png/fortunerabbit_sheet3@2x.png",
+      "webp": "webp/fortunerabbit_sheet3@2x.webp"
+    }
+  },
+  "schema": 1,
+  "sheetParents": {
+    "fortunerabbit_no_alpha_sheet0@2x_plist": [
+      "fortunerabbit_no_alpha_sheet0_plist"
+    ],
+    "fortunerabbit_no_alpha_sheet1@2x_plist": [
+      "fortunerabbit_no_alpha_sheet0_plist"
+    ],
+    "fortunerabbit_no_alpha_sheet2@2x_plist": [
+      "fortunerabbit_no_alpha_sheet0_plist"
+    ],
+    "fortunerabbit_sheet0@2x_plist": [
+      "fortunerabbit_sheet0_plist"
+    ],
+    "fortunerabbit_sheet1@2x_plist": [
+      "fortunerabbit_sheet0_plist"
+    ],
+    "fortunerabbit_sheet2@2x_plist": [
+      "fortunerabbit_sheet0_plist"
+    ],
+    "fortunerabbit_sheet3@2x_plist": [
+      "fortunerabbit_sheet0_plist"
+    ]
+  },
+  "startup": [
+    "fortunerabbit_no_alpha_sheet0_plist",
+    "fortunerabbit_sheet0_plist",
+    "fortunerabbit_intro_anim_atlas",
+    "fortunerabbit_outro_anim_atlas",
+    "fortunerabbit_s0_anim_atlas",
+    "fortunerabbit_s12_anim_atlas",
+    "fortunerabbit_s1_anim_atlas",
+    "fortunerabbit_s2_anim_atlas",
+    "fortunerabbit_s33_anim_atlas",
+    "fortunerabbit_s3_anim_atlas",
+    "fortunerabbit_s4_anim_atlas",
+    "fortunerabbit_s5_anim_atlas",
+    "fortunerabbit_s6_anim_atlas",
+    "fortunerabbit_s7891011_anim_atlas"
+  ]
+}

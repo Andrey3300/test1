@@ -1,0 +1,243 @@
+{
+"skeleton": {
+	"hash": "GZH66uze5C6kWeP5XSRJcNwyk+k",
+	"spine": "3.8.99",
+	"x": -377.13,
+	"y": -317,
+	"width": 672.13,
+	"height": 634,
+	"images": "",
+	"audio": "/Users/markdavies/Dropbox/Playtech/WalkingDead/Animation/ScatterWildLand"
+},
+"bones": [
+	{ "name": "root" },
+	{ "name": "B_Master", "parent": "root", "length": 302.67 },
+	{ "name": "B_ScatterText", "parent": "B_Master", "length": 285.15, "y": -81.31 },
+	{ "name": "B_Van", "parent": "B_Master", "length": 232.11 },
+	{
+		"name": "B_HeadLight",
+		"parent": "B_Van",
+		"length": 123.82,
+		"x": -224.13,
+		"y": 14.14,
+		"scaleX": 0.5,
+		"scaleY": 0.5
+	}
+],
+"slots": [
+	{ "name": "Images/Scatter_1x1_van-assets/CarBody", "bone": "B_Van", "attachment": "Images/Scatter_1x1_van-assets/CarBody" },
+	{ "name": "Images/Scatter_1x1_van-assets/CarBody2", "bone": "B_Van", "dark": "b4612c", "attachment": "Images/Scatter_1x1_van-assets/CarBody", "blend": "additive" },
+	{ "name": "Images/Scatter_1x1_van-assets/ScatterText", "bone": "B_ScatterText", "attachment": "Images/Scatter_1x1_van-assets/ScatterText" },
+	{ "name": "Images/Scatter_1x1_van-assets/ScatterText2", "bone": "B_ScatterText", "dark": "efbf77", "attachment": "Images/Scatter_1x1_van-assets/ScatterText", "blend": "additive" },
+	{ "name": "Images/Scatter_1x1_van-assets/HeadLight", "bone": "B_HeadLight", "attachment": "Images/Scatter_1x1_van-assets/HeadLight", "blend": "additive" },
+	{ "name": "Images/Scatter_1x1_van-assets/HeadLight2", "bone": "B_HeadLight", "attachment": "Images/Scatter_1x1_van-assets/HeadLight", "blend": "additive" }
+],
+"skins": [
+	{
+		"name": "default",
+		"attachments": {
+			"Images/Scatter_1x1_van-assets/CarBody": {
+				"Images/Scatter_1x1_van-assets/CarBody": { "width": 590, "height": 634 }
+			},
+			"Images/Scatter_1x1_van-assets/CarBody2": {
+				"Images/Scatter_1x1_van-assets/CarBody": { "width": 590, "height": 634 }
+			},
+			"Images/Scatter_1x1_van-assets/HeadLight": {
+				"Images/Scatter_1x1_van-assets/HeadLight": { "width": 612, "height": 612 }
+			},
+			"Images/Scatter_1x1_van-assets/HeadLight2": {
+				"Images/Scatter_1x1_van-assets/HeadLight": { "x": 685.44, "width": 612, "height": 612 }
+			},
+			"Images/Scatter_1x1_van-assets/ScatterText": {
+				"Images/Scatter_1x1_van-assets/ScatterText": { "y": 81.31, "width": 590, "height": 634 }
+			},
+			"Images/Scatter_1x1_van-assets/ScatterText2": {
+				"Images/Scatter_1x1_van-assets/ScatterText": { "y": 81.31, "width": 590, "height": 634 }
+			}
+		}
+	}
+],
+"animations": {
+	"Scatter_Activated": {
+		"slots": {
+			"Images/Scatter_1x1_van-assets/CarBody2": {
+				"twoColor": [
+					{ "light": "ffffff00", "dark": "fce047" },
+					{ "time": 0.5, "light": "ffffff8d", "dark": "d38f2d" },
+					{ "time": 1, "light": "ffffff00", "dark": "000000" }
+				]
+			},
+			"Images/Scatter_1x1_van-assets/HeadLight": {
+				"color": [
+					{ "color": "ffffff00", "curve": "stepped" },
+					{ "time": 0.0667, "color": "ffffff00" },
+					{ "time": 0.8333, "color": "ffffffff" },
+					{ "time": 1, "color": "ffffff00" }
+				]
+			},
+			"Images/Scatter_1x1_van-assets/HeadLight2": {
+				"color": [
+					{ "color": "ffffff00", "curve": "stepped" },
+					{ "time": 0.0667, "color": "ffffff00" },
+					{ "time": 0.8333, "color": "ffffffff" },
+					{ "time": 1, "color": "ffffff00" }
+				]
+			},
+			"Images/Scatter_1x1_van-assets/ScatterText2": {
+				"twoColor": [
+					{ "light": "ffffff00", "dark": "efbf77", "curve": 0.735, "c2": 0.3, "c3": 0.828, "c4": 0.66 },
+					{
+						"time": 0.1667,
+						"light": "ffffff66",
+						"dark": "efbf77",
+						"curve": 0.147,
+						"c2": 0.35,
+						"c3": 0.349,
+						"c4": 0.7
+					},
+					{
+						"time": 0.5,
+						"light": "ffffffff",
+						"dark": "efbf77",
+						"curve": 0.682,
+						"c2": 0.3,
+						"c3": 0.243,
+						"c4": 0.7
+					},
+					{ "time": 1, "light": "ffffff00", "dark": "efbf77" }
+				]
+			}
+		},
+		"bones": {
+			"B_Van": {
+				"scale": [
+					{},
+					{
+						"time": 0.1667,
+						"x": 0.8,
+						"y": 0.8,
+						"curve": 0.698,
+						"c2": 0.3,
+						"c3": 0.29,
+						"c4": 0.7
+					},
+					{
+						"time": 0.5,
+						"x": 1.3,
+						"y": 1.3,
+						"curve": 0.693,
+						"c2": 0.39,
+						"c3": 0.31,
+						"c4": 0.7
+					},
+					{ "time": 1 }
+				]
+			},
+			"B_ScatterText": {
+				"scale": [
+					{ "curve": 0.424, "c2": 0.32, "c3": 0.748, "c4": 0.65 },
+					{
+						"time": 0.1667,
+						"x": 0.8,
+						"y": 0.8,
+						"curve": 0.451,
+						"c2": 0.32,
+						"c3": 0.142,
+						"c4": 0.7
+					},
+					{
+						"time": 0.5,
+						"x": 1.3,
+						"y": 1.3,
+						"curve": 0.682,
+						"c2": 0.3,
+						"c3": 0.232,
+						"c4": 0.7
+					},
+					{ "time": 1 }
+				]
+			}
+		}
+	},
+	"Scatter_Land": {
+		"slots": {
+			"Images/Scatter_1x1_van-assets/CarBody2": {
+				"twoColor": [
+					{ "light": "ffffff8d", "dark": "d38f2d" },
+					{ "time": 0.2, "light": "ffffff00", "dark": "fce047" },
+					{ "time": 0.3667, "light": "ffffff00", "dark": "000000" }
+				]
+			},
+			"Images/Scatter_1x1_van-assets/HeadLight": {
+				"color": [
+					{ "time": 0.3333, "color": "ffffffff" },
+					{ "time": 0.5667, "color": "ffffff00" }
+				]
+			},
+			"Images/Scatter_1x1_van-assets/HeadLight2": {
+				"color": [
+					{ "time": 0.3333, "color": "ffffffff" },
+					{ "time": 0.5667, "color": "ffffff00" }
+				]
+			},
+			"Images/Scatter_1x1_van-assets/ScatterText2": {
+				"twoColor": [
+					{ "light": "ffffffff", "dark": "efbf77", "curve": 0.682, "c2": 0.3, "c3": 0.243, "c4": 0.7 },
+					{
+						"time": 0.2,
+						"light": "ffffff66",
+						"dark": "efbf77",
+						"curve": 0.147,
+						"c2": 0.35,
+						"c3": 0.349,
+						"c4": 0.7
+					},
+					{ "time": 0.3, "light": "ffffff00", "dark": "efbf77" }
+				]
+			}
+		},
+		"bones": {
+			"B_Van": {
+				"scale": [
+					{ "x": 1.3, "y": 1.3, "curve": 0.693, "c2": 0.39, "c3": 0.31, "c4": 0.7 },
+					{
+						"time": 0.2,
+						"x": 0.8,
+						"y": 0.8,
+						"curve": 0.698,
+						"c2": 0.29,
+						"c3": 0.3,
+						"c4": 0.7
+					},
+					{ "time": 0.3, "x": 1.1, "y": 1.1 },
+					{ "time": 0.3667 }
+				]
+			},
+			"B_ScatterText": {
+				"scale": [
+					{ "x": 1.3, "y": 1.3, "curve": 0.682, "c2": 0.3, "c3": 0.232, "c4": 0.7 },
+					{
+						"time": 0.2,
+						"x": 0.8,
+						"y": 0.8,
+						"curve": 0.451,
+						"c2": 0.32,
+						"c3": 0.142,
+						"c4": 0.7
+					},
+					{
+						"time": 0.3,
+						"x": 1.1,
+						"y": 1.1,
+						"curve": 0.635,
+						"c2": 0.4,
+						"c3": 0.38,
+						"c4": 0.6
+					},
+					{ "time": 0.3667 }
+				]
+			}
+		}
+	}
+}
+}

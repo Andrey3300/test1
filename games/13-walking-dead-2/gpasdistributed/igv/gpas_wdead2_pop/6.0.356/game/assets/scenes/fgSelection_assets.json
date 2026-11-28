@@ -1,0 +1,52 @@
+{
+  "atlases": [
+    {
+      "id": "freeGamesSelection_spritesheet0",
+      "texture_path": "assets\\images\\freeGamesSelection_spritesheet0.png",
+      "atlas_path": "assets\\images\\freeGamesSelection_spritesheet0.json"
+    }
+  ],
+  "images": [
+    {
+      "id": "FG_BG",
+      "path": "assets\\images\\FG_BG.png"
+    }
+  ],
+  "spine": [
+    {
+      "id": "Blue_Head",
+      "path": "assets\\spine\\FG_HeadAnims\\Blue_Head.json"
+    },
+    {
+      "id": "Purple_Head",
+      "path": "assets\\spine\\FG_HeadAnims\\Purple_Head.json"
+    },
+    {
+      "id": "Yellow_Head",
+      "path": "assets\\spine\\FG_HeadAnims\\Yellow_Head.json"
+    },
+    {
+      "id": "Red_Head",
+      "path": "assets\\spine\\FG_HeadAnims\\Red_Head.json"
+    },
+    {
+      "id": "Green_Head",
+      "path": "assets\\spine\\FG_HeadAnims\\Green_Head.json"
+    }
+  ],
+  "json_files": [],
+  "videos": [],
+  "sounds": [],
+  "bitmapFonts": [
+    {
+      "id": "FreegameSide",
+      "texture_path": "assets\\fonts\\{lang}\\FreegameSide.png",
+      "xml_path": "assets\\fonts\\{lang}\\FreegameSide.xml"
+    },
+    {
+      "id": "fgSilverText",
+      "texture_path": "assets\\fonts\\{lang}\\fgSilverText.png",
+      "xml_path": "assets\\fonts\\{lang}\\fgSilverText.xml"
+    }
+  ]
+}

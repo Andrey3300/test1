@@ -1,0 +1,44 @@
+{"frames": {
+
+"back":
+{
+	"frame": {"x":1,"y":1,"w":729,"h":56},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":729,"h":56},
+	"sourceSize": {"w":729,"h":56}
+},
+"fill":
+{
+	"frame": {"x":1,"y":314,"w":711,"h":38},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":711,"h":38},
+	"sourceSize": {"w":711,"h":38}
+},
+"studio":
+{
+	"frame": {"x":1,"y":214,"w":633,"h":98},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":633,"h":98},
+	"sourceSize": {"w":633,"h":98}
+},
+"Walking_dead_2_horizontal_LOGO":
+{
+	"frame": {"x":1,"y":59,"w":572,"h":153},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":572,"h":153},
+	"sourceSize": {"w":572,"h":153}
+}},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.0",
+	"image": "loadingScreen_spritesheet0.png",
+	"format": "RGBA8888",
+	"size": {"w":731,"h":353},
+	"scale": "1",
+	"smartupdate": "$TexturePacker:SmartUpdate:da14c4ee3ae71178e2cf53b69f9c43e2:46a9fad79ba65a38b6f42c67f99a315f:033e686486fee3309bd6c81c87c60573$"
+}
+}

@@ -1,0 +1,1 @@
+/* Outbound telemetry disabled in the local visual test. */

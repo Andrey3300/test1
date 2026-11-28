@@ -1,0 +1,7 @@
+{
+    "anims": [
+        { "prop": "x", "val": 0, "time": 0, "ease": "Linear.EaseNone" },
+        { "prop": "y", "val": 0, "time": 4, "ease": "Linear.EaseNone" }
+    ],
+    "loop": false
+}

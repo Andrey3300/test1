@@ -1,0 +1,39 @@
+{"frames": {
+
+"spark1":
+{
+	"frame": {"x":1,"y":1,"w":30,"h":25},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":2,"y":4,"w":30,"h":25},
+	"sourceSize": {"w":32,"h":32}
+},
+"spark2":
+{
+	"frame": {"x":33,"y":1,"w":30,"h":25},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":2,"y":4,"w":30,"h":25},
+	"sourceSize": {"w":32,"h":32}
+},
+"spark3":
+{
+	"frame": {"x":65,"y":1,"w":30,"h":25},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":2,"y":4,"w":30,"h":25},
+	"sourceSize": {"w":32,"h":32}
+}},
+"animations": {
+	"spark": ["spark1","spark2","spark3"]
+},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.0",
+	"image": "sparks.png",
+	"format": "RGBA8888",
+	"size": {"w":96,"h":27},
+	"scale": "1",
+	"smartupdate": "$TexturePacker:SmartUpdate:e493e63374d1f3e8360e509235529c23:99f450cb8a4a6297364af81581b54b74:4ef5dc8051244717a8b53bb274c71e2d$"
+}
+}

@@ -1,0 +1,19 @@
+epic_background.png
+size: 2048, 2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+epic_bg_foreground
+  rotate: false
+  xy: 1, 1
+  size: 1750, 1010
+  orig: 1750, 1010
+  offset: 0, 0
+  index: -1
+sky
+  rotate: false
+  xy: 1, 1013
+  size: 1750, 1010
+  orig: 1750, 1010
+  offset: 0, 0
+  index: -1

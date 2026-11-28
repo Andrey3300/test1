@@ -1,0 +1,48 @@
+
+promotionspin_inoutro_anim.webp
+size: 1461,579
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+01
+  rotate: true
+  xy: 1303, 307
+  size: 125, 156
+  orig: 125, 156
+  offset: 0, 0
+  index: -1
+02
+  rotate: true
+  xy: 1176, 64
+  size: 513, 125
+  orig: 514, 126
+  offset: 0, 1
+  index: -1
+Layer 2296
+  rotate: false
+  xy: 789, 15
+  size: 385, 562
+  orig: 385, 562
+  offset: 0, 0
+  index: -1
+intro_BG
+  rotate: true
+  xy: 2, 2
+  size: 575, 392
+  orig: 575, 392
+  offset: 0, 0
+  index: -1
+logo
+  rotate: true
+  xy: 1303, 434
+  size: 143, 146
+  orig: 143, 146
+  offset: 0, 0
+  index: -1
+outroBG
+  rotate: true
+  xy: 396, 2
+  size: 575, 391
+  orig: 575, 391
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,120 @@
+{"frames": {
+
+"banner":
+{
+	"frame": {"x":1,"y":745,"w":1145,"h":440},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":1145,"h":440},
+	"sourceSize": {"w":1145,"h":440}
+},
+"Frame":
+{
+	"frame": {"x":1,"y":1,"w":1235,"h":742},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":1235,"h":742},
+	"sourceSize": {"w":1235,"h":742}
+},
+"Frame_jackpot":
+{
+	"frame": {"x":1,"y":1187,"w":1200,"h":81},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":1200,"h":81},
+	"sourceSize": {"w":1200,"h":81}
+},
+"Frame_side":
+{
+	"frame": {"x":1624,"y":133,"w":177,"h":136},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":177,"h":136},
+	"sourceSize": {"w":177,"h":136}
+},
+"Jackpot-text_01":
+{
+	"frame": {"x":1203,"y":1141,"w":192,"h":79},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":1,"y":1,"w":192,"h":79},
+	"sourceSize": {"w":198,"h":82}
+},
+"Jackpot-text_03":
+{
+	"frame": {"x":1397,"y":1141,"w":190,"h":79},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":4,"y":1,"w":190,"h":79},
+	"sourceSize": {"w":198,"h":82}
+},
+"Jackpot-text_05":
+{
+	"frame": {"x":1589,"y":1141,"w":188,"h":79},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":4,"y":1,"w":188,"h":79},
+	"sourceSize": {"w":194,"h":82}
+},
+"Jackpot-text_07":
+{
+	"frame": {"x":1624,"y":271,"w":138,"h":77},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":8,"y":2,"w":138,"h":77},
+	"sourceSize": {"w":148,"h":82}
+},
+"Untitled-4_10":
+{
+	"frame": {"x":1203,"y":1009,"w":603,"h":130},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":603,"h":130},
+	"sourceSize": {"w":603,"h":130}
+},
+"Untitled-4_11":
+{
+	"frame": {"x":1203,"y":745,"w":615,"h":130},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":615,"h":130},
+	"sourceSize": {"w":615,"h":130}
+},
+"Untitled-4_12":
+{
+	"frame": {"x":1203,"y":877,"w":615,"h":130},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":615,"h":130},
+	"sourceSize": {"w":615,"h":130}
+},
+"Untitled-4_13":
+{
+	"frame": {"x":1238,"y":1,"w":602,"h":130},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":602,"h":130},
+	"sourceSize": {"w":602,"h":130}
+},
+"Van_no_top":
+{
+	"frame": {"x":1238,"y":133,"w":384,"h":349},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":384,"h":349},
+	"sourceSize": {"w":384,"h":349}
+}},
+"animations": {
+	"Jackpot-text": ["Jackpot-text_01","Jackpot-text_03","Jackpot-text_05","Jackpot-text_07"],
+	"Untitled-4": ["Untitled-4_10","Untitled-4_11","Untitled-4_12","Untitled-4_13"]
+},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.0",
+	"image": "mainReels_spritesheet0.png",
+	"format": "RGBA8888",
+	"size": {"w":1841,"h":1269},
+	"scale": "1",
+	"smartupdate": "$TexturePacker:SmartUpdate:d62ff7b826aa8fd1a191fae9db72ce60:2551f71f0b8daa04e64a020f1d296cc1:1fb0dc20d3b57d63eb9d57310df0764b$"
+}
+}

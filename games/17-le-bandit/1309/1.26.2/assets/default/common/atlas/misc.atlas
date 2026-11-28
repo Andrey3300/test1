@@ -1,0 +1,33 @@
+misc.png
+size: 2048, 2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+particle
+  rotate: false
+  xy: 1770, 212
+  size: 160, 157
+  orig: 218, 218
+  offset: 31, 32
+  index: -1
+reel_bg
+  rotate: false
+  xy: 1, 1
+  size: 1556, 1205
+  orig: 1556, 1205
+  offset: 0, 0
+  index: -1
+reel_square
+  rotate: false
+  xy: 1770, 1
+  size: 209, 209
+  orig: 209, 209
+  offset: 0, 0
+  index: -1
+reel_square_active
+  rotate: false
+  xy: 1559, 1
+  size: 209, 210
+  orig: 209, 210
+  offset: 0, 0
+  index: -1

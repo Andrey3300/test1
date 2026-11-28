@@ -1,0 +1,328 @@
+
+win_tiers.png
+size: 2048,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+big_B
+  rotate: true
+  xy: 995, 206
+  size: 137, 156
+  orig: 137, 156
+  offset: 0, 0
+  index: -1
+big_N
+  rotate: false
+  xy: 323, 77
+  size: 142, 132
+  orig: 142, 132
+  offset: 0, 0
+  index: -1
+big_W
+  rotate: true
+  xy: 815, 575
+  size: 208, 170
+  orig: 208, 170
+  offset: 0, 0
+  index: -1
+big_i
+  rotate: true
+  xy: 323, 2
+  size: 73, 132
+  orig: 73, 132
+  offset: 0, 0
+  index: -1
+big_i_2
+  rotate: true
+  xy: 739, 24
+  size: 73, 132
+  orig: 73, 132
+  offset: 0, 0
+  index: -1
+big_plate_1
+  rotate: true
+  xy: 1696, 1303
+  size: 743, 264
+  orig: 743, 264
+  offset: 0, 0
+  index: -1
+big_plate_2
+  rotate: true
+  xy: 377, 211
+  size: 630, 225
+  orig: 630, 225
+  offset: 0, 0
+  index: -1
+epic_C
+  rotate: false
+  xy: 774, 244
+  size: 143, 159
+  orig: 143, 159
+  offset: 0, 0
+  index: -1
+epic_E
+  rotate: false
+  xy: 1153, 188
+  size: 118, 168
+  orig: 118, 168
+  offset: 0, 0
+  index: -1
+epic_N
+  rotate: true
+  xy: 604, 236
+  size: 154, 145
+  orig: 154, 145
+  offset: 0, 0
+  index: -1
+epic_P
+  rotate: true
+  xy: 1116, 358
+  size: 126, 145
+  orig: 126, 145
+  offset: 0, 0
+  index: -1
+epic_W
+  rotate: false
+  xy: 987, 619
+  size: 201, 164
+  orig: 201, 164
+  offset: 0, 0
+  index: -1
+epic_i
+  rotate: true
+  xy: 1338, 705
+  size: 78, 145
+  orig: 78, 145
+  offset: 0, 0
+  index: -1
+epic_i_2
+  rotate: false
+  xy: 975, 1216
+  size: 79, 145
+  orig: 79, 145
+  offset: 0, 0
+  index: -1
+epic_plate_1
+  rotate: false
+  xy: 2, 1754
+  size: 1071, 292
+  orig: 1071, 292
+  offset: 0, 0
+  index: -1
+epic_plate_2
+  rotate: true
+  xy: 1491, 206
+  size: 990, 227
+  orig: 990, 227
+  offset: 0, 0
+  index: -1
+mega_A
+  rotate: false
+  xy: 641, 1139
+  size: 154, 147
+  orig: 154, 147
+  offset: 0, 0
+  index: -1
+mega_E
+  rotate: false
+  xy: 1273, 217
+  size: 105, 143
+  orig: 105, 143
+  offset: 0, 0
+  index: -1
+mega_G
+  rotate: true
+  xy: 1116, 486
+  size: 131, 146
+  orig: 131, 146
+  offset: 0, 0
+  index: -1
+mega_M
+  rotate: true
+  xy: 604, 392
+  size: 219, 168
+  orig: 219, 168
+  offset: 0, 0
+  index: -1
+mega_N
+  rotate: true
+  xy: 751, 99
+  size: 143, 133
+  orig: 143, 133
+  offset: 0, 0
+  index: -1
+mega_W
+  rotate: false
+  xy: 641, 1288
+  size: 209, 170
+  orig: 209, 170
+  offset: 0, 0
+  index: -1
+mega_i
+  rotate: false
+  xy: 919, 269
+  size: 74, 134
+  orig: 74, 134
+  offset: 0, 0
+  index: -1
+mega_plate_1
+  rotate: true
+  xy: 377, 843
+  size: 909, 262
+  orig: 909, 262
+  offset: 0, 0
+  index: -1
+mega_plate_2
+  rotate: true
+  xy: 1478, 1198
+  size: 848, 216
+  orig: 848, 216
+  offset: 0, 0
+  index: -1
+mig_G
+  rotate: true
+  xy: 1190, 653
+  size: 130, 146
+  orig: 130, 146
+  offset: 0, 0
+  index: -1
+pot/big-pot
+  rotate: true
+  xy: 641, 1460
+  size: 292, 274
+  orig: 292, 274
+  offset: 0, 0
+  index: -1
+pot/epic-pot
+  rotate: true
+  xy: 2, 967
+  size: 785, 373
+  orig: 785, 373
+  offset: 0, 0
+  index: -1
+pot/mega-pot
+  rotate: true
+  xy: 2, 55
+  size: 292, 319
+  orig: 292, 319
+  offset: 0, 0
+  index: -1
+pot/sparkles
+  rotate: true
+  xy: 852, 1179
+  size: 279, 121
+  orig: 279, 121
+  offset: 0, 0
+  index: -1
+pot/super-mega-pot
+  rotate: true
+  xy: 2, 349
+  size: 616, 373
+  orig: 616, 373
+  offset: 0, 0
+  index: -1
+sparkles
+  rotate: true
+  xy: 995, 345
+  size: 272, 119
+  orig: 272, 119
+  offset: 0, 0
+  index: -1
+super_A
+  rotate: true
+  xy: 917, 1598
+  size: 154, 147
+  orig: 154, 147
+  offset: 0, 0
+  index: -1
+super_E
+  rotate: false
+  xy: 975, 1363
+  size: 93, 126
+  orig: 93, 126
+  offset: 0, 0
+  index: -1
+super_E_2
+  rotate: true
+  xy: 1264, 546
+  size: 105, 144
+  orig: 105, 144
+  offset: 0, 0
+  index: -1
+super_G
+  rotate: false
+  xy: 467, 62
+  size: 131, 147
+  orig: 131, 147
+  offset: 0, 0
+  index: -1
+super_M
+  rotate: false
+  xy: 774, 405
+  size: 219, 168
+  orig: 219, 168
+  offset: 0, 0
+  index: -1
+super_N
+  rotate: true
+  xy: 604, 91
+  size: 143, 133
+  orig: 143, 133
+  offset: 0, 0
+  index: -1
+super_P
+  rotate: true
+  xy: 1696, 1199
+  size: 102, 119
+  orig: 102, 119
+  offset: 0, 0
+  index: -1
+super_R
+  rotate: false
+  xy: 995, 77
+  size: 123, 127
+  orig: 123, 127
+  offset: 0, 0
+  index: -1
+super_S
+  rotate: true
+  xy: 917, 1491
+  size: 105, 155
+  orig: 105, 155
+  offset: 0, 0
+  index: -1
+super_U
+  rotate: false
+  xy: 1263, 362
+  size: 125, 122
+  orig: 125, 122
+  offset: 0, 0
+  index: -1
+super_W
+  rotate: false
+  xy: 604, 613
+  size: 209, 170
+  orig: 209, 170
+  offset: 0, 0
+  index: -1
+super_i
+  rotate: false
+  xy: 919, 133
+  size: 74, 134
+  orig: 74, 134
+  offset: 0, 0
+  index: -1
+super_plate_1
+  rotate: true
+  xy: 1075, 1139
+  size: 907, 401
+  orig: 907, 401
+  offset: 0, 0
+  index: -1
+super_plate_2
+  rotate: false
+  xy: 641, 785
+  size: 848, 352
+  orig: 848, 352
+  offset: 0, 0
+  index: -1

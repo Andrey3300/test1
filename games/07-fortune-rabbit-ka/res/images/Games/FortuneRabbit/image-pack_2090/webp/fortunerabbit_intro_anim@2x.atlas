@@ -1,0 +1,34 @@
+
+fortunerabbit_intro_anim@2x.webp
+size: 1608,848
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: true
+  xy: 902, 14
+  size: 832, 704
+  orig: 832, 704
+  offset: 0, 0
+  index: -1
+bg_glow
+  rotate: false
+  xy: 2, 96
+  size: 896, 750
+  orig: 896, 750
+  offset: 0, 0
+  index: -1
+lantern1
+  rotate: true
+  xy: 2, 2
+  size: 90, 186
+  orig: 90, 186
+  offset: 0, 0
+  index: -1
+lantern2
+  rotate: true
+  xy: 192, 2
+  size: 90, 186
+  orig: 90, 186
+  offset: 0, 0
+  index: -1

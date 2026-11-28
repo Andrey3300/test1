@@ -1,0 +1,247 @@
+{
+  "styles": {
+    "PromotionalSpinsLeft": {
+      "fontFamily": "Oswald-Regular",
+      "fontColor": "#FFFFFF",
+      "fontSize": 60,
+      "width": 1340,
+      "top": 5,
+      "forceSingleLine": true,
+      "characterSpacing": 0,
+      "height": 100,
+      "align": "CENTER"
+    },
+    "betpanel_title_style": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FFBC66",
+      "fontSize": 55,
+      "width": 257,
+      "align": "CENTER",
+      "shadow": {
+        "color": "#000000",
+        "blur": 3,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 1,
+          "color": "#000000"
+        }
+      }
+    },
+    "betpanel_value_style": {
+      "fontFamily":"Oswald-Regular",
+      "fontColor":"#FFEA00",
+      "fontSize": 55,
+      "width": 220,
+      "characterSpacing": 0,
+      "align": "CENTER",
+      "textfillDef": {
+        "stroke": {
+          "innerStroke": true,
+          "weight": 1,
+          "color": "#000000"
+        }
+      }
+    },
+    "freespin_panel_win_title":{
+      "extendStyle": "Betpanel_value_style",
+      "fontFamily":"Oswald-Regular",
+      "fontSize":45,
+      "width":350,
+      "align":"CENTER",
+      "fontColor":"#FFFFFF",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 3,
+          "color": "#000000"
+        }
+      }
+    },
+    "freespin_panel_counter_value":{
+      "extendStyle": "free_spin_bp_value_style",
+      "fontSize": 40,
+      "width": 326
+    },
+    "freespin_panel_counter_title":{
+      "extendStyle": "free_spin_bp_title_style",
+      "width": 326,
+      "fontSize":45
+    },
+    "freespin_panel_balance_title":{
+      "extendStyle": "free_spin_bp_title_style",
+      "fontSize":45
+    },    
+    "BetPerLineTitle": {
+      "extendStyle": "betpanel_title_style",
+      "align": "LEFT"
+    },
+    "LinesTitle": {
+      "extendStyle": "betpanel_title_style",
+      "align": "LEFT"
+    },
+    "TotalBetPerLineTitle": {
+      "extendStyle": "betpanel_title_style",
+      "align": "LEFT"
+    },
+    "StepperValueLabel": {
+      "extendStyle": "betpanel_value_style",
+      "align": "RIGHT"
+    },
+    "TotalBetPreviewLabel": {
+      "extendStyle": "betpanel_value_style",
+      "fontColor": "#FFFF00",
+      "align": "RIGHT"
+    },
+    "ComponentTitleLabel": {
+      "extendStyle": "betpanel_title_style",
+      "fontFamily": "Oswald-Regular",
+      "fontSize": 45,
+      "width": 300
+    },
+    "TotalBetValue": {
+      "extendStyle": "betpanel_value_style",
+      "fontSize": 40,
+      "width": 300
+    },
+    "BalanceTitle": {
+      "extendStyle": "betpanel_title_style",
+      "fontFamily": "Oswald-Regular",
+      "fontSize": 45,
+      "width": 326
+    },
+    "BalanceValue": {
+      "extendStyle": "betpanel_value_style",
+      "fontFamily": "Oswald-Regular",
+      "fontSize": 40,
+      "width": 326
+    },
+    "WinDisplayTitleLabel": {
+      "extendStyle": "Betpanel_value_style",
+      "fontFamily":"Oswald-Bold",
+      "fontSize": 50,
+      "width": 350,
+      "fontColor":"#FFFFFF",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "winMeter_style": {
+      "fontFamily": "Oswald-Regular",
+      "fontSize": 70,
+      "width": 350,
+      "fontColor": "#FFEA00",
+      "lineHeight": 120,
+      "textfillDef": {
+        "gradient": {
+          "type": "LINEAR",
+          "stops": [{
+            "pos": 0.8,
+            "color": "#ff6d00"
+          }, {
+            "pos": 0.5,
+            "color": "#ffff00"
+          }, {
+            "pos": 0.2,
+            "color": "#ff6d00"
+          }],
+          "rotation": 90
+        },
+        "stroke": {
+          "outerStroke": true,
+          "weight": 1,
+          "color": "#180200"
+        }
+      },
+      "align": "CENTER",
+      "forceSingleLine": true
+    },
+	"winMeterLabel": {
+      "extendStyle": "winMeter_style",
+      "monospaceLetters": "0123456789",
+      "top": -1,
+	  "height": 88
+    },
+    "winMeterLabelBottom": {
+      "extendStyle": "winMeter_style",
+      "top": -1
+    },
+    "freespin_panel_win_amount":{
+      "extendStyle": "winMeter_style",
+      "fontSize": 55,
+      "monospaceLetters": "0123456789",
+      "top": -1
+    },    
+    "Tutorial_MainText_Page1": {
+      "fontFamily": "Oswald-Regular",
+      "fontColor": "#FFFFFF",
+      "fontSize": 45,
+      "width": 970,
+      "align": "CENTER",
+      "forceSingleLine": false
+    },
+    "lines_detail_win_style": {
+      "fontFamily": "Oswald-Regular",
+      "fontColor": "#f3d62e",
+      "backgroundColor": "RGBA(0, 0, 0, 0.5)",
+      "fontSize": 60,
+      "width": 234,
+      "height": 110,
+      "forceSingleLine": false,
+      "characterSpacing": 1,
+      "align": "CENTER",
+      "shadow": {
+        "color": "#000000",
+        "blur": 11,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 2,
+          "color": "#000000"
+        }
+      }
+    },
+    "WIN_DETAIL_SCATTER_TXT": {
+      "extendStyle": "lines_detail_win_style",
+      "fontColor": "#ffffff",
+      "fontSize": 66,
+      "width": 244
+    },
+
+    "tutorial_panel_dont_show": {
+      "fontFamily": "Oswald-Regular",
+      "fontColor": "#FFEA00",
+      "fontSize": 37,
+      "width": 655,
+      "align": "LEFT",
+      "forceSingleLine": false
+    },
+    "NumberOfAutoSpinsLabel": {
+      "fontFamily": "Oswald-Bold",
+      "fontColor": "#FFFFFF",
+      "fontSize": 50,
+      "monospaceLetters": "123456789",
+      "width": 90,
+      "forceSingleLine": false,
+      "characterSpacing": 0,
+      "align": "CENTER",
+      "textfillDef": {
+        "stroke": {
+          "outerStroke": true,
+          "weight": 3,
+          "color": "#000000"
+        }
+      }
+    }
+  }
+}

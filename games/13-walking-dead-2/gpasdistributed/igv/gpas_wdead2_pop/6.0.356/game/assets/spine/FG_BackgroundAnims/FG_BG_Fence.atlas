@@ -1,0 +1,180 @@
+
+FG_BG_Fence.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/B_Backgradient
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/B_Fence
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Fence2.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/B_FrontGradient
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/Backgradient
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Fence3.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/Fence
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/FrontGradient
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Fence4.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/G_Backgradient
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/G_Fence
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Fence5.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/G_FrontGradient
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/P_Backgradient
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Fence6.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/P_Fence
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/P_FrontGradient
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Fence7.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/R_Backgradient
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/R_Fence
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Fence8.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/R_FrontGradient
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/Y_Backgradient
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+
+FG_BG_Fence9.png
+size: 859,884
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Freegames_background-assets/Y_Fence
+  rotate: false
+  xy: 2, 443
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1
+Images/Freegames_background-assets/Y_FrontGradient
+  rotate: false
+  xy: 2, 2
+  size: 855, 439
+  orig: 855, 439
+  offset: 0, 0
+  index: -1

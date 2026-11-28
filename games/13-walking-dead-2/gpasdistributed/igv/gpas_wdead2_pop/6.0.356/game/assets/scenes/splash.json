@@ -1,0 +1,532 @@
+{
+  "id": "scene",
+  "x": 0,
+  "y": 0,
+  "width": 1600,
+  "height": 878,
+  "origin": {
+    "x": 0.5,
+    "y": 0.5
+  },
+  "sceneType": "container",
+  "children": [
+    {
+      "id": "splashBG",
+      "x": 0,
+      "y": 0,
+      "width": 1600,
+      "height": 878,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "Dark_behind_freegames_text",
+      "textureAtlasName": "splashScreen_spritesheet0"
+    },
+    {
+      "id": "logo",
+      "x": 50,
+      "y": 46,
+      "width": 455,
+      "height": 313,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "Walking_dead_2_vertical",
+      "textureAtlasName": "splashScreen_spritesheet0"
+    },
+    {
+      "id": "splash_page_ReelFeature",
+      "x": -480,
+      "y": -246,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "bitmapText",
+      "text": "splash_page_ReelFeature",
+      "previewText": "SPLIT REEL FEATURE",
+      "tint": "#ffffff",
+      "align": "left",
+      "fontSize": 63,
+      "wordWrap": false,
+      "font": "twCenRedGold",
+      "maxWidth": 500,
+      "maxHeight": 65
+    },
+    {
+      "id": "splash_page_5FreeGames",
+      "x": 561,
+      "y": -258,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "bitmapText",
+      "text": "splash_page_5FreeGames",
+      "previewText": "5 FREE GAMES",
+      "tint": "#ffffff",
+      "align": "left",
+      "fontSize": 63,
+      "wordWrap": false,
+      "font": "twCenRedGold",
+      "maxWidth": 400,
+      "maxHeight": 65
+    },
+    {
+      "id": "Screen_Grab",
+      "x": -478,
+      "y": 67,
+      "width": 647,
+      "height": 506,
+      "visible": false,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "Screen_Grab",
+      "textureAtlasName": "splashScreen_spritesheet0"
+    },
+    {
+      "id": "Feature_text",
+      "x": 550,
+      "y": 50,
+      "width": 374,
+      "height": 533,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "Feature_text",
+      "textureAtlasName": "splashScreen_spritesheet0"
+    },
+    {
+      "id": "blueHead",
+      "x": 386,
+      "y": -166,
+      "width": 83,
+      "height": 102,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "blueHead",
+      "textureAtlasName": "splashScreen_spritesheet0"
+    },
+    {
+      "id": "splash_page_WalkingWild",
+      "x": 560,
+      "y": -185,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "bitmapText",
+      "text": "splash_page_WalkingWild",
+      "previewText": "WALKING WILDS",
+      "tint": "#ffffff",
+      "align": "left",
+      "fontSize": 40,
+      "wordWrap": false,
+      "font": "walkingWilds",
+      "maxWidth": 270
+    },
+    {
+      "id": "splash_page_Multiplier",
+      "x": 560,
+      "y": -75,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "bitmapText",
+      "text": "splash_page_Multiplier",
+      "previewText": "MULTIPLIER",
+      "tint": "#ffffff",
+      "align": "left",
+      "fontSize": 40,
+      "wordWrap": false,
+      "font": "Multiplier",
+      "maxWidth": 270
+    },
+    {
+      "id": "splash_page_Sticky",
+      "x": 560,
+      "y": 143,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "bitmapText",
+      "text": "splash_page_Sticky",
+      "previewText": "STICKY WILD",
+      "tint": "#ffffff",
+      "align": "left",
+      "fontSize": 40,
+      "wordWrap": false,
+      "font": "CoinBonus",
+      "maxWidth": 270
+    },
+    {
+      "id": "splash_page_SuperStacked",
+      "x": 560,
+      "y": 249,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "bitmapText",
+      "text": "splash_page_SuperStacked",
+      "previewText": "SUPER STACKED",
+      "tint": "#ffffff",
+      "align": "left",
+      "fontSize": 40,
+      "wordWrap": false,
+      "font": "SuperStacked",
+      "maxWidth": 270
+    },
+    {
+      "id": "splash_page_CoinBonus",
+      "x": 560,
+      "y": 59,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "bitmapText",
+      "text": "splash_page_CoinBonus",
+      "previewText": "COIN BONUS GAME",
+      "tint": "#ffffff",
+      "align": "center",
+      "fontSize": 40,
+      "wordWrap": true,
+      "font": "StickyWilds",
+      "maxWidth": 270,
+      "maxHeight": 85
+    },
+    {
+      "id": "yellowHead",
+      "x": 386,
+      "y": 269,
+      "width": 76,
+      "height": 93,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "yellowHead",
+      "textureAtlasName": "splashScreen_spritesheet0"
+    },
+    {
+      "id": "splash_page_Freegames",
+      "x": 560,
+      "y": -146,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "bitmapText",
+      "text": "splash_page_Freegames",
+      "previewText": "FREE GAMES",
+      "tint": "#ffffff",
+      "align": "left",
+      "fontSize": 40,
+      "wordWrap": false,
+      "font": "walkingWilds",
+      "maxWidth": 270
+    },
+    {
+      "id": "splash_page_Freegames",
+      "x": 560,
+      "y": -34,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "bitmapText",
+      "text": "splash_page_Freegames",
+      "previewText": "FREE GAMES",
+      "tint": "#ffffff",
+      "align": "left",
+      "fontSize": 40,
+      "wordWrap": false,
+      "font": "Multiplier",
+      "maxWidth": 270
+    },
+    {
+      "id": "splash_page_Freegames",
+      "x": 560,
+      "y": 183,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "bitmapText",
+      "text": "splash_page_Freegames",
+      "previewText": "FREE GAMES",
+      "tint": "#ffffff",
+      "align": "left",
+      "fontSize": 40,
+      "wordWrap": false,
+      "font": "CoinBonus",
+      "maxWidth": 270
+    },
+    {
+      "id": "splash_page_Freegames",
+      "x": 560,
+      "y": 290,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "bitmapText",
+      "text": "splash_page_Freegames",
+      "previewText": "FREE GAMES",
+      "tint": "#ffffff",
+      "align": "left",
+      "fontSize": 40,
+      "wordWrap": false,
+      "font": "SuperStacked",
+      "maxWidth": 270
+    },
+    {
+      "id": "continue",
+      "x": 0,
+      "y": 345,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "children": [
+        {
+          "id": "continueBtn",
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 75,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "button",
+          "generator_id": "continue_up",
+          "up": "continue_up",
+          "upAtlasName": "splashScreen_spritesheet0",
+          "over": "continue_over",
+          "overAtlasName": "splashScreen_spritesheet0",
+          "down": "continue_down",
+          "downAtlasName": "splashScreen_spritesheet0",
+          "disabled": "continue_disabled",
+          "disabledAtlasName": "splashScreen_spritesheet0"
+        },
+        {
+          "id": "splash_page_Continue",
+          "x": 0,
+          "y": -12,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "splash_page_Continue",
+          "previewText": "Continue",
+          "tint": "#ffffff",
+          "align": "left",
+          "fontSize": 45,
+          "wordWrap": false,
+          "font": "RobotoGreen",
+          "maxWidth": 200
+        }
+      ]
+    },
+    {
+      "id": "Do not show",
+      "x": -94,
+      "y": 407,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "children": [
+        {
+          "id": "checkBox",
+          "x": 0,
+          "y": 0,
+          "width": 38,
+          "height": 40,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "checkBox",
+          "textureAtlasName": "splashScreen_spritesheet0"
+        },
+        {
+          "id": "cross",
+          "x": 0,
+          "y": 0,
+          "width": 24,
+          "height": 28,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "button",
+          "generator_id": "cross_up",
+          "up": "X _cross",
+          "upAtlasName": "splashScreen_spritesheet0",
+          "over": "X _cross",
+          "overAtlasName": "splashScreen_spritesheet0",
+          "down": "X _cross",
+          "downAtlasName": "splashScreen_spritesheet0",
+          "disabled": "X _cross",
+          "disabledAtlasName": "splashScreen_spritesheet0"
+        },
+        {
+          "id": "tick",
+          "x": 0,
+          "y": 0,
+          "width": 34,
+          "height": 35,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "button",
+          "generator_id": "tick_up",
+          "up": "Tick",
+          "upAtlasName": "splashScreen_spritesheet0",
+          "over": "Tick",
+          "overAtlasName": "splashScreen_spritesheet0",
+          "down": "Tick",
+          "downAtlasName": "splashScreen_spritesheet0",
+          "disabled": "Tick",
+          "disabledAtlasName": "splashScreen_spritesheet0"
+        },
+        {
+          "id": "splash_page_DoNotShow",
+          "x": 24,
+          "y": -2,
+          "origin": {
+            "x": 0,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "splash_page_DoNotShow",
+          "previewText": "DO NOT SHOW AGAIN",
+          "tint": "#ffffff",
+          "align": "left",
+          "fontSize": 32,
+          "wordWrap": false,
+          "font": "Continue",
+          "maxWidth": 180
+        }
+      ]
+    },
+    {
+      "id": "splash_page_WinsTrigger",
+      "x": -480,
+      "y": -168,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "bitmapText",
+      "text": "splash_page_WinsTrigger",
+      "previewText": "WINNING SPINS TRIGGER RESPINS AND STACKED WALKER WILDS",
+      "tint": "#ffffff",
+      "align": "center",
+      "fontSize": 28,
+      "wordWrap": true,
+      "font": "robotoGrey",
+      "maxWidth": 550,
+      "maxHeight": 92
+    },
+    {
+      "id": "safeArea",
+      "x": 0,
+      "y": 0,
+      "width": 1600,
+      "height": 878,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "children": []
+    },
+    {
+      "id": "redHead",
+      "x": 386,
+      "y": -53,
+      "width": 72,
+      "height": 102,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "redHead",
+      "textureAtlasName": "splashScreen_spritesheet0"
+    },
+    {
+      "id": "greenHead",
+      "x": 386,
+      "y": 167,
+      "width": 67,
+      "height": 90,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "greenHead",
+      "textureAtlasName": "splashScreen_spritesheet0"
+    },
+    {
+      "id": "purpleHead",
+      "x": 386,
+      "y": 64,
+      "width": 75,
+      "height": 104,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "image",
+      "textureName": "purpleHead",
+      "textureAtlasName": "splashScreen_spritesheet0"
+    },
+    {
+      "id": "splashDemo",
+      "x": -480,
+      "y": 38,
+      "width": 495,
+      "height": 300,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "animation",
+      "textureName": "SplashScreenShot_",
+      "textureAtlasName": "splashDemo",
+      "startFrame": "00000",
+      "endFrame": "00111",
+      "digitsInAnimationName": 5,
+      "fps": 30,
+      "playNow": true,
+      "loop": true,
+      "suffix": ""
+    }
+  ]
+}

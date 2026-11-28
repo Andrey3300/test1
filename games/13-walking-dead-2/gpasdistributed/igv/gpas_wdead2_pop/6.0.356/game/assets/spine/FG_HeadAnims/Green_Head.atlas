@@ -1,0 +1,27 @@
+
+Green_Head.png
+size: 884,600
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/FeatureSelect-assets/G_Head_Hair
+  rotate: false
+  xy: 2, 2
+  size: 292, 596
+  orig: 292, 596
+  offset: 0, 0
+  index: -1
+Images/FeatureSelect-assets/G_Head_Head
+  rotate: false
+  xy: 296, 2
+  size: 292, 596
+  orig: 292, 596
+  offset: 0, 0
+  index: -1
+Images/FeatureSelect-assets/GreenOverlay
+  rotate: false
+  xy: 590, 2
+  size: 292, 596
+  orig: 292, 596
+  offset: 0, 0
+  index: -1

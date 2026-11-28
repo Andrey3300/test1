@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' blob: 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:8870 http://localhost:8870 https://play.binarytest.top; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'">
+<script src="offline/coins-fixtures.js"></script>
+<script src="offline/coins-bridge.js"></script>
+<title>Endorphina</title>
+<meta http-equiv = "Content-Type" content = "text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, maximum-scale=1, minimum-scale=1, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta content="nopagereadaloud" name="google">
+<meta name="googlebot" content="notranslate">
+
+<link href="../common/styles-ext/main.css" rel="stylesheet">
+
+<script type="text/javascript" src="../common/js-ext/utils.js?v=1.03"></script>
+<script type="text/javascript" src="../common/js-ext/lib/jquery.min.js"></script>
+<script type="text/javascript" src="../common/js-ext/lib/mobile-detect.min.js"></script>
+<script type="text/javascript" src="../common/js-ext/platform.2.js?v=1.02"></script>
+
+<script>
+
+var startTime = new Date().getTime();
+var vndid = urlParam('vndid', '');
+window.exitUrlInternal = decodeURIComponent(urlParam('exit', ''));
+window.exitUrl = isQt() ? decodeURIComponent(urlParam('returnUrl', window.exitUrlInternal, true)) : window.exitUrlInternal;
+window.loadingState = '';
+
+var verParam;
+
+var debug = toBool(urlParam('debug', false));
+
+window.gameConfig = debug ? urlParam('gameConfig', 'config') : 'config';
+
+var projectSfx = urlParam('projectSfx', '');
+    projectSfx = projectSfx.length > 0 ? '-' + projectSfx : '';
+
+var deployTag = urlParam('deployTag', '');
+    deployTag = deployTag.length > 0 ? '.' + deployTag : '';
+
+var jsSfx = urlParam('jsSfx', '');
+    jsSfx = jsSfx.length > 0 ? '.' + jsSfx : '';
+
+var fpsUpdateInterval = Number(urlParam('fpsUpdateInterval', debug ? 1 : 100));
+var showFps = toBool(urlParam('showFps', false));
+var useRawAtlas = toBool(urlParam('useRawAtlas', false));
+
+var mode = urlParam('mode', '');
+
+var elem = document.documentElement;
+var helpData = null;
+var clientBuildProperties = null;
+var gameBuildProperties = null;
+var coreReady = false;
+var coreInitialized = false;
+var mainLoaded = false;
+var prefferedLocale = "";
+var urlLangMatch = false;
+var frontendShared = false;
+var wakeLock = null;
+var currencyInfo = null;
+var launchInfo = null;
+var shortGameId = null;
+
+var profileExtParams = null;
+var uiGermanMaxWinOdds = false;
+var jurisdictionalMaxWinProbRtp = null;
+
+var unloaded = false;
+var isFirstStatus = true;
+var isFirstSpin = true;
+var coreInitSent = false;
+var currentLocale = "en";
+
+var lastWidth;
+var lastHeight;
+var lastOrientation;
+
+var lwChannel;
+var lwPort1;
+var lwPort2;
+var messagesShown = [];
+var gameStartTime;
+
+var packages = 0;
+
+
+window.onerror = function(msg, url, lineNo, columnNo, error) {
+	if (msg == 'Script error.' && url == '' && lineNo == 0 && columnNo == 0)
+		return;
+
+	console.log("onerror " + msg + "; error: " + error);
+	window.loadingState += 'E';
+	closeGame(`${msg};${url};${lineNo};${columnNo};${JSON.stringify(error)}`);
+	return true;
+};
+
+var resizeTracker = setInterval(trackResize, 1000);
+
+document.addEventListener("fullscreenchange", sendFullscreenChanged);
+document.addEventListener("msfullscreenchange", sendFullscreenChanged);
+document.addEventListener("mozfullscreenchange", sendFullscreenChanged);
+document.addEventListener("webkitfullscreenchange", sendFullscreenChanged);
+
+window.addEventListener("message", onExternalMessage);
+window.addEventListener("GameInit", onGameInit);
+window.addEventListener("HtmlTextShow", onHtmlTextShow);
+
+window.addEventListener("orientationchange", sendResizeEvent);
+
+window.addEventListener('beforeunload', unloadClose);
+window.addEventListener('unload', unloadClose);
+window.addEventListener('pagehide', unloadClose);
+
+function getDuration() {
+	return ((Date.now() - startTime) / 1000).toFixed();
+}
+
+function onGameInit() {
+	console.log('onGameInit');
+	if (!coreInitialized) {
+		window.removeEventListener("GameInit", onGameInit);
+		window.loadingState += 'I' + getDuration();
+		coreInitialized = true;
+		prefferedLocale = findLocale(GAME_OBJ.getLocaleArray());
+		ready();
+	}
+}
+
+function notifyGame() {
+	console.log("notifyGame");
+	window.loadingState += 'N' + getDuration();
+	var event = new CustomEvent( "MainInit", {
+		    detail: {
+		        'locale': prefferedLocale,
+				'launchInfo': launchInfo,
+				'profileUrl': getProfileUrl(),
+				'mobile': isMobile(),
+				'replay': isReplayModeOn(),
+				'buyInAllowed': isBuyInAllowed(),
+				'replayRounds': getReplayRounds(),
+				'replayWatermark': isReplayWatermark(),
+				'replayDelay': getReplayDelay(-1)
+		    }
+		} );
+	
+	if (urlLangMatch) 
+		event.detail.preferredLocale = prefferedLocale;
+		
+    window.dispatchEvent(event);
+}
+
+function isMobile() {
+	var mobileParam = urlParam('mobile', null);
+	if (mobileParam == null || mobileParam == "false")
+		return false;
+	else
+		return mobileParam == "true";
+}
+
+function sendFullscreenChanged() {
+	var event = new Event("FullscreenChanged");
+    window.dispatchEvent(event);
+}
+
+function trackResize() {
+	try {
+		var newOrientation = PlatformManager.Orientation;
+		var newWidth = window.clientWidth;
+		var newHeight = window.clientHeight;
+		if ((lastWidth != newWidth) || (lastHeight != newHeight) || (lastOrientation != newOrientation)) {
+			console.log("resize detected");
+			lastOrientation = newOrientation;
+			lastWidth = newWidth;
+			lastHeight = newHeight;
+			sendResizeEvent();
+		}
+	} catch (e) {
+		console.log(e);
+	}
+}
+
+function sendResizeEvent() {
+	setTimeout(function () {
+		window.dispatchEvent(new Event("resize"));
+	}, 1000);
+}
+
+function handleFullscreenOpenError(e){
+	console.log('failed to enter fullscreen: ' + e.message);
+}
+
+function openFullscreen() {
+	if (PlatformManager.isIPad) {
+		console.log("IPad prevented from entering native fullscreen");
+		return;
+	}
+
+	if (!isFullscreen()) {
+		var response;
+		try {
+			if (elem.requestFullscreen) {
+				response = elem.requestFullscreen();
+			} else if (elem.mozRequestFullScreen) {
+				response = elem.mozRequestFullScreen();
+			} else if (elem.webkitRequestFullscreen) {
+				response = elem.webkitRequestFullscreen();
+			} else if (elem.msRequestFullscreen) {
+				response = elem.msRequestFullscreen();
+			}
+
+			if(response && typeof response.then === "function") {
+				response
+						.then(sendResizeEvent)
+						.catch(handleFullscreenOpenError);
+			} else {
+				sendResizeEvent();
+			}
+		} catch(e) {
+			handleFullscreenOpenError(e);
+		}
+	}
+}
+
+function closeFullscreen() {
+	if (isFullscreen()) {
+		if (document.exitFullscreen) {
+		  document.exitFullscreen();
+		} else if (document.mozCancelFullScreen) {
+			document.mozCancelFullScreen();
+		} else if (document.webkitExitFullscreen) {
+			document.webkitExitFullscreen();
+		} else if (document.msExitFullscreen) {
+			document.msExitFullscreen();
+		}
+	}
+}
+
+function isFullscreen() {
+	if (document.fullScreen) {
+		return document.fullscreen;
+	} else if (document.mozFullScreen) {
+		return document.mozFullScreen;
+	} else if (document.webkitIsFullScreen) {
+		return document.webkitIsFullScreen;
+	} else if (document.msFullscreen) {
+		return document.msFullscreen
+	} else
+		return SwipeManager && SwipeManager.isMinimalUI;
+}
+
+
+function updateHtmlText(data) {
+	helpData = data;
+	jurisdictionalMaxWinProbRtp = helpData.get('JurisdictionalMaxWinProbRtp');
+	
+	updateHelp();
+}
+
+function onHtmlTextShow(event) {
+	console.log('onHtmlTextShow: ' + event.htmlChild.id);
+	switch(event.htmlChild.id) {
+	case "ContentData":
+		if(!event.htmlChild.parentElement.onmousedown) {
+			event.htmlChild.parentElement.style.pointerEvents = "none"
+			event.htmlChild.parentElement.onmousedown = (e) => {
+				e.preventDefault()
+				e.stopPropagation()
+			}
+		}
+		updateHelp();
+		break;
+	default:
+	}
+}
+
+
+function updateHelp() {
+	if (helpData == null)
+		return;
+
+	if (clientBuildProperties && gameBuildProperties) {
+		const clientCommitId = typeof CLIENT_COMMIT_ID !== 'undefined' ? CLIENT_COMMIT_ID : '';
+		const coreEngineBuildNumber = typeof CORE_ENGINE_BUILD_NUMBER !== 'undefined' ? CORE_ENGINE_BUILD_NUMBER : '';
+		helpData.set(
+			'resources.revision',
+			gameBuildProperties.get('build.number')
+			+ '(' + gameBuildProperties.get('resources.revision')
+			+ '/' + gameBuildProperties.get('resources.common.revision')
+			+ '/' + gameBuildProperties.get('wgle.build.number')
+			+ '),' + clientBuildProperties.get('build.number')
+			+ '(' + trunc(clientCommitId, 5)
+			+ '/' + trunc(coreEngineBuildNumber, 5) + ')');
+
+		helpData.set('MoneyModeAvailable', helpData.get('CreditsDisplayMode') === 1);
+		helpData.set('CreditsModeAvailable', helpData.get('CreditsDisplayMode') === 0);
+
+		var approvedVerKey = profileExtParams['approvedVerKey'];
+		if (approvedVerKey)
+			helpData.set('approvedVerKey', 'ver. ' + gameBuildProperties.get(approvedVerKey));
+
+		var approvedRtpKey = profileExtParams['approvedRtpKey'];
+		if (approvedRtpKey && gameBuildProperties.get(approvedRtpKey))
+			helpData.set('RtpAmount', patchDecimalSeparator(gameBuildProperties.get(approvedRtpKey)));
+
+		var approvedBuyInRtpKey = profileExtParams['approvedBuyInRtpKey'];
+		if (approvedBuyInRtpKey && gameBuildProperties.get(approvedBuyInRtpKey))
+			helpData.set('BuyInRtpAmount', patchDecimalSeparator(gameBuildProperties.get(approvedBuyInRtpKey)));
+
+		helpData.set('RtpAvailable', profileExtParams['showMinRTP'] !== true || !isRange(helpData.get('RtpAmount')));
+		helpData.set('RtpMinAvailable', profileExtParams['showMinRTP'] === true && isRange(helpData.get('RtpAmount')));
+		
+		helpData.set('BuyInRtpAvailable', 
+			(profileExtParams['helpBuyInRtp'] !== false) 
+			&& (helpData.get('FeatureBuyInAvailable') === true)
+			&& ((profileExtParams['showMinRTP'] !== true) || !isRange(helpData.get('BuyInRtpAmount')))
+		);
+		
+		helpData.set('BuyInRtpMinAvailable', 
+			(profileExtParams['helpBuyInRtp'] !== false)
+			&& (helpData.get('FeatureBuyInAvailable') === true)
+			&& ((profileExtParams['showMinRTP'] === true) && isRange(helpData.get('BuyInRtpAmount'))) 
+		);
+
+		if (profileExtParams['showMinRTP']) {
+			helpData.set('RtpMinAmount', getLowerBound(helpData.get('RtpAmount')));
+			helpData.set('BuyInRtpMinAmount', getLowerBound(helpData.get('BuyInRtpAmount')));
+		}
+
+		helpData.set('JackpotsRtpAvailable', profileExtParams['helpJackpotsRtp'] !== false && (helpData.get('JackpotsRtpAvailable') === true));
+
+		helpData.set('GermanMaxWinOddsAvailable', profileExtParams['helpGermanMaxWinOdds'] === true);
+		helpData.set('GermanMaxPaytableWinOddsAvailable', profileExtParams['helpGermanMaxPaytableWinOdds'] === true);
+				
+		helpData.set('EnglishPrevailAvailable', profileExtParams['helpEnglishPrevail'] !== false)
+		helpData.set('MalfanctionAvailable', helpData.set('helpMalfanctionAvailable') !== false)
+
+			
+		helpData.set('GLIMaxWinOddsAvailable', profileExtParams['helpGLIMaxWinOdds'] === true && (gameBuildProperties.get('GLIMaxWinOdds') !== undefined));
+		helpData.set('GLIMaxWinOdds', gameBuildProperties.get('GLIMaxWinOdds'));
+
+		helpData.set('GLIMaxWinAvailable', profileExtParams['helpGLIMaxWinOdds'] === true && (gameBuildProperties.get('GLIMaxWinAmount') !== undefined));
+		helpData.set('GLIMaxWinAmount', gameBuildProperties.get('GLIMaxWinAmount'));
+
+		helpData.set('MobileGameInterfaceAvailable', profileExtParams['helpGameInterface'] === true && isMobile());
+		helpData.set('DesktopGameInterfaceAvailable', profileExtParams['helpGameInterface'] === true && !isMobile());
+		helpData.set('MobileHowToPlayAvailable', profileExtParams['helpHowToPlay'] === true && isMobile());
+		helpData.set('DesktopHowToPlayAvailable', profileExtParams['helpHowToPlay'] === true && !isMobile());
+
+		helpData.set('JackpotInitialAllowed', profileExtParams['helpJackpotInitialAllowed'] !== false);
+		helpData.set('JackpotInitialDisallowed', profileExtParams['helpJackpotInitialAllowed'] === false);
+
+	}
+
+	try {
+		for (var [key, value] of helpData.entries()) {
+			for (var el of document.getElementsByClassName(key)) {
+				if (typeof value == "boolean") {
+					el.style.display = value ? null : "none";
+				} else {
+					el.innerHTML = value;
+				}
+			};
+		};
+
+	} catch(e) {
+		console.log("failed to update help values, e: " + e);
+	};
+}
+
+function isRange(val) {
+	if (val === undefined)
+		return false;
+	return val.indexOf(" - ") > -1;
+}
+
+function getLowerBound(val) {
+	if (!val)
+		return val;
+	var idx = val.indexOf(" - ");
+	if (idx == -1)
+		return val;
+	return val.substr(0, idx);
+}
+
+function patchDecimalSeparator(val) {
+	if (currencyInfo.decimalSeparator == ".")
+		return val;
+	return val.replaceAll(".", currencyInfo.decimalSeparator);
+}
+
+function doPostMessage(message) {
+	if (window.parent && window.parent != window) {
+		window.parent.postMessage(message, "*");
+	} else if (window.opener && window.opener != window && window.parent != window.opener) {
+		window.opener.postMessage(message, "*");
+	} else {
+		window.postMessage(message, "*");	
+	}
+}
+
+function lwPostMessage(msg) {
+	if (lwPort1) {
+		let msgData = JSON.stringify(msg);
+//		console.log('L&W snd: ' +  msgData);
+		lwPort1.postMessage(msgData);
+	}
+}
+
+function openGameHistory() {
+	let historyUrl = getHistoryUrl();
+	if (historyUrl != "") {
+		window.open(historyUrl, "Game history");
+	}
+}
+
+
+function unloadClose(e) {
+	if (debug || isReplayModeOn() || unloaded || isLW()) 
+		return;
+	unloaded = true;
+	window.postMessage({"messageId": "closeGame"}, "*");
+	closeGame("UNLOAD", true);
+}
+
+
+function closeGame(closeReason, silent = false) {
+
+	if (unloaded)
+		return;
+
+	closeFullscreen();
+
+	if (closeReason && closeReason.includes('webglcontextlost')) {
+		window.location.reload();
+		return;
+	}
+
+	unloaded = true;
+	sendExternalMessage({messageId: "gameExit"});
+	doPostMessage("closeFrame");
+	doPostMessage("closeGame");
+
+	if (isReplayModeOn()) {
+		window.close();
+	} else if (window.exitUrlInternal && window.exitUrlInternal != '') {
+		if (silent || isRelax() || (isQt() && window.exitUrl == '' )) {
+			try {
+				fetch(decodeURIComponent(window.exitUrlInternal) + "&reason=" + closeReason, {keepalive: true, redirect: isRelax() ? "manual" : "follow"});
+			} catch (e) {};
+		} else {
+			if (isExitTop() || isQt()) {
+				top.location.replace(decodeURIComponent(window.exitUrlInternal) + (closeReason != "" ? "&reason=" + encodeURIComponent(window.loadingState + ";" + closeReason) : ""));
+			} else {
+				window.location.replace(decodeURIComponent(window.exitUrlInternal) + (closeReason != "" ? "&reason=" + encodeURIComponent(window.loadingState + ";" + closeReason) : ""));
+			}
+		}
+	}
+}
+
+function getLaunchUrl() {
+    return '/offline/launch';
+}
+
+function getHistoryUrl() {
+	let historyUrl = decodeURIComponent(urlParam('historyUrl', ''));
+
+	if (historyUrl.length > 0)
+		return historyUrl;
+		
+    return `/historye/index.html?session=${launchInfo.session}&lang=${currentLocale}&replaySize=${launchInfo.replaySize}&historyUrl=${encodeURIComponent(launchInfo.historyUrl)}`;
+}
+
+function getProfileParam() {
+	return 'organic/profiles/nofullscreen_money.xml';
+}
+
+function getLangParam() {
+	let langParam = urlParam('lang', '');
+	if (langParam === "en_SC")
+		langParam = "en-social";
+	return langParam;
+}
+
+function isRelaxSocial() {
+	return isRelax() && getLangParam() == "en-social";
+}
+
+function getProfileUrl() {
+	return '/' + getProfileParam() + '.json' + '?t=' + Date.now();
+}
+
+function isReplayWatermark() {
+	return isReplayModeOn() ? toBool(urlParam('isWatermark', true)) : false;
+}
+
+function isBuyInAllowed() {
+	return toBool(urlParam('bonusPop', true));
+}
+
+function getReplayDelay(overrideDelay) {
+	return isReplayModeOn() ? Number(urlParam('replayDelay', overrideDelay)): 0;
+}
+
+function getReplayRounds() {
+	return Number(urlParam('rounds', 1));
+}
+
+function isReplayModeOn() {
+	return toBool(urlParam('replay',false));
+}
+
+function isRelax() {
+	return 'rlx' == vndid;
+}
+
+function isQt() {
+	return 'qt' == vndid;
+}
+
+function isLW() {
+	return 'lw' == vndid;
+}
+
+function isDemo() {
+	return 'demo' == mode;
+}
+
+function isExitTop() {
+	return profileExtParams && (profileExtParams["exitTop"] === true);
+}
+
+function getPackageIndex() {
+	if (isMobile() && (packages > 1)) {
+		let resMin = Math.min(screen.width, screen.height) * window.devicePixelRatio;
+		let resMax = Math.max(screen.width, screen.height) * window.devicePixelRatio;
+		
+		if ((packages > 2) && (resMin < 1000) && (resMax < 2000))
+			return 2;
+			
+		if (resMin < 1175) 
+			return 1;
+	}
+	return 0;
+}
+
+// deprecated
+function getCurrencyFormat() {
+	if (currencyInfo == null) return null;
+	return {
+		'isoCode': currencyInfo.code,
+		'name': currencyInfo.name,
+		'decimalPlaces': currencyInfo.decimalPlaces,
+		'prefix': currencyInfo.prefix,
+		'decimalSeparator': currencyInfo.decimalSeparator,
+		'groupSeparator': currencyInfo.groupSeparator,
+		'groupSize': currencyInfo.groupSize,
+		'secondaryGroupSize': 0,
+		'fractionGroupSeparator': currencyInfo.fractionGroupSeparator,
+		'fractionGroupSize': currencyInfo.fractionGroupSize,
+		'suffix': currencyInfo.suffix
+	};
+}
+
+async function enableWakeLock() {
+	if (('wakeLock' in navigator) && !wakeLock) {
+		try {
+			wakeLock = await navigator.wakeLock.request('screen');
+			wakeLock.addEventListener('release', () => {
+				wakeLock = null;
+			});
+		} catch (err) {
+		}
+	}
+}
+
+function disableWakeLock() {
+	if (('wakeLock' in navigator) && wakeLock) {
+		wakeLock.release().then(() => {wakeLock = null;});
+	}
+}
+
+function getWakeLockStatus() {
+	return wakeLock != null;
+}
+
+function findLocale(gameLocales) {
+	var urlLocale = getLangParam();
+	
+	var langs = window.navigator.languages.slice();
+	if (urlLocale != '') { 
+		langs.unshift(urlLocale);
+		urlLangMatch = true;
+	}
+
+	for (var lang of langs) {
+		lang = lang.replace('-', '_').toLowerCase();
+		for (var loc of gameLocales)
+			if (lang == loc.toLowerCase()) return loc;
+		for (var loc of gameLocales)
+			if (trunc(lang, 2) == loc.toLowerCase()) return loc;
+		for (var loc of gameLocales)
+			if (trunc(lang, 2) == trunc(loc.toLowerCase(), 2)) return loc;
+		urlLangMatch = false;	
+	};
+	return "";
+}
+
+function setTextRectValue(value) {
+	const textRect = document.getElementById("text_rect")
+	if(textRect) {
+		textRect.innerText = value
+		if(value) {
+			textRect.style.opacity = 1
+		} else {
+			textRect.style.opacity = 0
+		}
+	}
+}
+
+function initPanicAndAccountButtons(
+  containerId,
+  style,
+  isMobile
+) {
+  const rgAccountUri = urlParam("rg_account_uri");
+  const rgPanicUri = urlParam("rg_panic_uri");
+
+  if (!rgAccountUri && !rgPanicUri) {
+    return;
+  }
+
+  const container = document.getElementById(containerId);
+
+	const addLink = (label, url, style) => {
+		const link = document.createElement("a");
+		link.innerText = label;
+		link.setAttribute("target", "_blank");
+		link.setAttribute("href", url);
+		link.addEventListener("pointerenter", () => {
+			link.style.background = style["accent:background"];
+			link.style.color = style["accent:color"];
+		});
+		link.addEventListener("pointerout", () => {
+			link.style.background = style["background"];
+			link.style.color = style["color"];
+		});
+
+		container.appendChild(link);
+		
+		const resize = () => {
+			link.style.cssText = `
+				text-align: center;
+				line-height: 14px;
+				position: absolute;
+				z-index: 2;
+				text-decoration: none;
+				padding: 4px 8px;
+				border-radius: 4px;
+				font-size: 16px;
+				font-family: Arlon,sans-serif;
+				white-space: pre-wrap;
+				transition: all ease .3s;
+			`;
+			link.style.cssText += Object.keys(style)
+				.filter((key) => !key.includes("accent:"))
+				.map((key) => `${key}: ${style[key]};`)
+				.join(" ");
+
+			if (!isMobile || window.innerWidth > window.innerHeight) {
+				link.style.borderRadius = "8px";
+				link.style.padding = "8px";
+				link.innerText = label.split("").join("\n");
+				if (style.left) {
+					if (isMobile) {
+						link.style.top = "22%"
+						link.style.right = "auto";
+						link.style.left = "5%";
+					} else {
+						link.style.left = "2%";
+					}
+				}
+				if (style.right) {
+					if (isMobile) {
+						link.style.top = "auto"
+						link.style.bottom = "22%"
+						link.style.right = "auto";
+						link.style.left = "5%";
+					} else {
+						link.style.right = "2%";
+					}
+				}
+				if(!isMobile) {
+					link.style.top = `calc(50% - ${
+						link.getBoundingClientRect().height / 2
+					}px)`;
+				}
+			} else {
+				link.innerText = label;
+			}
+		};
+		resize();
+		window.addEventListener("resize", resize);
+	};
+
+	if (rgAccountUri) {
+		addLink(
+			profileExtParams && profileExtParams["RG_ACCOUNT_LABEL"]
+				? profileExtParams["RG_ACCOUNT_LABEL"]
+				: "ACCOUNT",
+			decodeURIComponent(rgAccountUri),
+			style.account
+		);
+	}
+	if (rgPanicUri) {
+		addLink(
+			profileExtParams && profileExtParams["RG_PANIC_LABEL"]
+				? profileExtParams["RG_PANIC_LABEL"]
+				: "PAUSE",
+			decodeURIComponent(rgPanicUri),
+			style.panic
+		);
+	}
+}
+
+function init() {
+	var request = new XMLHttpRequest();
+	request.open('POST', getLaunchUrl(), true);
+	request.withCredentials = true;
+	request.setRequestHeader('Accept', 'application/json');
+	request.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+	request.addEventListener('readystatechange', function () {
+		if (request.readyState !== request.DONE) {
+			return;
+		}
+
+		if (request.status !== 200) {
+			closeGame("INIT_FAILED");
+		}
+
+		launchInfo = JSON.parse(request.responseText);
+		window.loadingState += 'L' + getDuration();
+		console.log(launchInfo)
+		document.title = isReplayModeOn() ? "REPLAY: " + launchInfo.gameName : launchInfo.gameName;
+		window.endpoint = launchInfo.endpoint;
+		currencyInfo = launchInfo.currencyInfo;
+		
+		let gameId = launchInfo.game ? launchInfo.game : '';
+		shortGameId = gameId.slice(gameId.lastIndexOf("_") + 1);
+
+		if (isReplayModeOn()) {
+			launchInfo.round = urlParam('round')
+		};
+
+		ready();
+
+
+		if (!isReplayModeOn() && launchInfo.tournamentsClientUrl) {
+			loadScript(`${launchInfo.tournamentsClientUrl}?v=${verParam}`, function() {
+				TGC?.create("#tournamentsUI", launchInfo, PlatformManager.isIOs ? 
+					{layout: {horizontal: {position: "bottom",}, vertical: {position: "top"}}} 
+					: {layout: {horizontal: {position: "top",}, vertical: {position: "top"}}});
+			})
+		}
+
+		if (isRelax()) {
+			loadScript('../common/js-ext/lib/rlxfeim.min.js', function() {
+				FEIM.configure({
+					p2pConfig: {currency: currencyInfo.code},
+					handleRgPostMessageAPI: true,
+					handleFeaturePause: false
+				});
+
+				FEIM.on.freeze(() => {sendGameCommand({messageId: 'freeze'})});
+				FEIM.on.unfreeze(() => {sendGameCommand({messageId: 'unfreeze'})});
+
+				FEIM.on.pauseAutoPlay(() => {sendGameCommand({messageId: 'deactivateAutoPlay'})});
+
+				FEIM.on.refreshBalance(() => {sendGameCommand({messageId: 'updateBalance'})});
+
+				FEIM.on.updateSettings((settings) => {
+					let obj = {};
+					if (settings.sounds !== undefined)
+						obj['mute'] = !settings.sounds;
+					if (settings.fastPlay !== undefined)
+						obj['turbo'] = settings.fastPlay;
+					if (Object.keys(obj).length != 0) 	
+						sendGameCommand(Object.assign({messageId: 'updateSettings'}, obj));
+				});
+
+				FEIM.on.togglePaytable((action) => {
+					sendGameCommand({messageId: 'toggleHelp', action: action ? action.type : 'toggle'})
+				});
+
+				FEIM.on.toggleGameHelp((action) => {
+					sendGameCommand({messageId: 'toggleHelp', action: action ? action.type : 'toggle'})
+				});
+
+				FEIM.on.playRound(() => {console.log('playRound');});
+				FEIM.on.confirmedContinue(() => {console.log('confirmedContinue');});
+				FEIM.on.initialized(() => {console.log('initialized');});
+				FEIM.on.exitingGame(() => {console.log('exittingGame');});
+				FEIM.on.setBet(() => {console.log('setBet');});
+				FEIM.on.errorMessageDisplayed(() => {console.log('errorMessageDisplayed');});
+				FEIM.on.errorMessageDismissed(() => {console.log('errorMessageDismissed');});
+
+			});
+		}
+		
+		if (isLW()) {
+			lwChannel = new MessageChannel();
+			lwPort1 = lwChannel.port1;
+			lwPort2 = lwChannel.port2;
+			if (window.parent)
+				window.parent.postMessage(JSON.stringify({eventName: "com.lnw.gcm.initialiseChannel"}), '*', [lwPort2]);
+			
+			lwPort1.onmessage = (msg) => {
+//				console.log('L&W rcv: ' +  msg.data);
+				let msgData = JSON.parse(msg.data);
+				
+				switch (msgData.eventName) {
+					case 'com.lnw.gcm.resume':
+						while (messagesShown.length > 0) {
+							let shownMsg = messagesShown.pop(); 
+							sendGameCommand({messageId: 'closeMessage', messageType: shownMsg.messageType});
+							if (shownMsg.messageCode == 'REALITY_CHECK_TITLE')
+								setupRealityCheck(false);
+						}
+						break;
+					case 'com.lnw.gcm.gameRevealed':
+						sendGameCommand({messageId: 'unfreeze'});
+						break;						
+					case 'com.lnw.gcm.setOGSParams':
+						console.log('setOGSParams: ' + msgData.eventData);
+						break;
+					case 'com.lnw.gcm.balancesHasChanged':
+						//if (msgData?.eventData?.balances?.CASH?.amount)
+						//sendGameCommand({messageId: 'setBalance', balance: {balance: msgData.eventData.balances.CASH.amount}});
+						sendGameCommand({messageId: 'updateBalance'});
+						break;
+					case 'com.lnw.gcm.optionHasChanged':
+						if (msgData?.eventData?.option == 'HELP')
+							sendGameCommand({messageId: 'toggleHelp', action: msgData?.eventData?.value ? 'show' : 'hide'});
+						if (msgData?.eventData?.option == 'MUTE')
+							sendGameCommand({messageId: 'updateSettings', mute: msgData?.eventData?.value});
+						if (msgData?.eventData?.option == 'TURBO')
+							sendGameCommand({messageId: 'updateSettings', turbo: msgData?.eventData?.value});
+						break;
+					case 'com.lnw.gcm.stopAutoPlay':
+						sendGameCommand({messageId: 'deactivateAutoPlay'});
+						break;
+
+					default:
+						break;
+				}
+			}
+		
+			lwPostMessage({eventName: "com.lnw.gcm.setGameConfig", eventData: {cuiPosition: "right", gameLoadingScreen: true, gameName: launchInfo.gameName}});
+			lwPostMessage({eventName: "com.lnw.gcm.regOption", eventData: {optionType: "MUTE"}});
+			lwPostMessage({eventName: "com.lnw.gcm.regOption", eventData: {optionType: "TURBO"}});
+			lwPostMessage({eventName: "com.lnw.gcm.regOption", eventData: {optionType: "HELP"}});
+		
+		}
+
+	});
+
+	Promise.resolve(getClientInfo(isMobile())).then(clientInfo => {
+		request.send(toUriString({
+			'session': urlParam('session'),
+			'sign': urlParam('sign'),
+			'info': encodeURIComponent(clientInfo),
+			'mobile': urlParam('mobile', false)
+		}));
+		window.loadingState += 'l';
+	})
+};
+
+
+function loadScripts() {
+	var verParam = '' + clientBuildProperties.get('build.number') + (debug ? '_' + Date.now() : '');
+	var rootPrefix = frontendShared ? '/' : '';
+	loadScript(`${rootPrefix}wgl-frontend${projectSfx}${deployTag}/core-engine${jsSfx}.js?v=${verParam}`, function() {
+		window.loadingState += 'C';
+		coreReady = true;
+		ready();
+	});
+	window.loadingState += 'c';
+	loadScript(`${rootPrefix}wgl-frontend${projectSfx}${deployTag}/main.bundle${jsSfx}.js?v=${verParam}`, function() {
+		loadingState += 'M';
+		mainLoaded = true;
+		ready();
+	});
+	window.loadingState += 'm';
+}
+
+
+function onGameLoadStart(extParams) {
+	profileExtParams = extParams;
+	uiGermanMaxWinOdds = profileExtParams['uiGermanMaxWinOdds'];
+	setUpperTextRectValue(profileExtParams['uiExtraGameName'] ? launchInfo.gameName : null);
+	
+	document.getElementById("loader").remove();
+	PlatformManager.checkFullscreenSupport();
+	
+	initPanicAndAccountButtons(
+		"wgl_game",
+		{
+			panic: {
+				background: "rgba(238, 33, 46, .6)",
+				color: "white",
+				left: "17%",
+				top: "0px",
+				"border-radius": "0 0 8px 8px",
+				opacity: "1",
+				"accent:background": "rgba(238, 33, 46, 1)",
+				"accent:color": "white",
+			},
+			account: {
+				background: "rgba(40, 153, 233, .6)",
+				color: "white",
+				right: "17%",
+				top: "0px",
+				"border-radius": "0 0 8px 8px",
+				opacity: "1",
+				"accent:background": "rgba(40, 153, 233, 1)",
+				"accent:color": "white",
+			},
+		},
+		isMobile()
+	);
+}
+
+function loadGameBuildProperties() {
+	loadProperties('build.properties',
+		function onSuccess(properties, propertiesData) {
+			gameBuildProperties = properties;
+			window.gameId = gameBuildProperties.get('game.name');
+			window.buildId = gameBuildProperties.get('build.number');
+			packages = gameBuildProperties.get('build.packages') || 1;
+         	loadingState += 'P';
+			ready();
+		},
+		function onFailure() {
+			gameBuildProperties = new Map();
+			window.gameId = '';
+			ready();
+		}
+	);
+	loadingState += 'p';
+}
+
+function loadClientBuildProperties() {
+	loadProperties('wgl-frontend/build.properties',
+		function onSuccess(properties, propertiesData) {
+			clientBuildProperties = properties;
+			loadScripts();
+		},
+		function onFailure() {
+			frontendShared = true;
+			loadProperties(`/wgl-frontend${projectSfx}${deployTag}/build.properties`,
+				function onSuccess(properties, propertiesData) {
+					clientBuildProperties = properties;
+					loadScripts();
+				},
+				function onFailure() {
+					clientBuildProperties = new Map();
+					loadScripts();
+				}
+			);
+		}
+	);
+}
+
+function ready() {
+	if (window.gameId && window.gameId != '' && window.gameId != 'gameTest' && shortGameId && shortGameId != window.gameId)
+		closeGame("GAMEID_MISMATCH:" + shortGameId + ":" + window.gameId);
+		
+	if (coreInitialized && mainLoaded && window.endpoint != null && window.gameId != null)
+		notifyGame();
+	else if (window.gameId != null && window.endpoint != null && coreReady && !coreInitSent) {
+		let pidx = getPackageIndex();
+		window.loadingState += 'i' + pidx;
+		window.dispatchEvent(new CustomEvent("coreInit", { detail: { scaleIndex: pidx }}));
+		coreInitSent = true;
+	}
+}
+
+const positionCoverOptions = {
+	target: {
+		x: 0,
+		y: 0,
+		height: 10,
+		width: 10,
+	},
+	container: {
+		width: 1970,
+		height: 1400,
+	}
+}
+
+function positionCover(element) {
+	function getOptions(el) {
+		try {
+			return JSON.parse(el.dataset.positionCover);
+		}
+		catch(e) {
+			console.error(e);
+			return {};
+		}
+	}
+
+	const options = getOptions(element);
+	const _options = {
+		target: {},
+		container: {}
+	};
+	Object.assign(_options.target, options.target);
+	Object.assign(_options.container, options.container);
+
+	console.log(_options);
+
+	const { target, container } = _options;
+
+	/**
+	 * @type HTMLElement
+	 */
+	const containerElement = element.parentElement;
+
+	const viewport = {
+		width: containerElement.clientWidth,
+		height: containerElement.clientHeight
+	};
+
+	element.style.position = "absolute";
+	element.style.display = "block";
+
+	const scaleFactor = getScaleFactor();
+	positionCoverByDimension('x');
+	positionCoverByDimension('y');
+
+	function getScaleFactor() {
+		const heightScaleFactor = viewport.height / container.height;
+		const widthScaleFactor = viewport.width / container.width;
+		return Math.max(heightScaleFactor, widthScaleFactor);
+	}
+
+	/**
+	 * @param {'x' | 'y'} dimension
+	 */
+	function positionCoverByDimension(dimension) {
+		const positionKey = dimension === 'x' ? 'left' : 'top';
+		const sizeKey = dimension === 'x' ? 'width' : 'height';
+
+		const viewportHalf = viewport[sizeKey] * 0.5;
+
+		const positionValue = (container[sizeKey] * -0.5 + target[dimension]) *
+				scaleFactor + viewportHalf;
+
+		element.style[positionKey] = `${positionValue}px`;
+		element.style[sizeKey] = `${target[sizeKey] * scaleFactor}px`;
+	}
+}
+
+function setPositionCover() {
+	let targets = [];
+	window.addEventListener("HtmlTextShow", function(event) {
+		if(event.htmlChild.id !== 'positionCoverSpritesData') {
+			return;
+		}
+
+		targets = document.querySelectorAll('[data-position-cover]')
+		targets.forEach(positionCover);
+	});
+	window.addEventListener("HtmlTextHide", function(event) {
+		if(event.htmlChild.id !== 'positionCoverSpritesData') {
+			return;
+		}
+		targets = [];
+	});
+
+
+	window.addEventListener('resize', () => {
+		targets.forEach(positionCover);
+	});
+}
+
+function setMobileClass() {
+	if(isMobile()) {
+		document.body.classList.add('mobile');
+	}
+}
+
+function onExternalMessage(msg) {
+	console.log("external message: " + JSON.stringify(msg.data));
+    sendGameCommand(msg.data);
+}
+
+function sendGameCommand(data) {
+	window.dispatchEvent(new CustomEvent( data.messageId, { detail: data } ));
+}
+
+function sendExternalMessage(event) {
+
+	switch (event.messageId) {
+		case 'betChanged':
+			if (!(event.lines > 0 && event.betPerLine > 0 && event.denom > 0 && event.totalBet > 0))
+				return;
+			break;		
+		case 'gameStatus':
+			if (!(event.totalBet > 0))
+				return;
+			break;
+		
+		default: break;	
+	}	
+	
+	//console.log("sending game message: " + JSON.stringify(event));
+
+	if (isRelax() && event.messageId) {
+		switch (event.messageId) {
+			case 'gameLoadStarted':
+				FEIM.send.gameLoadStarted();
+				break;
+			case 'gameLoadProgress':
+				FEIM.send.gameLoadProgress(event.progress * 100);
+				break;	
+			case 'gameLoaded':
+				//FEIM.send.gameLoadCompleted();
+				break;
+			case 'balanceChanged':
+				if (!isFirstStatus) {	
+					FEIM.send.balanceUpdate(getAmountInCents(event.amount)); 
+				}
+				break;
+			case 'gameStatus':
+				if (isFirstStatus) {
+					FEIM.send.betUpdate(getAmountInCents(event.totalBet));
+					FEIM.send.balanceUpdate(getAmountInCents(event.balanceAmount));
+					FEIM.send.gameLoadCompleted();
+				}
+				break;
+			case 'startGame':
+				FEIM.send.roundStarted({
+					balance: getAmountInCents(event.balanceAfter),
+					playResponse: {roundType: isDemo() ? "demo" : event.roundType == "BONUS_SPIN" ? "freerounds" : "normal"}
+				});
+				break;
+			case 'betChanged':
+				if (!isFirstStatus) {	
+					FEIM.send.betUpdate(getAmountInCents(event.totalBet));
+				}
+				break;
+			case 'endGame':
+				let data = {
+					balance: getAmountInCents(event.balanceAfter),
+					bet: getAmountInCents(event.totalBet),
+					win: {win: getAmountInCents(event.totalWin)},
+					playResponse: {roundType: isDemo() ? "demo" : event.roundType == "BONUS_SPIN" ? "freerounds" : "normal"}
+				};
+				if (event.jackpotWin)
+					data.win.jackpotWin = getAmountInCents(event.jackpotWin);
+				FEIM.send.roundFinished(data); 
+				break;
+			case 'settingsChanged':
+				let obj = {};
+				if (event.mute !== undefined)
+					obj['sounds'] = !event.mute;
+				if (event.turbo !== undefined)
+					obj['fastPlay'] = event.turbo;
+				if (Object.keys(obj).length != 0)
+					FEIM.send.updateSettings(obj); 
+				break;
+			case 'autoplaySwitched':
+				if (event.state === true)
+					FEIM.send.autoPlayStarted(); 
+				else
+					FEIM.send.autoPlayFinished(); 
+				break;
+			case 'gameExit':
+				FEIM.send.exitGame();
+				break;
+			default: break;
+		}
+	};
+	
+	if (isLW() && event.messageId) {
+		switch (event.messageId) {
+			case 'gameLoadStarted':
+				break;
+			case 'gameLoaded':
+				sendGameCommand({messageId: 'freeze'});
+				gameStartTime = Date.now();
+				setupRealityCheck(true);
+				break;	
+			case 'gameLoadProgress':
+				lwPostMessage({eventName: "com.lnw.gcm.loadProgressUpdate", eventData: { percent: event.progress * 100}});
+				break;	
+			case 'gameStatus':
+				if (isFirstStatus) {
+					lwPostMessage({eventName: "com.lnw.gcm.balancesUpdate", eventData: {balances: {"CASH": event?.balance?.realBalance ?? event.balanceAmount, "BONUS": event?.balance?.bonusBalance ?? 0}}});
+					lwPostMessage({eventName: "com.lnw.gcm.paidUpdate", eventData: {amount: 0}});				
+					lwPostMessage({eventName: "com.lnw.gcm.stakeUpdate", eventData: { amount: event.totalBet} });
+					lwPostMessage({eventName: "com.lnw.gcm.gameReady"});
+				}
+				break;
+			case 'balanceChanged':
+				if (!isFirstStatus) {
+					lwPostMessage({eventName: "com.lnw.gcm.balancesUpdate", eventData: {balances: {"CASH": event?.balance?.realBalance ?? event.amount, "BONUS": event?.balance?.bonusBalance ?? 0}}});
+				}
+				break;
+			case 'betChanged':
+				if (!isFirstStatus) {			
+					lwPostMessage({eventName: "com.lnw.gcm.stakeUpdate", eventData: { amount: event.totalBet} });
+				}
+				break;	
+			case 'startGame':
+				lwPostMessage({eventName: "com.lnw.gcm.gameAnimationStart"});
+				lwPostMessage({eventName: "com.lnw.gcm.paidUpdate", eventData: {amount: 0}});
+				break;	
+			case 'endGame':
+				lwPostMessage({eventName: "com.lnw.gcm.paidUpdate", eventData: {amount: event.totalWin}});
+				lwPostMessage({eventName: "com.lnw.gcm.gameAnimationComplete"});
+				break;	
+			case 'endFeature':
+				lwPostMessage({eventName: "com.lnw.gcm.paidUpdate", eventData: {amount: event.totalWin}});
+				break;					
+			case 'gameExit':
+				lwPostMessage({eventName: "com.lnw.gcm.redirect", eventData: {url: exitUrlInternal}});
+				break;		
+			case 'helpToggled':
+				lwPostMessage({eventName: "com.lnw.gcm.optionHasChanged", eventData: {optionType: "HELP", newValue: event.visible, changedFrom: 'GAME'}});
+				break;		
+			case 'settingsChanged':
+				if (event.mute !== undefined) {
+					lwPostMessage({eventName: "com.lnw.gcm.optionHasChanged", eventData: {optionType: "MUTE", newValue: event.mute, changedFrom: 'GAME'}});
+				}
+				if (event.turbo !== undefined) {
+					lwPostMessage({eventName: "com.lnw.gcm.optionHasChanged", eventData: {optionType: "TURBO", newValue: event.turbo, changedFrom: 'GAME'}});
+				}
+				break;				
+			case 'messageShown':
+				messagesShown.push(event);
+			
+				if (event.messageType == "TRIGGER")
+					lwPostMessage({eventName: "com.lnw.gcm.handleMessageTrigger", eventData: {msgTriggerData: event.messageData.rawData ?? '<MESSAGE id="101" nogslang="en_us"><TITLE>Message Title</TITLE><TEXT>Message Text</TEXT><OPTIONS count="1"><OPTION id="0">OK</OPTION></OPTIONS></MESSAGE>'}})
+
+				else if (event.messageType == "DEFAULT_CLOSE") {
+				
+					let tags = event?.messageData?.tags;
+					let rc = tags?.length > 0 ? tags[0] : 0;
+					
+					let cat = 'NON_RECOVERABLE_ERROR';
+					if (rc >= 100)
+						cat = 'CRITICAL';
+					if ((rc == 102) || (rc == 1050))	
+						cat = 'RECOVERABLE_ERROR';
+					if (rc == 1000)	
+						cat = 'LOGIN_ERROR';						
+
+					if (event.messageCode == 'SESSION_CLOSED_TITLE') 
+						cat = 'CONNECTION_ERROR';
+						
+					lwPostMessage({eventName: "com.lnw.gcm.handleError", eventData: {category: cat, severity: "ERROR", errorCode: "", message: toPlainText(event.messageText)}})
+				} else if ((event.messageType == "DEFAULT_OK") && (event.messageCode == 'NO_MONEY_TITLE'))
+					lwPostMessage({eventName: "com.lnw.gcm.handleError", eventData: {category: 'INSUFFICIENT_FUNDS', severity: "INFO", errorCode: "", message: toPlainText(event.messageText)}})
+				else if (event.messageCode == 'REALITY_CHECK_TITLE')
+					lwPostMessage({eventName: "com.lnw.gcm.handleError", eventData: {category: 'REALITY_CHECK', severity: "INFO", errorCode: "", message: toPlainText(event.messageText), errorParams: getRealityCheckData()}})
+				else
+					lwPostMessage({eventName: "com.lnw.gcm.handleError", eventData: {category: "RECOVERABLE_ERROR", severity: "INFO", errorCode: "", message: toPlainText(event.messageText)}});
+				break;		
+				
+			default: break;
+		}
+	}
+	
+	// bragg tmp
+	if (event.messageId) {
+		switch (event.messageId) {
+			case 'historyActivated':
+				doPostMessage({ wpgaction: "openGameHistory" });
+				break;	
+			default: break;	
+		}
+	};			
+
+
+	doPostMessage(event);
+
+
+	switch (event.messageId) {
+		case 'gameLoadStarted':
+			window.loadingState += 'Y' + getDuration() + 'y' + ((window.innerWidth > window.innerHeight) ? '0' : '1');		
+			break;	
+		case 'gameLoaded':
+			updateJurisdictionalMaxWinProbRtp(true);
+			break;
+		case 'startGame':
+			if (isFirstSpin) {
+				window.loadingState += 'z' + GLOBAL_GAME.layout;
+				isFirstSpin = false;
+			}
+			updateJurisdictionalMaxWinProbRtp(true);
+			window?.TGC?.updateActivity?.();			
+			break;
+		case 'stepFeature':
+			window?.TGC?.updateActivity?.();			
+			break;
+		case 'endGame':
+			updateJurisdictionalMaxWinProbRtp(false);
+			if (event.totalBet > event.balanceAfter) {
+				sendExternalMessage({ messageId: "possibleOutOfMoney", totalBet: event.totalBet, balance: event.balanceAfter});
+			}
+			break;
+		case 'possibleOutOfMoney':
+			sendGameCommand({messageId: 'deactivateAutoPlay'});			
+			break;
+		case 'historyActivated':
+			openGameHistory();
+			break;
+
+		case 'gameStatus':
+			if (isFirstStatus) {
+				if ((event.gameFinished === true) && (event.totalBet > event.balanceAmount)) {
+					sendExternalMessage({ messageId: "possibleOutOfMoney", totalBet: event.totalBet, balance: event.balanceAmount});
+				}				
+				isFirstStatus = false;
+				window.loadingState += 'Z' + getDuration();
+			}
+			window?.TGC?.updateBet?.(event.totalBet);
+			break;
+		case 'settingsChanged':
+			if (event.locale) {
+				currentLocale = event.locale?.replace("-", "_"); // fixme
+				window?.TGC?.updateLocale?.(event.locale?.replace("-", "_")); 
+			}
+			break;			
+
+		default: break;	
+	}				
+
+
+}
+
+function toPlainText(str) {
+	return str.replaceAll('\\n', ' ').replaceAll(' || ', ' ');
+}
+
+function updateJurisdictionalMaxWinProbRtp(doShow) {
+	if (!helpData || !uiGermanMaxWinOdds || jurisdictionalMaxWinProbRtp == null)
+		return;
+
+	if (doShow) {
+		setTextRectValue(jurisdictionalMaxWinProbRtp.replace(" ||", ""))
+	} else { 
+		setTextRectValue();
+	}
+}		
+		
+
+function getAmountInCents(amount) {
+	return Math.round(amount*100);
+}
+
+
+function setupRealityCheck(firstTime) {
+	let jurisdiction = urlParam('jurisdiction', '');
+	let rcElapsed = urlParam(`realitycheck_${jurisdiction}_elapsed`, 0);
+	let rcInterval = urlParam(`realitycheck_${jurisdiction}_limit`, 0);
+	
+	if (rcInterval > 0)
+		setTimeout(showRealityCheck, (firstTime ? (rcInterval - rcElapsed) : rcInterval) * 1000);
+}
+
+function showRealityCheck() {
+	let jurisdiction = urlParam('jurisdiction', '');
+	let sessionTime = Math.floor(urlParam(`realitycheck_${jurisdiction}_elapsed`, 0) + Math.floor((Date.now() - gameStartTime) / 1000) / 60);
+	sendGameCommand({messageId: 'showMessage', messageType: 'DEFAULT_OK_CLOSE', messageCode: 'REALITY_CHECK_TITLE', messageTitle: 'REALITY_CHECK_TITLE', messageText: `You have been playing for ${sessionTime} minutes. Press CONTINUE to keep playing`});
+}
+
+function getRealityCheckData() {
+	let jurisdiction = urlParam('jurisdiction', '');
+	return  {
+		realityCheckInfo: {
+			jurisdiction : jurisdiction,
+			sessionTime : urlParam(`realitycheck_${jurisdiction}_elapsed`, 0) + Math.floor((Date.now() - gameStartTime) / 1000),
+			realityCheckPeriod : urlParam(`realitycheck_${jurisdiction}_limit`, 0),
+			title :`Reality Check (${jurisdiction})`,
+			options:{
+				proceed:{
+					label: "Continue",
+					value: urlParam(`realitycheck_${jurisdiction}_proceed`, '')
+				},
+				exit:{
+					label: "Quit",
+					value: urlParam(`realitycheck_${jurisdiction}_exit`, '')
+				},
+				history:{
+					label: "Account History",
+					value: urlParam(`realitycheck_${jurisdiction}_history`, '')
+				}
+			}
+		}
+	};
+}
+
+function setUpperTextRectValue(value) {
+	const textRect = document.getElementById("text_rect_up")
+	if(textRect) {
+		textRect.innerText = value
+		if(value) {
+			textRect.style.opacity = 1
+		} else {
+			textRect.style.opacity = 0
+		}
+	}
+}
+
+</script>
+
+<style>
+html {
+	width: 100%;
+	height: 100%;
+	height: 100vh;
+	margin: 0;
+	padding: 0;
+	background-color: black;
+	position: absolute;
+	overscroll-behavior: contain;
+}
+
+body {
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	user-select: none;
+	vertical-align: middle;
+	touch-action: pan-x pan-y;
+}
+
+#wgl_game {
+	position: fixed;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0px;
+    left: 0px;
+    right: 0px;
+    top: 0px;
+	background-color: unset !important;
+
+	background-position: center;
+	background-size: cover;
+}
+
+#text_rect {
+	position: absolute;
+	background: rgba(0, 0, 0, 0.5);
+	opacity: 0;
+	bottom: 0;
+	left: 50%;	
+	border-radius: 4px 4px 0 0;
+
+	width: fit-content;
+	font-family: Arlon,sans-serif;
+	color: white;
+	padding: 2px 4px 0px 4px;
+	text-align: center;
+	white-space: nowrap;
+	z-index: 1;
+	max-width: 100%;
+
+	font-size: clamp(8px, 1.3vh, 13px);
+	transform: translateX(-50%);
+	
+	
+	@media (orientation: landscape) and (pointer: coarse) {
+
+	}
+}
+
+
+#text_rect_up {
+	position: absolute;
+	background: rgba(0, 0, 0, 0.7);
+	opacity: 1;
+	top: 0;
+	border-radius: 0px 0px 5px 5px;
+	
+	font-family: Arlon,sans-serif;
+	color: white;
+	padding: 0px 4px 0px 4px;
+	text-align: center;
+	white-space: nowrap;	
+	z-index: 9999;
+	width: fit-content;  
+	font-size: clamp(8px, 1.7vh, 13px);
+	max-width: 100%;
+	
+	@media (orientation: landscape) and (pointer: fine) {
+		left: 50%;
+		transform: translateX(-50%); 
+	}
+	
+	@media (orientation: landscape) {
+		right: 20px;
+		font-size: clamp(10px, 1.7vh, 13px);
+	}	
+	
+	@media (orientation: portrait) {
+		left: 50%;
+		transform: translateX(-50%); 
+	}	
+}
+
+
+#TopParagraphText {
+	-webkit-overflow-scrolling: touch;
+}
+
+div {
+	display: inline-block;
+}
+
+.swipe-fullscreen {
+	-webkit-touch-callout:none;
+	-webkit-user-select:none;
+	-khtml-user-select:none;
+	-moz-user-select:none;
+	-ms-user-select:none;
+	user-select:none;
+	position: relative;
+}
+
+.swipe-fullscreen__close {
+	position: fixed;
+	top: 6%;
+	right: 6%;
+	transition: opacity 0.2s ease, top 1s ease-out 0.3s;
+	background-color: transparent;
+	border: none;
+	z-index: 1000;
+	padding: 0;
+	height: 70px;
+	height: 7vh;
+	width: 70px;
+	width: 7vh;
+	color: transparent;
+	font-size: 24px;
+	font-size: 2.5vh;
+}
+
+.swipe-fullscreen__close--hidden {
+	top: -50%;
+	transition: opacity 0.2s ease, top 1s ease-in 0s;
+}
+
+.swipe-fullscreen__close--loaded {
+	transition: none !important;
+}
+
+@keyframes swipe-fullscreen-close__glide-in {
+	0% {
+		top: -50%;
+	}
+
+	100% {
+		top: 6%;
+	}
+}
+
+@keyframes swipe-fullscreen-close__glide-out {
+	0% {
+		top: 6%;
+		opacity: 1;
+	}
+
+	100% {
+		top: -50%;
+		opacity: 0;
+	}
+}
+
+.swipe-fullscreen__close:before,
+.swipe-fullscreen__close:after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	display: block;
+	background-color: white;
+	width: 75%;
+	height: 3px;
+	height: 0.3vh;
+	border-radius: 5px;
+}
+
+.swipe-fullscreen__close:before {
+	transform: translate(-50%, -50%) rotateZ(-45deg);
+}
+
+.swipe-fullscreen__close:after {
+	transform: translate(-50%, -50%) rotateZ(45deg);
+}
+
+.swipe-fullscreen--hidden {
+	display: none;
+}
+
+.swipe-fullscreen__scroll {
+	overflow: hidden;
+	-webkit-overflow-scrolling: touch;
+}
+
+.swipe-fullscreen__cover {
+	position: fixed;
+	height: 100%;
+	width: 100%;
+	top: 0;
+	left: 0;
+	background-color: rgba(0,0,0,0.8);
+	z-index: 100;
+}
+
+.swipe-fullscreen__cover--visible {
+	display: block;
+}
+
+.swipe-fullscreen__arrow {
+	width: 5vw;
+	height: 17vh;
+	background-image: url('../common/styles-ext/swipe_arrow.png');
+	transform: translate(-50%, -50%);
+	opacity: 1;
+	transition: opacity 0.2s ease;
+}
+
+.swipe-fullscreen__arrow--drag {
+	position: fixed;
+	opacity: 0;
+}
+
+.swipe-fullscreen__hand {
+	width: 17vw;
+	height: 22vh;
+	opacity: 0;
+	background-image: url('../common/styles-ext/swipe_hand.png');
+	transform: translateX(-50%);
+}
+
+.swipe-fullscreen__hand--animation {
+	animation: handScrollUp 2s infinite ease-in 300ms;
+}
+
+
+.swipe-fullscreen__arrow,
+.swipe-fullscreen__hand {
+	position: absolute;
+	top: 50vh;
+	left: 50vw;
+	background-size: contain;
+	background-repeat: no-repeat;
+}
+
+.swipe-fullscreen__track {
+	position: absolute;
+	top: 50vh;
+	left: 50vw;
+	width: 9vw;
+	height: 35vh;
+	border: 3px solid #ffffffa8;
+	border-radius: 5vw;
+	transform: translate(-50%, -50%);
+	opacity: 0;
+	transition: opacity 0.4s ease;
+}
+
+.swipe-fullscreen__track--visible {
+	opacity: 1;
+}
+
+.swipe-fullscreen__track-fill {
+	position: absolute;
+	max-height: 100%;
+	min-height: 3.9vh;
+	height: 0;
+	width: 100%;
+	bottom: 0;
+	left: 0;
+	display: block;
+	background-color: #ffffffa8;
+	border-radius: 5vw;
+	transition: height 0.1s ease;
+}
+
+@media (orientation: landscape) {
+	.swipe-fullscreen__hand {
+		width: 10vw;
+	}
+
+	.swipe-fullscreen__track {
+		width: 5vw;
+	}
+
+	.swipe-fullscreen__track-fill {
+		min-height: 7vh;
+	}
+}
+
+.fadeOutAnim {
+	animation: fadeOut 200ms ease-in;
+	animation-fill-mode: forwards;
+	-webkit-animation-fill-mode: forwards;
+	-webkit-backface-visiblity: hidden;
+}
+
+
+@keyframes handScrollUp {
+	0% {
+		top: 50vh;
+		opacity: 0;
+	}
+
+	20% {
+		top: 50vh;
+		opacity: 1;
+	}
+
+	40% {
+		top: 30vh;
+		opacity: 1;
+	}
+
+	60% {
+		top: 30vh;
+		opacity: 0;
+	}
+
+	/*end of animation here, remaining percentage is the delay*/
+	80% {
+		top: 30vh;
+		opacity: 0;
+	}
+}
+
+
+@keyframes fadeOut {
+	0% {
+		visibility: visible;
+		opacity: 1;
+	}
+
+	99% {
+		visibility: visible;
+		opacity: 0;
+	}
+
+	100% {
+		visibility: hidden;
+		opacity: 0;
+	}
+}
+
+
+
+::-webkit-scrollbar {
+	width: 10px;
+}
+
+::-webkit-scrollbar-track {
+	box-shadow: inset 0 0 5px grey;
+	border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+	background: grey;
+	border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: #ffffff;
+}
+
+::-webkit-scrollbar-button:start {
+	height: 20px;
+}
+
+::-webkit-scrollbar-button:end {
+	height: 20px;
+}
+
+/* Chrome 121 implements new scrollbar properties that break the old prefixed ones */
+@supports (not selector(::-webkit-scrollbar)) {
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: grey black;
+	}
+}
+
+
+.loader-wrapper {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  margin-left: -35px;
+  margin-top: -35px;
+  display: inline-block;
+  height: 50px;
+  width: 50px;
+
+}
+
+#positionCoverSprites,
+#positionCoverSpritesData {
+	width: 100% !important;
+	height: 100% !important;
+	transform: none !important;
+}
+
+#info {
+	pointer-events: none;
+}
+
+
+</style>
+</head>
+
+<body>
+	<div id="tournamentsUI"></div>
+	<div id="wgl_game">
+		<div id="text_rect_up"></div>
+		<div id="loader" class="loader-wrapper">
+			<div class="container">
+				<img width="70px" alt="loader" src="../common/styles-ext/logo_loader.gif" />
+			</div>
+		</div>
+		<div id="text_rect"></div>
+	</div>
+</body>
+
+
+<script>
+var IGNORE_IPAD_NATIVE_FULLSCREEN = true;
+PlatformManager.init(document.getElementById('wgl_game'));
+loadGameBuildProperties();
+loadClientBuildProperties();
+init();
+setPositionCover();
+setMobileClass()
+</script>
+
+</html>

@@ -1,0 +1,190 @@
+{
+  "id": "scene",
+  "x": 0,
+  "y": 0,
+  "width": 1600,
+  "height": 878,
+  "origin": {
+    "x": 0.5,
+    "y": 0.5
+  },
+  "sceneType": "container",
+  "children": [
+    {
+      "id": "safeArea",
+      "x": 0,
+      "y": 0,
+      "width": 1600,
+      "height": 878,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "children": []
+    },
+    {
+      "id": "main",
+      "x": 0,
+      "y": 0,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "sceneType": "container",
+      "layouts": {
+        "portrait": {
+          "y": -140
+        }
+      },
+      "children": [
+        {
+          "id": "panel",
+          "x": 0,
+          "y": 0,
+          "width": 1138,
+          "height": 720,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "PopUp_Background",
+          "textureAtlasName": "freeGamesIntro_spritesheet0"
+        },
+        {
+          "id": "shadow_behind_text",
+          "x": 0,
+          "y": 0,
+          "width": 1097,
+          "height": 685,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "image",
+          "textureName": "shadow_behind_text",
+          "textureAtlasName": "freeGamesIntro_spritesheet0"
+        },
+        {
+          "id": "fgExplain",
+          "x": 0,
+          "y": 80,
+          "alpha": 0,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "bitmapText",
+          "text": "willBeStacked",
+          "previewText": "WILL BE STACKED\nDURING YOUR FREE GAMES",
+          "tint": "#ffffff",
+          "align": "center",
+          "fontSize": 50,
+          "wordWrap": true,
+          "font": "fgSilverText",
+          "maxWidth": 800,
+          "maxHeight": 270
+        },
+        {
+          "id": "mainReels_slotMachine",
+          "x": 0,
+          "y": 0,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "children": [
+            {
+              "id": "Frame 1x1 feature",
+              "x": 0,
+              "y": 8,
+              "width": 355,
+              "height": 347,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "image",
+              "textureName": "Frame 1x1 feature",
+              "textureAtlasName": "freeGamesIntro_spritesheet0"
+            }
+          ]
+        },
+        {
+          "id": "continueContainer",
+          "x": 0,
+          "y": 195,
+          "width": 1600,
+          "height": 878,
+          "alpha": 0,
+          "origin": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "sceneType": "container",
+          "layouts": {
+            "portrait": {
+              "y": 288
+            }
+          },
+          "children": [
+            {
+              "id": "continue",
+              "x": 0,
+              "y": 3,
+              "width": 232,
+              "height": 75,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "button",
+              "generator_id": "continue_up",
+              "up": "continue_up",
+              "upAtlasName": "freeGamesIntro_spritesheet0",
+              "over": "continue_over",
+              "overAtlasName": "freeGamesIntro_spritesheet0",
+              "down": "continue_down",
+              "downAtlasName": "freeGamesIntro_spritesheet0",
+              "disabled": "continue_disabled",
+              "disabledAtlasName": "freeGamesIntro_spritesheet0",
+              "layouts": {
+                "portrait": {
+                  "width": 460,
+                  "height": 150
+                }
+              }
+            },
+            {
+              "id": "splash_page_Continue",
+              "x": 0,
+              "y": -9,
+              "origin": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "sceneType": "bitmapText",
+              "text": "splash_page_Continue",
+              "previewText": "Continue",
+              "tint": "#ffffff",
+              "align": "left",
+              "fontSize": 45,
+              "wordWrap": false,
+              "font": "RobotoGreen",
+              "maxWidth": 200,
+              "layouts": {
+                "portrait": {
+                  "y": -19,
+                  "fontSize": 90,
+                  "maxWidth": 400
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

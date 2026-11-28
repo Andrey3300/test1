@@ -1,0 +1,1675 @@
+{
+    "$schema": "../../../../common/source/configs/schemas/game-config-schema.json",
+    "game": {
+        "valueModeSwitchAvailable": true,
+        "interfaceCommander": "EndorphinaStyleDesktopGameInterfaceCommander",
+        "controllers": {
+            "betting-params-controller": {
+                "className": "DesktopBettingParamsController"
+            },
+            "balance-winner-controller": {
+                "className": "WinnerController",
+                "params": {
+                    "showZero": true,
+                    "countingStyles": {
+                        "default": {
+                            "type": "TIMED",
+                            "params": {
+                                "totalTime": [
+                                    {
+                                        "limit": 0,
+                                        "totalTime": 0.3
+                                    },
+                                    {
+                                        "limit": 3,
+                                        "totalTime": 0.5
+                                    },
+                                    {
+                                        "limit": 5,
+                                        "totalTime": 0.6
+                                    },
+                                    {
+                                        "limit": 8,
+                                        "totalTime": 0.7
+                                    },
+                                    {
+                                        "limit": 10,
+                                        "totalTime": 0.8
+                                    },
+                                    {
+                                        "limit": 20,
+                                        "totalTime": 1.2
+                                    },
+                                    {
+                                        "limit": 40,
+                                        "totalTime": 1.4
+                                    },
+                                    {
+                                        "limit": 50,
+                                        "totalTime": 1.7
+                                    },
+                                    {
+                                        "limit": 150,
+                                        "totalTime": 2
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            "paid-winner-controller": {
+                "className": "WinnerController",
+                "params": {
+                    "showZero": false,
+                    "countingStyles": {
+                        "default": {
+                            "type": "TIMED",
+                            "params": {
+                                "totalTime": [
+                                    {
+                                        "limit": 0,
+                                        "totalTime": 0.3
+                                    },
+                                    {
+                                        "limit": 3,
+                                        "totalTime": 0.5
+                                    },
+                                    {
+                                        "limit": 5,
+                                        "totalTime": 0.6
+                                    },
+                                    {
+                                        "limit": 8,
+                                        "totalTime": 0.7
+                                    },
+                                    {
+                                        "limit": 10,
+                                        "totalTime": 0.8
+                                    },
+                                    {
+                                        "limit": 20,
+                                        "totalTime": 1.2
+                                    },
+                                    {
+                                        "limit": 40,
+                                        "totalTime": 1.4
+                                    },
+                                    {
+                                        "limit": 50,
+                                        "totalTime": 1.7
+                                    },
+                                    {
+                                        "limit": 150,
+                                        "totalTime": 2
+                                    }
+                                ],
+                                "normalCounterSoundID": "winner_winner"
+                            }
+                        },
+                        "up": {
+                            "type": "TIMED",
+                            "params": {
+                                "totalTime": [
+                                    {
+                                        "limit": 0,
+                                        "totalTime": 0.3
+                                    },
+                                    {
+                                        "limit": 3,
+                                        "totalTime": 0.5
+                                    },
+                                    {
+                                        "limit": 5,
+                                        "totalTime": 0.6
+                                    },
+                                    {
+                                        "limit": 8,
+                                        "totalTime": 0.7
+                                    },
+                                    {
+                                        "limit": 10,
+                                        "totalTime": 0.8
+                                    },
+                                    {
+                                        "limit": 20,
+                                        "totalTime": 1.2
+                                    },
+                                    {
+                                        "limit": 40,
+                                        "totalTime": 1.4
+                                    },
+                                    {
+                                        "limit": 50,
+                                        "totalTime": 1.7
+                                    },
+                                    {
+                                        "limit": 150,
+                                        "totalTime": 2
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            "icons-animation-controller": {
+                "className": "IconsAnimationWithNowinEffectController",
+                "params": {
+                    "infiniteAnimation": true
+                }
+            },
+            "menu-controller": {
+                "className": "EndorphinaStyleMenuController",
+                "params": {
+                    "interfaceCommander": "EndorphinaStyleDesktopMenuInterfaceCommander"
+                }
+            },
+            "bigwin-winner-controller": {
+                "className": "WinnerController",
+                "params": {
+                    "countingStyles": {
+                        "default": {
+                            "type": "TIMED",
+                            "params": {
+                                "totalTime": [
+                                    {
+                                        "limit": 100,
+                                        "totalTime": 5.9,
+                                        "ease": "Power1.easeIn"
+                                    },
+                                    {
+                                        "limit": 150,
+                                        "totalTime": 11.8,
+                                        "ease": "Power1.easeIn"
+                                    },
+                                    {
+                                        "limit": 200,
+                                        "totalTime": 17.7,
+                                        "ease": "Power1.easeIn"
+                                    },
+                                    {
+                                        "limit": 250,
+                                        "totalTime": 23.6,
+                                        "ease": "Power1.easeIn"
+                                    }
+                                ],
+                                "endCounterSoundID": "bigwin_win_finish"
+                            }
+                        }
+                    }
+                }
+            },
+            "bigwin2-winner-controller": {
+                "className": "WinnerController",
+                "params": {
+                    "countingStyles": {
+                        "default": {
+                            "type": "TIMED",
+                            "params": {
+                                "totalTime": [
+                                    {
+                                        "limit": 50,
+                                        "totalTime": 5.9,
+                                        "ease": "Power1.easeIn"
+                                    },
+                                    {
+                                        "limit": 100,
+                                        "totalTime": 11.8,
+                                        "ease": "Power1.easeIn"
+                                    },
+                                    {
+                                        "limit": 150,
+                                        "totalTime": 17.7,
+                                        "ease": "Power1.easeIn"
+                                    },
+                                    {
+                                        "limit": 250,
+                                        "totalTime": 23.6,
+                                        "ease": "Expo.easeIn"
+                                    }
+                                ],
+                                "endCounterSoundID": "bigwin_win_finish"
+                            }
+                        }
+                    }
+                }
+            },
+            "jackpot-winner-controller": {
+                "className": "WinnerController",
+                "params": {
+                    "countingStyles": {
+                        "default": {
+                            "type": "TIMED",
+                            "params": {
+                                "totalTime": 3.4,
+                                "endCounterSoundID": "bigwin_win_finish"
+                            }
+                        }
+                    }
+                }
+            },
+            "jackpot-update-controller": {
+                "className": "WinnerController",
+                "params": {
+                    "showZero": true,
+                    "countingStyles": {
+                        "default": {
+                            "type": "TIMED",
+                            "params": {
+                                "totalTime": 60,
+                                "ease": "Power4.easeOut"
+                            }
+                        }
+                    }
+                }
+            },
+            "slot-rotation-controller": {
+                "className": "StandartSlotSpinRotationController",
+                "params": {
+                    "rotationParamsID": "LuckyStreak3-rotation-params"
+                }
+            }
+        },
+        "viewControllers": {
+            "interface-view-controller": {
+                "params": {}
+            },
+            "betting-params-changed-view-controller": {
+                "className": "BettingParamsChangedViewController",
+                "params": {
+                    "bettingParamsView": "betting-params-changed-view"
+                }
+            },
+            "betting-params-view-controller": {
+                "className": "DesktopBettingParamsViewController",
+                "params": {
+                    "bettingParamsView": "betting-params-view"
+                }
+            },
+            "playlines-view-controller": {
+                "className": "LinesViewController",
+                "params": {
+                    "colorlinesView": "colorlines-view",
+                    "numberplacesView": "numberplaces-view",
+                    "winFramesView": "winframes-view",
+                    "delayBeforeHideActiveLines": 5
+                }
+            },
+            "display-paid-view-controller": {
+                "className": "EndorphinaStyleDisplayPaidViewController",
+                "params": {
+                    "displayPaidLimits": {
+                        "lowLimit": 20,
+                        "highLimit": 50
+                    },
+                    "displayPaidDelay": 0.4
+                }
+            },
+            "already-paid-view-controller": {
+                "className": "AlreadyPaidViewController",
+                "params": {}
+            },
+            "bigwin-view-controller": {
+                "className": "EndorphinaStyleBigwinViewController",
+                "params": {
+                    "bigwinView": "bigwin-view",
+                    "winnerControllerID": "bigwin-winner-controller",
+                    "winnerStartDelay": 1,
+                    "startSoundID": "bigwin_win_start",
+                    "backgroundSoundID": "bigwin_win_loop",
+                    "bigwinLimits": [
+                        {
+                            "limit": 100,
+                            "soundID": "bigwin_win_start",
+                            "commentID": "BIGWIN_BIG_COMMENT"
+                        },
+                        {
+                            "limit": 150,
+                            "soundID": "bigwin_win_super",
+                            "commentID": "BIGWIN_SUPER_COMMENT"
+                        },
+                        {
+                            "limit": 200,
+                            "soundID": "bigwin_win_mega",
+                            "commentID": "BIGWIN_MEGA_COMMENT"
+                        },
+                        {
+                            "limit": 250,
+                            "soundID": "bigwin_win_epic",
+                            "commentID": "BIGWIN_EPIC_COMMENT"
+                        }
+                    ]
+                }
+            },
+            "bigwin2-view-controller": {
+                "className": "EndorphinaStyleBigwinViewController",
+                "params": {
+                    "bigwinView": "bigwin-view",
+                    "winnerControllerID": "bigwin2-winner-controller",
+                    "winnerStartDelay": 1,
+                    "startSoundID": "bigwin_win_start",
+                    "backgroundSoundID": "bigwin_win_loop",
+                    "bigwinLimits": [
+                        {
+                            "limit": 50,
+                            "soundID": "bigwin_win_start",
+                            "commentID": "BIGWIN_BIG_COMMENT"
+                        },
+                        {
+                            "limit": 100,
+                            "soundID": "bigwin_win_super",
+                            "commentID": "BIGWIN_SUPER_COMMENT"
+                        },
+                        {
+                            "limit": 150,
+                            "soundID": "bigwin_win_mega",
+                            "commentID": "BIGWIN_MEGA_COMMENT"
+                        },
+                        {
+                            "limit": 250,
+                            "soundID": "bigwin_win_epic",
+                            "commentID": "BIGWIN_EPIC_COMMENT"
+                        }
+                    ]
+                }
+            },
+            "win-icons-view-controller": {
+                "className": "WinIconsViewController",
+                "params": {
+                    "iconsView": "icons-view"
+                }
+            },
+            "menu-view-controller": {
+                "className": "EndorphinaStyleDesktopMenuViewController",
+                "params": {
+                    "HelpSheet": "help-sheet-view",
+                    "StatisticsSheet": "statistics-sheet-view",
+                    "SettingsSheet": "settings-sheet-view",
+                    "AutoplaySheet": "autoplay-sheet-view",
+                    "SoundSheet": "sound-sheet-view",
+                    "LocaleSheet": "locale-sheet-view"
+                }
+            },
+            "bonus-spins-view-controller": {
+                "className": "BonusSpinsViewController",
+                "params": {
+                    "winnerControllerID": "paid-winner-controller",
+                    "bonusSpinsView": "bonus-spins-view"
+                }
+            },
+            "jackpot-view-controller": {
+                "className": "EndorphinaStyleJackpotViewController",
+                "params": {
+                    "jackpotView": "jackpot-view",
+                    "jackpotWinControllerID": "jackpot-winner-controller",
+                    "jackpotUpdateControllerID": "jackpot-update-controller",
+                    "jackpotWinLimits": [
+                        {
+                            "limit": 0,
+                            "soundID": "jackpot_win"
+                        }
+                    ],
+                    "jackpotWinCounterDelay": 4.4
+                }
+            }
+        },
+        "views": {
+            "betting-params-changed-view": {
+                "className": "BettingParamsChangedView"
+            },
+            "colorlines-view": {
+                "className": "EndorphinaStyleColorlinesView"
+            },
+            "numberplaces-view": {
+                "className": "EndorphinaStyleNumberplacesView"
+            },
+            "winframes-view": {
+                "className": "EndorphinaStyleAdvancedWinFramesView"
+            },
+            "autoplay-view": {
+                "className": "ExtendedAutoplayView"
+            },
+            "betting-params-view": {
+                "className": "DesktopBettingParamsView3"
+            },
+            "bigwin-view": {
+                "className": "EndorphinaStyleBigwinView"
+            },
+            "icons-view": {
+                "className": "EndorphinaStyleIconsView"
+            },
+            "menu-buttons-view": {
+                "className": "EndorphinaStyleDesktopMenuButtonsView"
+            },
+            "settings-sheet-view": {
+                "className": "EndorphinaStyleSettingsSheetView",
+                "params": {
+                    "titleID": "menuGameSettings"
+                }
+            },
+            "statistics-sheet-view": {
+                "className": "EndorphinaStyleStatisticsSheetView",
+                "params": {
+                    "titleID": "menuStatisticsSettings"
+                }
+            },
+            "autoplay-sheet-view": {
+                "className": "EndorphinaStyleAutoplaySheetView",
+                "params": {
+                    "titleID": "menuAutoplaySettings"
+                }
+            },
+            "sound-sheet-view": {
+                "className": "EndorphinaStyleSoundSheetView",
+                "params": {
+                    "titleID": "menuSoundSettings"
+                }
+            },
+            "locale-sheet-view": {
+                "className": "EndorphinaStyleLocaleSheetView",
+                "params": {
+                    "titleID": "menuGameLocale"
+                }
+            },
+            "jackpot-view": {
+                "className": "EndorphinaStyleJackpotView"
+            }
+        },
+        "winControllers": {
+            "lines-presentation-controller": {
+                "className": "EndorphinaStyleLinesPresentationController",
+                "params": {
+                    "winlineDelay": 0.2,
+                    "stackedLinesDelay": 0.5
+                }
+            },
+            "lines-detalisation-controller": {
+                "className": "EndorphinaStyleLinesDetalisationController",
+                "params": {
+                    "winlineDelay": 0.2,
+                    "stackedLinesDelay": 0.5
+                }
+            },
+            "spared-win-controller": {
+                "className": "EndorphinaStyleSparedWinController"
+            }
+        },
+        "spriteFont": {
+            "symbols": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                ".",
+                ",",
+                " ",
+                "'",
+                "$",
+                "€",
+                "₽",
+                "₴",
+                "֏",
+                "₼",
+                "₵",
+                "¤",
+                "£",
+                "₾",
+                "₡",
+                "₪",
+                "₹",
+                "﷼",
+                "¥",
+                "៛",
+                "₩",
+                "₸",
+                "₭",
+                "₮",
+                "₦",
+                "₲",
+                "฿",
+                "₺",
+                "₫",
+                "₱",
+                "د.إ",
+                "Kč",
+                "kn",
+                "L",
+                "Din",
+                "kr",
+                "zł",
+                "с",
+                "Rp"
+            ]
+        },
+        "name": "LuckyStreak3",
+        "features": [
+            {
+                "featureID": "SLOT",
+                "featureName": "",
+                "featureClassName": "SlotgameFeature",
+                "params": {
+                    "rotationControllerID": "slot-rotation-controller",
+                    "playlinesViewControllerID": "playlines-view-controller",
+                    "SPARED_WIN": "spared-win-controller",
+                    "controllers": {
+                        "bootstrap": {
+                            "viewControllers": {
+                                "sparedMultiplierViewControllerID": "spared-multiplier-view-controller"
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "featureID": "GAMBLE",
+                "featureName": "BTD",
+                "featureClassName": "GambleBTDFeature",
+                "params": {}
+            }
+        ],
+        "winTypes": {
+            "SPARED_WIN": {
+                "presentation": "AgentSparedWinPresentation",
+                "drawing": "AgentLinesDrawing",
+                "detalisation": "AgentQuickDetalisation"
+            }
+        }
+    },
+    "input": [
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.FullscreenButton"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "FULLSCREEN",
+                        "event": {
+                            "className": "FULLSCREEN_ON_OFF"
+                        },
+                        "enabler": {
+                            "className": "FullscreenEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.MuteButton"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "MUTE",
+                        "event": {
+                            "className": "SOUND_ON_OFF"
+                        },
+                        "enabler": {
+                            "className": "MuteEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.CloseGameButton"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "CLOSE GAME",
+                        "event": {
+                            "className": "CLOSE_GAME"
+                        },
+                        "enabler": {
+                            "className": "CloseGameEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.MenuButton"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "ENTER MENU",
+                        "event": {
+                            "className": "ENTER_MENU"
+                        },
+                        "enabler": {
+                            "className": "MenuEnterEnabler"
+                        }
+                    },
+                    {
+                        "name": "EXIT MENU",
+                        "sound": "interface_actions_help_close",
+                        "event": {
+                            "className": "EXIT_MENU"
+                        },
+                        "enabler": {
+                            "className": "MenuExitEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.HelpButton"
+            ],
+            "keys": [
+                "8"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "ENTER HELP",
+                        "event": {
+                            "className": "ENTER_HELP"
+                        },
+                        "enabler": {
+                            "className": "HelpEnterEnabler"
+                        }
+                    },
+                    {
+                        "name": "EXIT HELP",
+                        "sound": "interface_actions_help_close",
+                        "event": {
+                            "className": "EXIT_HELP"
+                        },
+                        "enabler": {
+                            "className": "HelpExitEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [],
+            "keys": [
+                "Esc",
+                "Escape"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "EXIT HELP",
+                        "sound": "interface_actions_help_close",
+                        "event": {
+                            "className": "EXIT_HELP"
+                        },
+                        "enabler": {
+                            "className": "HelpExitEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "HoldButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.SpinButton"
+            ],
+            "keys": [
+                " ",
+                "Enter"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "SPIN",
+                        "sound": "interface_actions_start",
+                        "event": {
+                            "className": "SPIN"
+                        },
+                        "enabler": {
+                            "className": "SpinEnabler"
+                        }
+                    },
+                    {
+                        "name": "SKIP SHOWWIN",
+                        "event": {
+                            "className": "SKIP_SHOWWIN"
+                        },
+                        "enabler": {
+                            "className": "SkipShowwinEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "HoldButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.StopButton"
+            ],
+            "keys": [
+                " "
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "STOP",
+                        "sound": "interface_actions_stopAll",
+                        "event": {
+                            "className": "STOP"
+                        },
+                        "enabler": {
+                            "className": "StopEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.LinesIncrementButton"
+            ],
+            "keys": [
+                "ArrowRight",
+                "Right"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "INCREMENT LINES",
+                        "event": {
+                            "className": "CHANGE_LINES",
+                            "arg": 1
+                        },
+                        "enabler": {
+                            "className": "LinesEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.LinesDecrementButton"
+            ],
+            "keys": [
+                "ArrowLeft",
+                "Left"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "DECREMENT LINES",
+                        "event": {
+                            "className": "CHANGE_LINES",
+                            "arg": -1
+                        },
+                        "enabler": {
+                            "className": "LinesEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.DenominationIncrementButton"
+            ],
+            "keys": [
+                "Home"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "INCREMENT DENOMINATION",
+                        "sound": "interface_actions_denom",
+                        "event": {
+                            "className": "CHANGE_DENOM",
+                            "arg": 1
+                        },
+                        "enabler": {
+                            "className": "DenomEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.DenominationDecrementButton"
+            ],
+            "keys": [
+                "End"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "DECREMENT DENOMINATION",
+                        "sound": "interface_actions_denom",
+                        "event": {
+                            "className": "CHANGE_DENOM",
+                            "arg": -1
+                        },
+                        "enabler": {
+                            "className": "DenomEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.TotalBetIncrementButton"
+            ],
+            "keys": [
+                "ArrowUp",
+                "Up"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "INCREMENT BET",
+                        "event": {
+                            "className": "CHANGE_TOTAL_BET",
+                            "arg": 1
+                        },
+                        "enabler": {
+                            "className": "ChangeTotalBetEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.TotalBetDecrementButton"
+            ],
+            "keys": [
+                "ArrowDown",
+                "Down"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "DECREMENT BET",
+                        "event": {
+                            "className": "CHANGE_TOTAL_BET",
+                            "arg": -1
+                        },
+                        "enabler": {
+                            "className": "ChangeTotalBetEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.BalanceButton"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "UPDATE BALANCE",
+                        "event": {
+                            "className": "UPDATE_BALANCE"
+                        },
+                        "enabler": {
+                            "className": "UpdateBalanceEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.TurboButton"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "TURBO MODE",
+                        "event": {
+                            "className": "TURBO"
+                        },
+                        "enabler": {
+                            "className": "TurboEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.AutoplayButton"
+            ],
+            "keys": [
+                "CapsLock",
+                "Multiply",
+                "*"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "AUTOPLAY MODE ON",
+                        "sound": "_",
+                        "event": {
+                            "className": "AUTOPLAY_ON",
+                            "id": "slot-autoplay-on"
+                        },
+                        "enabler": {
+                            "className": "SlotAutoplayEnabler",
+                            "id": "slot-autoplay-on-enable"
+                        }
+                    },
+                    {
+                        "name": "AUTOPLAY MODE OFF",
+                        "sound": "_",
+                        "event": {
+                            "className": "AUTOPLAY_OFF",
+                            "id": "slot-autoplay-off"
+                        },
+                        "enabler": {
+                            "className": "SlotAutoplayEnabler",
+                            "id": "slot-autoplay-off-enable"
+                        }
+                    },
+                    {
+                        "name": "AUTOPLAY MODE ON",
+                        "sound": "_",
+                        "event": {
+                            "className": "AUTOPLAY_ON",
+                            "id": "freegames-autoplay-on"
+                        },
+                        "enabler": {
+                            "className": "FeatureAutoplayEnabler",
+                            "id": "freegames-autoplay-on-enable"
+                        }
+                    },
+                    {
+                        "name": "AUTOPLAY MODE OFF",
+                        "sound": "_",
+                        "event": {
+                            "className": "AUTOPLAY_OFF",
+                            "id": "freegames-autoplay-off"
+                        },
+                        "enabler": {
+                            "className": "FeatureAutoplayEnabler",
+                            "id": "freegames-autoplay-off-enable"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.TakeWinButton"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "TAKE WIN",
+                        "sound": "interface_actions_takewin",
+                        "event": {
+                            "className": "TAKE_WIN"
+                        },
+                        "enabler": {
+                            "className": "TakeWinEnabler"
+                        }
+                    },
+                    {
+                        "name": "SKIP TAKE WIN",
+                        "sound": "interface_actions_takewin_skip",
+                        "event": {
+                            "className": "SKIP_TAKE_WIN"
+                        },
+                        "enabler": {
+                            "className": "SkipTakeWinEnabler"
+                        }
+                    },
+                    {
+                        "name": "GAMBLE TAKE WIN",
+                        "sound": "interface_actions_gamble_takewin",
+                        "event": {
+                            "className": "GAMBLE_TAKE_WIN"
+                        },
+                        "enabler": {
+                            "className": "GambleTakeWinEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.Buttons.TakeRiskButton"
+            ],
+            "keys": [
+                "7"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "TAKE RISK",
+                        "sound": "interface_actions_gamble_open",
+                        "event": {
+                            "className": "TAKE_RISK"
+                        },
+                        "enabler": {
+                            "className": "TakeRiskEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "MenuScene.Buttons.Sheet1"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "Select sheet 1",
+                        "event": {
+                            "className": "MENU_SELECT_SHEET",
+                            "arg": 0
+                        },
+                        "enabler": {
+                            "className": "MenuSelectSheetEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "MenuScene.Buttons.Sheet2"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "Select sheet 2",
+                        "event": {
+                            "className": "MENU_SELECT_SHEET",
+                            "arg": 1
+                        },
+                        "enabler": {
+                            "className": "MenuSelectSheetEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "MenuScene.Buttons.Sheet3"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "Select sheet 3",
+                        "event": {
+                            "className": "MENU_SELECT_SHEET",
+                            "arg": 2
+                        },
+                        "enabler": {
+                            "className": "MenuSelectSheetEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "MenuScene.Buttons.Sheet4"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "Select sheet 4",
+                        "event": {
+                            "className": "MENU_SELECT_SHEET",
+                            "arg": 3
+                        },
+                        "enabler": {
+                            "className": "MenuSelectSheetEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "MenuScene.Buttons.Sheet5"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "Select sheet 5",
+                        "event": {
+                            "className": "MENU_SELECT_SHEET",
+                            "arg": 4
+                        },
+                        "enabler": {
+                            "className": "MenuSelectSheetEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.JackpotWinContainer.SkipButton"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "Skip jackpot win",
+                        "event": {
+                            "className": "SKIP_JACKPOT_WIN"
+                        },
+                        "enabler": {
+                            "className": "SkipJackpotWinEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "InterfaceScene.BigwinContainer.SkipButton"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "Skip Bigwin",
+                        "event": {
+                            "className": "BIGWIN_SKIP"
+                        },
+                        "enabler": {
+                            "className": "BigwinSkipEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "IntroScene.Buttons.SkipButton"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "SKIP INTRO",
+                        "event": {
+                            "className": "SKIP_INTRO"
+                        },
+                        "enabler": {
+                            "className": "SkipIntroEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "DemoScene.Buttons.DemoButton"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "DEMO BUTTON",
+                        "event": {
+                            "className": "DEMO"
+                        },
+                        "enabler": {
+                            "className": "DemoEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "__virtual__"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "SELECT TOTAL BET BY VALUE",
+                        "event": {
+                            "className": "SELECT_TOTAL_BET_BY_VALUE"
+                        },
+                        "enabler": {
+                            "className": "BetEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "__virtual__"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "SELECT LINES BY VALUE",
+                        "event": {
+                            "className": "SELECT_LINES_BY_VALUE"
+                        },
+                        "enabler": {
+                            "className": "LinesEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "__virtual__"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "SELECT DENOM BY VALUE",
+                        "event": {
+                            "className": "SELECT_DENOM_BY_VALUE"
+                        },
+                        "enabler": {
+                            "className": "DenomEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "BTDGambleScene.PlayerCardButton1"
+            ],
+            "keys": [
+                "2"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "GAMBLE SELECT 1",
+                        "event": {
+                            "className": "GAMBLE_SELECT",
+                            "arg": 0
+                        },
+                        "enabler": {
+                            "className": "GambleSelectEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "BTDGambleScene.PlayerCardButton2"
+            ],
+            "keys": [
+                "3"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "GAMBLE SELECT 2",
+                        "event": {
+                            "className": "GAMBLE_SELECT",
+                            "arg": 1
+                        },
+                        "enabler": {
+                            "className": "GambleSelectEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "BTDGambleScene.PlayerCardButton3"
+            ],
+            "keys": [
+                "4"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "GAMBLE SELECT 3",
+                        "event": {
+                            "className": "GAMBLE_SELECT",
+                            "arg": 2
+                        },
+                        "enabler": {
+                            "className": "GambleSelectEnabler"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "type": "ButtonControl",
+            "controls": [
+                "BTDGambleScene.PlayerCardButton4"
+            ],
+            "keys": [
+                "5"
+            ],
+            "actions": {
+                "onClick": [
+                    {
+                        "name": "GAMBLE SELECT 4",
+                        "event": {
+                            "className": "GAMBLE_SELECT",
+                            "arg": 3
+                        },
+                        "enabler": {
+                            "className": "GambleSelectEnabler"
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "rotation": {
+        "default-rotation-params": {
+            "maxTurboSoundOffset": 377,
+            "superQuickStopSoundOffset": 377,
+            "reels": [
+                {
+                    "startDelay": 0,
+                    "loopTime": 0,
+                    "teaserLoopTime": 3
+                },
+                {
+                    "startDelay": 0,
+                    "loopTime": 0.45,
+                    "teaserLoopTime": 3
+                },
+                {
+                    "startDelay": 0,
+                    "loopTime": 0.85,
+                    "teaserLoopTime": 3
+                },
+                {
+                    "startDelay": 0,
+                    "loopTime": 1.15,
+                    "teaserLoopTime": 3
+                },
+                {
+                    "startDelay": 0,
+                    "loopTime": 1.55,
+                    "teaserLoopTime": 3
+                }
+            ]
+        },
+        "LuckyStreak3-rotation-params": {
+            "maxTurboSoundOffset": 376,
+            "superQuickStopSoundOffset": 376,
+            "reels": [
+                {
+                    "startDelay": 0,
+                    "loopTime": 0,
+                    "teaserLoopTime": 3
+                },
+                {
+                    "startDelay": 0,
+                    "loopTime": 0.45,
+                    "teaserLoopTime": 3
+                },
+                {
+                    "startDelay": 0,
+                    "loopTime": 0.85,
+                    "teaserLoopTime": 3
+                }
+            ]
+        }
+    },
+    "sounds": {
+        "background-context": {
+            "slot_background_inf": {
+                "rotatingVolume": 1,
+                "showwinVolume": 0.8,
+                "showwinMainLineVolume": 0.8,
+                "bigwinVolume": 0.3,
+                "jackpotWinVolume": 0.3,
+                "featureVolume": 0,
+                "gambleVolume": 1,
+                "helpVolume": 0.3,
+                "idleVolume": 1,
+                "nonActiveVolume": 0,
+                "generalFadeInInterval": 1,
+                "generalFadeOutInterval": 1,
+                "activateFadeInInterval": 1,
+                "deactivateFadeOutInterval": 2
+            },
+            "freegames_background_inf": {
+                "rotatingVolume": 1,
+                "showwinVolume": 0.8,
+                "showwinMainLineVolume": 0.8,
+                "bigwinVolume": 0.3,
+                "featureVolume": 0,
+                "gambleVolume": 1,
+                "helpVolume": 0.3,
+                "idleVolume": 0,
+                "afterPlayerStartVolume": 1,
+                "beforeEndFeatureVolume": 0.2,
+                "generalFadeInInterval": 1,
+                "generalFadeOutInterval": 1
+            },
+            "bonus_background_inf": {
+                "idleVolume": 0,
+                "showwinVolume": 1,
+                "bigwinVolume": 0.1,
+                "afterStartWintableVolume": 1,
+                "beforeFinishWintableVolume": 0,
+                "generalFadeInInterval": 1,
+                "generalFadeOutInterval": 1
+            }
+        },
+        "effects-context": {
+            "rotate_rotate_0": {
+                "generalFadeOutInterval": 0
+            },
+            "rotate_rotate_1": {
+                "generalFadeOutInterval": 0
+            },
+            "rotate_rotate_2": {
+                "generalFadeOutInterval": 0
+            },
+            "rotate_rotate_3": {
+                "generalFadeOutInterval": 0
+            },
+            "rotate_rotate_4": {
+                "generalFadeOutInterval": 0
+            },
+            "rotate_rotate_5": {
+                "generalFadeOutInterval": 0
+            },
+            "rotate_teaser_0": {
+                "generalFadeOutInterval": 0.5
+            },
+            "rotate_teaser_1": {
+                "generalFadeOutInterval": 0.5
+            },
+            "rotate_teaser_2": {
+                "generalFadeOutInterval": 0.5
+            },
+            "rotate_teaser_3": {
+                "generalFadeOutInterval": 0.5
+            },
+            "rotate_teaser_4": {
+                "generalFadeOutInterval": 0.5
+            }
+        }
+    },
+    "combos": [
+        {
+            "id": 0,
+            "mainlineDelay": 3.3
+        },
+        {
+            "id": 1,
+            "mainlineDelay": 1.8
+        },
+        {
+            "id": 2,
+            "mainlineDelay": 1.6
+        },
+        {
+            "id": 3,
+            "mainlineDelay": 1.4
+        },
+        {
+            "id": 4,
+            "mainlineDelay": 1.4
+        },
+        {
+            "id": 5,
+            "mainlineDelay": 1.4
+        },
+        {
+            "id": 6,
+            "mainlineDelay": 1.4
+        },
+        {
+            "id": 7,
+            "mainlineDelay": 1.4
+        },
+        {
+            "id": 8,
+            "mainlineDelay": 1.2
+        },
+        {
+            "id": 9,
+            "mainlineDelay": 1.2
+        },
+        {
+            "id": 10,
+            "mainlineDelay": 1.2
+        },
+        {
+            "id": 11,
+            "mainlineDelay": 1.2
+        }
+    ],
+    "transitions": {
+        "!Menu.*": "immediate",
+        "!*.Menu": {
+            "extend": "immediate",
+            "params": {
+                "deactivateSourceLayout": false
+            }
+        },
+        "Slot.BTDGamble": {
+            "target": {
+                "type": "animated"
+            },
+            "source": {
+                "type": "immediate"
+            },
+            "params": {
+                "deactivateSourceLayout": false
+            }
+        },
+        "BTDGamble.Slot": {
+            "target": {
+                "type": "immediate"
+            },
+            "source": {
+                "type": "animated"
+            },
+            "params": {
+                "deactivateSourceLayout": true
+            }
+        }
+    },
+    "replay-monkey": {
+        "monkeyInput": [
+            {
+                "commandID": "START_GAME",
+                "actionName": "SPIN"
+            },
+            {
+                "commandID": "END_GAME",
+                "actionName": "TAKE WIN"
+            },
+            {
+                "commandID": "START_FEATURE",
+                "featureID": "GAMBLE",
+                "actionName": "TAKE RISK"
+            },
+            {
+                "commandID": "END_FEATURE",
+                "featureID": "GAMBLE",
+                "actionName": "GAMBLE TAKE WIN"
+            },
+            {
+                "commandID": "STEP_FEATURE",
+                "featureID": "GAMBLE",
+                "selection": "0",
+                "actionName": "GAMBLE SELECT 1"
+            },
+            {
+                "commandID": "STEP_FEATURE",
+                "featureID": "GAMBLE",
+                "selection": "1",
+                "actionName": "GAMBLE SELECT 2"
+            },
+            {
+                "commandID": "STEP_FEATURE",
+                "featureID": "GAMBLE",
+                "selection": "2",
+                "actionName": "GAMBLE SELECT 3"
+            },
+            {
+                "commandID": "STEP_FEATURE",
+                "featureID": "GAMBLE",
+                "selection": "3",
+                "actionName": "GAMBLE SELECT 4"
+            }
+        ]
+    }
+}

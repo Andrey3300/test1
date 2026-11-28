@@ -1,0 +1,46 @@
+{
+  "atlases": [
+    {
+      "id": "freeGamesCoinWave_spritesheet0",
+      "texture_path": "assets\\images\\freeGamesCoinWave_spritesheet0.png",
+      "atlas_path": "assets\\images\\freeGamesCoinWave_spritesheet0.json"
+    },
+      {
+        "id": "symbols_static",
+        "texture_path": "assets\\images\\symbols\\symbols_static.png",
+        "atlas_path": "assets\\images\\symbols\\symbols_static.json"
+      },
+      {
+        "id": "symbols_blur",
+        "texture_path": "assets\\images\\symbols\\symbols_blur.png",
+        "atlas_path": "assets\\images\\symbols\\symbols_blur.json"
+      },
+      {
+        "id": "symbols_coinwWave",
+        "texture_path": "assets\\images\\symbols\\symbols_coinwWave.png",
+        "atlas_path": "assets\\images\\symbols\\symbols_coinwWave.json"
+    }
+  ],
+  "images": [],
+  "spine": [],
+  "json_files": [],
+  "videos": [],
+  "sounds": [],
+  "bitmapFonts": [
+    {
+      "id": "FreegameSide",
+      "texture_path": "assets\\fonts\\{lang}\\FreegameSide.png",
+      "xml_path": "assets\\fonts\\{lang}\\FreegameSide.xml"
+    },
+    {
+      "id": "CountupFont",
+      "texture_path": "assets\\fonts\\CountupFont.png",
+      "xml_path": "assets\\fonts\\CountupFont.xml"
+    },
+    {
+      "id": "fgGoldText",
+      "texture_path": "assets\\fonts\\{lang}\\fgGoldText.png",
+      "xml_path": "assets\\fonts\\{lang}\\fgGoldText.xml"
+    }
+  ]
+}

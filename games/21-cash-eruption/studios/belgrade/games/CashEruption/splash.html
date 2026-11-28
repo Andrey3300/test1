@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="minimum-scale=1, width=device-width, maximum-scale=1, user-scalable=no"/>
+    <meta http-equiv="cleartype" content="on">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="MobileOptimized" content="320">
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+    <title>Splash</title>
+    <style type="text/css">
+        @font-face {
+            font-family: 'Oswald-Regular';
+            src: url('games-cashEruption-standard-1.0.35/cash-eruption-assembly/skins/default/fonts/Oswald-Regular.ttf') format('truetype');
+        }
+
+        @font-face {
+            font-family: 'Oswald-Bold';
+            src: url('games-cashEruption-standard-1.0.35/cash-eruption-assembly/skins/default/fonts/Oswald-Bold.ttf') format('truetype');
+        }
+
+        @font-face {
+            font-family: 'Oswald-Light';
+            src: url('games-cashEruption-standard-1.0.35/cash-eruption-assembly/skins/default/fonts/Oswald-Light.ttf') format('truetype');
+        }
+
+        * {
+            margin: auto;
+            padding: 0;
+            border: 0;
+            z-index: 0; /*Safari bug iPhone 2.0 bug. This establishes a stacking context on every element */
+            user-select: none;
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+            -webkit-touch-callout: none;
+        }
+
+        html {
+            zoom: normal;
+            height: 100%;
+            min-height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            display: flex;
+            margin: 0px;
+            padding: 0px;
+            border: none;
+            overflow: hidden;
+            min-height: 100%;
+            height: 100%;
+            background: url("games-cashEruption-standard-1.0.35/cash-eruption-assembly/splash/background.jpg") no-repeat center fixed;
+            background-color: #8a3e00;
+            background-size: cover;
+            font-family: splashfont, Impact, arial, helvetica, sans-serif;
+        }
+
+        .holder {
+            width: 70vmin;
+            z-index: 99;
+        }
+
+        .igt-logo {
+            width: 90vmin;
+            position: absolute;
+            overflow: visible;
+            margin: auto;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            top: -20%;
+            background-image: url("games-cashEruption-standard-1.0.35/cash-eruption-assembly/splash/IGTlogo.png");
+            background-repeat: no-repeat;
+            background-size: 12vmin;
+            background-position: top 31vmin right 5vmin;
+        }
+
+        .igt-logo.holderMc {
+            background-image: url("games-cashEruption-standard-1.0.35/cash-eruption-assembly/splash/IGTlogoMC.png");
+        }
+
+        .loader {
+            text-align: center;
+            font-size: 4vmin;
+            color: #ffcb0a;
+            user-select: none;
+        }
+
+        .copy {
+            text-align: center;
+            font-size: 3vmin;
+            color: #ffcb0a;
+            user-select: none;
+        }
+
+        .footer {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            margin: 1vh 10%;
+            width: 80%;
+        }
+
+        .noselect {
+            cursor: default;
+            -webkit-touch-callout: none; /* iOS Safari */
+            -webkit-user-select: none; /* Chrome/Safari/Opera */
+            -khtml-user-select: none; /* Konqueror */
+            -moz-user-select: none; /* Firefox */
+            -ms-user-select: none; /* Internet Explorer/Edge */
+            user-select: none;
+        }
+
+        /* preloader */
+
+        .progress {
+            width: 100%;
+            margin-left: 0%;
+            margin-top: 1%;
+            z-index: 5;
+            border: 0.75vmin solid rgba(255, 10, 10, 1);
+            border-radius: 1vmin;
+            display: inline-block;
+            box-shadow: 0 4px 10px rgba(40, 40, 40, 0.0), 0 0 3px 1px rgba(40, 40, 40, 0.0) inset;
+        }
+
+        .progress, .progress-bar {
+            height: 2vmin;
+        }
+
+        .progress-bar {
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+            border-radius: 3px;
+            width: 0;
+            -moz-transition: width .2s linear;
+            -webkit-transition: width .2s linear;
+            -o-transition: width .2s linear;
+            transition: width .2s linear;
+        }
+
+        .progress.candy .progress-bar {
+            width: 100%;
+        }
+
+        #splash {
+            position: fixed;
+            margin: auto;
+            margin-top: auto;
+            align-items: center;
+            justify-content: center;
+            top: 75%;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            /*need for debug:*/
+            /*border-color: red;
+            border-width: 1px;
+            border-style: solid;*/
+        }
+
+        #progress-text {
+            position: relative;
+            margin-top: 2vmin;
+            text-shadow: 1px 2px #000000;
+        }
+
+
+        @-webkit-keyframes candystripe {
+            to {
+                background-position: 20px 0;
+            }
+        }
+
+        @-moz-keyframes candystripe {
+            to {
+                background-position: 20px 0;
+            }
+        }
+
+        @keyframes candystripe {
+            to {
+                background-position: 20px 0;
+            }
+        }
+
+        .progress-bar span {
+            display: inline-block;
+            height: 100%;
+            -webkit-box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+            box-shadow: 0 8px 0 rgba(255, 255, 255, 0.3) inset;
+        }
+
+        .blue span {
+            background-color: #34c2e3;
+        }
+
+        .red span {
+            background-color: #ffc505;
+            background-image: -webkit-gradient(linear, left top, left bottom, from(#c86f1d), to(#6652a7));
+            background-image: -webkit-linear-gradient(top, #c86f1d, #6652a7);
+            background-image: -moz-linear-gradient(top, #c86f1d, #6652a7);
+            background-image: -ms-linear-gradient(top, #c86f1d, #6652a7);
+            background-image: -o-linear-gradient(top, #c86f1d, #6652a7);
+            background-image: linear-gradient(top, #c86f1d, #6652a7);
+        }
+
+        .stripes span {
+            -webkit-background-size: 30px 30px;
+            -moz-background-size: 30px 30px;
+            background-size: 4vh 4vh;
+            background-image: -webkit-gradient(linear, left top, right bottom,
+            color-stop(.25, rgba(255, 255, 255, .15)), color-stop(.25, transparent),
+            color-stop(.5, transparent), color-stop(.5, rgba(255, 255, 255, .15)),
+            color-stop(.75, rgba(255, 255, 255, .15)), color-stop(.75, transparent),
+            to(transparent));
+            background-image: -webkit-linear-gradient(135deg, rgba(255, 255, 255, .15) 25%, transparent 25%,
+            transparent 50%, rgba(255, 255, 255, .15) 50%, rgba(255, 255, 255, .15) 75%,
+            transparent 75%, transparent);
+            background-image: -moz-linear-gradient(135deg, rgba(255, 255, 255, .15) 25%, transparent 25%,
+            transparent 50%, rgba(255, 255, 255, .15) 50%, rgba(255, 255, 255, .15) 75%,
+            transparent 75%, transparent);
+            background-image: -ms-linear-gradient(135deg, rgba(255, 255, 255, .15) 25%, transparent 25%,
+            transparent 50%, rgba(255, 255, 255, .15) 50%, rgba(255, 255, 255, .15) 75%,
+            transparent 75%, transparent);
+            background-image: -o-linear-gradient(135deg, rgba(255, 255, 255, .15) 25%, transparent 25%,
+            transparent 50%, rgba(255, 255, 255, .15) 50%, rgba(255, 255, 255, .15) 75%,
+            transparent 75%, transparent);
+            background-image: linear-gradient(135deg, rgba(167, 37, 0, 1.0) 25%, transparent 25%,
+            transparent 50%, rgba(167, 37, 0, 1.0) 50%, rgba(167, 37, 0, 1.0) 75%,
+
+            transparent 75%, transparent);
+            -webkit-animation: animate-stripes 3s linear infinite;
+            -moz-animation: animate-stripes 3s linear infinite;
+            animation: animate-stripes 3s linear infinite;
+        }
+
+        @-webkit-keyframes animate-stripes {
+            0% {
+                background-position: 0 0;
+            }
+            100% {
+                background-position: 60px 0;
+            }
+        }
+
+        @-moz-keyframes animate-stripes {
+            0% {
+                background-position: 0 0;
+            }
+            100% {
+                background-position: 60px 0;
+            }
+        }
+
+        @keyframes animate-stripes {
+            0% {
+                background-position: 0 0;
+            }
+            100% {
+                background-position: 60px 0;
+            }
+        }
+
+        .shine span {
+            position: absolute;
+        }
+
+        .shine span::after {
+            content: '';
+            opacity: 0;
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: rgba(255, 255, 255, .0);
+            -moz-border-radius: 3px;
+            -webkit-border-radius: 3px;
+            border-radius: 3px;
+            -webkit-animation: animate-shine 2s ease-out infinite;
+            -moz-animation: animate-shine 2s ease-out infinite;
+            animation: animate-shine 2s ease-out infinite;
+        }
+
+        @-webkit-keyframes animate-shine {
+            0% {
+                opacity: 0;
+                width: 0;
+            }
+            50% {
+                opacity: .5;
+            }
+            100% {
+                opacity: 0;
+                width: 95%;
+            }
+        }
+
+        @-moz-keyframes animate-shine {
+            0% {
+                opacity: 0;
+                width: 0;
+            }
+            50% {
+                opacity: .5;
+            }
+            100% {
+                opacity: 0;
+                width: 95%;
+            }
+        }
+
+        @keyframes animate-shine {
+            0% {
+                opacity: 0;
+                width: 0;
+            }
+            50% {
+                opacity: .5;
+            }
+            100% {
+                opacity: 0;
+                width: 95%;
+            }
+        }
+
+        img {
+            pointer-events: none;
+        }
+        /* preloader end */
+    </style>
+</head>
+<body>
+<div style="width: 100%; height: 100%;">
+    <img id="igt-logo" class="igt-logo" src="games-cashEruption-standard-1.0.35/cash-eruption-assembly/splash/splash.png"/>
+</div>
+<div id="splash" class="holder" style="transform:translateZ(0)">
+    <div id="progress-text" class="loader noselect">0%</div>
+    <div class="progress candy" data-width="0%">
+        <div id="stripes-bar" class="progress-bar red shine stripes">
+            <span id="prog-span" style="width: 0%"></span>
+        </div>
+        <div id="progress-bar" class="progress-bar" style="width: 0%;"></div>
+    </div>
+</div>
+<div id="copyrightDiv" class="copy noselect footer"></div>
+<script>
+    window.addEventListener('message', function (e) {
+        var percentLoaded = e.data.loaded || null;
+        if (percentLoaded !== null) {
+			if(e.data.loaded == 100 && e.data.complete == false){
+				return;
+			} else {
+				document.getElementById("prog-span").setAttribute("style", "width: " + percentLoaded + "%");
+				document.getElementById("progress-text").innerHTML = percentLoaded + "%";
+			}
+        }
+    }, false);
+
+    window.addEventListener('load', function () {
+        document.body.onselectstart = function () {
+            return false;
+        };
+
+        // a fix proposed by Paul to fix "incompatibility issue with Splash screens in Internet Explorer 10/11 which stops games launching/completing load"
+        if (!window.location.origin) {
+            window.location.origin = window.location.protocol + "//" + window.location.hostname + (window.location.port ? ':' + window.location.port : '');
+        }
+
+        window.parent.postMessage({postal: false, channel: "Kernel", topic: "Splash.Handshake", data: {}}, "*");
+    });
+
+    // loadJSON
+    function loadSplashTranslationJSON(path, success, error) {
+        var xhr = new XMLHttpRequest();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+                if (xhr.status === 200) {
+                    if (success) {
+                        success(JSON.parse(xhr.responseText));
+                    }
+                } else if (error) {
+                    error(xhr);
+                }
+            }
+        };
+        xhr.open("GET", path, true);
+        xhr.send();
+    }
+
+    // get url params
+    function getParameterByName(name, url) {
+        if (!url) url = window.location.href;
+        name = name.replace(/[\[\]]/g, "\\$&");
+        var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+            results = regex.exec(url);
+        if (!results) return null;
+        if (!results[2]) return '';
+        return decodeURIComponent(results[2].replace(/\+/g, " "));
+    }
+
+    // LOAD TRANSLATIONS
+
+    loadSplashTranslationJSON('splash-stringtable.json', onTranslationsLoaded, onTranslationsLoadingError);
+
+    function onTranslationsLoaded(data) {
+        var language = getParameterByName("language");
+
+        if (data.hasOwnProperty(language)) {
+            document.getElementById("copyrightDiv").innerHTML = data[language]["Copy"];
+            if (data[language]["isMc"]) {
+                document.getElementById("igt-logo").classList.add("holderMc");
+            }
+        }
+		
+		if(language === "el"){
+			const font = new FontFace('splashfont', 'url(${${assembly.path.to.skins}/default/fonts/NotoSans-Regular.ttf)');
+			document.fonts.add(font);
+		} else {
+			const font = new FontFace('splashfont', 'url(games-cashEruption-standard-1.0.35/cash-eruption-assembly/skins/default/fonts/Oswald-Regular.ttf)');
+			document.fonts.add(font);
+		}
+    }
+
+    function onTranslationsLoadingError(error) {
+        console.log("[ERROR] onTranslationsLoaded" + error);
+    }
+
+    document.addEventListener('gesturestart', function (e) {
+        e.preventDefault();
+    });
+</script>
+</body>
+</html>

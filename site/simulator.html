@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Локальный симулятор</title>
+  <link rel="stylesheet" href="simulator.css">
+</head>
+<body>
+  <main class="sim-shell">
+    <header class="sim-head">
+      <div><div class="eyebrow">ЛОКАЛЬНАЯ ЛАБОРАТОРИЯ</div><h1 id="game-name">Загрузка…</h1><p id="game-meta"></p></div>
+      <a href="/" target="_top">Каталог</a>
+    </header>
+    <div class="local-note">Учебный режим: только виртуальные жетоны, без покупок и вывода. Исход рассчитывается сервером до показа сетки.</div>
+    <section class="play-layout">
+      <div class="machine">
+        <div class="machine-bar"><span id="round-label">Базовый спин</span><span id="grid-size"></span></div>
+        <div id="board" class="board" aria-live="polite"></div>
+        <div id="result-line" class="result-line">Выбери ставку и запусти спин</div>
+        <div class="machine-controls">
+          <label>Ставка жетонами<select id="bet"><option>0.1</option><option>0.2</option><option>0.5</option><option selected>1</option><option>2</option><option>5</option><option>10</option><option>25</option></select></label>
+          <button id="spin" type="button">Крутить</button>
+        </div>
+      </div>
+      <aside class="balance-card">
+        <span>БАЛАНС</span><strong id="tokens">—</strong><small>виртуальных жетонов</small>
+        <div class="balance-divider"></div>
+        <div class="last-result"><span>Ставка</span><b id="last-bet">—</b></div>
+        <div class="last-result"><span>Выигрыш</span><b id="last-win">—</b></div>
+        <div class="last-result"><span>Изменение</span><b id="last-net">—</b></div>
+        <div class="balance-divider"></div>
+        <small id="nonce-info">nonce —</small>
+        <button id="reset" class="reset-button" type="button">Сбросить до 10 000</button>
+      </aside>
+    </section>
+    <section class="model-card">
+      <h2>О модели расчёта</h2>
+      <p id="model-note">Загрузка данных модели…</p>
+      <p class="seed-note">Результат фиксируется на сервере и сохраняется в истории лаборатории. Экран показывает сетку, рассчитанную для этого же результата.</p>
+    </section>
+    <div id="message" class="message" hidden></div>
+  </main>
+  <script src="simulator.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+splash.png
+size: 2048, 2048
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+a
+  rotate: false
+  xy: 990, 1
+  size: 784, 816
+  orig: 784, 816
+  offset: 0, 0
+  index: -1
+b
+  rotate: false
+  xy: 1, 221
+  size: 784, 816
+  orig: 784, 816
+  offset: 0, 0
+  index: -1
+c
+  rotate: false
+  xy: 1, 1039
+  size: 784, 816
+  orig: 784, 816
+  offset: 0, 0
+  index: -1
+epic_sticker
+  rotate: false
+  xy: 1776, 1
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+logo
+  rotate: false
+  xy: 1, 1
+  size: 987, 218
+  orig: 987, 218
+  offset: 0, 0
+  index: -1
+volatility_high
+  rotate: false
+  xy: 1, 1857
+  size: 420, 42
+  orig: 624, 230
+  offset: 102, 94
+  index: -1
+volatility_low
+  rotate: false
+  xy: 1, 1857
+  size: 420, 42
+  orig: 624, 230
+  offset: 102, 94
+  index: -1
+volatility_med
+  rotate: false
+  xy: 1, 1857
+  size: 420, 42
+  orig: 624, 230
+  offset: 102, 94
+  index: -1

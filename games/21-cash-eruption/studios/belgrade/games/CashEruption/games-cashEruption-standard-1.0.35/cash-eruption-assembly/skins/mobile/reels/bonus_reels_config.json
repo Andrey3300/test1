@@ -1,0 +1,403 @@
+{
+    "mainLayerName": "bonusReels",
+    "bleedLayerName": "bonusReelsBleed",
+    "zIndexOffset":1,
+    "configs": ["reels_graphics.viewbuilder_json", "fireball_labels_json"],
+    "cascadingReels": true,
+    "useRegistryModel":false,
+    "useStoppingGroups":true,
+    "stoppingGroups":[0,0,0,1,1,1,2,2,2,3,3,3,4,4,4],
+    "stoppingGroupDelay":500,
+    "mask": {
+        "x": 0,
+        "y": 0,
+        "width": 1335,
+        "height": 714
+    },
+    "boundsWidth": 1335,
+    "boundsHeight": 714,
+    "marginWidth": 20,
+    "nonBlockSymbols": ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "b01", "w01"],
+    "cellShade": {
+        "symbols": ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "b01", "w01"],
+        "shadeAlpha": 0.8,
+        "symbolAlpha": 0.15,
+        "color": "0x000000",
+        "width": 261,
+        "height": 238,
+        "xOffset": 0
+    },
+    "defaultSymbolAssetId": "v01",
+    "defaultReelConfig": {
+        "cellsNum": 1,
+        "cellWidth": 261,
+        "cellHeight": 238,
+        "boundsCellWidth": 261,
+        "boundsCellHeight": 238,
+        "cellSpacing": 0,
+        "stopDelay": 500,
+        "leftMargin": 7,
+        "yOffset": 0,
+        "direction": 1,
+        "defaultSpeed": 12,
+        "startingFunction": [
+            "0:0",
+            "12:100"
+        ],
+        "stoppingFunction": [
+            "12:0",
+            "0:75",
+            "-4:75",
+            "0:75"
+        ],
+        "extendedSpinSpeed": 32,
+        "extendedSpinDuration": 2500
+    },
+    "reels": [
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": -261,
+            "yOffset": 0,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 2500
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": -261,
+            "yOffset": 1,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 2500
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": 7,
+            "yOffset": 2,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 3000
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": -261,
+            "yOffset": 0,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 3000
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": -261,
+            "yOffset": 1,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 3000
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": 7,
+            "yOffset": 2,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 2500
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": -261,
+            "yOffset": 0,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 2500
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": -261,
+            "yOffset": 1,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 3000
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": 7,
+            "yOffset": 2,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 3000
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": -261,
+            "yOffset": 0,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 3000
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": -261,
+            "yOffset": 1,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 2500
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": 9,
+            "yOffset": 2,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 2500
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": -261,
+            "yOffset": 0,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 3000
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": -261,
+            "yOffset": 1,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 3000
+        },
+        {
+            "cellsNum": 1,
+            "cellWidth": 261,
+            "cellHeight": 238,
+            "cellSpacing": 0,
+            "stopDelay": 500,
+            "leftMargin": 7,
+            "yOffset": 2,
+            "direction": 1,
+            "defaultSpeed": 12,
+            "startingFunction": [
+                "0:0",
+                "12:100"
+            ],
+            "stoppingFunction": [
+                "12:0",
+                "0:75",
+                "-4:75",
+                "0:75"
+            ],
+            "extendedSpinSpeed": 32,
+            "extendedSpinDuration": 3000
+        }
+    ]
+}

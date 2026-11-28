@@ -1,0 +1,104 @@
+{
+  "atlases": [
+    {
+      "id": "mainReels_spritesheet0",
+      "texture_path": "assets\\images\\mainReels_spritesheet0.png",
+      "atlas_path": "assets\\images\\mainReels_spritesheet0.json"
+    },
+    {
+      "id": "symbols_static",
+      "texture_path": "assets\\images\\symbols\\symbols_static.png",
+      "atlas_path": "assets\\images\\symbols\\symbols_static.json"
+    },
+    {
+      "id": "symbols_blur",
+      "texture_path": "assets\\images\\symbols\\symbols_blur.png",
+      "atlas_path": "assets\\images\\symbols\\symbols_blur.json"
+    },
+    {
+      "id": "winBoarders",
+      "texture_path": "assets\\images\\winBoarders.png",
+      "atlas_path": "assets\\images\\winBoarders.json"
+    },
+    {
+      "id": "anticipation",
+      "texture_path": "assets\\images\\anticipation.png",
+      "atlas_path": "assets\\images\\anticipation.json"
+    },
+    {
+      "id": "symbolAnim10",
+      "texture_path": "assets\\images\\symbols\\symbolAnim10.png",
+      "atlas_path": "assets\\images\\symbols\\symbolAnim10.json"
+    },
+    {
+      "id": "symbolAnimA",
+      "texture_path": "assets\\images\\symbols\\symbolAnimA.png",
+      "atlas_path": "assets\\images\\symbols\\symbolAnimA.json"
+    },
+    {
+      "id": "symbolAnimJ",
+      "texture_path": "assets\\images\\symbols\\symbolAnimJ.png",
+      "atlas_path": "assets\\images\\symbols\\symbolAnimJ.json"
+    },
+    {
+      "id": "symbolAnimK",
+      "texture_path": "assets\\images\\symbols\\symbolAnimK.png",
+      "atlas_path": "assets\\images\\symbols\\symbolAnimK.json"
+    },
+    {
+      "id": "symbolAnimQ",
+      "texture_path": "assets\\images\\symbols\\symbolAnimQ.png",
+      "atlas_path": "assets\\images\\symbols\\symbolAnimQ.json"
+    },
+    {
+      "id": "splitAnim",
+      "texture_path": "assets\\images\\splitAnim.png",
+      "atlas_path": "assets\\images\\splitAnim.json"
+    }
+  ],
+  "images": [
+    {
+      "id": "logo",
+      "path": "assets\\images\\logo.png"
+    }
+  ],
+  "spine": [
+    {
+      "id": "scatterAnim",
+      "path": "assets\\spine\\SymbolLand\\Scatter.json"
+    },
+    {
+      "id": "wildAnim",
+      "path": "assets\\spine\\SymbolLand\\Wild.json"
+    },
+    {
+      "id": "stackedWalkerWild",
+      "path": "assets\\spine\\StackedWalkerAnim\\StackedWalkerWild.json"
+    }
+  ],
+  "json": [
+    {
+    "id":"displayReels",
+    "path":"assets\\scenes\\displayReels.json"
+    }
+  ],
+  "videos": [],
+  "sounds": [],
+  "bitmapFonts": [
+    {
+      "id": "BonusFont",
+      "texture_path": "assets\\fonts\\BonusFont.png",
+      "xml_path": "assets\\fonts\\BonusFont.xml"
+    },
+    {
+      "id": "FreegameSide",
+      "texture_path": "assets\\fonts\\{lang}\\FreegameSide.png",
+      "xml_path": "assets\\fonts\\{lang}\\FreegameSide.xml"
+    },
+    {
+      "id": "CountupFont",
+      "texture_path": "assets\\fonts\\CountupFont.png",
+      "xml_path": "assets\\fonts\\CountupFont.xml"
+    }
+  ]
+}

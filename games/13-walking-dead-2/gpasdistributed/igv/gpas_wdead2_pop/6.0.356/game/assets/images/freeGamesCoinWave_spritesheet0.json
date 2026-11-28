@@ -1,0 +1,416 @@
+{"frames": {
+
+"coingame frame":
+{
+	"frame": {"x":1,"y":1,"w":1235,"h":742},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":1235,"h":742},
+	"sourceSize": {"w":1235,"h":742}
+},
+"Frame_jackpot":
+{
+	"frame": {"x":1,"y":745,"w":1200,"h":75},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":1200,"h":75},
+	"sourceSize": {"w":1200,"h":75}
+},
+"Freegames_CoinGlow_00043":
+{
+	"frame": {"x":254,"y":822,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00044":
+{
+	"frame": {"x":374,"y":822,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00045":
+{
+	"frame": {"x":494,"y":822,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00046":
+{
+	"frame": {"x":614,"y":822,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00047":
+{
+	"frame": {"x":734,"y":822,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00048":
+{
+	"frame": {"x":854,"y":822,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00049":
+{
+	"frame": {"x":974,"y":822,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00050":
+{
+	"frame": {"x":1094,"y":822,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00051":
+{
+	"frame": {"x":1647,"y":142,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00052":
+{
+	"frame": {"x":1654,"y":260,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00053":
+{
+	"frame": {"x":1767,"y":134,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00054":
+{
+	"frame": {"x":1774,"y":252,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00055":
+{
+	"frame": {"x":1764,"y":482,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00056":
+{
+	"frame": {"x":1376,"y":563,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00057":
+{
+	"frame": {"x":1372,"y":681,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00058":
+{
+	"frame": {"x":1492,"y":681,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00059":
+{
+	"frame": {"x":1457,"y":799,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00060":
+{
+	"frame": {"x":1577,"y":799,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00061":
+{
+	"frame": {"x":1612,"y":681,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"Freegames_CoinGlow_00062":
+{
+	"frame": {"x":1732,"y":702,"w":118,"h":116},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":118,"h":116},
+	"sourceSize": {"w":118,"h":116}
+},
+"FreeGames_Fire_Explosion_00000":
+{
+	"frame": {"x":1496,"y":563,"w":3,"h":3},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":0,"y":0,"w":3,"h":3},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00001":
+{
+	"frame": {"x":1767,"y":820,"w":59,"h":58},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":41,"y":48,"w":59,"h":58},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00002":
+{
+	"frame": {"x":1697,"y":820,"w":68,"h":81},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":34,"y":34,"w":68,"h":81},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00003":
+{
+	"frame": {"x":1813,"y":1,"w":93,"h":109},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":20,"y":19,"w":93,"h":109},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00004":
+{
+	"frame": {"x":1533,"y":144,"w":112,"h":128},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":12,"y":9,"w":112,"h":128},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00005":
+{
+	"frame": {"x":1376,"y":430,"w":123,"h":131},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":4,"y":9,"w":123,"h":131},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00006":
+{
+	"frame": {"x":1633,"y":421,"w":123,"h":131},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":4,"y":9,"w":123,"h":131},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00007":
+{
+	"frame": {"x":1523,"y":287,"w":129,"h":132},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":4,"y":8,"w":129,"h":132},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00008":
+{
+	"frame": {"x":1385,"y":287,"w":136,"h":132},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":0,"y":9,"w":136,"h":132},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00009":
+{
+	"frame": {"x":1238,"y":430,"w":136,"h":136},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":0,"y":9,"w":136,"h":136},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00010":
+{
+	"frame": {"x":1537,"y":1,"w":140,"h":139},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":0,"y":9,"w":140,"h":139},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00011":
+{
+	"frame": {"x":1388,"y":144,"w":143,"h":141},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":0,"y":9,"w":143,"h":141},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00012":
+{
+	"frame": {"x":1238,"y":287,"w":145,"h":141},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":0,"y":9,"w":145,"h":141},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00013":
+{
+	"frame": {"x":1238,"y":144,"w":148,"h":141},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":0,"y":9,"w":148,"h":141},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00014":
+{
+	"frame": {"x":1238,"y":1,"w":149,"h":141},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":0,"y":9,"w":149,"h":141},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00015":
+{
+	"frame": {"x":1389,"y":1,"w":146,"h":141},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":4,"y":9,"w":146,"h":141},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00016":
+{
+	"frame": {"x":1679,"y":1,"w":132,"h":131},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":4,"y":9,"w":132,"h":131},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00017":
+{
+	"frame": {"x":1238,"y":568,"w":132,"h":131},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":4,"y":9,"w":132,"h":131},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00018":
+{
+	"frame": {"x":1238,"y":701,"w":130,"h":129},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":5,"y":10,"w":130,"h":129},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00019":
+{
+	"frame": {"x":1501,"y":421,"w":130,"h":129},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":5,"y":10,"w":130,"h":129},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00020":
+{
+	"frame": {"x":1501,"y":552,"w":130,"h":127},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":5,"y":11,"w":130,"h":127},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00021":
+{
+	"frame": {"x":1633,"y":554,"w":129,"h":124},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":6,"y":12,"w":129,"h":124},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00022":
+{
+	"frame": {"x":1,"y":822,"w":127,"h":118},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":8,"y":16,"w":127,"h":118},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00023":
+{
+	"frame": {"x":130,"y":822,"w":122,"h":116},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":12,"y":18,"w":122,"h":116},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00024":
+{
+	"frame": {"x":1774,"y":370,"w":120,"h":110},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":14,"y":22,"w":120,"h":110},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00025":
+{
+	"frame": {"x":1214,"y":832,"w":119,"h":103},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":14,"y":22,"w":119,"h":103},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00026":
+{
+	"frame": {"x":1335,"y":832,"w":120,"h":100},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":14,"y":21,"w":120,"h":100},
+	"sourceSize": {"w":150,"h":150}
+},
+"FreeGames_Fire_Explosion_00027":
+{
+	"frame": {"x":1764,"y":600,"w":120,"h":100},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":14,"y":21,"w":120,"h":100},
+	"sourceSize": {"w":150,"h":150}
+}},
+"animations": {
+	"FreeGames_Fire_Explosion": ["FreeGames_Fire_Explosion_00000","FreeGames_Fire_Explosion_00001","FreeGames_Fire_Explosion_00002","FreeGames_Fire_Explosion_00003","FreeGames_Fire_Explosion_00004","FreeGames_Fire_Explosion_00005","FreeGames_Fire_Explosion_00006","FreeGames_Fire_Explosion_00007","FreeGames_Fire_Explosion_00008","FreeGames_Fire_Explosion_00009","FreeGames_Fire_Explosion_00010","FreeGames_Fire_Explosion_00011","FreeGames_Fire_Explosion_00012","FreeGames_Fire_Explosion_00013","FreeGames_Fire_Explosion_00014","FreeGames_Fire_Explosion_00015","FreeGames_Fire_Explosion_00016","FreeGames_Fire_Explosion_00017","FreeGames_Fire_Explosion_00018","FreeGames_Fire_Explosion_00019","FreeGames_Fire_Explosion_00020","FreeGames_Fire_Explosion_00021","FreeGames_Fire_Explosion_00022","FreeGames_Fire_Explosion_00023","FreeGames_Fire_Explosion_00024","FreeGames_Fire_Explosion_00025","FreeGames_Fire_Explosion_00026","FreeGames_Fire_Explosion_00027"],
+	"Freegames_CoinGlow": ["Freegames_CoinGlow_00043","Freegames_CoinGlow_00044","Freegames_CoinGlow_00045","Freegames_CoinGlow_00046","Freegames_CoinGlow_00047","Freegames_CoinGlow_00048","Freegames_CoinGlow_00049","Freegames_CoinGlow_00050","Freegames_CoinGlow_00051","Freegames_CoinGlow_00052","Freegames_CoinGlow_00053","Freegames_CoinGlow_00054","Freegames_CoinGlow_00055","Freegames_CoinGlow_00056","Freegames_CoinGlow_00057","Freegames_CoinGlow_00058","Freegames_CoinGlow_00059","Freegames_CoinGlow_00060","Freegames_CoinGlow_00061","Freegames_CoinGlow_00062"]
+},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.0",
+	"image": "freeGamesCoinWave_spritesheet0.png",
+	"format": "RGBA8888",
+	"size": {"w":1907,"h":941},
+	"scale": "1",
+	"smartupdate": "$TexturePacker:SmartUpdate:fb656537fbe5355dcb249d829c774152:0bb192ac8096274c2a40c0429ab54ffe:804123cf7a3ee31560d5fd557253acfb$"
+}
+}

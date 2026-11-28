@@ -1,0 +1,13 @@
+{
+    "componentConfigJSON":"global_config_json",
+    "global":{
+		"serverUrl": "",
+		"serviceUrl":"${mpt.server.context}",
+        "fullStack":true
+	},
+	"postal":{
+		"allowedOrigins": ["https://rgs-bel-gsdev01.lab.wagerworks.com"],
+		"defaultOrigin": "https://rgs-bel-gsdev01.lab.wagerworks.com",
+		"timeout":5000
+	}
+}

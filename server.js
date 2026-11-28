@@ -1,0 +1,553 @@
+#!/usr/bin/env node
+/* AURUM PlayDemo — локальный каталог и серверный симулятор.
+ * Сайт, админка, виртуальные жетоны и игровые расчёты работают из одного
+ * процесса. Данные локального режима хранятся в data/casino.db.
+ * Запуск: node server.js
+ */
+import http from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
+import { db, createUser, hashPassword, publicUser, simAccount, seed, seedRoot, isStaff, isRoot } from './lib/db.js';
+import { MATH21, mathGrade } from './lib/games21.js';
+import { fairRng } from './lib/engines.js';
+import { getSettings } from './lib/settings.js';
+import { engine21Spin } from './lib/engine21.js';
+import { handleAdmin } from './lib/admin.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = __dirname;
+const SITE_DIR = path.join(ROOT, 'site');
+
+const HOST = process.env.HOST || '127.0.0.1';
+const SITE_PORT = Number(process.env.PORT || 8870);
+const AUTO_OPEN = process.env.NO_OPEN !== '1';
+const DAY = 86400000;
+const round2 = x => Math.round(x * 100) / 100;
+
+seed();
+seedRoot();
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8', '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.map': 'application/json; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8',
+  '.atlas': 'text/plain; charset=utf-8', '.strings': 'text/plain; charset=utf-8',
+  '.fnt': 'application/xml; charset=utf-8', '.plist': 'application/xml; charset=utf-8',
+  '.php': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.avif': 'image/avif',
+  '.bmp': 'image/bmp', '.tga': 'image/x-tga', '.dds': 'image/vnd-ms.dds',
+  '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf', '.eot': 'application/vnd.ms-fontobject',
+  '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.oga': 'audio/ogg', '.wav': 'audio/wav',
+  '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.flac': 'audio/flac', '.opus': 'audio/ogg',
+  '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.m4v': 'video/mp4',
+  '.wasm': 'application/wasm', '.bin': 'application/octet-stream',
+  '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json',
+  '.atf': 'application/octet-stream', '.pvr': 'application/octet-stream',
+  '.ktx': 'image/ktx', '.ktx2': 'image/ktx2', '.basis': 'application/octet-stream', '.pkm': 'application/octet-stream',
+  '.zip': 'application/zip', '.dat': 'application/octet-stream',
+};
+const mimeOf = (name) => MIME[path.extname(name).toLowerCase()] || 'application/octet-stream';
+
+// --- Статический обработчик для одного корня ---
+function makeHandler(rootDir) {
+  return async function handle(req, res) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8', 'Allow': 'GET, HEAD' });
+      res.end('Method Not Allowed');
+      return;
+    }
+    let raw;
+    try { raw = decodeURIComponent(req.url.split('?')[0].split('#')[0]); }
+    catch { res.writeHead(400); res.end('Bad Request'); return; }
+    if (raw.includes('\0')) { res.writeHead(400); res.end('Bad Request'); return; }
+
+    let rel = raw.replace(/^\/+/, '') || 'index.html';
+    let filePath = path.resolve(rootDir, rel);
+    if (filePath !== rootDir && !filePath.startsWith(rootDir + path.sep)) {
+      res.writeHead(403); res.end('Forbidden'); return;
+    }
+    try {
+      let st = await stat(filePath);
+      if (st.isDirectory()) {
+        filePath = path.join(filePath, 'index.html');
+        st = await stat(filePath);
+      }
+      if (!st.isFile()) { res.writeHead(404); res.end('Not Found'); return; }
+
+      const total = st.size;
+      const type = mimeOf(filePath);
+      const range = req.headers.range;
+      let startByte = 0, endByte = total - 1, status = 200;
+      if (range) {
+        const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+        if (!m || (!m[1] && !m[2])) {
+          res.writeHead(416, { 'Content-Range': `bytes */${total}` }); res.end(); return;
+        }
+        if (m[1]) { startByte = parseInt(m[1], 10); if (m[2]) endByte = Math.min(parseInt(m[2], 10), total - 1); }
+        else { const sz = parseInt(m[2], 10); startByte = Math.max(0, total - sz); }
+        if (startByte > endByte || startByte >= total) {
+          res.writeHead(416, { 'Content-Range': `bytes */${total}` }); res.end(); return;
+        }
+        status = 206;
+      }
+      const length = Math.max(0, endByte - startByte + 1);
+      const headers = {
+        'Content-Type': type,
+        'Content-Length': String(length),
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      };
+      if (status === 206) headers['Content-Range'] = `bytes ${startByte}-${endByte}/${total}`;
+      // Намеренно НЕ шлём X-Frame-Options / frame-ancestors — сайт показывает игры в iframe.
+      res.writeHead(status, headers);
+      if (req.method === 'HEAD') { res.end(); return; }
+      const stream = createReadStream(filePath, { start: startByte, end: endByte });
+      stream.on('error', () => { try { res.destroy(); } catch {} });
+      res.on('close', () => stream.destroy());
+      stream.pipe(res);
+    } catch {
+      if (res.headersSent) { try { res.end(); } catch {} return; }
+      try { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Not Found'); } catch {}
+    }
+  };
+}
+
+const GAME_IDS = new Set(MATH21.map(g => g.id));
+
+function gameBootstrap(id) {
+  return [
+    '(function(){',
+    "var key='aurum.game.config.v1',q=new URLSearchParams(location.search),prior={},parentCfg={};",
+    "try{prior=JSON.parse(sessionStorage.getItem(key)||'{}')}catch(e){}",
+    "try{parentCfg=window.parent!==window?window.parent.__AURUM_GAME_CONFIG||{}:{}}catch(e){}",
+    "var cfg={token:q.get('__token')||parentCfg.token||prior.token||'',site:q.get('__site')||parentCfg.site||prior.site||location.origin,game:q.get('__game')||parentCfg.game||prior.game||'" + id + "'};",
+    'window.__AURUM_GAME_CONFIG=cfg;try{sessionStorage.setItem(key,JSON.stringify(cfg))}catch(e){}',
+    "var prefix='/__game/" + id + "';",
+    'try{var logical=location.pathname,params=new URLSearchParams(location.search),changed=false;if(logical.indexOf(prefix+"/")===0){logical=logical.slice(prefix.length)||"/";changed=true}if(!params.has("__game")){params.set("__game",cfg.game);changed=true}if(changed)history.replaceState(history.state,"",logical+"?"+params.toString()+location.hash)}catch(e){}',
+    "function scoped(value){try{var u=new URL(value,document.baseURI||location.href);if(u.origin===location.origin&&u.pathname.charAt(0)==='/'&&!u.pathname.startsWith('/api/')&&!u.pathname.startsWith(prefix+'/')&&u.pathname!==prefix)u.pathname=prefix+u.pathname;return u}catch(e){return value}}",
+    'function patchUrl(proto,key){if(!proto)return;var d=Object.getOwnPropertyDescriptor(proto,key);if(!d||!d.set||!d.get)return;try{Object.defineProperty(proto,key,{configurable:d.configurable,enumerable:d.enumerable,get:d.get,set:function(value){var u=scoped(value);return d.set.call(this,u instanceof URL?u.href:u)}})}catch(e){}}',
+    '[[window.HTMLScriptElement,"src"],[window.HTMLIFrameElement,"src"],[window.HTMLImageElement,"src"],[window.HTMLLinkElement,"href"],[window.HTMLSourceElement,"src"],[window.HTMLAudioElement,"src"],[window.HTMLVideoElement,"src"],[window.HTMLVideoElement,"poster"],[window.HTMLTrackElement,"src"],[window.HTMLInputElement,"src"],[window.HTMLFormElement,"action"],[window.HTMLObjectElement,"data"]].forEach(function(x){patchUrl(x[0]&&x[0].prototype,x[1])});',
+    'function scopedSrcset(value){return String(value).replace(/(^|,\\s*)(\\/(?!\\/|api\\/|__game\\/)[^\\s,]+)/g,function(_,lead,url){return lead+prefix+url})}function patchSrcset(proto){if(!proto)return;var d=Object.getOwnPropertyDescriptor(proto,"srcset");if(!d||!d.set||!d.get)return;try{Object.defineProperty(proto,"srcset",{configurable:d.configurable,enumerable:d.enumerable,get:d.get,set:function(value){return d.set.call(this,scopedSrcset(value))}})}catch(e){}}[window.HTMLImageElement,window.HTMLSourceElement].forEach(function(x){patchSrcset(x&&x.prototype)});',
+    'var nativeSetAttribute=Element.prototype.setAttribute;Element.prototype.setAttribute=function(name,value){if(String(name).toLowerCase()==="srcset")value=scopedSrcset(value);else if(/^(src|href|action|poster|data)$/i.test(name)){var u=scoped(value);value=u instanceof URL?u.href:u}return nativeSetAttribute.call(this,name,value)};',
+    'var nativeFetch=window.fetch.bind(window);window.fetch=function(input,init){var source=input instanceof Request?input.url:input,u=scoped(source);var p=Promise.resolve(nativeFetch(input instanceof Request?new Request(u,input):u,init));if(u instanceof URL&&u.pathname==="/api/sync/spin")p.then(function(r){return r.clone().json()}).then(function(j){if(window.parent!==window)window.parent.postMessage({type:"sim-balance",tokens:Number(j.tokens??j.balance),nonce:j.nonce,seedHash:j.seedHash},location.origin)}).catch(function(){});return p};',
+    'var nativeOpen=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(method,url){var args=Array.prototype.slice.call(arguments,2),u=scoped(url);return nativeOpen.apply(this,[method,u instanceof URL?u.href:u].concat(args))};',
+    'if(navigator.serviceWorker){var register=navigator.serviceWorker.register.bind(navigator.serviceWorker);navigator.serviceWorker.register=function(url,options){var u=scoped(url);if(options&&options.scope){options=Object.assign({},options,{scope:scoped(options.scope).pathname})}return register(u,options)}}',
+    '})();'
+  ].join('');
+}
+
+async function serveGameAsset(req, res, url) {
+  const match = url.pathname.match(/^\/__game\/([a-z0-9-]+)(\/.*)?$/i);
+  if (!match || !GAME_IDS.has(match[1])) { res.writeHead(404); res.end('Not Found'); return; }
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow:'GET, HEAD' }); res.end('Method Not Allowed'); return; }
+  let rel;
+  try { rel = decodeURIComponent((match[2] || '/index.html').replace(/^\//, '')); }
+  catch { res.writeHead(400); res.end('Bad Request'); return; }
+  if (rel.includes('\0')) { res.writeHead(400); res.end('Bad Request'); return; }
+  const root = path.resolve(ROOT, 'games', match[1]), file = path.resolve(root, rel);
+  if (file !== root && !file.startsWith(root + path.sep)) { res.writeHead(403); res.end('Forbidden'); return; }
+  try {
+    let target = file, st = await stat(target);
+    if (st.isDirectory()) { target = path.join(target, 'index.html'); st = await stat(target); }
+    if (!st.isFile()) { res.writeHead(404); res.end('Not Found'); return; }
+    const ext = path.extname(target).toLowerCase(), prefix = '/__game/' + match[1];
+    const contentType = match[1] === '21-cash-eruption' && ext === '.ogg' ? 'video/ogg' : mimeOf(target);
+    const headers = { 'Content-Type':contentType, 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'strict-origin-when-cross-origin' };
+    if (target.endsWith(path.join('shared', 'service-worker', 'sw.js'))) headers['Service-Worker-Allowed'] = prefix + '/';
+    if (ext === '.html' || ext === '.htm' || ext === '.css') {
+      let content = await readFile(target, 'utf8');
+      if (ext === '.html') {
+        const rootAttribute = /((?:src|href|action|poster|data)\s*=\s*['"])\/(?!\/|api\/|__game\/)/gi;
+        content = content.replace(rootAttribute, (_, lead) => lead + prefix + '/');
+        content = content.replace(/url\((\s*['"]?)\/(?!\/|api\/|__game\/)/gi, 'url($1' + prefix + '/');
+        const relative = path.relative(root, target).replace(/\\/g, '/');
+        // IGT fetches devHeader.html as text and extracts every <script> from it.
+        // Injecting our bootstrap there makes the launcher try to load a bad nested URL.
+        if (!/(?:^|\/)devHeader\.html$/i.test(relative)) {
+          const bootstrap = '<script src="/__game-bootstrap.js?game=' + match[1] + '"></script>';
+          content = /<head[^>]*>/i.test(content) ? content.replace(/<head[^>]*>/i, m => m + bootstrap) : bootstrap + content;
+        }
+      } else {
+        content = content.replace(/url\((\s*['"]?)\/(?!\/|api\/|__game\/)/gi, 'url($1' + prefix + '/');
+      }
+      const body = Buffer.from(content, 'utf8');
+      headers['Content-Length'] = String(body.length);
+      res.writeHead(200, headers);
+      if (req.method === 'HEAD') res.end(); else res.end(body);
+      return;
+    }
+    headers['Content-Length'] = String(st.size);
+    headers['Accept-Ranges'] = 'bytes';
+    const range = req.headers.range;
+    if (range) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+      if (!m || (!m[1] && !m[2])) { res.writeHead(416, { 'Content-Range':'bytes */' + st.size }); res.end(); return; }
+      let start = 0, end = st.size - 1;
+      if (m[1]) { start = parseInt(m[1], 10); if (m[2]) end = Math.min(parseInt(m[2], 10), st.size - 1); }
+      else start = Math.max(0, st.size - parseInt(m[2], 10));
+      if (start > end || start >= st.size) { res.writeHead(416, { 'Content-Range':'bytes */' + st.size }); res.end(); return; }
+      headers['Content-Length'] = String(end - start + 1);
+      headers['Content-Range'] = 'bytes ' + start + '-' + end + '/' + st.size;
+      res.writeHead(206, headers);
+      if (req.method === 'HEAD') { res.end(); return; }
+      createReadStream(target, { start, end }).pipe(res);
+      return;
+    }
+    res.writeHead(200, headers);
+    if (req.method === 'HEAD') { res.end(); return; }
+    createReadStream(target).pipe(res);
+  } catch {
+    if (!res.headersSent) { res.writeHead(404, { 'Content-Type':'text/plain; charset=utf-8' }); res.end('Not Found'); }
+    else res.end();
+  }
+}
+
+// ============================ BACKEND (auth / wallet / admin) ============================
+function json(res, code, data) {
+  const body = JSON.stringify(data);
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(body);
+}
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', c => { size += c.length; if (size > 65536) { reject(new Error('body too large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch { reject(new Error('bad json')); } });
+    req.on('error', reject);
+  });
+}
+const rateBuckets = new Map();
+function rateLimit(key, limit, windowMs) {
+  const now = Date.now();
+  const b = rateBuckets.get(key) || { count: 0, reset: now + windowMs };
+  if (now > b.reset) { b.count = 0; b.reset = now + windowMs; }
+  b.count++;
+  rateBuckets.set(key, b);
+  return b.count <= limit;
+}
+function createSession(uid) {
+  const token = crypto.randomBytes(24).toString('hex');
+  const now = Date.now();
+  db.prepare('INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)').run(token, uid, now, now + 7 * DAY);
+  return token;
+}
+function getUser(req) {
+  const h = req.headers.authorization || '';
+  const token = h.startsWith('Bearer ') ? h.slice(7) : null;
+  if (!token) return null;
+  const s = db.prepare('SELECT * FROM sessions WHERE token = ?').get(token);
+  if (!s || s.expires_at < Date.now()) return null;
+  return db.prepare('SELECT * FROM users WHERE id = ?').get(s.user_id) || null;
+}
+function guardActive(u, res) {
+  if (isStaff(u)) return true;
+  if (u.blocked) { json(res, 403, { error: 'blocked', message: 'Аккаунт заблокирован' }); return false; }
+  if (u.self_excluded_until > Date.now()) { json(res, 403, { error: 'self_excluded', until: u.self_excluded_until }); return false; }
+  if (getSettings().maintenance) { json(res, 503, { error: 'maintenance', message: 'Технические работы, загляните позже' }); return false; }
+  return true;
+}
+
+async function handleApi(req, res, url) {
+  const p = url.pathname;
+  const method = req.method;
+  const ip = req.socket.remoteAddress || 'local';
+  const body = (method === 'POST') ? await readBody(req) : {};
+  const u = getUser(req);
+  const needAuth = () => { if (!u) { json(res, 401, { error: 'unauthorized' }); return false; } return true; };
+
+  // Native game visuals call this compatibility API. It uses the same isolated
+  // virtual-token ledger and engine as the catalog simulator; cash endpoints stay disabled.
+  if (/^\/api\/games\/[a-z0-9-]+\/spin$/.test(p) || ['/api/wallet/deposit','/api/wallet/withdraw','/api/transactions','/api/spins','/api/stats'].includes(p)) {
+    return json(res, 410, { error: 'disabled', message: 'Игровые действия доступны только в локальном режиме с виртуальными жетонами.' });
+  }
+
+  if (p.startsWith('/api/sync/')) {
+    if (!needAuth()) return;
+    if (p === '/api/sync/start' && method === 'GET') {
+      if (!guardActive(u, res)) return;
+      const gameId = String(url.searchParams.get('game') || '');
+      const game = MATH21.find(g => g.id === gameId);
+      if (!game) return json(res, 404, { error:'game', message:'Игра не найдена.' });
+      const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
+      if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
+      const account = simAccount(u.id);
+      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false });
+    }
+    if (p === '/api/sync/topup' && method === 'POST') {
+      if (!guardActive(u, res)) return;
+      // The native clients call this only when their in-game meter is empty.
+      // Treat it as the same local token reset exposed in the site account panel.
+      db.prepare('UPDATE sim_accounts SET tokens = 10000 WHERE user_id = ?').run(u.id);
+      const account = simAccount(u.id);
+      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce });
+    }
+    if (p === '/api/sync/spin' && method === 'POST') {
+      if (!guardActive(u, res)) return;
+      if (!rateLimit(`sim:${u.id}`, 120, 60000)) return json(res, 429, { error:'rate', message:'Слишком частые спины, подожди немного.' });
+      const game = MATH21.find(g => g.id === String(body.game || ''));
+      const bet = round2(Number(body.bet));
+      if (!game) return json(res, 404, { error:'game', message:'Игра не найдена.' });
+      const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
+      if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
+      if (Number(body.buy) > 0 || Number(body.purchase) > 0) return json(res, 422, { error:'feature_buy_unavailable', message:'Покупка бонуса пока не поддерживается серверной моделью этой игры.' });
+      if (!(bet >= 0.1) || bet > 1000) return json(res, 400, { error:'bad bet', message:'Ставка должна быть от 0,1 до 1000 жетонов.' });
+      const account = simAccount(u.id);
+      if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Не хватает жетонов. Сбрось баланс в кабинете.' });
+      const nonce = account.nonce + 1;
+      const rng = fairRng(u.server_seed, u.client_seed, nonce);
+      let result;
+      try { result = engine21Spin(game.id, rng, bet); }
+      catch (err) { console.error('sim spin failed', game.id, err); return json(res, 500, { error:'simulation', message:'Не удалось рассчитать спин.' }); }
+      const win = round2(Math.max(0, Number(result.totalWin) || 0));
+      const tokens = round2(account.tokens - bet + win);
+      const now = Date.now();
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        db.prepare('UPDATE sim_accounts SET tokens = ?, nonce = ? WHERE user_id = ?').run(tokens, nonce, u.id);
+        const row = db.prepare('INSERT INTO sim_spins (user_id, game_id, bet, win, nonce, feature, model_grade, result_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+          .run(u.id, game.id, bet, win, nonce, result.fs ? 1 : 0, result.modelGrade || mathGrade(game), JSON.stringify(result), now);
+        db.prepare('INSERT OR IGNORE INTO games (id, plays) VALUES (?, 0)').run(game.id);
+        db.prepare('UPDATE games SET plays = plays + 1 WHERE id = ?').run(game.id);
+        db.exec('COMMIT');
+        const id = Number(row.lastInsertRowid);
+        return json(res, 200, { id, balance:tokens, tokens, bet, win, k:bet > 0 ? win / bet : 1, fs:!!result.fs, nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, result });
+      } catch (err) {
+        db.exec('ROLLBACK');
+        console.error('sim spin settlement failed', game.id, err);
+        return json(res, 500, { error:'settlement', message:'Не удалось записать результат спина.' });
+      }
+    }
+    if (p === '/api/sync/settle' && method === 'POST') {
+      if (!guardActive(u, res)) return;
+      // Payout was already applied atomically by /spin. Ignore client-reported wins.
+      const account = simAccount(u.id);
+      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce });
+    }
+    return json(res, 404, { error:'not_found' });
+  }
+
+  if (method === 'GET' && p === '/api/sim/games') {
+    const enabled = new Set(db.prepare('SELECT id FROM games WHERE enabled = 1').all().map(row => row.id));
+    return json(res, 200, { games: MATH21.filter(g => enabled.has(g.id)).map(g => ({ id:g.id, name:g.name, provider:g.provider, grid:g.grid, engine:g.engine, rtpReference:g.rtpPub, grade:mathGrade(g), source:g.source })) });
+  }
+  if (method === 'GET' && p === '/api/sim/account') {
+    if (!needAuth()) return;
+    const a = simAccount(u.id);
+    return json(res, 200, { tokens:a.tokens, nonce:a.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed });
+  }
+  if (method === 'POST' && p === '/api/sim/reset') {
+    if (!needAuth()) return;
+    db.prepare('UPDATE sim_accounts SET tokens = 10000 WHERE user_id = ?').run(u.id);
+    const a = simAccount(u.id);
+    return json(res, 200, { tokens:a.tokens, nonce:a.nonce });
+  }
+  if (method === 'POST' && p === '/api/sim/spin') {
+    if (!needAuth()) return;
+    if (!guardActive(u, res)) return;
+    if (!rateLimit(`sim:${u.id}`, 120, 60000)) return json(res, 429, { error:'rate', message:'Слишком частые спины, подожди немного.' });
+    const game = MATH21.find(g => g.id === String(body.game || ''));
+    const bet = round2(Number(body.bet));
+    if (!game) return json(res, 404, { error:'game', message:'Игра не найдена.' });
+    const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
+    if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
+    if (!(bet >= 0.1) || bet > 1000) return json(res, 400, { error:'bad bet', message:'Ставка должна быть от 0,1 до 1000 жетонов.' });
+    const account = simAccount(u.id);
+    if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Не хватает жетонов. Сбрось баланс в кабинете.' });
+    const nonce = account.nonce + 1;
+    // Per-draw HMAC stream: same server/client seeds and nonce reproduce the same server result.
+    const rng = fairRng(u.server_seed, u.client_seed, nonce);
+    let result;
+    try { result = engine21Spin(game.id, rng, bet); }
+    catch (err) { console.error('sim spin failed', game.id, err); return json(res, 500, { error:'simulation', message:'Не удалось рассчитать спин.' }); }
+    const win = round2(Math.max(0, Number(result.totalWin) || 0));
+    const tokens = round2(account.tokens - bet + win);
+    const now = Date.now();
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      db.prepare('UPDATE sim_accounts SET tokens = ?, nonce = ? WHERE user_id = ?').run(tokens, nonce, u.id);
+      const row = db.prepare('INSERT INTO sim_spins (user_id, game_id, bet, win, nonce, feature, model_grade, result_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(u.id, game.id, bet, win, nonce, result.fs ? 1 : 0, result.modelGrade || mathGrade(game), JSON.stringify(result), now);
+      db.prepare('INSERT OR IGNORE INTO games (id, plays) VALUES (?, 0)').run(game.id);
+      db.prepare('UPDATE games SET plays = plays + 1 WHERE id = ?').run(game.id);
+      db.exec('COMMIT');
+      return json(res, 200, { id:Number(row.lastInsertRowid), tokens, bet, win, nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, game:{id:game.id,name:game.name,grade:result.modelGrade || mathGrade(game),source:game.source}, result });
+    } catch (err) {
+      db.exec('ROLLBACK');
+      console.error('sim spin settlement failed', game.id, err);
+      return json(res, 500, { error:'settlement', message:'Не удалось записать результат спина.' });
+    }
+  }
+
+  if (method === 'POST' && p === '/api/auth/register') {
+    if (!rateLimit('reg:' + ip, 10, 60000)) return json(res, 429, { error: 'rate' });
+    const st = getSettings();
+    if (!st.registrationOpen) return json(res, 403, { error: 'Регистрация временно закрыта' });
+    const username = String(body.username || '').trim();
+    const password = String(body.password || '');
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return json(res, 400, { error: 'Логин: 3–20 символов, буквы/цифры/_' });
+    if (password.length < 6 || password.length > 64) return json(res, 400, { error: 'Пароль: минимум 6 символов' });
+    if (db.prepare('SELECT id FROM users WHERE username = ?').get(username)) return json(res, 409, { error: 'Логин занят' });
+    const uid = createUser(username, password, 0);
+    if (body.email) db.prepare('UPDATE users SET email = ? WHERE id = ?').run(String(body.email).slice(0, 80), uid);
+    const token = createSession(uid);
+    return json(res, 200, { token, user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(uid)) });
+  }
+
+  if (method === 'POST' && p === '/api/auth/login') {
+    if (!rateLimit('login:' + ip, 15, 60000)) return json(res, 429, { error: 'Слишком много попыток, подожди минуту' });
+    const ident = String(body.username || body.email || '').trim().toLowerCase();
+    const row = db.prepare('SELECT * FROM users WHERE lower(username) = ? OR lower(email) = ?').get(ident, ident);
+    if (!row) return json(res, 401, { error: 'Неверный логин или пароль' });
+    const hash = hashPassword(String(body.password || ''), row.pass_salt);
+    if (!crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(row.pass_hash))) return json(res, 401, { error: 'Неверный логин или пароль' });
+    if (row.blocked && !isRoot(row)) return json(res, 403, { error: 'Аккаунт заблокирован' });
+    const token = createSession(row.id);
+    return json(res, 200, { token, user: publicUser(row) });
+  }
+
+  if (method === 'POST' && p === '/api/auth/logout') {
+    const h = req.headers.authorization || '';
+    if (h.startsWith('Bearer ')) db.prepare('DELETE FROM sessions WHERE token = ?').run(h.slice(7));
+    return json(res, 200, { ok: true });
+  }
+
+  if (method === 'GET' && p === '/api/me') {
+    if (!needAuth()) return;
+    return json(res, 200, { user: publicUser(u) });
+  }
+
+  if (method === 'POST' && p === '/api/profile') {
+    if (!needAuth()) return;
+    if (body.sound !== undefined) db.prepare('UPDATE users SET sound = ? WHERE id = ?').run(body.sound ? 1 : 0, u.id);
+    if (body.turbo !== undefined) db.prepare('UPDATE users SET turbo = ? WHERE id = ?').run(body.turbo ? 1 : 0, u.id);
+    if (body.email !== undefined) db.prepare('UPDATE users SET email = ? WHERE id = ?').run(String(body.email).slice(0, 80), u.id);
+    return json(res, 200, { user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)) });
+  }
+
+  if (method === 'POST' && p === '/api/profile/verify') {
+    if (!needAuth()) return;
+    db.prepare('UPDATE users SET verified = 1 WHERE id = ?').run(u.id);
+    return json(res, 200, { user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)) });
+  }
+
+  if (method === 'POST' && p === '/api/profile/exclude') {
+    if (!needAuth()) return;
+    const hours = Number(body.hours);
+    if (![24, 168, 8760].includes(hours)) return json(res, 400, { error: 'bad hours' });
+    const until = Date.now() + hours * 3600000;
+    db.prepare('UPDATE users SET self_excluded_until = ? WHERE id = ?').run(until, u.id);
+    return json(res, 200, { user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)) });
+  }
+
+  if (method === 'GET' && p === '/api/games') {
+    const rows = Object.fromEntries(db.prepare('SELECT * FROM games').all().map(r => [r.id, r]));
+    const counts = Object.fromEntries(db.prepare('SELECT game_id, COUNT(*) c FROM sim_spins GROUP BY game_id').all().map(r => [r.game_id, r.c]));
+    const games = MATH21.filter(g => rows[g.id] ? rows[g.id].enabled : true)
+      .map(g => ({ id: g.id, name: g.name, provider: g.provider, engine: g.engine, plays: counts[g.id] || 0 }));
+    return json(res, 200, { games, live: [] });
+  }
+
+  return json(res, 404, { error: 'not found' });
+}
+// ========================== /BACKEND ==========================
+
+const dispHost = () => (HOST === '0.0.0.0' ? '127.0.0.1' : HOST);
+
+process.on('uncaughtException', (e) => { try { console.error('[uncaught]', e && (e.stack || e.message)); } catch {} });
+process.on('unhandledRejection', (e) => { try { console.error('[unhandled]', e && (e.stack || e.message || e)); } catch {} });
+
+function listen(handler, startPort, label, fallbackBase) {
+  return new Promise((resolve) => {
+    let port = startPort, attempt = 0, jumped = false;
+    const server = http.createServer(handler);
+    server.on('error', (err) => {
+      if (err.code === 'EADDRINUSE' && attempt < 80) {
+        attempt++;
+        if (!jumped && fallbackBase) { port = fallbackBase; jumped = true; } else { port++; }
+        server.listen(port, HOST);
+        return;
+      }
+      console.warn(`  [!] ${label}: не удалось занять порт (${err.code}) — пропуск.`);
+      resolve(null);
+    });
+    server.listen(port, HOST, () => {
+      const shifted = port !== startPort ? `  (порт ${startPort} занят → ${port})` : '';
+      console.log(`  [ok] ${label.padEnd(28)} http://${dispHost()}:${port}/${shifted}`);
+      resolve({ server, port });
+    });
+  });
+}
+
+function openBrowser(url) {
+  try {
+    const cmd = process.platform === 'win32' ? 'cmd' : (process.platform === 'darwin' ? 'open' : 'xdg-open');
+    const args = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
+    spawn(cmd, args, { detached: true, stdio: 'ignore' }).unref();
+  } catch {}
+}
+
+(async function main() {
+  const staticSite = makeHandler(SITE_DIR);
+
+  async function siteHandler(req, res) {
+    try {
+      const url = new URL(req.url, 'http://localhost');
+      const p = url.pathname;
+      if (p.startsWith('/api/admin/')) return await handleAdmin(req, res, url, { json, readBody, createSession, getUser });
+      if (p.startsWith('/api/')) return await handleApi(req, res, url);
+      if (p === '/__game-bootstrap.js') {
+        const id = url.searchParams.get('game') || '';
+        if (!GAME_IDS.has(id)) { res.writeHead(404); res.end('Not Found'); return; }
+        const body = gameBootstrap(id);
+        res.writeHead(200, { 'Content-Type':'application/javascript; charset=utf-8', 'Content-Length':String(Buffer.byteLength(body)), 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer' });
+        res.end(body);
+        return;
+      }
+      if (p.startsWith('/__game/')) return await serveGameAsset(req, res, url);
+      if (p === '/admin' || p === '/admin/' || p.startsWith('/admin/')) { req.url = '/admin.html'; return staticSite(req, res); }
+      if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end('Method Not Allowed'); return; }
+      if (!p.startsWith('/api/') && !p.startsWith('/__game/')) {
+        try {
+          const ref = req.headers.referer ? new URL(req.headers.referer) : null;
+          const source = ref?.pathname.match(/^\/__game\/([a-z0-9-]+)(?:\/|$)/i);
+          const gameId = source ? source[1] : (url.searchParams.get('__game') || ref?.searchParams.get('__game'));
+          if (gameId && GAME_IDS.has(gameId)) {
+            const rel = decodeURIComponent(p).replace(/^\/+/, '') || 'index.html';
+            const candidate = path.resolve(SITE_DIR, rel);
+            const withinSite = candidate === SITE_DIR || candidate.startsWith(SITE_DIR + path.sep);
+            let siteFile = false;
+            if (withinSite) { try { const st = await stat(candidate); siteFile = st.isFile() || st.isDirectory(); } catch {} }
+            if (!siteFile) {
+              const gameUrl = new URL('/__game/' + gameId + p + url.search, url.origin);
+              return await serveGameAsset(req, res, gameUrl);
+            }
+          }
+        } catch {}
+      }
+      return staticSite(req, res);
+    } catch (e) {
+      if (!res.headersSent) json(res, 500, { error: 'server error' });
+      else res.end();
+    }
+  }
+
+  console.log('\n  AURUM PlayDemo — локальная лаборатория игровых моделей\n');
+  const siteRes = await listen(siteHandler, SITE_PORT, 'САЙТ + АДМИНКА', SITE_PORT + 1);
+  const sitePort = siteRes ? siteRes.port : SITE_PORT;
+  const url = `http://${dispHost()}:${sitePort}/`;
+  console.log(`\n  Готово. Сайт: ${url}`);
+  console.log(`  Админка: ${url}admin · superadmin@admin.com / 654321`);
+  console.log('  Каталог открывает игровые визуалы; исходы и виртуальные жетоны рассчитываются сервером.\n');
+  if (AUTO_OPEN) openBrowser(url);
+})().catch((err) => {
+  console.error('Ошибка запуска:', err.message);
+  process.exit(1);
+});

@@ -1,0 +1,27 @@
+
+Scatter.png
+size: 904,321
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/Scatter_1x1_van-assets/CarBody
+  rotate: false
+  xy: 2, 2
+  size: 295, 317
+  orig: 295, 317
+  offset: 0, 0
+  index: -1
+Images/Scatter_1x1_van-assets/HeadLight
+  rotate: false
+  xy: 299, 13
+  size: 306, 306
+  orig: 306, 306
+  offset: 0, 0
+  index: -1
+Images/Scatter_1x1_van-assets/ScatterText
+  rotate: false
+  xy: 607, 2
+  size: 295, 317
+  orig: 295, 317
+  offset: 0, 0
+  index: -1

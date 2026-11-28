@@ -1,0 +1,27 @@
+
+Yellow_Head.png
+size: 818,520
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Images/FeatureSelect-assets/Y_Head_Hair
+  rotate: false
+  xy: 2, 2
+  size: 270, 516
+  orig: 270, 516
+  offset: 0, 0
+  index: -1
+Images/FeatureSelect-assets/Y_Head_Head
+  rotate: false
+  xy: 274, 2
+  size: 270, 516
+  orig: 270, 516
+  offset: 0, 0
+  index: -1
+Images/FeatureSelect-assets/YellowOverlay
+  rotate: false
+  xy: 546, 2
+  size: 270, 516
+  orig: 270, 516
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,96 @@
+digits_clover.png
+size: 512, 512
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+0
+  rotate: false
+  xy: 1, 1
+  size: 92, 122
+  orig: 94, 134
+  offset: 1, 12
+  index: -1
+1
+  rotate: false
+  xy: 184, 248
+  size: 86, 121
+  orig: 94, 134
+  offset: 4, 13
+  index: -1
+2
+  rotate: false
+  xy: 93, 373
+  size: 88, 122
+  orig: 94, 134
+  offset: 3, 12
+  index: -1
+3
+  rotate: false
+  xy: 183, 373
+  size: 88, 122
+  orig: 94, 134
+  offset: 3, 12
+  index: -1
+4
+  rotate: false
+  xy: 1, 125
+  size: 92, 122
+  orig: 94, 134
+  offset: 1, 12
+  index: -1
+5
+  rotate: false
+  xy: 95, 125
+  size: 88, 121
+  orig: 94, 134
+  offset: 3, 13
+  index: -1
+6
+  rotate: false
+  xy: 1, 249
+  size: 90, 122
+  orig: 94, 134
+  offset: 2, 12
+  index: -1
+7
+  rotate: false
+  xy: 1, 373
+  size: 90, 122
+  orig: 94, 134
+  offset: 2, 12
+  index: -1
+8
+  rotate: false
+  xy: 93, 249
+  size: 89, 122
+  orig: 94, 134
+  offset: 2, 12
+  index: -1
+9
+  rotate: false
+  xy: 95, 1
+  size: 88, 122
+  orig: 94, 134
+  offset: 3, 12
+  index: -1
+10
+  rotate: false
+  xy: 185, 104
+  size: 57, 75
+  orig: 57, 134
+  offset: 0, 0
+  index: -1
+11
+  rotate: false
+  xy: 185, 181
+  size: 57, 63
+  orig: 57, 134
+  offset: 0, 12
+  index: -1
+x
+  rotate: false
+  xy: 185, 1
+  size: 94, 101
+  orig: 94, 134
+  offset: 0, 12
+  index: -1

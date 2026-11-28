@@ -1,0 +1,100 @@
+{"frames": {
+
+"close":
+{
+	"frame": {"x":1644,"y":838,"w":117,"h":117},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":117,"h":117},
+	"sourceSize": {"w":117,"h":117}
+},
+"CONGRATULATIONS":
+{
+	"frame": {"x":1141,"y":699,"w":701,"h":98},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":701,"h":98},
+	"sourceSize": {"w":701,"h":98}
+},
+"continue":
+{
+	"frame": {"x":1644,"y":799,"w":193,"h":37},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":193,"h":37},
+	"sourceSize": {"w":193,"h":37}
+},
+"continue_disabled":
+{
+	"frame": {"x":1335,"y":890,"w":232,"h":100},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":232,"h":100},
+	"sourceSize": {"w":232,"h":100}
+},
+"continue_down":
+{
+	"frame": {"x":1100,"y":890,"w":233,"h":98},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":233,"h":98},
+	"sourceSize": {"w":233,"h":98}
+},
+"continue_over":
+{
+	"frame": {"x":1100,"y":990,"w":232,"h":100},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":232,"h":100},
+	"sourceSize": {"w":232,"h":100}
+},
+"continue_up":
+{
+	"frame": {"x":1569,"y":957,"w":232,"h":100},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":232,"h":100},
+	"sourceSize": {"w":232,"h":100}
+},
+"Frame 1x1 feature":
+{
+	"frame": {"x":1141,"y":1,"w":708,"h":696},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":708,"h":696},
+	"sourceSize": {"w":708,"h":696}
+},
+"PopUp_Background":
+{
+	"frame": {"x":1,"y":1,"w":1138,"h":720},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":1138,"h":720},
+	"sourceSize": {"w":1138,"h":720}
+},
+"shadow_behind_text":
+{
+	"frame": {"x":1,"y":723,"w":1097,"h":685},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":1097,"h":685},
+	"sourceSize": {"w":1097,"h":685}
+},
+"YOU HAVE WON":
+{
+	"frame": {"x":1100,"y":799,"w":542,"h":89},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":542,"h":89},
+	"sourceSize": {"w":542,"h":89}
+}},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.0",
+	"image": "freeGamesIntro_spritesheet0.png",
+	"format": "RGBA8888",
+	"size": {"w":1850,"h":1409},
+	"scale": "1",
+	"smartupdate": "$TexturePacker:SmartUpdate:02e2b2621b86d7aff5be679c84ac06d8:d142e0fbae7e6c01063d2d6bdb25ed44:569208191a5bd8178d0f176443f83cac$"
+}
+}

@@ -1,0 +1,3 @@
+Original public console SHA-256: e6d811334323abe251e4348df686c00b37e55cd515e61d807aba472b5cb132ae
+Patched SHA-256: 06354d6a1040c2c459870397bfdbab68902d6832485b3a0ff0ef043167f3c377
+Removed only the external Google Fonts stylesheet link.

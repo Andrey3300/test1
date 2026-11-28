@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>frames</key>
+	<dict>
+		<key>fortunerabbit_fg_bg1@2x.png</key>
+		<dict>
+			<key>aliases</key>
+			<array/>
+			<key>spriteOffset</key>
+			<string>{0,0}</string>
+			<key>spriteSize</key>
+			<string>{1920,1280}</string>
+			<key>spriteSourceSize</key>
+			<string>{1920,1280}</string>
+			<key>textureRect</key>
+			<string>{{16,16},{1920,1280}}</string>
+			<key>textureRotated</key>
+			<false/>
+		</dict>
+	</dict>
+	<key>metadata</key>
+	<dict>
+		<key>format</key>
+		<integer>3</integer>
+		<key>pixelFormat</key>
+		<string>RGBA8888</string>
+		<key>premultiplyAlpha</key>
+		<false/>
+		<key>realTextureFileName</key>
+		<string>fortunerabbit_no_alpha_sheet1@2x.webp</string>
+		<key>size</key>
+		<string>{1952,1312}</string>
+		<key>smartupdate</key>
+		<string>$TexturePacker:SmartUpdate:3b23bc1544222f1f14d66d6d274fdadf:bd1616884c3793b97ce06bf91017665e:c92364daff55c6ef38e627adb1a1f334$</string>
+		<key>textureFileName</key>
+		<string>fortunerabbit_no_alpha_sheet1@2x.webp</string>
+	</dict>
+</dict>
+</plist>
