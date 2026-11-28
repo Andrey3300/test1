@@ -6,10 +6,11 @@ const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
 const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
 const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
 async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
-async function send(id,win){const j=await call('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));return j&&typeof j.balance==='number'?fromR(j.balance):null}
-return{k:()=>K,outcome:()=>O,async start(){const j=await call('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async topup(def){const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async spin(bet){acc=0;const j=await call('/api/sync/spin',{game,bet:toR(bet)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
+async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
+return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
+async spin(bet,buy){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet),buy:buy?1:0},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
 async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
 async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
 /* Zeus vs Hades: Gods of War — offline visual examples.
@@ -33,6 +34,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
  const numeric=value=>{const n=Number(String(value).replace(/,/g,''));if(!Number.isFinite(n))throw new Error('Invalid monetary amount in local scenario');return n};
  const amount=n=>round(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
  const copy=x=>JSON.parse(JSON.stringify(x));
+ const pickScene=(list,test)=>{const ok=list.filter(x=>!test||test(x[1]));let r=Math.random(),s=0;for(const x of ok){s+=x[0];if(r<s)return x[1]}return ok.length?ok[ok.length-1][1]:'loss'};
  function requestBody(body){
   if(typeof body==='string')return body;
   if(body instanceof URLSearchParams)return body.toString();
@@ -71,14 +73,14 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    const stake=round(coin*10),factors={'0':150,'1':300,'2':75,'3':300};
    const cost=round(stake*(pur===null?1:factors[pur]));
    if(state.balance<cost){state.balance=(AURUM?await AURUM.topup(START_BALANCE):null)??START_BALANCE;state.events.push('low-balance-reset')}
-   state.balance=round(state.balance-cost);if(AURUM){const _b=await AURUM.spin(cost);if(_b!=null)state.balance=_b;}state.lastStake=stake;state.lastBet=cost;state.lastWin=0;state.rounds++;
+   state.balance=round(state.balance-cost);if(AURUM){const _b=await AURUM.spin(cost,pur!==null?1:0);if(_b!=null)state.balance=_b;}state.lastStake=stake;state.lastBet=cost;state.lastWin=0;state.rounds++;
    let scenario,list,profile=data.profiles[ind],seq=null;
    const o=AURUM?AURUM.outcome():null;
    if(pur!==null){state.purchases++;scenario='buy'+pur;list=data.purchases[pur]}
    else{
     const count=++state.spins;
     const twM=n=>Array.isArray(profile[n])?numeric(profile[n].at(-2).reply.tw):0;
-    const clsFor=m=>{let best='loss',bd=Infinity;for(const n of ['natural','winA','winB','winC','winD']){const t=twM(n);if(!(t>0))continue;const d=Math.abs(Math.log(m/(t/(10*BASE_COIN))));if(d<bd){bd=d;best=n}}return best};
+    const clsFor=m=>{let best='loss',bd=Infinity;for(const n of ['winA','winB','winC','winD']){const t=twM(n);if(!(t>0))continue;const d=Math.abs(Math.log(m/(t/(10*BASE_COIN))));if(d<bd){bd=d;best=n}}return best};
     const name=(o&&o.fs&&profile.natural)?'natural':(o&&o.win>0)?clsFor(o.win/stake):(!o)?pickScene([[1/150,'natural'],[.16,'winA'],[.12,'winB'],[.12,'winC'],[.07,'winD']],n=>!!profile[n]):'loss';
     scenario=(ind==='1'?'olympus-':'hades-')+name;
     if(name==='loss')reply=copy(profile.losses[(count-1)%profile.losses.length]);else list=profile[name];
@@ -89,7 +91,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     if(pur===null&&o&&o.win>0){const t=numeric(list.at(-2).reply.tw);if(t>0)scale=o.win/t;}
     state.pending={list,scenario,phase:1,coin,ind,scale,roundId:state.rounds,nextAction:list[1].action,payout:round(numeric(list.at(-2).reply.tw)*scale)};
    }
-   scaleReply(reply,coin/BASE_COIN);if('c'in reply)reply.c=amount(coin);if('l'in reply)reply.l='10';setCommon(reply,q);
+   scaleReply(reply,list&&state.pending?state.pending.scale:coin/BASE_COIN);if('c'in reply)reply.c=amount(coin);if('l'in reply)reply.l='10';setCommon(reply,q);
    state.events.push(`start:${state.rounds}:${scenario}`);
   }else if(state.pending&&['doSpin','doCollect'].includes(action)){
    const pending=state.pending,list=pending.list,step=list[pending.phase];

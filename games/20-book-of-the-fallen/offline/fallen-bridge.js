@@ -6,10 +6,11 @@ const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
 const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
 const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
 async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
-async function send(id,win){const j=await call('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));return j&&typeof j.balance==='number'?fromR(j.balance):null}
-return{k:()=>K,outcome:()=>O,async start(){const j=await call('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async topup(def){const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async spin(bet){acc=0;const j=await call('/api/sync/spin',{game,bet:toR(bet)});if(!j&&LIVE)throw new Error('wallet-sync:'+(FAIL||'?'));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
+async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
+return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
+async spin(bet,buy){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet),buy:buy?1:0},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
 async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
 async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
 /* Book of the Fallen offline visual test: fixed demo examples in fictional credits.
@@ -26,6 +27,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
  const numeric=value=>{const n=Number(String(value).replace(/,/g,''));if(!Number.isFinite(n))throw new Error('Invalid monetary amount in local example');return n};
  const amount=n=>round(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
  const copy=x=>JSON.parse(JSON.stringify(x));
+ const pickScene=(list,test)=>{const ok=list.filter(x=>!test||test(x[1]));let r=Math.random(),s=0;for(const x of ok){s+=x[0];if(r<s)return x[1]}return ok.length?ok[ok.length-1][1]:'loss'};
  function record(event){state.events.push(event);if(state.events.length>1000)state.events.shift()}
  function requestBody(body){if(typeof body==='string')return body;if(body instanceof URLSearchParams)return body.toString();if(body instanceof ArrayBuffer||ArrayBuffer.isView(body))return new TextDecoder().decode(body);if(body==null)return '';throw new Error('Unexpected offline request body')}
  const encodeResponse=obj=>Object.entries(obj).map(([k,v])=>k+'='+String(v)).join('&');
@@ -34,7 +36,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   for(const k of ['w','tw','fswin','fsres','fswin_total','fsres_total'])if(k in reply)reply[k]=amount(numeric(reply[k])*scale);
   for(const k of Object.keys(reply))if(/^l\d+$/.test(k)||k==='psym')reply[k]=reply[k].split(';').map(part=>{const fields=part.split('~');if(fields.length>1)fields[1]=amount(numeric(fields[1])*scale);return fields.join('~')}).join(';');
  }
- function validCoin(q,data){let coin=Number(q.get('c')),lines=Number(q.get('l'));let allowed=new Set(data.init.sc.split(',').map(Number));if(!Number.isFinite(coin)||!allowed.has(coin)||lines!==10)throw new Error('Unsupported local test stake.');return coin}
+ function validCoin(q,data){let coin=Number(q.get('c')),lines=Number(q.get('l'));let allowed=new Set(data.init.sc.split(',').map(Number));if(!Number.isFinite(coin)||!allowed.has(coin)||lines!==10){const fb=allowed.has(0.2)?0.2:Number([...allowed][0]);console.warn('[fallen-bridge] unsupported stake c='+q.get('c')+' l='+q.get('l')+' → default '+fb);coin=fb}return coin}
  function setStake(reply,coin){if('c'in reply)reply.c=amount(coin);if('l'in reply)reply.l='10'}
  async function gameService(body){
   const q=new URLSearchParams(requestBody(body)),data=await fixtures,action=q.get('action');let reply;
@@ -43,12 +45,12 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    if(AURUM){const _b=await AURUM.start();if(_b!=null)state.balance=_b;}
    reply=copy(data.init);setCommon(reply,q);record('init');
   }else if(action==='doSpin'&&!state.pending){
-   const coin=validCoin(q,data),pur=q.has('pur')?q.get('pur'):null,choice=q.get('ind');
+   const coin=validCoin(q,data),pur=q.has('pur')?q.get('pur'):null;let choice=q.get('ind');
    if(q.has('buy')||q.has('purchase')||(pur!==null&&!['0','1'].includes(pur)))throw new Error('Unsupported local mode.');
-   if(pur==='0'&&!/^[0-8]$/.test(choice||''))throw new Error('Choose a Super Spin symbol.');
+   if(pur==='0'&&!/^[0-8]$/.test(choice||'')){const alt=q.get('symbol');choice=/^[0-8]$/.test(alt||'')?alt:'0';console.warn('[fallen-bridge] super spin symbol missing, fallback → '+choice)}
    const bet=round(coin*(pur==='1'?1000:pur==='0'?100:10));
    if(state.balance<bet)throw new Error('Insufficient fictional credits.');
-   state.balance=round(state.balance-bet);if(AURUM){const _b=await AURUM.spin(bet);if(_b!=null)state.balance=_b;}state.lastBet=bet;state.lastWin=0;state.rounds++;
+   state.balance=round(state.balance-bet);if(AURUM){const _b=await AURUM.spin(bet,pur==='1'?1:0);if(_b!=null)state.balance=_b;}state.lastBet=bet;state.lastWin=0;state.rounds++;
    let scale=coin/BASE_COIN*(AURUM?AURUM.k():1);let scenario,seq=null;
    const o=AURUM?AURUM.outcome():null;
    if(pur==='1'){
