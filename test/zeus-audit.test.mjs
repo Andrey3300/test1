@@ -201,3 +201,53 @@ test('Zeus bridge normal zero/nonzero and naturally triggered FS render exact en
     }
   }
 });
+
+test('Zeus sticky lifetime: native reel manager holds old expanded FS reels until the final frame', async () => {
+  const src=fs.readFileSync(new URL('../games/12-zeus-vs-hades/hub-demo/common/v3/games-html5/games/vs/vs15godsofwar/desktop/build.js',import.meta.url),'utf8');
+  const sandbox={BonusGame_ZeusVsHades:function(){},VsStickySymbol:function(){},_number:{otoi:Number},_string:{Trim:x=>x.trim()},
+    GameProtocolDictionary:{stickySymbols:'sty'},Vars:{SpinRoutineQueue:'spinQueue'},XT:{GetObject:()=>({})}};
+  sandbox.BonusGame_ZeusVsHades.GameModes={FS:1};vm.createContext(sandbox);
+  for(const name of ['ParseStickyWilds','HaveStickyWilds','OnBeforeSpinStart']){
+    const start=src.indexOf('BonusGame_ZeusVsHades.prototype.'+name+'=function'),end=src.indexOf('};',start)+2;
+    vm.runInContext(src.slice(start,end),sandbox);
+  }
+  const check=(frames,requireRetained=true)=>{
+    const obj=new sandbox.BonusGame_ZeusVsHades();obj.currentGameMode=1;obj.stickySymbolsData=[];obj.stickyReelsList=[];
+    obj.rm={reels:Array(5).fill(null),validateReelSpin:Array(5).fill(true)};
+    let retained=0;
+    for(const [i,frame]of frames.entries()){
+      obj.ParseStickyWilds(frame);obj.rm.validateReelSpin.fill(true);obj.OnBeforeSpinStart();
+      const cols=[...new Set((frame.slm_mp?.split(',').map(Number)||[]).map(p=>p%5))];
+      const keep=i>0&&i<frames.length-1;
+      assert.deepEqual(Array.from(obj.rm.validateReelSpin),Array.from({length:5},(_,c)=>!(keep&&cols.includes(c))),`FS frame ${i}: sty must retain the big wild, not redraw five small symbols`);
+      if(keep&&cols.length&&!frame.stf)retained++;
+      for(const x of obj.stickySymbolsData)assert.equal(x.endPosition,keep?x.currentPosition:-1);
+    }
+    if(requireRetained)assert.ok(retained>0,'test must exercise an existing reel without a new expansion');
+  };
+  // Captured native responses establish persistence/release semantics independently.
+  for(const p of [1,3])check(data.purchases[p].filter(f=>f.action==='doSpin').map(f=>f.reply));
+  for(const p of [0,1,2,3]){
+    const r=await probeZeus({profile:p<2?0:1,purchaseType:p,includeFrames:true});check(r.replies,p===1||p===3);
+  }
+  // Reproduction of the reported low super bonus: rightmost reel is x4,
+  // cannot itself pay a left-to-right line; total remains exactly 1.20.
+  const low=await probeZeus({profile:0,purchaseType:1,seed:26,includeFrames:true});
+  assert.equal(low.win,1.2);assert.equal(low.displayedTotal,1.2);check(low.replies);
+  assert.ok(low.replies.slice(1).every(f=>f.slm_mv.split(',').every(v=>v==='4')));
+  // Negative control: reproduce the old new-expansion-only flag in memory.
+  // It releases the same x4 reel after FS2, causing the native manager to spin it.
+  const fixed=fs.readFileSync(new URL('../games/12-zeus-vs-hades/offline/zeus-bridge.js',import.meta.url),'utf8');
+  const broken=await probeZeus({profile:0,purchaseType:1,seed:26,includeFrames:true,
+    bridgeSource:fixed.replace('(keepSticky?p:-1)','(expanded.some(e=>e.c===p%5)?p:-1)')});
+  assert.throws(()=>check(broken.replies),/FS frame 2: sty must retain/);
+  assert.equal(broken.win,low.win,'visual fix must not change the server award');
+});
+
+test('Zeus five WILD award is horizontal per payline, not per vertical column or total count', () => {
+  const g=empty();g[4].fill(2);assert.equal(zeusLines(g,.2).length,0,'a full last reel is not a five-WILD line');
+  g[0].fill(2);g[3].fill(2);
+  assert.ok(zeusLines(g,.2).every(w=>w.symbol!==2),'15 WILD cells on reels 1/4/5 are not three five-WILD combinations');
+  const horizontal=empty();for(let c=0;c<5;c++)horizontal[c][0]=2;
+  assert.equal(zeusLines(horizontal,.2).find(w=>w.line===0).pay,40,'five left-to-right WILD on one line at total stake 2 pay 40 before multipliers');
+});

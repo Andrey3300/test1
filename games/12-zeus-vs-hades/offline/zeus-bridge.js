@@ -80,7 +80,11 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    if(cols.length){
     reply.is=initial.join(',');
     const positions=[],values=[],sty=[];
-    for(let p=0;p<25;p++)if(sticky[p%5]){positions.push(p);values.push(sticky[p%5].value);sty.push(p+','+(expanded.some(e=>e.c===p%5)?p:-1));}
+    // sty describes persistence into the NEXT spin, not newly expanded cells.
+    // Releasing an existing FS reel (-1) makes the native reel manager redraw
+    // five small WILDs and loses the big-wild multiplier presentation.
+    const keepSticky=free&&i<o.rounds.length-1;
+    for(let p=0;p<25;p++)if(sticky[p%5]){positions.push(p);values.push(sticky[p%5].value);sty.push(p+','+(keepSticky?p:-1));}
     reply.slm_mp=positions.join(',');reply.slm_mv=values.join(',');reply.sts=positions.map(()=>2).join('~');reply.sty=sty.join('~');
     if(free)reply.trail+=';wr~'+cols.join(',');
     reply.trail+=';loser_multipliers~'+cols.map(c=>sticky[c].loser).join(',');

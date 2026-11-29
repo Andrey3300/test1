@@ -1,0 +1,182 @@
+{
+  "note": "Isolated Chromium with fake authoritative API, old bridge loaded before edit. Native entry points used to select side/start/confirm bonus; not a manual end-to-end UI acceptance.",
+  "lab": {
+    "balance": 249401.2,
+    "spins": 0,
+    "purchases": 1,
+    "rounds": 1,
+    "replies": 12,
+    "lastBet": 600,
+    "lastStake": 2,
+    "lastWin": 0,
+    "pending": {
+      "scenario": "server-1",
+      "phase": 11,
+      "nextAction": "doCollect",
+      "ind": "0"
+    },
+    "events": [
+      "init",
+      "step:1:server-1:1",
+      "step:1:server-1:2",
+      "step:1:server-1:3",
+      "step:1:server-1:4",
+      "step:1:server-1:5",
+      "step:1:server-1:6",
+      "step:1:server-1:7",
+      "step:1:server-1:8",
+      "step:1:server-1:9",
+      "step:1:server-1:10"
+    ],
+    "failures": [],
+    "blocked": []
+  },
+  "state": 2,
+  "trace": [
+    {
+      "name": "OnHandleSpinResponse",
+      "fs": 1,
+      "have": false
+    },
+    {
+      "name": "ExpandWildsSeq",
+      "fs": 1,
+      "have": false
+    },
+    {
+      "name": "OnHandleSpinResponse",
+      "fs": 2,
+      "have": true,
+      "sty": "4,4~9,9~14,14~19,19~24,24"
+    },
+    {
+      "name": "ExpandWildsSeq",
+      "fs": 2,
+      "have": true
+    },
+    {
+      "name": "RQ_WildExpandDuel_SpawnBigStaticWildOnReel",
+      "fs": 2,
+      "have": true
+    },
+    {
+      "name": "OnHandleSpinResponse",
+      "fs": 3,
+      "have": false,
+      "sty": "4,-1~9,-1~14,-1~19,-1~24,-1"
+    },
+    {
+      "name": "ExpandWildsSeq",
+      "fs": 3,
+      "have": false
+    },
+    {
+      "name": "OnHandleSpinResponse",
+      "fs": 4,
+      "have": false,
+      "sty": "4,-1~9,-1~14,-1~19,-1~24,-1"
+    },
+    {
+      "name": "ExpandWildsSeq",
+      "fs": 4,
+      "have": false
+    },
+    {
+      "name": "OnHandleSpinResponse",
+      "fs": 5,
+      "have": false,
+      "sty": "4,-1~9,-1~14,-1~19,-1~24,-1"
+    },
+    {
+      "name": "ExpandWildsSeq",
+      "fs": 5,
+      "have": false
+    },
+    {
+      "name": "OnHandleSpinResponse",
+      "fs": 6,
+      "have": false,
+      "sty": "4,-1~9,-1~14,-1~19,-1~24,-1"
+    },
+    {
+      "name": "ExpandWildsSeq",
+      "fs": 6,
+      "have": false
+    },
+    {
+      "name": "OnHandleSpinResponse",
+      "fs": 7,
+      "have": false,
+      "sty": "4,-1~9,-1~14,-1~19,-1~24,-1"
+    },
+    {
+      "name": "ExpandWildsSeq",
+      "fs": 7,
+      "have": false
+    },
+    {
+      "name": "OnHandleSpinResponse",
+      "fs": 8,
+      "have": false,
+      "sty": "4,-1~9,-1~14,-1~19,-1~24,-1"
+    },
+    {
+      "name": "ExpandWildsSeq",
+      "fs": 8,
+      "have": false
+    },
+    {
+      "name": "OnHandleSpinResponse",
+      "fs": 9,
+      "have": false,
+      "sty": "4,-1~9,-1~14,-1~19,-1~24,-1"
+    },
+    {
+      "name": "ExpandWildsSeq",
+      "fs": 9,
+      "have": false
+    },
+    {
+      "name": "OnHandleSpinResponse",
+      "fs": 10,
+      "have": false,
+      "sty": "4,-1~9,-1~14,-1~19,-1~24,-1"
+    },
+    {
+      "name": "ExpandWildsSeq",
+      "fs": 10,
+      "have": false
+    }
+  ],
+  "holderKeys": [
+    "gameObject",
+    "enabled",
+    "_rawData",
+    "transform",
+    "flags",
+    "symbolId",
+    "willHighlightOffAfterExciteWin",
+    "eventNormal",
+    "eventSpinStart",
+    "eventSpinLoop",
+    "eventSpinStop",
+    "eventHighlightOff",
+    "eventHighlightOn",
+    "eventExcited",
+    "eventWinExcited",
+    "eventWinning",
+    "eventSpinLoopExcited",
+    "eventSpinLoopExcitedImportant",
+    "eventFSHighlightOff",
+    "eventStart",
+    "eventStop",
+    "currentStateForInspector",
+    "internalState",
+    "lastQueuedState",
+    "commands",
+    "stopEventSent",
+    "canProcessNextCommand",
+    "_model",
+    "internalUpdateIdx"
+  ]
+}

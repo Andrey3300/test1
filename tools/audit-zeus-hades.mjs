@@ -22,7 +22,7 @@ const cents=x=>Math.round(x*100)/100;
 
 // Runs the actual interceptor. The fake network has the real engine's result
 // unless serverWin is supplied for a controlled display-consistency test.
-export async function probeZeus({profile=0,purchaseType=null,coin=.2,seed=1,serverWin,serverResult,missingRounds=false,includeFrames=false,serverFailure=false}={}){
+export async function probeZeus({profile=0,purchaseType=null,coin=.2,seed=1,serverWin,serverResult,missingRounds=false,includeFrames=false,serverFailure=false,bridgeSource}={}){
   const data=JSON.parse(fs.readFileSync(fixturePath));
   const requests=[],frames=[];
   let balance=1e9,actual;
@@ -47,7 +47,7 @@ export async function probeZeus({profile=0,purchaseType=null,coin=.2,seed=1,serv
       throw new Error('Unexpected audit URL '+url);
     }};
   sandbox.window=sandbox;vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(bridgePath,'utf8'),sandbox);
+  vm.runInContext(bridgeSource??fs.readFileSync(bridgePath,'utf8'),sandbox);
   async function call(action){
     const body=new URLSearchParams({action,c:String(coin),l:'15',ind:String(profile),...(purchaseType!==null&&action==='doSpin'&&frames.length===0?{pur:String(purchaseType)}:{})});
     const response=await sandbox.fetch('http://local/gameService',{method:'POST',body:body.toString()});
