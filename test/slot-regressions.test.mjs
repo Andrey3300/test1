@@ -10,6 +10,9 @@ import { gatesSuperRound, gatesSuperCycle, gatesOrbValue, GATES_ORB_VALUES, GATE
 
 import { gates1000Round, gates1000Cycle, gates1000OrbValue, GATES1000_ORB_VALUES, GATES1000_MAX_WIN_X } from '../lib/gates1000-21.js';
 
+import { gatesOlympusRound, gatesOlympusCycle, gatesOlympusOrbValue, GATES_OLYMPUS_ORB_VALUES, GATES_OLYMPUS_MAX_WIN_X } from '../lib/gates-olympus21.js';
+
+const GATES_CLASSIC='04-gates-olympus';
 const GATES1000='03-gates-olympus-1000';
 const BASS = '06-big-bass-splash', GATES = '08-gates-super-scatter';
 const fixtures = id => JSON.parse(fs.readFileSync(new URL(`../games/${id}/offline/mock-data.json`, import.meta.url)));
@@ -49,7 +52,7 @@ function bridge(id, outcomes, startingBalance = 100000) {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  const name = id === BASS ? 'bass' : id===GATES1000?'gates':'super';
+  const name = id === BASS ? 'bass' : [GATES1000,GATES_CLASSIC].includes(id)?'gates':'super';
   vm.runInContext(fs.readFileSync(new URL(`../games/${id}/offline/${name}-bridge.js`, import.meta.url), 'utf8'), sandbox);
   return {
     requests,
@@ -692,11 +695,13 @@ function controlled1000(initialGrid,ctx={},refills=[]){
     initialGrid,draw:()=>{const i=next++;return refills[i]??`s${i%8}_0`;},
   });
 }
-function check1000Reply(reply,coin){
+function check1000Reply(reply,coin,id=GATES1000){
+  const table=id===GATES_CLASSIC?classicTable:gates1000Table;
+  const allowed=id===GATES_CLASSIC?GATES_OLYMPUS_ORB_VALUES:GATES1000_ORB_VALUES;
   const grid=reply.s.split(',').map(Number),orbCells=[];
   for(const entry of reply.rmul?.split(';')||[]){
     const [id,positions,value]=entry.split('~');assert.equal(id,'12');
-    assert.ok(GATES1000_ORB_VALUES.includes(Number(value)));
+    assert.ok(allowed.includes(Number(value)));
     for(const p of positions.split(',').map(Number)){assert.equal(grid[p],12);orbCells.push(p);}
   }
   assert.deepEqual(orbCells.sort((a,b)=>a-b),grid.flatMap((id,p)=>id===12?[p]:[]),'all real orbs carry native rmul values');
@@ -707,7 +712,7 @@ function check1000Reply(reply,coin){
     const [,pay,...positions]=value.split('~'),cells=positions.map(Number),symbol=grid[cells[0]];
     assert.ok(cells.length>=8);assert.equal(new Set(cells).size,cells.length);
     assert.ok(symbol>=3&&symbol<=11);assert.ok(cells.every(p=>grid[p]===symbol));
-    if(!reply.wl_ta)assert.ok(Math.abs(money(pay)-gates1000Table[symbol][30-cells.length]*coin)<0.001);
+    if(!reply.wl_ta)assert.ok(Math.abs(money(pay)-table[symbol][30-cells.length]*coin)<0.001);
     marked.push(...cells);
   }
   const actual=reply.tmb?.split('~').map(pair=>{const [p,id]=pair.split(',').map(Number);assert.equal(grid[p],id);return p;})||[];
@@ -719,11 +724,11 @@ function check1000Reply(reply,coin){
     if(!reply.wl_ta)assert.ok(Math.abs(money(pay)-expected)<0.001);
   }
 }
-async function run1000Bridge(result,extra={}){
-  const b=bridge(GATES1000,[{win:result.totalWin,fs:!!result.fs,rounds:normRounds(result)}]);
+async function run1000Bridge(result,extra={},id=GATES1000){
+  const b=bridge(id,[{win:result.totalWin,fs:!!result.fs,rounds:normRounds(result)}]);
   await b.call('doInit');const replies=[];let reply=await b.call('doSpin',extra),sum=0;
   while(true){
-    check1000Reply(reply,Number(extra.c||0.1));replies.push(reply);sum+=money(reply.w);
+    check1000Reply(reply,Number(extra.c||0.1),id);replies.push(reply);sum+=money(reply.w);
     assert.ok(Math.abs(money(reply.tw)-sum)<0.011);
     if(!b.state().pending||b.state().pending.waitingCollect)break;
     assert.ok(replies.length<1000);const {pur,...next}=extra;reply=await b.call('doSpin',next);
@@ -897,8 +902,8 @@ function selectableCoins(id){
   assert.equal(coins[0]*20,0.2);assert.equal(coins.at(-1)*20,240);
   return coins;
 }
-test('Both Gates: every selectable stake 0.20–240.00 has identical outcomes and linear, cent-exact awards', () => {
-  for(const id of [GATES1000,GATES])for(const options of [{},{forceFs:true,purchaseType:0},...(id===GATES?[{forceFs:true,purchaseType:1}]:[{ante:true}])]){
+test('All three Gates: every selectable stake 0.20–240.00 has identical outcomes and linear, cent-exact awards', () => {
+  for(const id of [GATES1000,GATES_CLASSIC,GATES])for(const options of [{},{forceFs:true,purchaseType:0},...(id===GATES?[{forceFs:true,purchaseType:1}]:[{ante:true}])]){
     for(const seed of [0,2,64,141,25228]){
       const reference=engine21Spin(id,mulberry32(seed),2,options);
       for(const coin of selectableCoins(id)){
@@ -928,16 +933,16 @@ test('Both Gates: every selectable stake 0.20–240.00 has identical outcomes an
   }
 });
 
-test('Both Gates bridges: every native coin value, normal play and all purchases settle the same cent-exact server win', async () => {
-  for(const id of [GATES1000,GATES])for(const coin of selectableCoins(id)){
+test('All three Gates bridges: every native coin value, normal play and all purchases settle the same cent-exact server win', async () => {
+  for(const id of [GATES1000,GATES_CLASSIC,GATES])for(const coin of selectableCoins(id)){
     for(const type of [null,0,...(id===GATES?[1]:[])]){
       const stake=cents(coin*20),options=type==null?{}:{forceFs:true,purchaseType:type};
-      const seed=id===GATES1000?2:64,result=engine21Spin(id,mulberry32(seed),stake,options);
+      const seed=id===GATES1000?2:id===GATES_CLASSIC?17:64,result=engine21Spin(id,mulberry32(seed),stake,options);
       const b=bridge(id,[{win:result.totalWin,fs:!!result.fs,rounds:normRounds(result)}],1000000);
       await b.call('doInit');
       let reply=await b.call('doSpin',{c:String(coin),...(type==null?{}:{pur:String(type)})}),sum=0,frames=0;
       while(true){
-        (id===GATES1000?check1000Reply:checkGatesReply)(reply,coin);
+        if(id===GATES)checkGatesReply(reply,coin);else check1000Reply(reply,coin,id);
         sum=cents(sum+money(reply.w));assert.equal(money(reply.tw),sum);
         if(!b.state().pending||b.state().pending.waitingCollect)break;
         assert.ok(++frames<1000);reply=await b.call('doSpin',{c:String(coin)});
@@ -953,23 +958,179 @@ test('Both Gates bridges: every native coin value, normal play and all purchases
   }
 });
 
-test('Both Gates maximum limits scale correctly over the complete native stake range', () => {
-  for(const id of [GATES1000,GATES])for(const coin of selectableCoins(id)){
-    const bet=cents(coin*20),limit=(id===GATES1000?15000:50000)*bet;
+test('All three Gates maximum limits scale correctly over the complete native stake range', () => {
+  for(const id of [GATES1000,GATES_CLASSIC,GATES])for(const coin of selectableCoins(id)){
+    const bet=cents(coin*20),limit=(id===GATES1000?15000:id===GATES_CLASSIC?5000:50000)*bet;
     let calls=0;
     const round=ctx=>{
       calls++;let n=0;
       const initialGrid=id===GATES?superGrid(0,4):!ctx.free?gatesGrid({scatter:4}):Array.from({length:6},()=>Array(5).fill('s0_0'));
-      if(id===GATES1000&&ctx.free)initialGrid[5][4]={symbol:'orb',value:1000};
-      return (id===GATES1000?gates1000Round:gatesSuperRound)(id===GATES1000?gates1000Model:gatesModel,mulberry32(42),bet,ctx,{
+      if(id!==GATES&&ctx.free)initialGrid[5][4]={symbol:'orb',value:id===GATES1000?1000:500};
+      return (id===GATES1000?gates1000Round:id===GATES_CLASSIC?gatesOlympusRound:gatesSuperRound)(id===GATES1000?gates1000Model:id===GATES_CLASSIC?classicModel:gatesModel,mulberry32(42),bet,ctx,{
         initialGrid,draw:()=>`s${n++%8}_0`,
       });
     };
-    const result=(id===GATES1000?gates1000Cycle:gatesSuperCycle)(round,bet);
+    const result=(id===GATES1000?gates1000Cycle:id===GATES_CLASSIC?gatesOlympusCycle:gatesSuperCycle)(round,bet);
     assert.ok(Math.abs(result.totalWin-limit)<1e-7);
     assert.equal(result.maxWinReached,true);
-    assert.equal(calls,id===GATES1000?2:1);
-    assert.equal(result.fs.played,id===GATES1000?1:0);
+    assert.equal(calls,id===GATES?1:2);
+    assert.equal(result.fs.played,id===GATES?0:1);
     assert.equal(cents(normRounds(result).reduce((sum,r)=>sum+r.win,0)),cents(limit));
+  }
+});
+
+const classicGame=MATH21.find(g=>g.id===GATES_CLASSIC);
+const classicModel={...gatesModel,game:classicGame};
+const classicTable=fixtures(GATES_CLASSIC).init.paytable.split(';').map(row=>row.split(',').map(Number));
+function controlledClassic(initialGrid,ctx={},bet=2){
+  let n=0;const ids=[0,1,2,3,5,6,7];
+  return gatesOlympusRound(classicModel,mulberry32(42),bet,ctx,{
+    initialGrid,draw:()=>`s${ids[n++%ids.length]}_0`,
+  });
+}
+
+test('Ordinary Gates: audited purchase price, native table, x500 maximum orb and x5000 cycle limit', () => {
+  const init=fixtures(GATES_CLASSIC).init;
+  assert.equal(init.purInit,'[{type:"fsbl",bet:2000,bet_level:0}]');
+  assert.deepEqual(bonus21Options(GATES_CLASSIC,200,true),{stake:2,options:{forceFs:true,purchaseType:0}});
+  assert.deepEqual(bonus21Options(GATES_CLASSIC,2.5,false,0,true),{stake:2,options:{ante:true}});
+  for(const type of [1,2,-1,'0'])assert.throws(()=>bonus21Options(GATES_CLASSIC,200,true,type));
+  assert.throws(()=>bonus21Options(GATES_CLASSIC,200,true,0,true));
+  assert.equal(classicGame.syms.length,9);
+  for(let i=0;i<9;i++)for(let count=8;count<=30;count++){
+    const band=count>=12?2:count>=10?1:0;
+    assert.equal(classicGame.syms[i].pay[band],classicTable[i+3][30-count]/20);
+  }
+  assert.deepEqual(GATES_OLYMPUS_ORB_VALUES,init.prm.split('~')[1].split(',').map(Number));
+  assert.equal(gatesOlympusOrbValue(()=>1-Number.EPSILON),500);
+  assert.ok(!GATES_OLYMPUS_ORB_VALUES.includes(1000));
+  assert.equal(GATES_OLYMPUS_MAX_WIN_X,5000);assert.equal(classicGame.maxWinX,5000);
+  assert.equal(init.wl_i,'tbm~5000;tbm_a~4000');
+});
+
+test('Ordinary Gates rules: 15 FS, exact +5, 31+5=36 and 2.50x36=90, losing/no-new orbs do not collect/apply', () => {
+  for(const count of [0,1,2,3,4,5,6]){
+    const base=controlledClassic(gatesGrid({scatter:count}));
+    assert.equal(base.fs,count>=4?15:0);
+    const free=controlledClassic(gatesGrid({scatter:count}),{free:true});
+    assert.equal(free.retrigger,count>=3?5:0);
+    assert.equal(free.scatter.pay,count<4?0:[6,10,200][Math.min(count-4,2)]);
+  }
+  const ids=[0,1,2,3,5,6,7];
+  const grid=Array.from({length:6},(_,c)=>Array.from({length:5},(_,r)=>`s${ids[(c*5+r)%ids.length]}_0`));
+  for(let p=0;p<16;p++)grid[Math.floor(p/5)][p%5]=p<8?'s8_0':'s4_0';
+  for(let p=26;p<29;p++)grid[Math.floor(p/5)][p%5]='scatter';
+  grid[5][4]={symbol:'orb',value:5};
+  const win=controlledClassic(grid,{free:true,totalMultiplier:31});
+  assert.equal(win.steps.reduce((sum,s)=>sum+s.win,0),2.5);
+  assert.equal(win.multiplierAfter,36);assert.equal(win.win,90);assert.equal(win.retrigger,5);
+  const next=controlledClassic(gatesGrid({winning:true}),{free:true,totalMultiplier:36});
+  assert.equal(next.win,0.5);assert.equal(next.multiplierAfter,36);
+  const loss=controlledClassic(gatesGrid({orb:500}),{free:true,totalMultiplier:36});
+  assert.equal(loss.win,0);assert.equal(loss.multiplierAfter,36);
+  const scatterOrb=controlledClassic(gatesGrid({scatter:4,orb:500}));
+  assert.equal(scatterOrb.win,6,'scatter award is not multiplied');
+});
+
+test('Ordinary Gates: 1000 complete bought bonuses follow unscaled table, can lose or profit, with no x1000/Super symbol', () => {
+  let losses=0,profits=0;
+  for(let seed=0;seed<1000;seed++){
+    const p=bonus21Options(GATES_CLASSIC,200,true),r=engine21Spin(GATES_CLASSIC,mulberry32(seed),p.stake,p.options);
+    assert.equal(r.fs.awarded,15);assert.equal(r.rounds[0].grid.flat().filter(x=>x==='scatter').length,4);
+    assert.ok(Math.abs(r.totalWin-r.rounds.reduce((s,x)=>s+x.win,0))<1e-7);
+    assert.ok(r.totalWin<=10000);
+    if(r.totalWin<200)losses++;if(r.totalWin>200)profits++;
+    for(const round of r.rounds)for(const step of round.steps){
+      assert.ok(!step.grid.flat().includes('superScatter'));
+      for(const orb of step.orbs){assert.equal(step.grid[orb.c][orb.r],'orb');assert.ok(GATES_OLYMPUS_ORB_VALUES.includes(orb.value));}
+      for(const w of step.wins){
+        const index=Number(w.symbol.match(/^s(\d+)_0$/)[1]),band=w.count>=12?2:w.count>=10?1:0;
+        assert.equal(w.uncappedPay??w.pay,classicGame.syms[index].pay[band]*2);
+      }
+      if(round.mode==='fs')assert.equal(round.retrigger,round.maxWinReached?0:round.scatter.count>=3?5:0);
+    }
+  }
+  assert.ok(losses>0&&profits>0);
+});
+
+test('Ordinary Gates native bridge: actual purchase/FS retrigger, losing/paid orbs, natural bonus and paid ante', async () => {
+  const p=bonus21Options(GATES_CLASSIC,200,true),r=engine21Spin(GATES_CLASSIC,mulberry32(17),p.stake,p.options);
+  const {b,replies}=await run1000Bridge(r,{pur:'0'},GATES_CLASSIC);
+  assert.equal(b.requests.find(x=>x.url.includes('/spin')).body.bet,200);
+  assert.equal(replies[0].fsmax,'15');assert.equal(replies.at(-1).fs_total,String(r.fs.played));
+  const target=r.rounds.find(x=>x.mode==='fs'&&x.scatter.count>=4&&x.scatter.stepIndex>0);assert.ok(target);
+  const event=replies.find(x=>x.fs===String(target.fsIndex+1)&&x.psym&&money(x.psym.split('~')[1])===target.scatter.pay);
+  assert.ok(event);assert.equal(Number(event.fsmax),target.fsTotalBefore+5);
+  for(const reply of replies){
+    const raw=r.rounds[reply.fs?Number(reply.fs)-1:r.rounds.length-1];
+    const terminal=reply.rs_t!=null||!Object.keys(reply).some(k=>/^l\d+$/.test(k));
+    assert.equal(Number(reply.accv),raw.mode==='fs'?(terminal?raw.multiplierAfter:raw.multiplierBefore):0);
+    if(reply.apwa){assert.equal(reply.apt,'tumbling_win_mul');assert.equal(Number(reply.apv),raw.appliedMultiplier);}
+  }
+  for(const seed of [0,2,38,283]){
+    const result=engine21Spin(GATES_CLASSIC,mulberry32(seed),2);
+    const {replies}=await run1000Bridge(result,{},GATES_CLASSIC);
+    if(seed===0){assert.equal(result.totalWin,0);assert.equal(replies[0].na,'s');}
+    if(seed===2){assert.equal(result.totalWin,0);assert.ok(replies[0].rmul);}
+    if(seed===38)assert.ok(replies.some(x=>money(x.apwa)>0));
+    if(seed===283)assert.ok(result.fs);
+  }
+  const ante=bonus21Options(GATES_CLASSIC,2.5,false,0,true);
+  const a=engine21Spin(GATES_CLASSIC,mulberry32(1),ante.stake,ante.options);
+  const tested=await run1000Bridge(a,{bl:'1'},GATES_CLASSIC),request=tested.b.requests.find(x=>x.url.includes('/spin'));
+  assert.equal(request.body.bet,2.5);assert.equal(request.body.ante,true);
+  for(const extra of [{pur:'1'},{pur:'0',bl:'1'}]){
+    const bad=bridge(GATES_CLASSIC,[]);await bad.call('doInit');await assert.rejects(bad.call('doSpin',extra));
+    assert.equal(bad.requests.filter(x=>x.url.includes('/spin')).length,0);
+  }
+  const missing=bridge(GATES_CLASSIC,[{win:20,fs:true}]);await missing.call('doInit');
+  await assert.rejects(missing.call('doSpin'),/Server rounds required/);
+});
+
+test('Ordinary Gates: full/light modes share exact results/RNG, natural and ante return smoke tests', () => {
+  const fullRng=mulberry32(78651),lightRng=mulberry32(78651);
+  for(let i=0;i<2000;i++){
+    const full=engine21Spin(GATES_CLASSIC,fullRng,1),light=engine21Spin(GATES_CLASSIC,lightRng,1,{light:true});
+    assert.equal(full.totalWin,light.totalWin);assert.deepEqual(full.fs,light.fs);
+  }
+  assert.equal(fullRng(),lightRng());
+  const rng=mulberry32(45678),arng=mulberry32(45678),ante=bonus21Options(GATES_CLASSIC,1,false,0,true),n=100000;
+  let sum=0,asum=0,hits=0,fs=0,afs=0;
+  for(let i=0;i<n;i++){
+    const a=engine21Spin(GATES_CLASSIC,rng,1,{light:true}),b=engine21Spin(GATES_CLASSIC,arng,ante.stake,{...ante.options,light:true});
+    sum+=a.totalWin;asum+=b.totalWin;if(a.totalWin>0)hits++;if(a.fs)fs++;if(b.fs)afs++;
+  }
+  assert.ok(sum/n>0.65&&sum/n<1.3,`ordinary measured return: ${sum/n}`);
+  assert.ok(asum/n>0.65&&asum/n<1.3,`ante measured return per wallet debit: ${asum/n}`);
+  assert.ok(hits/n>0.24&&hits/n<0.33);assert.ok(fs/n>0.0025&&fs/n<0.007);
+  assert.ok(afs>fs*1.4&&afs<fs*2.6);
+});
+
+test('Ordinary Gates: actual native parser supports rmul/tmb and cap termination uses wl_ta', async () => {
+  const src=fs.readFileSync(new URL('../games/04-gates-olympus/hub-demo/common/v3/games-html5/games/vs/vs20olympgate/desktop/build.js',import.meta.url),'utf8');
+  const sandbox={VSProtocolParser:{},_string:{IsNullOrEmpty:x=>!x},_number:{otoi:Number},
+    GameProtocolCommonParser:{ParseIfExist:(s,k)=>s[k]},GameProtocolDictionary:{randomSymbolMultiplier:'rmul',Tumbling:'tmb'},
+    VsRandomSymbolMultiplier:function(){this.symbolPositions=[];},VsTumblingData:function(){this.tumblingSymbols=[];}};
+  sandbox.VsTumblingData.TumblingSymbol=function(){};vm.createContext(sandbox);
+  for(const fn of ['ParseRandomSymbolMultipliers','ParseTumblingData']){
+    const body=src.match(new RegExp('VSProtocolParser\\.'+fn+'=function\\(source\\)\\{[\\s\\S]*?return result\\};'));
+    assert.ok(body,fn);vm.runInContext(body[0],sandbox);
+  }
+  const parsed=sandbox.VSProtocolParser.ParseRandomSymbolMultipliers({rmul:'12~29~500;12~3~5'});
+  assert.equal(parsed[0].multiplierValue,500);assert.equal(parsed[0].symbolPositions[0],29);
+  const t=sandbox.VSProtocolParser.ParseTumblingData({tmb:'3,8~11,8'});
+  assert.equal(t.tumblingSymbols[0].position,3);assert.equal(t.tumblingSymbols[0].id,8);
+  const capped=gatesOlympusCycle(ctx=>{
+    if(!ctx.free)return controlledClassic(gatesGrid({scatter:4}),ctx);
+    const grid=Array.from({length:6},()=>Array(5).fill('s0_0'));grid[5][4]={symbol:'orb',value:500};
+    return controlledClassic(grid,ctx);
+  },2);
+  assert.equal(capped.totalWin,10000);assert.equal(capped.fs.played,1);assert.equal(capped.fs.forfeited,14);
+  const {replies}=await run1000Bridge(capped,{pur:'0'},GATES_CLASSIC);
+  assert.equal(replies.at(-1).wl_ta,'10,000.00');assert.equal(replies.at(-1).fs_total,'1');
+  for(const coin of selectableCoins(GATES_CLASSIC)){
+    const p=bonus21Options(GATES_CLASSIC,cents(coin*25),false,0,true),r=engine21Spin(GATES_CLASSIC,mulberry32(17),p.stake,p.options);
+    const {b}=await run1000Bridge(r,{bl:'1',c:String(coin)},GATES_CLASSIC);
+    assert.equal(b.requests.find(x=>x.url.includes('/spin')).body.bet,cents(coin*25));
   }
 });

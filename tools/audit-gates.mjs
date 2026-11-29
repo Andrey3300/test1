@@ -1,7 +1,7 @@
 // Reproducible offline audit of complete paid cycles, NOT a calibration applied
 // to live spins. Each natural spin includes every FS it triggers. Bet is 1.
 // Usage: node tools/audit-gates.mjs [spins-per-seed=500000] [--detailed]
-// GAME=03-gates-olympus-1000 selects Gates 1000; --ante audits its paid ante.
+// GAME=03-gates-olympus-1000 or GAME=04-gates-olympus selects the game; --ante audits its paid ante.
 // --detailed retains round grids for a payout/orb breakdown (slower).
 import { engine21Spin, mulberry32 } from '../lib/engine21.js';
 import { bonus21Options } from '../lib/bonus21.js';
@@ -13,7 +13,7 @@ if (!Number.isSafeInteger(spins) || spins < 200 || spins > 2000000) {
 const detailed = process.argv.includes('--detailed');
 const seeds = [12345, 98765, 20261129, 3307];
 const game = process.env.GAME || '08-gates-super-scatter';
-if(!['03-gates-olympus-1000','08-gates-super-scatter'].includes(game))throw new Error('Unsupported audit game');
+if(!['03-gates-olympus-1000','04-gates-olympus','08-gates-super-scatter'].includes(game))throw new Error('Unsupported audit game');
 const ante=process.argv.includes('--ante');
 const {stake,options}=bonus21Options(game,1,false,0,ante);
 const reports = [];
