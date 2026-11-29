@@ -1,0 +1,74 @@
+// Native-client smoke: deterministic fake transport, real renderer/controls.
+// SITE=http://127.0.0.1:18880 SWEET_BROWSER_MODULES=/tmp/sweet-browser/node_modules node tools/test-sweet-browser.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import {pathToFileURL}from 'node:url';
+import assert from 'node:assert/strict';
+// Optional browser dependencies live outside the repo, never in production.
+const modules=process.env.SWEET_BROWSER_MODULES;assert.ok(modules,'SWEET_BROWSER_MODULES must point to optional node_modules');
+const {default:chromium}=await import(pathToFileURL(path.join(modules,'@sparticuz/chromium/build/index.js')));
+const {chromium:pw}=await import(pathToFileURL(path.join(modules,'playwright-core/index.mjs')));
+import {engine21Spin,mulberry32}from '../lib/engine21.js';
+import {bonus21Options}from '../lib/bonus21.js';
+import {normRounds}from '../lib/protocol21.js';
+const site=process.env.SITE;assert.ok(site&&new URL(site).hostname==='127.0.0.1','Explicit loopback static SITE required');
+const output=process.env.OUTPUT||'reports/sweet-fix-2026-11-29/browser.json';
+const purchaseType=Number(process.env.PURCHASE_TYPE??1);assert.ok([0,1].includes(purchaseType));
+const browser=await pw.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
+const report={note:'Native Chromium client with deterministic fake authoritative transport; no real wallet.',requests:[],errors:[],states:[]};
+let balance=1000000,id=0;const rng=mulberry32(Number(process.env.SEED||26));
+try{
+ const page=await browser.newPage({viewport:{width:960,height:633}});
+ page.on('pageerror',e=>{report.errors.push(e.message);console.log('PAGEERROR',e.message)});
+ page.on('console',msg=>{if(msg.type()==='error'){report.errors.push(msg.text().slice(0,600));console.log('CONSOLE',msg.text().slice(0,600))}});
+ await page.route('**/api/sync/**',async route=>{
+  const req=route.request(),body=req.postDataJSON()||{};report.requests.push({path:new URL(req.url()).pathname,body});let response;
+  if(req.url().includes('/start'))response={balance,k:1};
+  else if(req.url().includes('/settle'))response={balance};
+  else if(req.url().includes('/spin')){
+   const p=bonus21Options('09-sweet-bonanza-1000',body.bet,!!body.buy,body.purchaseType,body.ante),r=engine21Spin('09-sweet-bonanza-1000',rng,p.stake,p.options);
+   balance=Math.round((balance-body.bet+r.totalWin)*100)/100;
+   response={id:++id,balance,win:r.totalWin,fs:!!r.fs,rounds:normRounds(r),k:r.totalWin/body.bet};
+   (report.results??=[]).push({cost:body.bet,win:r.totalWin,fs:r.fs});
+  }else throw Error('Unexpected route');
+  await route.fulfill({json:response});
+ });
+ await page.goto(site+'/play/index.html?__token=test&__site='+encodeURIComponent(site)+'&__game=09-sweet-bonanza-1000',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>window.__sweetVisualLab?.getState().replies>0&&typeof XT==='function',{timeout:30000});
+ await page.waitForTimeout(7000);await page.mouse.click(769,427);
+ await page.evaluate(()=>{XT.TriggerEvent(Vars.Evt_DataToCode_IntroClosePressed);XT.SetBool(Vars.FastPlay,true);});
+ await page.waitForFunction(()=>XT.GetBool(Vars.CanSpin),{timeout:30000});
+ console.log('pre',await page.evaluate(()=>({canSpin:XT.GetBool(Vars.CanSpin),feature:XT.GetObject(Vars.FeaturePurchase),state:window.__sweetVisualLab.getState()})));
+ await page.evaluate(type=>{XT.GetObject(Vars.FeaturePurchase).purchaseIndex=type;XT.TriggerEvent(Vars.Evt_DataToCode_Pressed_Spin);},purchaseType);
+ for(let i=0;i<250;i++){
+  await page.waitForTimeout(1500);
+  const state=await page.evaluate(()=>({lab:window.__sweetVisualLab.getState(),canSpin:XT.GetBool(Vars.CanSpin),free:XT.GetBool(Vars.Logic_IsFreeSpin)}));
+  report.states.push({...state,lab:{...state.lab,events:state.lab.events.slice(-1)}});if(i%5===0)console.log('progress',i,state.lab.spins,state.lab.replies,state.lab.pending,state.free,state.canSpin);
+  if(state.lab.spins>0&&!state.lab.pending){report.completed=true;break;}
+  await page.mouse.click(480,316);
+
+ }
+ assert.equal(report.completed,true,'native purchase must finish and collect');
+ // Close the real result overlay with ordinary pointer input, then verify the
+ // next normal paid spin. pending=null alone is not proof of a usable UI.
+ for(let i=0;i<50;i++){
+  const ready=await page.evaluate(()=>!XT.GetBool(Vars.Logic_IsFreeSpin)&&XT.GetBool(Vars.CanSpin));
+  if(ready){report.returnedToBase=true;break;}
+  await page.mouse.click(480,316);await page.waitForTimeout(1200);
+ }
+ assert.equal(report.returnedToBase,true,'native UI must exit FS');
+ await page.evaluate(()=>XT.TriggerEvent(Vars.Evt_DataToCode_Pressed_Spin));
+ for(let i=0;i<250;i++){
+  await page.waitForTimeout(1200);
+  const state=await page.evaluate(()=>({lab:window.__sweetVisualLab.getState(),canSpin:XT.GetBool(Vars.CanSpin),free:XT.GetBool(Vars.Logic_IsFreeSpin)}));
+  if(state.lab.spins===2&&!state.lab.pending&&!state.free&&state.canSpin){report.nextNormalSpinCompleted=true;break;}
+  await page.mouse.click(480,316);
+ }
+ assert.equal(report.nextNormalSpinCompleted,true,'next native normal spin must complete');
+ assert.equal(report.requests.filter(r=>r.path.includes('/spin')).length,2,'one debit per paid cycle');
+ assert.equal(report.requests.filter(r=>r.path.includes('/spin'))[1].body.buy,0);
+ assert.deepEqual(report.errors,[]);
+ await page.screenshot({path:output.replace(/\.json$/,'.png')});
+ report.final=await page.evaluate(()=>window.__sweetVisualLab.getState());
+ assert.equal(report.final.balance,balance);assert.deepEqual(report.final.failures,[]);console.log('COMPLETE',report.completed,report.results,report.final);
+}finally{fs.writeFileSync(output,JSON.stringify(report,null,2));await browser.close();}

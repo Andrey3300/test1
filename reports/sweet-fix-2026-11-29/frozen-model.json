@@ -1,0 +1,12 @@
+{
+  "note": "Final model after independent ante validation; non-ante parameters unchanged from the main holdout.",
+  "sha256": {
+    "lib/sweet21.js": "39a492f4cd562d867e711f84a875ca46eee463c154e88a16d44c27d8b1bf3a32",
+    "lib/sweet-data21.json": "2bf2d0e08b89707c6df9d552edd1fb77fbb8186eb1e35ef3b9a3f01b39c67063",
+    "lib/sweet-frequencies21.js": "a1b0c7369a8df3a366e7ba76055c350b9e5b0593010e01a1c44405ae0e463867",
+    "lib/engine21.js": "548fd4c83d7adf173fd3f5604c2b93c0be742be66757649e5bb528b40f484ed5",
+    "lib/bonus21.js": "5ef60d203923a0edc869fc464ed5d47b97be9d6230aed5f2d58d8d4eefc8efde",
+    "lib/games21.js": "fe92a59ba53a38adc7443515135b96d61d3f5972ee542ab6601b267c3b12abad",
+    "games/09-sweet-bonanza-1000/offline/sweet-bridge.js": "8573e923ca2fac58d2d34b7dc9021896587e4cb16f70983acd32b5d8d78ea52b"
+  }
+}

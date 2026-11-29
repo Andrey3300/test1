@@ -1,0 +1,86 @@
+{
+  "method": "Read-only helper calls and static source checks; no server or database used.",
+  "purchases": [
+    {
+      "id": "05-sugar-rush-1000",
+      "purchaseType": 0,
+      "baseStake": 2,
+      "cost": 200,
+      "actual": {
+        "stake": 200,
+        "options": {
+          "forceFs": true
+        }
+      }
+    },
+    {
+      "id": "05-sugar-rush-1000",
+      "purchaseType": 1,
+      "baseStake": 2,
+      "cost": 1000,
+      "actual": {
+        "stake": 1000,
+        "options": {
+          "forceFs": true
+        }
+      }
+    },
+    {
+      "id": "09-sweet-bonanza-1000",
+      "purchaseType": 0,
+      "baseStake": 2,
+      "cost": 200,
+      "actual": {
+        "stake": 200,
+        "options": {
+          "forceFs": true
+        }
+      }
+    },
+    {
+      "id": "09-sweet-bonanza-1000",
+      "purchaseType": 1,
+      "baseStake": 2,
+      "cost": 1000,
+      "actual": {
+        "stake": 1000,
+        "options": {
+          "forceFs": true
+        }
+      }
+    },
+    {
+      "id": "20-book-of-the-fallen",
+      "purchaseType": 0,
+      "baseStake": 2,
+      "cost": 200,
+      "actual": {
+        "stake": 200,
+        "options": {
+          "forceFs": true
+        }
+      }
+    }
+  ],
+  "bridgeChecks": [
+    {
+      "id": "05-sugar-rush-1000",
+      "overwritesStepWWithWholeOutcome": true,
+      "sendsPurchaseAsBoolean": true,
+      "preservesPurchaseTypeInSyncCall": false,
+      "sendsAnte": false
+    },
+    {
+      "id": "09-sweet-bonanza-1000",
+      "overwritesStepWWithWholeOutcome": true,
+      "sendsPurchaseAsBoolean": true,
+      "preservesPurchaseTypeInSyncCall": false,
+      "sendsAnte": false
+    }
+  ],
+  "fishing": {
+    "setsRetriggerLocally": true,
+    "returnsLiteralFalse": true,
+    "callerRequiresReturnedFlag": true
+  }
+}
