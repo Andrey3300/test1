@@ -306,10 +306,11 @@ test('Big Bass: natural server bonuses require at least three actual scatters', 
 });
 
 test('Gates bridge: ordinary winning spins and natural bonuses use the same paytable protocol', async () => {
-  for(const seed of [0,39]){
+  // These seeds exercise a base win / natural bonus with the separate base profile.
+  for(const seed of [3,141]){
     const result=engine21Spin(GATES,mulberry32(seed),2);
     assert.ok(result.totalWin>0);
-    if(seed===39)assert.ok(result.fs);
+    if(seed===141)assert.ok(result.fs);
     const b=bridge(GATES,[{win:result.totalWin,fs:!!result.fs,rounds:result.rounds}]);
     await b.call('doInit');
     let reply=await b.call('doSpin'),sum=0,steps=0;
@@ -513,7 +514,7 @@ test('Super Scatter: real draw path can generate ID 13, but FS and purchases nev
 });
 
 test('Super Scatter: native bridge preserves mixed sprite IDs, pays once, and runs the natural FS', async () => {
-  const result=engine21Spin(GATES,mulberry32(3307),2);
+  const result=engine21Spin(GATES,mulberry32(25228),2);
   assert.ok(result.rounds[0].scatter.superCount>0);
   assert.equal(result.rounds[0].scatter.pay,200);
   assert.ok(result.fs);
@@ -626,4 +627,55 @@ test('Four Super Scatters plus ordinary/orb wins still settle once at x50000, wi
   while(!b.state().pending.waitingCollect){reply=await b.call('doSpin');sum+=money(reply.w);}
   assert.equal(sum,100000);assert.equal(money(reply.psym.split('~')[1]),99987.5);
   assert.equal(money(reply.apwa),12);await b.call('doCollect');assert.equal(b.state().lastWin,100000);
+});
+
+test('Gates natural frequencies: broad 100k-cycle guard catches the former ~490% return', () => {
+  // Statistical smoke test, NOT a claim of exact provider RTP. All triggered FS
+  // belong to their paid cycle. Wide bounds tolerate tails but reject the old
+  // bonus-frequency profile mistakenly used in ordinary play (~82.5% hit rate).
+  let total=0,hits=0,triggers=0;
+  const seeds=[111,222,333,444], perSeed=25000;
+  for(const seed of seeds){
+    const rng=mulberry32(seed);
+    for(let i=0;i<perSeed;i++){
+      const r=engine21Spin(GATES,rng,1,{light:true});
+      total+=r.totalWin;
+      if(r.totalWin>0)hits++;
+      if(r.fs)triggers++;
+    }
+  }
+  const n=seeds.length*perSeed, rtp=total/n;
+  assert.ok(rtp>0.7&&rtp<1.25,`natural-cycle return smoke test: ${rtp}`);
+  assert.ok(hits/n>0.24&&hits/n<0.33,`hit rate: ${hits/n}`);
+  assert.ok(triggers/n>0.0025&&triggers/n<0.007,`FS trigger rate: ${triggers/n}`);
+});
+
+test('Gates frequency audit light mode exactly matches actual full natural outcomes and RNG progression', () => {
+  const fullRng=mulberry32(91357),lightRng=mulberry32(91357);
+  for(let i=0;i<2000;i++){
+    const full=engine21Spin(GATES,fullRng,2),light=engine21Spin(GATES,lightRng,2,{light:true});
+    assert.equal(light.totalWin,full.totalWin);
+    assert.equal(light.baseWin,full.baseWin);
+    assert.equal(light.featureWin,full.featureWin);
+    assert.deepEqual(light.fs,full.fs);
+  }
+  assert.equal(fullRng(),lightRng());
+});
+
+test('Gates separate natural profile does not change purchased bonus outcomes or feature frequency profiles', () => {
+  // Recorded before the natural-base fix. Natural/cache use must not leak into
+  // purchased entry or FS, for either purchase type. No profit floor is applied.
+  const expected=[
+    {type:0,seed:0,win:830.7,played:20},
+    {type:0,seed:64,win:220.9,played:25},
+    {type:0,seed:99,win:87.2,played:25},
+    {type:1,seed:0,win:1681.5,played:20},
+    {type:1,seed:64,win:477.5,played:25},
+    {type:1,seed:99,win:105.6,played:25},
+  ];
+  for(const {type,seed,win,played} of expected){
+    const r=engine21Spin(GATES,mulberry32(seed),2,{forceFs:true,purchaseType:type});
+    assert.ok(Math.abs(r.totalWin-win)<1e-7);
+    assert.equal(r.fs.played,played);
+  }
 });
