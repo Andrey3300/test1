@@ -16,6 +16,7 @@ import { MATH21, mathGrade } from './lib/games21.js';
 import { fairRng } from './lib/engines.js';
 import { getSettings } from './lib/settings.js';
 import { engine21Spin } from './lib/engine21.js';
+import { bonus21Options } from './lib/bonus21.js';
 import { handleAdmin } from './lib/admin.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -350,8 +351,11 @@ async function handleApi(req, res, url) {
       if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Не хватает жетонов. Сбрось баланс в кабинете.' });
       const nonce = account.nonce + 1;
       const rng = fairRng(u.server_seed, u.client_seed, nonce);
+      let purchase;
+      try { purchase = bonus21Options(game.id, bet, bought, body.purchaseType ?? 0); }
+      catch { return json(res, 400, { error:'bad_purchase', message:'Неизвестный вариант покупки бонуса.' }); }
       let result;
-      try { result = engine21Spin(game.id, rng, bet, bought ? { forceFs:true } : {}); }
+      try { result = engine21Spin(game.id, rng, purchase.stake, purchase.options); }
       catch (err) { console.error('sim spin failed', game.id, err); return json(res, 500, { error:'simulation', message:'Не удалось рассчитать спин.' }); }
       const win = round2(Math.max(0, Number(result.totalWin) || 0));
       const tokens = round2(account.tokens - bet + win);
