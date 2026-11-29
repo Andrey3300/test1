@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { fairRng } from '../lib/engines.js';
 import { engine21Spin } from '../lib/engine21.js';
 import { bonus21Options } from '../lib/bonus21.js';
+import { MATH21 } from '../lib/games21.js';
 
 const site = process.env.SITE || 'http://127.0.0.1:8870';
 let token;
@@ -36,6 +37,21 @@ try {
     assert.equal(spin.win,Math.round(expected.totalWin*100)/100);
     assert.ok(Math.abs(spin.balance-(before.balance-cost+spin.win))<0.011);
     assert.equal(spin.result.fs.awarded,game.startsWith('08')?15:10);
+    if(game==='08-gates-super-scatter') {
+      const syms=MATH21.find(g=>g.id===game).syms;
+      let total=0;
+      for(const r of spin.rounds) {
+        if(r.win>0)assert.ok(r.win>=0.25*stake-0.011);
+        for(const step of r.steps)for(const w of step.wins) {
+          const id=Number(w.symbol.match(/^s(\d+)_0$/)[1]);
+          const band=w.count>=12?2:w.count>=10?1:0;
+          assert.equal(w.pay,Math.round(syms[id].pay[band]*stake*100)/100);
+        }
+        total+=r.win;
+      }
+      assert.ok(Math.abs(total-spin.win)<0.011);
+    }
+
     for(let n=1;n<spin.rounds.length;n++) {
       const step = await api('/api/sync/spin',{game,fs:true,fsIndex:n});
       assert.equal(step.status,200);

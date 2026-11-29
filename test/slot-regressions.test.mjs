@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import fs from 'node:fs';
 import { engine21Spin, mulberry32 } from '../lib/engine21.js';
 import { bonus21Options } from '../lib/bonus21.js';
+import { MATH21 } from '../lib/games21.js';
 
 const BASS = '06-big-bass-splash', GATES = '08-gates-super-scatter';
 const fixtures = id => JSON.parse(fs.readFileSync(new URL(`../games/${id}/offline/mock-data.json`, import.meta.url)));
@@ -137,27 +138,124 @@ test('Gates: fixed-seed purchases can lose; normalization is exactly linear, wit
   assert.ok(wins.size>80,'results must not be a fixed bonus award');
 });
 
-test('Gates bridge: both purchase variants, zero/small wins, cumulative totals and settlement', async () => {
-  for(const type of [0,1])for(const win of [0,125]) {
-    const b=bridge(GATES,[{win,fs:true,rounds:[]}]);
+const gatesPaytable=fixtures(GATES).init.paytable.split(';').map(row=>row.split(',').map(Number));
+
+function checkGatesReply(reply,coin){
+  const grid=reply.s?.split(',').map(Number);
+  let symbolPaid=0,marked=[];
+  for(const [key,value] of Object.entries(reply))if(/^l\d+$/.test(key)){
+    const [,pay,...positions]=value.split('~');
+    const cells=positions.map(Number),symbol=grid[cells[0]];
+    assert.ok(cells.length>=8);
+    assert.equal(new Set(cells).size,cells.length);
+    assert.ok(cells.every(p=>grid[p]===symbol),'all winning cells must show the same symbol');
+    const expected=gatesPaytable[symbol][30-cells.length]*coin;
+    assert.ok(Math.abs(money(pay)-expected)<0.001,`symbol ${symbol}: ${pay} != paytable ${expected}`);
+    assert.ok(money(pay)>=5*coin-1e-8,'no positive award below the client minimum');
+    symbolPaid+=money(pay);marked.push(...cells);
+  }
+  if(marked.length){
+    const actual=reply.s_mark.replace(/^tmb~/,'').split(',').map(v=>{const [symbol,p]=v.split(':').map(Number);assert.equal(grid[p],symbol);return p;}).sort((a,b)=>a-b);
+    assert.deepEqual(actual,marked.sort((a,b)=>a-b),'tumble removal markers match winning cells');
+  }
+  if(money(reply.w)>0)assert.ok(money(reply.w)>=5*coin-1e-8,`subminimum step award: ${reply.w}`);
+  if(symbolPaid>0)assert.ok(money(reply.w)>=symbolPaid-0.001);
+}
+
+test('Gates: all nine symbols and count bands match the bundled client paytable', () => {
+  const game=MATH21.find(g=>g.id===GATES);
+  assert.equal(game.syms.length,9);
+  for(let i=0;i<9;i++)for(let count=8;count<=30;count++){
+    const band=count>=12?2:count>=10?1:0;
+    assert.equal(game.syms[i].pay[band],gatesPaytable[i+3][30-count]/20);
+  }
+});
+
+test('Gates bridge: real server cascades, both 1000-cost purchases, retriggers and settlement', async () => {
+  // type=1, c=0.10 is exactly the reported case: price 1000, stake 2.
+  // Seeds include orbs and a retrigger, not only simple winning rounds.
+  for(const type of [0,1])for(const seed of [0,1,13,42]){
+    const coin=type===0?0.5:0.1;
+    const {stake,options}=bonus21Options(GATES,1000,true,type);
+    const result=engine21Spin(GATES,mulberry32(seed),stake,options);
+    const b=bridge(GATES,[{win:result.totalWin,fs:true,rounds:result.rounds}]);
     await b.call('doInit');
-    let reply=await b.call('doSpin',{pur:String(type)});
-    assert.equal(reply.fsmax,'15');
-    let sum=money(reply.w);
-    for(let i=0;b.state().pending&&!b.state().pending.waitingCollect;i++) {
-      assert.ok(i<100,'bonus must terminate');
-      reply=await b.call('doSpin');sum+=money(reply.w);
+    let reply=await b.call('doSpin',{pur:String(type),c:String(coin)});
+    assert.equal(reply.fsmax,String(result.fs.played));
+    assert.equal(reply.s.split(',').filter(s=>s==='1').length,4);
+    let sum=0,previous=0,steps=0;
+    while(true){
+      checkGatesReply(reply,coin);
+      sum+=money(reply.w);
+      assert.ok(Math.abs(money(reply.tw)-sum)<0.001,'cumulative total equals step awards');
+      assert.ok(money(reply.tw)>=previous);previous=money(reply.tw);
+      if(b.state().pending.waitingCollect)break;
+      assert.ok(++steps<600,'bonus must terminate');
+      reply=await b.call('doSpin',{c:String(coin)});
     }
-    assert.ok(Math.abs(money(reply.tw)-win)<0.011,`final win ${reply.tw} != ${win}`);
-    // w is per-step, not the entire bonus repeated on each response.
-    assert.ok(sum<win*2+0.1);
+    assert.ok(Math.abs(sum-result.totalWin)<0.001);
+    assert.equal(reply.fs_total,String(result.fs.played));
+    assert.equal(reply.na,'c');
     await b.call('doCollect');
     const spin=b.requests.find(r=>r.url.includes('/spin'));
     assert.equal(spin.body.purchaseType,type);
-    assert.equal(spin.body.bet,type===0?200:1000);
-    assert.equal(b.requests.find(r=>r.url.includes('/settle')).body.win,win);
-    assert.equal(b.state().lastWin,win);
+    assert.equal(spin.body.bet,1000);
+    assert.equal(b.requests.filter(r=>r.url.includes('/spin')).length,1,'no extra debit for cascades');
+    assert.equal(b.requests.find(r=>r.url.includes('/settle')).body.win,Math.round(sum*100)/100);
+    assert.equal(b.state().lastWin,Math.round(sum*100)/100);
+    assert.equal(b.state().pending,null);
   }
+});
+
+test('Gates: every engine combination obeys paytable, without payout scaling or minimum clamps', () => {
+  const rng=mulberry32(20261130);
+  let awards=0,zeroRounds=0,minimumAwards=0;
+  for(let i=0;i<1000;i++){
+    const result=engine21Spin(GATES,rng,2,{forceFs:true,purchaseType:1});
+    let total=0;
+    for(const r of result.rounds){
+      let base=0;
+      for(const step of r.steps){
+        let paid=0;
+        for(const w of step.wins){
+          const id=Number(w.symbol.match(/^s(\d+)_0$/)[1])+3;
+          const expected=gatesPaytable[id][30-w.count]*0.1;
+          assert.ok(Math.abs(w.pay-expected)<1e-8);
+          assert.ok(w.pay>=0.5);
+          if(w.pay===0.5)minimumAwards++;
+          paid+=w.pay;awards++;
+        }
+        assert.ok(Math.abs(paid-step.win)<1e-8);
+        base+=paid;
+      }
+      const multiplier=Math.max(1,Math.min(500,r.orbSum));
+      assert.ok(Math.abs(r.win-(base*multiplier+r.scatter.pay))<1e-8);
+      if(r.win===0)zeroRounds++;
+      else assert.ok(r.win>=0.5-1e-8);
+      total+=r.win;
+    }
+    assert.ok(Math.abs(total-result.totalWin)<1e-8);
+    assert.ok(Math.abs(result.fs.win-result.rounds.slice(1).reduce((n,r)=>n+r.win,0))<1e-8);
+    if(i<10){
+      const light=engine21Spin(GATES,mulberry32(i),2,{forceFs:true,light:true});
+      const full=engine21Spin(GATES,mulberry32(i),2,{forceFs:true});
+      assert.ok(Math.abs(light.totalWin-full.totalWin)<1e-8);
+    }
+  }
+  assert.ok(awards>1000);assert.ok(minimumAwards>100);assert.ok(zeroRounds>100);
+});
+
+test('Gates bridge: no-win ordinary spins stay zero and missing rounds never replay a scaled recording', async () => {
+  const grid=Array.from({length:6},(_,c)=>Array.from({length:5},(_,r)=>`s${(c+r)%9}_0`));
+  const rounds=[{mode:'base',grid,steps:[{grid,wins:[],win:0}],win:0,scatter:{pay:0,cells:[]}}];
+  const b=bridge(GATES,[{win:0,fs:false,rounds}]);
+  await b.call('doInit');
+  const reply=await b.call('doSpin');
+  assert.equal(money(reply.w),0);assert.equal(money(reply.tw),0);
+  assert.equal(reply.na,'s');assert.equal(b.state().pending,null);
+  const broken=bridge(GATES,[{win:0.01,fs:true,rounds:[]}]);
+  await broken.call('doInit');
+  await assert.rejects(broken.call('doSpin',{pur:'1'}),/Server rounds required/);
 });
 
 test('Big Bass: natural server bonuses require at least three actual scatters', () => {
@@ -172,4 +270,26 @@ test('Big Bass: natural server bonuses require at least three actual scatters', 
     if(result.fs)bonuses++;
   }
   assert.ok(bonuses>0,'sample must include natural bonuses');
+});
+
+test('Gates bridge: ordinary winning spins and natural bonuses use the same paytable protocol', async () => {
+  for(const seed of [1,853]){
+    const result=engine21Spin(GATES,mulberry32(seed),2);
+    assert.ok(result.totalWin>0);
+    if(seed===853)assert.ok(result.fs);
+    const b=bridge(GATES,[{win:result.totalWin,fs:!!result.fs,rounds:result.rounds}]);
+    await b.call('doInit');
+    let reply=await b.call('doSpin'),sum=0,steps=0;
+    while(true){
+      checkGatesReply(reply,0.1);sum+=money(reply.w);
+      assert.ok(Math.abs(money(reply.tw)-sum)<0.001);
+      if(!b.state().pending||b.state().pending.waitingCollect)break;
+      assert.ok(++steps<600);
+      reply=await b.call('doSpin');
+    }
+    assert.ok(Math.abs(sum-result.totalWin)<0.001);
+    await b.call('doCollect');
+    assert.equal(b.state().pending,null);
+    assert.equal(b.requests.find(r=>r.url.includes('/spin')).body.bet,2);
+  }
 });
