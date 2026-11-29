@@ -40,7 +40,15 @@ try {
     if(game==='08-gates-super-scatter') {
       const syms=MATH21.find(g=>g.id===game).syms;
       let total=0;
-      for(const r of spin.rounds) {
+      for(const [i,r] of spin.rounds.entries()) {
+        const raw=expected.rounds[i];
+        for(const key of ['retrigger','fsTotalBefore','multiplierBefore','multiplierAfter','appliedMultiplier'])assert.equal(r[key],raw[key],`API must preserve ${key}`);
+        assert.equal(r.scatter.stepIndex,raw.scatter.stepIndex);
+        assert.equal(r.fsTotal,raw.fsTotal);
+        for(const step of r.steps)for(const orb of step.orbs){
+          assert.equal(step.grid[orb.c][orb.r],'orb');
+          if(type===1&&r.mode==='fs')assert.ok(orb.value>=10);
+        }
         if(r.win>0)assert.ok(r.win>=0.25*stake-0.011);
         for(const step of r.steps)for(const w of step.wins) {
           const id=Number(w.symbol.match(/^s(\d+)_0$/)[1]);

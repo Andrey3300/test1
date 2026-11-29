@@ -66,7 +66,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
  }
  // Translate actual server cascades; never fit a recorded bonus to its total.
  // Client paytable IDs 3..11 correspond to the nine distinct model symbols.
- const WIRE={s0_0:3,s1_0:4,s2_0:5,s3_0:6,s4_0:7,s5_0:8,s6_0:9,s7_0:10,s8_0:11,scatter:1};
+ const WIRE={s0_0:3,s1_0:4,s2_0:5,s3_0:6,s4_0:7,s5_0:8,s6_0:9,s7_0:10,s8_0:11,scatter:1,orb:12};
  function wireGrid(grid){
   if(!Array.isArray(grid)||grid.length!==6||grid.some(col=>!Array.isArray(col)||col.length!==5))throw new Error('Invalid server grid');
   const out=[];
@@ -80,12 +80,18 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
  function serverSequence(data,o,purchaseType,coin){
   if(!Array.isArray(o.rounds)||!o.rounds.length)throw new Error('Server rounds required; recorded payout scaling is disabled');
   const seq=[],fsTotal=o.rounds.filter(r=>r.mode==='fs').length;
+  const initialFs=Number(o.rounds[0].fsTotal)||(fsTotal?15:0);
   let cumulative=0,baseWin=0;
   for(let ri=0;ri<o.rounds.length;ri++){
    const roundData=o.rounds[ri],isFs=roundData.mode==='fs';
    const steps=roundData.steps?.length?roundData.steps:[{grid:roundData.grid,wins:roundData.wins||[],win:roundData.win}];
    let roundPaid=0;
    const scatterPay=numeric(roundData.scatter?.pay||0);
+   const scatterStep=Number.isInteger(roundData.scatter?.stepIndex)?roundData.scatter.stepIndex:0;
+   const fsBefore=Number(roundData.fsTotalBefore)||initialFs;
+   const fsAfter=Number(roundData.fsTotal)||fsBefore;
+   const ordinaryPay=steps.reduce((sum,step)=>sum+numeric(step.win||0),0);
+   const multiplierExtra=round(numeric(roundData.win)-ordinaryPay-scatterPay);
    const emit=(step,win,terminal,si)=>{
     // A clean losing response supplies only the renderer's static envelope.
     // No recorded l*, fs*, rs*, money symbols or transformations survive.
@@ -100,23 +106,36 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
      reply['l'+i]='0~'+amount(numeric(w.pay))+'~'+cells.map(([c,r])=>r*6+c).join('~');
     });
     if(wins.length){const cells=wins.flatMap(w=>w.cells).map(([c,r])=>r*6+c).sort((a,b)=>a-b);reply.s_mark='tmb~'+cells.map(p=>grid[p]+':'+p).join(',');}
-    if(si===0&&scatterPay>0)reply.psym='1~'+amount(scatterPay)+'~'+(roundData.scatter?.cells||[]).map(([c,r])=>r*6+c).join(',');
+    const scatterEvent=si===scatterStep&&(scatterPay>0||Number(roundData.retrigger)>0);
+    if(scatterEvent)reply.psym='1~'+amount(scatterPay)+'~'+(roundData.scatter?.cells||[]).map(([c,r])=>r*6+c).join(',');
     roundPaid=round(roundPaid+win);cumulative=round(cumulative+win);
     reply.w=amount(win);reply.tw=amount(cumulative);
     if(steps.some(s=>(s.wins||[]).length)){
      reply.rs_iw=amount(numeric(steps[0].win||0));
-     if(terminal){reply.rs_t=String(si);reply.rs_win=amount(roundPaid-numeric(steps[0].win||0)-scatterPay);}
-     else {reply.rs_p=String(si);reply.rs_c=String(si+1);reply.rs_m=String(si+1);reply.pw='0.00';if(si>0){reply.rs_more='1';reply.rs_win=amount(roundPaid-numeric(steps[0].win||0)-scatterPay);}}
+     if(terminal){reply.rs_t=String(si);reply.rs_win=amount(roundPaid-numeric(steps[0].win||0)-(si>=scatterStep?scatterPay:0));}
+     else {reply.rs_p=String(si);reply.rs_c=String(si+1);reply.rs_m=String(si+1);reply.pw='0.00';if(si>0){reply.rs_more='1';reply.rs_win=amount(roundPaid-numeric(steps[0].win||0)-(si>=scatterStep?scatterPay:0));}}
     }
-    // Orbs multiply the round total in the model. Show their aggregate only
-    // on the settlement screen, never on top of a paying symbol's cells.
-    if(terminal&&win>0){
-     const orbSum=steps.flatMap(s=>s.orbs||[]).reduce((n,o)=>n+numeric(o.value),0);
-     if(orbSum){const mo=Array(30).fill(0),types=Array(30).fill('r');grid[0]=12;mo[0]=Math.min(500,orbSum);types[0]='m';reply.s=grid.join(',');reply.mo=mo.join(',');reply.mo_t=types.join(',');reply.apwa=amount(win);reply.apt='ma';reply.apv=String(round(win/coin));}
+    // Orbs are real cells of every spin/tumble grid, even on losing spins.
+    // Values and positions are server data, not an invented aggregate at [0,0].
+    const orbs=step.orbs||[];
+    if(orbs.length){
+     const mo=Array(30).fill(0),types=Array(30).fill('r');
+     for(const orb of orbs){
+      const pos=orb.r*6+orb.c;
+      if(grid[pos]!==12)throw new Error('Server orb disagrees with its grid cell');
+      mo[pos]=numeric(orb.value);types[pos]='m';
+     }
+     reply.mo=mo.join(',');reply.mo_t=types.join(',');
     }
+    if(isFs){
+     const before=numeric(roundData.multiplierBefore||0),after=numeric(roundData.multiplierAfter??before);
+     reply.accm='cp~sc';reply.acci='0';
+     reply.accv=String(terminal?after:before)+'~'+String(terminal?after-before:0);
+    }
+    if(terminal&&multiplierExtra>0){reply.apwa=amount(multiplierExtra);reply.apt='ma';reply.apv=String(round(multiplierExtra/coin));}
     if(fsTotal){
      if(terminal&&ri===o.rounds.length-1){reply.fs_total=String(fsTotal);reply.fsend_total='1';reply.fsmul_total='1';reply.fswin_total=reply.fsres_total=amount(cumulative-baseWin);}
-     else {reply.fs=String(isFs?ri+1:1);reply.fsmax=String(fsTotal);reply.fsmul='1';reply.fswin=reply.fsres=amount(isFs?cumulative-baseWin:0);}
+     else {reply.fs=String(isFs?ri+1:1);reply.fsmax=String(isFs?(terminal?fsAfter:fsBefore):initialFs);reply.fsmul='1';reply.fswin=reply.fsres=amount(isFs?cumulative-baseWin:0);}
     }
     if(purchaseType!=null){reply.puri=String(purchaseType);if(ri===0&&si===0)reply.purtr='1';}
     reply.na=terminal&&ri===o.rounds.length-1?'c':'s';
@@ -124,7 +143,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    };
    steps.forEach((step,si)=>{
     const terminal=si===steps.length-1&&!(step.wins||[]).length;
-    const win=terminal?round(numeric(roundData.win)-roundPaid):round(numeric(step.win||0)+(si===0?scatterPay:0));
+    const win=terminal?round(numeric(roundData.win)-roundPaid):round(numeric(step.win||0)+(si===scatterStep?scatterPay:0));
     if(win<0)throw new Error('Inconsistent server cascade total');
     emit(step,win,terminal,si);
    });
