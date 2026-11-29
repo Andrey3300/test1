@@ -327,7 +327,7 @@ async function handleApi(req, res, url) {
       const nonce = account.nonce + 1;
       const rng = fairRng(u.server_seed, u.client_seed, nonce);
       let purchase;
-      try { purchase = bonus21Options(game.id, bet, bought, body.purchaseType ?? 0, body.ante ?? false); }
+      try { purchase = bonus21Options(game.id, bet, bought, body.purchaseType ?? 0, body.ante ?? false, body.ind); }
       catch { return json(res, 400, { error:'bad_purchase', message:'Неизвестный вариант ставки или покупки бонуса.' }); }
       let result;
       try { result = engine21Spin(game.id, rng, purchase.stake, purchase.options); }
@@ -408,8 +408,13 @@ async function handleApi(req, res, url) {
     const nonce = account.nonce + 1;
     // Per-draw HMAC stream: same server/client seeds and nonce reproduce the same server result.
     const rng = fairRng(u.server_seed, u.client_seed, nonce);
+    let simOptions = {};
+    if (game.id === '12-zeus-vs-hades') {
+      try { simOptions = bonus21Options(game.id, bet, false, 0, false, body.ind).options; }
+      catch { return json(res, 400, { error:'bad_bet', message:'Неизвестная ставка или сторона Zeus/Hades.' }); }
+    }
     let result;
-    try { result = engine21Spin(game.id, rng, bet); }
+    try { result = engine21Spin(game.id, rng, bet, simOptions); }
     catch (err) { console.error('sim spin failed', game.id, err); return json(res, 500, { error:'simulation', message:'Не удалось рассчитать спин.' }); }
     const win = round2(Math.max(0, Number(result.totalWin) || 0));
     const tokens = round2(account.tokens - bet + win);
