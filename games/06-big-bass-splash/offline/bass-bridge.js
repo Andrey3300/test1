@@ -60,9 +60,10 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
  /* --- Блок 3.2: сетка/тикеры/win из серверного результата (rounds[]) ---
     Клиент читает поле s (row-major: индекс = row*5+col, парсер ParseWinScreenSymbols),
     тикеры l{idx}=lineId~win~позиции (позиции — те же плоские индексы), lineId —
-    0-based индекс linesDef из game001.json. Денежные поля (mo) масштабируются
-    относительно сцены — per-cell денежных значений движок пока не отдаёт. */
- const WIRE={s0_0:'1',s1_0:'4',s2_0:'3',s3_0:'6',s4_0:'5',scatter:'7'}; // wild→fisherman, rod, boat, box, cards→dragonfly, money-fish
+    0-based индекс linesDef из game001.json. Старые per-cell mo/is/stf удаляются:
+    движок не отдаёт денежные значения по ячейкам, подставлять их из записи нельзя. */
+ // Client init.scatters identifies 1 as scatter; captured FS uses 2 for fisherman, 7 for money-fish.
+ const WIRE={s0_0:'2',s1_0:'4',s2_0:'5',s3_0:'6',s4_0:'8',scatter:'1'};
  const CLIENT_LINES=[[5,6,7,8,9],[0,1,2,3,4],[10,11,12,13,14],[5,1,2,3,9],[5,11,12,13,9],[10,6,2,8,14],[0,6,12,8,4],[10,11,7,3,4],[0,1,7,13,14],[10,6,7,8,4]];
  const gridToWire=grid=>{const rows=(grid[0]||[]).length,cols=grid.length,out=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)out.push(WIRE[grid[c][r]]??'8');return out.join(',')};
  const lineIdFor=cells=>{const flat=cells.map(([c,r])=>r*5+c);
@@ -72,6 +73,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
  function injectRound(reply,round,cum){
   if(!round||!Array.isArray(round.grid)||!round.grid.length)return false;
   reply.s=gridToWire(round.grid);
+  for(const k of ['is','stf','mo','mo_t','mo_tv','mo_tw','mo_wpos','mo_c'])delete reply[k];
   for(const k of Object.keys(reply))if(/^l\d+$/.test(k))delete reply[k];
   let li=0;
   for(const w of (round.wins||[])){
@@ -82,6 +84,29 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   if(Number.isFinite(Number(round.win)))reply.w=amount(Number(round.win));
   if(cum!=null&&Number.isFinite(Number(cum)))reply.tw=amount(Number(cum));
   return true;
+ }
+ // Recorded scenes only supply the renderer's protocol envelope. The number
+ // of spins and all monetary totals come from the server, not the recording.
+ function bonusSequence(data,o){
+  if(!o||!o.fs||!Array.isArray(o.rounds)||o.rounds.length<2)return null;
+  const source=data.natural, fsRounds=o.rounds.slice(1), total=fsRounds.length;
+  const clean=reply=>{for(const k of Object.keys(reply))if(/^fs/.test(k)||/^mo/.test(k)||/^l\d+$/.test(k)||['is','stf','psym','g','bw','purtr','puri'].includes(k))delete reply[k];return reply};
+  const base=clean(copy(source[0].reply));
+  base.na='b';base.bw='1';base.g=source[0].reply.g;
+  injectRound(base,o.rounds[0],o.rounds[0].win);
+  const start=copy(source[1].reply);start.fsmax=String(total);start.fs='1';
+  start.fswin=start.fsres='0.00';
+  const seq=[{action:'doSpin',reply:base},{action:'doBonus',reply:start}];
+  let cum=Number(o.rounds[0].win)||0;
+  fsRounds.forEach((r,i)=>{
+   const reply=clean(copy(source[2].reply));cum+=Number(r.win)||0;
+   injectRound(reply,r,cum);reply.na=i===total-1?'c':'s';
+   if(i===total-1){reply.fs_total=String(total);reply.fsend_total='1';reply.fsmul_total='1';reply.fswin_total=reply.fsres_total=amount(cum-Number(o.rounds[0].win||0));}
+   else {reply.fs=String(i+2);reply.fsmax=String(total);reply.fsmul='1';reply.fswin=reply.fsres=amount(cum-Number(o.rounds[0].win||0));}
+   seq.push({action:'doSpin',reply});
+  });
+  seq.push({action:'doCollect',reply:copy(source.at(-1).reply)});
+  return seq;
  }
  function validCoin(q){const coin=Number(q.get('c')),lines=Number(q.get('l'));if(!Number.isFinite(coin)||coin<0.01||coin>25||lines!==10)throw new Error('Unsupported local test stake.');return coin}
  async function gameService(body){
@@ -101,13 +126,15 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    const clsFor=m=>{let best='loss',bd=Infinity;for(const n of ['winA','winB','winC','winD']){const t=twM(n);if(!(t>0))continue;const d=Math.abs(Math.log(m/(t/(10*BASE_COIN))));if(d<bd){bd=d;best=n}}return best};
    const scenario=purchase?'bonus':(o&&o.fs&&data.natural)?'natural':(o&&o.win>0)?clsFor(o.win/bet):(!o)?pickScene([[1/150,'natural'],[.16,'winA'],[.12,'winB'],[.12,'winC'],[.07,'winD']],n=>!!data[n]):'loss';
    if(!purchase&&scenario!=='loss'&&o&&o.win>0){const t=twM(scenario);if(t>0)scale=o.win/t;}
-   if(purchase&&o&&o.win>0){const t=twM(scenario);if(t>0)scale=o.win/t;}
+   if(purchase&&o&&Number.isFinite(o.win)){const t=twM(scenario);if(t>0)scale=o.win/t;}
    if(scenario==='loss')reply=copy(data.losses[(count-1)%data.losses.length]);
    else{
-    const list=data[scenario];if(!Array.isArray(list)||list[0].action!=='doSpin'||list.at(-1).action!=='doCollect')throw new Error('Invalid local scenario');
+    const serverBonus=bonusSequence(data,o);
+    const list=serverBonus||data[scenario];if(!Array.isArray(list)||list[0].action!=='doSpin'||list.at(-1).action!=='doCollect')throw new Error('Invalid local scenario');
     reply=copy(list[0].reply);
     const payout=o&&Number.isFinite(Number(o.win))?round(Number(o.win)):round(numeric(list.at(-2).reply.tw)*scale);
-    state.pending={scenario,phase:1,coin,scale,nextAction:list[1].action,payout,fsN:0,o:o||null};
+    state.pending={scenario,phase:1,coin,scale:serverBonus?1:scale,list:serverBonus,nextAction:list[1].action,payout,fsN:0,o:o||null};
+    if(serverBonus)scale=1;
    }
    scaleReply(reply,scale,scale/(coin/BASE_COIN));{const ow=AURUM?AURUM.outcome():null;if(ow&&scenario!=='loss'){reply.w=amount(ow.win)}}if('c'in reply)reply.c=amount(coin);if('l'in reply)reply.l='10';
    // Блок 3.2: базовый раунд — сетка/тикеры/win из серверного rounds[0]
@@ -115,7 +142,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    setCommon(reply,q);
    state.events.push(`spin:${count}:${scenario}:0`);
   }else if(state.pending&&['doSpin','doBonus','doCollect'].includes(action)){
-   const pending=state.pending,list=data[pending.scenario],step=list[pending.phase];
+   const pending=state.pending,list=pending.list||data[pending.scenario],step=list[pending.phase];
    if(!step||step.action!==action)throw new Error('Unexpected local scenario action: '+action);
    if(action==='doSpin'){
     const coin=validCoin(q);if(q.has('pur')||coin!==pending.coin)throw new Error('Stake changed during a local bonus.');
