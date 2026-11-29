@@ -16,6 +16,7 @@ import { MATH21, mathGrade } from './lib/games21.js';
 import { fairRng } from './lib/engines.js';
 import { getSettings } from './lib/settings.js';
 import { engine21Spin } from './lib/engine21.js';
+import { normRounds } from './lib/protocol21.js';
 import { bonus21Options } from './lib/bonus21.js';
 import { handleAdmin } from './lib/admin.js';
 
@@ -29,34 +30,6 @@ const AUTO_OPEN = process.env.NO_OPEN !== '1';
 const DAY = 86400000;
 const round2 = x => Math.round(x * 100) / 100;
 
-// Блок 3.1: нормализованный протокол результата — каждый раунд (база/фриспин) отдаётся
-// клиенту в единой форме: сетка, выигрыши с ячейками, скаттеры, feature-шаги, fs-контекст.
-function normRounds(result) {
-  if (!result || !Array.isArray(result.rounds)) return [];
-  const normWins = wins => (Array.isArray(wins) ? wins.map(w => ({
-    symbol: w.symbol ?? null, label: w.label ?? null, line: w.line ?? null,
-    count: w.count ?? null, ways: w.ways ?? null, cells: Array.isArray(w.cells) ? w.cells : [],
-    pay: round2(Number(w.pay) || 0),
-  })) : []);
-  const normSteps = steps => (Array.isArray(steps) ? steps.map(s => ({
-    grid: s.grid || null, wins: normWins(s.wins), win: round2(Number(s.win) || 0),
-    multiplier: s.multiplier ?? null, orbs: Array.isArray(s.orbs) ? s.orbs : undefined,
-  })) : undefined);
-  const fsTotal = result.fs ? (Number(result.fs.played) || Number(result.fs.awarded) || 0) : 0;
-  return result.rounds.map(r => ({
-    mode: r.mode || 'base',
-    fsIndex: Number(r.fsIndex) || 0,
-    fsTotal: Number(r.fsTotal) || fsTotal,
-    grid: r.grid || null,
-    wins: normWins(r.wins),
-    scatter: { count: Number(r.scatter?.count) || 0, cells: r.scatter?.cells || [], pay: round2(Number(r.scatter?.pay) || 0), stepIndex:r.scatter?.stepIndex },
-    retrigger:r.retrigger, fsTotalBefore:r.fsTotalBefore,
-    multiplierBefore:r.multiplierBefore, multiplierAfter:r.multiplierAfter, appliedMultiplier:r.appliedMultiplier,
-    featurePay: round2(Number(r.featurePay) || 0),
-    win: round2(Number(r.win) || 0),
-    steps: normSteps(r.steps),
-  }));
-}
 
 seed();
 seedRoot();
@@ -368,10 +341,10 @@ async function handleApi(req, res, url) {
         const row = db.prepare('INSERT INTO sim_spins (user_id, game_id, bet, win, nonce, feature, model_grade, result_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .run(u.id, game.id, bet, win, nonce, result.fs ? 1 : 0, result.modelGrade || mathGrade(game), JSON.stringify(result), now);
         // Блок 3.3: запоминаем бонусную сессию (или закрываем предыдущую).
-        if (result.fs) {
+        if (result.fs && Number(result.fs.played ?? result.fs.awarded ?? 0) > 0) {
           const rounds = normRounds(result);
           const baseWin = round2(Number(rounds[0]?.win) || 0);
-          const fsTotal = Number(result.fs.played) || Number(result.fs.awarded) || 0;
+          const fsTotal = Number(result.fs.played ?? result.fs.awarded ?? 0);
           db.prepare('INSERT OR REPLACE INTO fs_sessions (user_id, game_id, bet, spin_id, rounds_json, fs_total, fs_index, base_win, total_win, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
             .run(u.id, game.id, bet, Number(row.lastInsertRowid), JSON.stringify(rounds), fsTotal, 1, baseWin, win, now);
         } else db.prepare('DELETE FROM fs_sessions WHERE user_id = ?').run(u.id);

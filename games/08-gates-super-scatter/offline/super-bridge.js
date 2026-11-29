@@ -66,7 +66,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
  }
  // Translate actual server cascades; never fit a recorded bonus to its total.
  // Client paytable IDs 3..11 correspond to the nine distinct model symbols.
- const WIRE={s0_0:3,s1_0:4,s2_0:5,s3_0:6,s4_0:7,s5_0:8,s6_0:9,s7_0:10,s8_0:11,scatter:1,orb:12};
+ const WIRE={s0_0:3,s1_0:4,s2_0:5,s3_0:6,s4_0:7,s5_0:8,s6_0:9,s7_0:10,s8_0:11,scatter:1,superScatter:13,orb:12};
  function wireGrid(grid){
   if(!Array.isArray(grid)||grid.length!==6||grid.some(col=>!Array.isArray(col)||col.length!==5))throw new Error('Invalid server grid');
   const out=[];
@@ -107,6 +107,8 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     });
     if(wins.length){const cells=wins.flatMap(w=>w.cells).map(([c,r])=>r*6+c).sort((a,b)=>a-b);reply.s_mark='tmb~'+cells.map(p=>grid[p]+':'+p).join(',');}
     const scatterEvent=si===scatterStep&&(scatterPay>0||Number(roundData.retrigger)>0);
+    // The client's common Scatter paying-symbol group is ID 1. Explicit
+    // positions include both IDs 1 and 13; the grid retains the Super sprite.
     if(scatterEvent)reply.psym='1~'+amount(scatterPay)+'~'+(roundData.scatter?.cells||[]).map(([c,r])=>r*6+c).join(',');
     roundPaid=round(roundPaid+win);cumulative=round(cumulative+win);
     reply.w=amount(win);reply.tw=amount(cumulative);
