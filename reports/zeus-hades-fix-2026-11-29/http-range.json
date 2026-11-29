@@ -1,0 +1,134 @@
+{
+  "note": "Isolated HTTP acceptance, not an RTP estimate. Only a new /tmp test account was funded/nonce-searched.",
+  "cases": [
+    {
+      "profile": 0,
+      "mode": "normal",
+      "baseStake": 0.1,
+      "cost": 0.1,
+      "win": 0,
+      "fsPlayed": 0
+    },
+    {
+      "profile": 0,
+      "mode": "natural-bonus",
+      "baseStake": 0.1,
+      "cost": 0.1,
+      "win": 2.13,
+      "fsPlayed": 10
+    },
+    {
+      "profile": 0,
+      "mode": "buy0",
+      "baseStake": 0.1,
+      "cost": 15,
+      "win": 0.05,
+      "fsPlayed": 10
+    },
+    {
+      "profile": 0,
+      "mode": "buy1",
+      "baseStake": 0.1,
+      "cost": 30,
+      "win": 2.48,
+      "fsPlayed": 10
+    },
+    {
+      "profile": 0,
+      "mode": "normal",
+      "baseStake": 250,
+      "cost": 250,
+      "win": 0,
+      "fsPlayed": 0
+    },
+    {
+      "profile": 0,
+      "mode": "natural-bonus",
+      "baseStake": 250,
+      "cost": 250,
+      "win": 5325,
+      "fsPlayed": 10
+    },
+    {
+      "profile": 0,
+      "mode": "buy0",
+      "baseStake": 250,
+      "cost": 37500,
+      "win": 125,
+      "fsPlayed": 10
+    },
+    {
+      "profile": 0,
+      "mode": "buy1",
+      "baseStake": 250,
+      "cost": 75000,
+      "win": 6200,
+      "fsPlayed": 10
+    },
+    {
+      "profile": 1,
+      "mode": "normal",
+      "baseStake": 0.1,
+      "cost": 0.1,
+      "win": 0,
+      "fsPlayed": 0
+    },
+    {
+      "profile": 1,
+      "mode": "natural-bonus",
+      "baseStake": 0.1,
+      "cost": 0.1,
+      "win": 0.1,
+      "fsPlayed": 10
+    },
+    {
+      "profile": 1,
+      "mode": "buy2",
+      "baseStake": 0.1,
+      "cost": 7.5,
+      "win": 0.15,
+      "fsPlayed": 10
+    },
+    {
+      "profile": 1,
+      "mode": "buy3",
+      "baseStake": 0.1,
+      "cost": 30,
+      "win": 0.72,
+      "fsPlayed": 10
+    },
+    {
+      "profile": 1,
+      "mode": "normal",
+      "baseStake": 250,
+      "cost": 250,
+      "win": 0,
+      "fsPlayed": 0
+    },
+    {
+      "profile": 1,
+      "mode": "natural-bonus",
+      "baseStake": 250,
+      "cost": 250,
+      "win": 250,
+      "fsPlayed": 10
+    },
+    {
+      "profile": 1,
+      "mode": "buy2",
+      "baseStake": 250,
+      "cost": 18750,
+      "win": 375,
+      "fsPlayed": 10
+    },
+    {
+      "profile": 1,
+      "mode": "buy3",
+      "baseStake": 250,
+      "cost": 75000,
+      "win": 1800,
+      "fsPlayed": 10
+    }
+  ],
+  "fsSteps": 120
+}

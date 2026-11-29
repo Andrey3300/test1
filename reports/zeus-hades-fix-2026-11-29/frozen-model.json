@@ -1,0 +1,81 @@
+{
+  "note": "Frozen parameters before final independent seed set. Estimated demo frequencies, not original provider probabilities.",
+  "seeds": [
+    78965412,
+    43219876,
+    54321678,
+    65432198
+  ],
+  "frequencies": {
+    "base": [
+      [
+        [
+          0,
+          0.68
+        ],
+        [
+          1,
+          0.32
+        ]
+      ],
+      [
+        [
+          3,
+          0.67
+        ],
+        [
+          5,
+          0.33
+        ]
+      ]
+    ],
+    "featureChance": [
+      0.4,
+      0.36
+    ],
+    "superFeatureChance": [
+      0.25,
+      0.335
+    ],
+    "multiplierWeights": [
+      35,
+      24,
+      18,
+      12,
+      8,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0.5,
+      0.2,
+      0.05
+    ]
+  },
+  "multiplierValues": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    20,
+    25,
+    50,
+    100
+  ],
+  "sha256": {
+    "lib/engine21.js": "07dff50b66ab5bb2b28122f13866ad997ddad85c412828547110bfa540036940",
+    "lib/games21.js": "19e1be8dba017bcda251e97ad9d35ed919eabd447da383b5e1a7cb02549bd895",
+    "lib/bonus21.js": "b9864b6eb2bf26bb679dcb6038d4f31d01f699801ec402cc9155746b2909dcfa",
+    "lib/zeus-hades21.js": "3495af22642016a663644bde92cddf694e042fd3c4e2a61b8b079cd388596e3f",
+    "lib/zeus-native21.json": "c0a21c24905441386f92500eaf62d8302bed0cf46bf4470696bb45770178ae4d",
+    "lib/protocol21.js": "4a259100f0bc997ed5c34c53741ba64702d9885ec568bf72eafbca752f8b6682",
+    "server.js": "736c289e3c75c7cc14840e920a55074fd28758b62274a846c757567f9ced99e3",
+    "games/12-zeus-vs-hades/offline/zeus-bridge.js": "c853f2eccef63e9282069ff4f9ee649dbbd0ac58effee139bd53e9959a07ebce"
+  }
+}

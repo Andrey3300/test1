@@ -6,7 +6,8 @@
   "description": "Локальный каталог PlayDemo: сайт + 21 оригинальный игровой клиент, каждый на своём порту. Без зависимостей.",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/*.test.mjs"
   },
   "engines": {
     "node": ">=18"
