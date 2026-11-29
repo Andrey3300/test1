@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { engine21Spin, mulberry32 } from '../lib/engine21.js';
 import { bonus21Options } from '../lib/bonus21.js';
 import { MATH21 } from '../lib/games21.js';
+import { gatesSuperRound, gatesOrbValue, GATES_ORB_VALUES } from '../lib/gates-super21.js';
 
 const BASS = '06-big-bass-splash', GATES = '08-gates-super-scatter';
 const fixtures = id => JSON.parse(fs.readFileSync(new URL(`../games/${id}/offline/mock-data.json`, import.meta.url)));
@@ -143,6 +144,14 @@ const gatesPaytable=fixtures(GATES).init.paytable.split(';').map(row=>row.split(
 function checkGatesReply(reply,coin){
   const grid=reply.s?.split(',').map(Number);
   let symbolPaid=0,marked=[];
+  if(grid){
+    const values=reply.mo?.split(',').map(Number)||Array(30).fill(0);
+    const types=reply.mo_t?.split(',')||Array(30).fill('r');
+    grid.forEach((id,p)=>{
+      if(id===12){assert.equal(types[p],'m');assert.ok(GATES_ORB_VALUES.includes(values[p]));}
+      else {assert.equal(values[p],0);assert.equal(types[p],'r');}
+    });
+  }
   for(const [key,value] of Object.entries(reply))if(/^l\d+$/.test(key)){
     const [,pay,...positions]=value.split('~');
     const cells=positions.map(Number),symbol=grid[cells[0]];
@@ -181,7 +190,7 @@ test('Gates bridge: real server cascades, both 1000-cost purchases, retriggers a
     const b=bridge(GATES,[{win:result.totalWin,fs:true,rounds:result.rounds}]);
     await b.call('doInit');
     let reply=await b.call('doSpin',{pur:String(type),c:String(coin)});
-    assert.equal(reply.fsmax,String(result.fs.played));
+    assert.equal(reply.fsmax,'15');
     assert.equal(reply.s.split(',').filter(s=>s==='1').length,4);
     let sum=0,previous=0,steps=0;
     while(true){
@@ -212,7 +221,7 @@ test('Gates: every engine combination obeys paytable, without payout scaling or 
   let awards=0,zeroRounds=0,minimumAwards=0;
   for(let i=0;i<1000;i++){
     const result=engine21Spin(GATES,rng,2,{forceFs:true,purchaseType:1});
-    let total=0;
+    let total=0,expectedSpins=15,totalMultiplier=0;
     for(const r of result.rounds){
       let base=0;
       for(const step of r.steps){
@@ -228,12 +237,34 @@ test('Gates: every engine combination obeys paytable, without payout scaling or 
         assert.ok(Math.abs(paid-step.win)<1e-8);
         base+=paid;
       }
-      const multiplier=Math.max(1,Math.min(500,r.orbSum));
+      const final=r.steps.at(-1);
+      assert.equal(final.grid.flat().filter(s=>s==='scatter').length,r.scatter.count);
+      const visibleSum=final.orbs.reduce((n,o)=>n+o.value,0);
+      assert.equal(r.orbSum,visibleSum,'a persistent orb must not be counted again on each tumble');
+      if(r.mode==='fs'){
+        assert.equal(r.fsTotalBefore,expectedSpins);
+        assert.equal(r.retrigger,r.scatter.count>=3?5:0);
+        expectedSpins+=r.retrigger;
+        assert.equal(r.fsTotal,expectedSpins);
+        assert.equal(r.multiplierBefore,totalMultiplier);
+        if(base>0)totalMultiplier+=visibleSum;
+        assert.equal(r.multiplierAfter,totalMultiplier);
+      }
+      const expectedFactor=base>0&&visibleSum>0?(r.mode==='fs'?totalMultiplier:visibleSum):1;
+      assert.equal(r.appliedMultiplier,expectedFactor);
+      for(const step of r.steps)for(const o of step.orbs){
+        assert.equal(step.grid[o.c][o.r],'orb');
+        assert.ok(GATES_ORB_VALUES.includes(o.value));
+        if(r.mode==='fs')assert.ok(o.value>=10,'Super FS native orbs start at x10');
+        assert.ok(!step.wins.some(w=>w.cells.some(([c,row])=>c===o.c&&row===o.r)));
+      }
+      const multiplier=r.appliedMultiplier;
       assert.ok(Math.abs(r.win-(base*multiplier+r.scatter.pay))<1e-8);
       if(r.win===0)zeroRounds++;
       else assert.ok(r.win>=0.5-1e-8);
       total+=r.win;
     }
+    assert.equal(result.fs.played,expectedSpins);
     assert.ok(Math.abs(total-result.totalWin)<1e-8);
     assert.ok(Math.abs(result.fs.win-result.rounds.slice(1).reduce((n,r)=>n+r.win,0))<1e-8);
     if(i<10){
@@ -273,10 +304,10 @@ test('Big Bass: natural server bonuses require at least three actual scatters', 
 });
 
 test('Gates bridge: ordinary winning spins and natural bonuses use the same paytable protocol', async () => {
-  for(const seed of [1,853]){
+  for(const seed of [0,46]){
     const result=engine21Spin(GATES,mulberry32(seed),2);
     assert.ok(result.totalWin>0);
-    if(seed===853)assert.ok(result.fs);
+    if(seed===46)assert.ok(result.fs);
     const b=bridge(GATES,[{win:result.totalWin,fs:!!result.fs,rounds:result.rounds}]);
     await b.call('doInit');
     let reply=await b.call('doSpin'),sum=0,steps=0;
@@ -292,4 +323,121 @@ test('Gates bridge: ordinary winning spins and natural bonuses use the same payt
     assert.equal(b.state().pending,null);
     assert.equal(b.requests.find(r=>r.url.includes('/spin')).body.bet,2);
   }
+});
+
+const gatesGame=MATH21.find(g=>g.id===GATES);
+const gatesModel={
+  game:gatesGame,
+  symbols:gatesGame.syms.map((s,i)=>({id:`s${i}_0`,label:s.n,pay:s.pay})),
+  strips:Array.from({length:6},()=>['s0_0','s1_0']),
+};
+function gatesGrid({scatter=0,winning=false,orb=0}={}){
+  const grid=Array.from({length:6},(_,c)=>Array.from({length:5},(_,r)=>`s${(c*5+r)%8}_0`));
+  if(winning)for(let p=0;p<8;p++)grid[Math.floor(p/5)][p%5]='s8_0';
+  for(let i=0;i<scatter;i++){const p=28-i;grid[Math.floor(p/5)][p%5]='scatter';}
+  if(orb)grid[5][4]={symbol:'orb',value:orb};
+  return grid;
+}
+function controlledGatesRound(initialGrid,ctx={},refills=[]){
+  let next=0;
+  return gatesSuperRound(gatesModel,mulberry32(42),2,ctx,{
+    initialGrid,draw:()=>{const i=next++;return refills[i]??`s${i%8}_0`;},
+  });
+}
+
+test('Gates rules: 3+ FS scatters add exactly five spins; 4+ also pay the scatter table', () => {
+  for(const count of [0,1,2,3,4,5,6]){
+    const result=controlledGatesRound(gatesGrid({scatter:count}),{free:true});
+    assert.equal(result.scatter.count,count);
+    assert.equal(result.fs,0,'a retrigger must not start a second bonus game');
+    assert.equal(result.retrigger,count>=3?5:0);
+    const pay=count>=4?[6,10,200][Math.min(count-4,2)]:0;
+    assert.equal(result.scatter.pay,pay);
+    assert.equal(result.win,pay);
+    assert.equal(result.scatter.stepIndex,0);
+  }
+});
+
+test('Gates rules: scatter refills pay/retrigger once at settlement, and orb values follow gravity', () => {
+  let draws=0;
+  const result=gatesSuperRound(gatesModel,mulberry32(1),2,{free:true},{
+    initialGrid:gatesGrid({scatter:2,winning:true,orb:25}),
+    draw:()=>draws++<2?'scatter':`s${draws%8}_0`,
+  });
+  assert.equal(result.grid.flat().filter(x=>x==='scatter').length,2);
+  assert.equal(result.scatter.count,4);
+  assert.equal(result.retrigger,5);
+  assert.equal(result.scatter.pay,6);
+  assert.equal(result.steps.length,2);
+  assert.equal(result.scatter.stepIndex,1);
+  assert.equal(result.win,0.5*25+6);
+  for(const step of result.steps){
+    assert.equal(step.orbs.length,1);
+    const o=step.orbs[0];assert.equal(o.value,25);assert.equal(step.grid[o.c][o.r],'orb');
+  }
+});
+
+test('Gates rules: FS multipliers accumulate only on symbol wins and require a new orb to apply', () => {
+  const first=controlledGatesRound(gatesGrid({winning:true,orb:25}),{free:true,totalMultiplier:0});
+  assert.equal(first.win,12.5);assert.equal(first.multiplierAfter,25);
+  const second=controlledGatesRound(gatesGrid({winning:true,orb:10}),{free:true,totalMultiplier:25});
+  assert.equal(second.win,17.5);assert.equal(second.multiplierAfter,35);assert.equal(second.appliedMultiplier,35);
+  const noOrb=controlledGatesRound(gatesGrid({winning:true}),{free:true,totalMultiplier:35});
+  assert.equal(noOrb.win,0.5);assert.equal(noOrb.multiplierAfter,35);assert.equal(noOrb.appliedMultiplier,1);
+  const noWin=controlledGatesRound(gatesGrid({orb:50}),{free:true,totalMultiplier:35});
+  assert.equal(noWin.win,0);assert.equal(noWin.multiplierAfter,35);
+  assert.equal(noWin.steps[0].orbs[0].value,50,'losing-spin orbs remain visible');
+});
+
+test('Gates rules: native orb values match client mo_v, Super purchase minimum is x10', () => {
+  assert.deepEqual(GATES_ORB_VALUES,fixtures(GATES).init.mo_v.split(',').map(Number));
+  for(const superMode of [false,true]){
+    const seen=new Set();
+    for(let i=0;i<10000;i++)seen.add(gatesOrbValue(()=>(i+0.5)/10000,superMode));
+    assert.deepEqual([...seen],GATES_ORB_VALUES.filter(v=>!superMode||v>=10));
+    assert.ok(seen.has(25));assert.ok(seen.has(50));assert.ok(!seen.has(35));
+  }
+});
+
+test('Gates bridge: four scatters arriving in FS tumbles pay and increase fsmax by five exactly once', async () => {
+  const result=engine21Spin(GATES,mulberry32(64),2,{forceFs:true,purchaseType:1});
+  const target=result.rounds.find(r=>r.mode==='fs'&&r.scatter.count>=4);
+  assert.ok(target,'fixture seed must contain a four-scatter FS retrigger');
+  const b=bridge(GATES,[{win:result.totalWin,fs:true,rounds:result.rounds}]);
+  await b.call('doInit');
+  let reply=await b.call('doSpin',{pur:'1'}),sum=0,limit=0;
+  const events=[];let previousMax=15,seen25=false,seenLosingOrb=false;
+  while(true){
+    checkGatesReply(reply,0.1);
+    sum+=money(reply.w);
+    if(reply.mo?.split(',').some(v=>Number(v)===25))seen25=true;
+    if(money(reply.w)===0&&reply.mo)seenLosingOrb=true;
+    if(reply.accv){
+      const index=reply.fs?Number(reply.fs)-1:result.rounds.length-1;
+      const raw=result.rounds[index];
+      const terminal=reply.rs_t!=null||!Object.keys(reply).some(k=>/^l\d+$/.test(k));
+      const expected=terminal?`${raw.multiplierAfter}~${raw.multiplierAfter-raw.multiplierBefore}`:`${raw.multiplierBefore}~0`;
+      assert.equal(reply.accv,expected,'the client sees the server accumulated multiplier');
+    }
+
+    if(reply.fsmax){
+      const max=Number(reply.fsmax);
+      if(max>previousMax){
+        assert.equal(max-previousMax,5);
+        assert.ok(reply.psym,'a visible scatter event must accompany +5 spins');
+        events.push({index:Number(reply.fs)-1,pay:money(reply.psym.split('~')[1])});
+      }
+      previousMax=max;
+    }
+    if(b.state().pending.waitingCollect)break;
+    assert.ok(++limit<1000);
+    reply=await b.call('doSpin');
+  }
+  assert.equal(events.length,result.rounds.filter(r=>r.retrigger>0).length);
+  assert.deepEqual(events.find(e=>e.index===target.fsIndex),{index:target.fsIndex,pay:target.scatter.pay});
+  assert.ok(seen25);assert.ok(seenLosingOrb);
+  assert.equal(reply.fs_total,String(15+5*events.length));
+  assert.ok(Math.abs(sum-result.totalWin)<0.001);
+  await b.call('doCollect');
+  assert.equal(b.requests.filter(r=>r.url.includes('/spin')).length,1);
 });
