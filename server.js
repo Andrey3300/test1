@@ -327,8 +327,8 @@ async function handleApi(req, res, url) {
       const nonce = account.nonce + 1;
       const rng = fairRng(u.server_seed, u.client_seed, nonce);
       let purchase;
-      try { purchase = bonus21Options(game.id, bet, bought, body.purchaseType ?? 0); }
-      catch { return json(res, 400, { error:'bad_purchase', message:'Неизвестный вариант покупки бонуса.' }); }
+      try { purchase = bonus21Options(game.id, bet, bought, body.purchaseType ?? 0, body.ante ?? false); }
+      catch { return json(res, 400, { error:'bad_purchase', message:'Неизвестный вариант ставки или покупки бонуса.' }); }
       let result;
       try { result = engine21Spin(game.id, rng, purchase.stake, purchase.options); }
       catch (err) { console.error('sim spin failed', game.id, err); return json(res, 500, { error:'simulation', message:'Не удалось рассчитать спин.' }); }
