@@ -1,0 +1,176 @@
+{
+  "purpose": "Calibration only, not independent validation. These seeds were not used in final holdout reports.",
+  "trials": [
+    {
+      "name": "classic-calibration-1",
+      "seeds": [
+        11111,
+        22222,
+        33333,
+        44444
+      ],
+      "productionMathSha256": {
+        "lib/engine21.js": "ed4fbd14469403ea508923f04a09bd22b1a4a4182cadbc3da608e3489c545a2c",
+        "lib/bonus21.js": "79c119481923050b1d1b7df4c7d4e706caeca2a055214161fc4293b7ffae1046",
+        "lib/gates-super21.js": "274e5d2e69b940eee6af76612f17c15a67ffed93bdbf070032ccc12894c73c2d",
+        "lib/gates1000-21.js": "247df2edccec9c0f8bd304ebaffc76a96f8807faa420fb29c2f492ed1aa7193c",
+        "lib/gates-olympus21.js": "3190e8f0688455bddd712d04b02702aa7f6c39c90f1e08228ed03aa8c30280de",
+        "lib/gates-frequencies21.js": "979f07e324ff978572e1ed41f45004c28dc954d5e3ddeedb39c8fd3cef71a8b4",
+        "lib/games21.js": "cf1ca6bd0ab9db4ef1f2fdf64987317a0f00038938d700309def699d702de8c9"
+      },
+      "scenarios": [
+        {
+          "game": "04-gates-olympus",
+          "mode": "buy100",
+          "n": 40000,
+          "returnPerCost": 0.9631042125000013,
+          "normalApprox95Return": [
+            0.9481396526946707,
+            0.9780687723053318
+          ],
+          "meanAwardX": 96.31042125000013,
+          "medianAwardX": 54.89999999999998,
+          "lossRate": 0.731675
+        }
+      ]
+    },
+    {
+      "name": "1000-calibration-1",
+      "seeds": [
+        11111,
+        22222,
+        33333,
+        44444
+      ],
+      "productionMathSha256": {
+        "lib/engine21.js": "ed4fbd14469403ea508923f04a09bd22b1a4a4182cadbc3da608e3489c545a2c",
+        "lib/bonus21.js": "79c119481923050b1d1b7df4c7d4e706caeca2a055214161fc4293b7ffae1046",
+        "lib/gates-super21.js": "274e5d2e69b940eee6af76612f17c15a67ffed93bdbf070032ccc12894c73c2d",
+        "lib/gates1000-21.js": "247df2edccec9c0f8bd304ebaffc76a96f8807faa420fb29c2f492ed1aa7193c",
+        "lib/gates-olympus21.js": "3190e8f0688455bddd712d04b02702aa7f6c39c90f1e08228ed03aa8c30280de",
+        "lib/gates-frequencies21.js": "979f07e324ff978572e1ed41f45004c28dc954d5e3ddeedb39c8fd3cef71a8b4",
+        "lib/games21.js": "cf1ca6bd0ab9db4ef1f2fdf64987317a0f00038938d700309def699d702de8c9"
+      },
+      "scenarios": [
+        {
+          "game": "03-gates-olympus-1000",
+          "mode": "buy100",
+          "n": 40000,
+          "returnPerCost": 0.9688221750000029,
+          "normalApprox95Return": [
+            0.9511233818331702,
+            0.9865209681668357
+          ],
+          "meanAwardX": 96.8822175000003,
+          "medianAwardX": 53.94999999999999,
+          "lossRate": 0.736425
+        }
+      ]
+    },
+    {
+      "name": "super-calibration-1",
+      "seeds": [
+        11111,
+        22222,
+        33333,
+        44444
+      ],
+      "productionMathSha256": {
+        "lib/engine21.js": "ed4fbd14469403ea508923f04a09bd22b1a4a4182cadbc3da608e3489c545a2c",
+        "lib/bonus21.js": "79c119481923050b1d1b7df4c7d4e706caeca2a055214161fc4293b7ffae1046",
+        "lib/gates-super21.js": "274e5d2e69b940eee6af76612f17c15a67ffed93bdbf070032ccc12894c73c2d",
+        "lib/gates1000-21.js": "247df2edccec9c0f8bd304ebaffc76a96f8807faa420fb29c2f492ed1aa7193c",
+        "lib/gates-olympus21.js": "3190e8f0688455bddd712d04b02702aa7f6c39c90f1e08228ed03aa8c30280de",
+        "lib/gates-frequencies21.js": "979f07e324ff978572e1ed41f45004c28dc954d5e3ddeedb39c8fd3cef71a8b4",
+        "lib/games21.js": "cf1ca6bd0ab9db4ef1f2fdf64987317a0f00038938d700309def699d702de8c9"
+      },
+      "scenarios": [
+        {
+          "game": "08-gates-super-scatter",
+          "mode": "ante",
+          "n": 200000,
+          "returnPerCost": 0.8817986666664184,
+          "normalApprox95Return": [
+            0.8283889431051313,
+            0.9352083902277054
+          ],
+          "meanAwardX": 1.3226979999996276,
+          "medianAwardX": 0,
+          "lossRate": 0.931355
+        },
+        {
+          "game": "08-gates-super-scatter",
+          "mode": "buy100",
+          "n": 20000,
+          "returnPerCost": 0.9597247000000013,
+          "normalApprox95Return": [
+            0.9382668913050531,
+            0.9811825086949494
+          ],
+          "meanAwardX": 95.97247000000013,
+          "medianAwardX": 54.749999999999986,
+          "lossRate": 0.7319
+        },
+        {
+          "game": "08-gates-super-scatter",
+          "mode": "buy500",
+          "n": 20000,
+          "returnPerCost": 0.8563397249999986,
+          "normalApprox95Return": [
+            0.8367190817609973,
+            0.8759603682389999
+          ],
+          "meanAwardX": 428.1698624999993,
+          "medianAwardX": 206.10000000000002,
+          "lossRate": 0.7621
+        }
+      ]
+    },
+    {
+      "name": "super-calibration-2",
+      "seeds": [
+        11111,
+        22222,
+        33333,
+        44444
+      ],
+      "productionMathSha256": {
+        "lib/engine21.js": "ed4fbd14469403ea508923f04a09bd22b1a4a4182cadbc3da608e3489c545a2c",
+        "lib/bonus21.js": "79c119481923050b1d1b7df4c7d4e706caeca2a055214161fc4293b7ffae1046",
+        "lib/gates-super21.js": "86bd3a5d00b9ba8a939a36302a2bb9365b715f00c6389f99e64af596c7ad0ca0",
+        "lib/gates1000-21.js": "247df2edccec9c0f8bd304ebaffc76a96f8807faa420fb29c2f492ed1aa7193c",
+        "lib/gates-olympus21.js": "3190e8f0688455bddd712d04b02702aa7f6c39c90f1e08228ed03aa8c30280de",
+        "lib/gates-frequencies21.js": "148af37183c98ba316fb40b0bae09b959a96d008563038dfdcf276a9d5063d3a",
+        "lib/games21.js": "cf1ca6bd0ab9db4ef1f2fdf64987317a0f00038938d700309def699d702de8c9"
+      },
+      "scenarios": [
+        {
+          "game": "08-gates-super-scatter",
+          "mode": "ante",
+          "n": 400000,
+          "returnPerCost": 0.9685828333340711,
+          "normalApprox95Return": [
+            0.9266764398431286,
+            1.0104892268250136
+          ],
+          "meanAwardX": 1.4528742500011067,
+          "medianAwardX": 0,
+          "lossRate": 0.9204825
+        },
+        {
+          "game": "08-gates-super-scatter",
+          "mode": "buy500",
+          "n": 40000,
+          "returnPerCost": 0.9579778024999986,
+          "normalApprox95Return": [
+            0.9427476354063555,
+            0.9732079695936418
+          ],
+          "meanAwardX": 478.98890124999934,
+          "medianAwardX": 231.875,
+          "lossRate": 0.7315
+        }
+      ]
+    }
+  ]
+}
