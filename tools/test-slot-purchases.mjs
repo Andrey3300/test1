@@ -44,16 +44,19 @@ try {
         const raw=expected.rounds[i];
         for(const key of ['retrigger','fsTotalBefore','multiplierBefore','multiplierAfter','appliedMultiplier'])assert.equal(r[key],raw[key],`API must preserve ${key}`);
         assert.equal(r.scatter.stepIndex,raw.scatter.stepIndex);
+        assert.equal(r.scatter.superCount,raw.scatter.superCount);
+        assert.deepEqual(r.scatter.superCells,raw.scatter.superCells);
         assert.equal(r.fsTotal,raw.fsTotal);
         for(const step of r.steps)for(const orb of step.orbs){
           assert.equal(step.grid[orb.c][orb.r],'orb');
           if(type===1&&r.mode==='fs')assert.ok(orb.value>=10);
         }
-        if(r.win>0)assert.ok(r.win>=0.25*stake-0.011);
+        if(r.win>0&&!r.maxWinReached)assert.ok(r.win>=0.25*stake-0.011);
         for(const step of r.steps)for(const w of step.wins) {
           const id=Number(w.symbol.match(/^s(\d+)_0$/)[1]);
           const band=w.count>=12?2:w.count>=10?1:0;
-          assert.equal(w.pay,Math.round(syms[id].pay[band]*stake*100)/100);
+          assert.equal(w.uncappedPay??w.pay,Math.round(syms[id].pay[band]*stake*100)/100);
+          if(w.uncappedPay!=null)assert.equal(r.maxWinReached,true);
         }
         total+=r.win;
       }

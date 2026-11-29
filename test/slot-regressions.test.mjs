@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import { engine21Spin, mulberry32 } from '../lib/engine21.js';
 import { bonus21Options } from '../lib/bonus21.js';
 import { MATH21 } from '../lib/games21.js';
-import { gatesSuperRound, gatesOrbValue, GATES_ORB_VALUES } from '../lib/gates-super21.js';
+import { normRounds } from '../lib/protocol21.js';
+import { gatesSuperRound, gatesSuperCycle, gatesOrbValue, GATES_ORB_VALUES, GATES_SUPER_SCATTER_PAYS, GATES_MAX_WIN_X } from '../lib/gates-super21.js';
 
 const BASS = '06-big-bass-splash', GATES = '08-gates-super-scatter';
 const fixtures = id => JSON.parse(fs.readFileSync(new URL(`../games/${id}/offline/mock-data.json`, import.meta.url)));
@@ -252,6 +253,7 @@ test('Gates: every engine combination obeys paytable, without payout scaling or 
       }
       const expectedFactor=base>0&&visibleSum>0?(r.mode==='fs'?totalMultiplier:visibleSum):1;
       assert.equal(r.appliedMultiplier,expectedFactor);
+      for(const step of r.steps){assert.ok(!step.grid.flat().includes('superScatter'));}
       for(const step of r.steps)for(const o of step.orbs){
         assert.equal(step.grid[o.c][o.r],'orb');
         assert.ok(GATES_ORB_VALUES.includes(o.value));
@@ -304,10 +306,10 @@ test('Big Bass: natural server bonuses require at least three actual scatters', 
 });
 
 test('Gates bridge: ordinary winning spins and natural bonuses use the same paytable protocol', async () => {
-  for(const seed of [0,46]){
+  for(const seed of [0,39]){
     const result=engine21Spin(GATES,mulberry32(seed),2);
     assert.ok(result.totalWin>0);
-    if(seed===46)assert.ok(result.fs);
+    if(seed===39)assert.ok(result.fs);
     const b=bridge(GATES,[{win:result.totalWin,fs:!!result.fs,rounds:result.rounds}]);
     await b.call('doInit');
     let reply=await b.call('doSpin'),sum=0,steps=0;
@@ -440,4 +442,188 @@ test('Gates bridge: four scatters arriving in FS tumbles pay and increase fsmax 
   assert.ok(Math.abs(sum-result.totalWin)<0.001);
   await b.call('doCollect');
   assert.equal(b.requests.filter(r=>r.url.includes('/spin')).length,1);
+});
+
+function superGrid(normalCount,superCount,opts={}){
+  const grid=gatesGrid(opts);
+  let p=29;
+  for(let i=0;i<superCount;i++,p--)grid[Math.floor(p/5)][p%5]='superScatter';
+  for(let i=0;i<normalCount;i++,p--)grid[Math.floor(p/5)][p%5]='scatter';
+  return grid;
+}
+
+test('Super Scatter: mixed 4+ triggers pay x100/x500/x5000/x50000 instead of ordinary scatters', () => {
+  assert.deepEqual(GATES_SUPER_SCATTER_PAYS,[100,500,5000,50000]);
+  for(const superCount of [1,2,3,4,5]){
+    const r=controlledGatesRound(superGrid(Math.max(0,4-superCount),superCount));
+    assert.equal(r.scatter.superCount,superCount);
+    assert.equal(r.scatter.superCells.length,superCount);
+    assert.equal(r.scatter.count,Math.max(4,superCount));
+    assert.equal(r.scatter.pay,GATES_SUPER_SCATTER_PAYS[Math.min(superCount,4)-1]*2);
+    assert.equal(r.win,r.scatter.pay);
+    assert.equal(r.fs,15);
+    for(const step of r.steps)assert.equal(step.wins.length,0,'a Super Scatter is not a regular paying symbol');
+  }
+  for(const [normal,supers] of [[0,1],[0,2],[0,3],[1,1],[1,2],[2,1]]){
+    const r=controlledGatesRound(superGrid(normal,supers));
+    assert.equal(r.win,0);assert.equal(r.fs,0);
+    assert.equal(r.scatter.superCount,supers,'non-triggering Super Scatter remains on the field');
+  }
+});
+
+test('Super Scatter: base refills join the scatter group once and do not get orb-multiplied', () => {
+  // Two regular + one Super initially; the fourth scatter comes in a tumble.
+  let n=0;
+  const initialGrid=superGrid(2,1,{winning:true});
+  initialGrid[3][4]={symbol:'orb',value:25};
+  const r=gatesSuperRound(gatesModel,mulberry32(3),2,{}, {
+    initialGrid,draw:()=>n++===0?'scatter':`s${n%8}_0`,
+  });
+  assert.equal(r.orbSum,25);assert.equal(r.appliedMultiplier,25);
+  assert.equal(r.scatter.count,4);assert.equal(r.scatter.superCount,1);
+  assert.equal(r.scatter.pay,200);assert.equal(r.fs,15);
+  assert.equal(r.scatter.stepIndex,r.steps.length-1);
+  assert.equal(r.steps[0].grid.flat().filter(s=>s==='scatter'||s==='superScatter').length,3);
+  assert.equal(r.win,r.steps.reduce((sum,s)=>sum+s.win,0)*r.appliedMultiplier+200);
+});
+
+test('Super Scatter can arrive during a base tumble, remain visible, and trigger with regular scatters', () => {
+  let n=0;
+  const result=gatesSuperRound(gatesModel,mulberry32(7),2,{}, {
+    initialGrid:gatesGrid({scatter:3,winning:true}),
+    draw:()=>n++===0?'superScatter':`s${n%8}_0`,
+  });
+  assert.equal(result.grid.flat().includes('superScatter'),false);
+  assert.equal(result.steps.at(-1).grid.flat().includes('superScatter'),true);
+  assert.equal(result.scatter.superCount,1);assert.equal(result.scatter.count,4);
+  assert.equal(result.scatter.pay,200);assert.equal(result.fs,15);
+});
+
+test('Super Scatter: real draw path can generate ID 13, but FS and purchases never promote scatters', () => {
+  const model={...gatesModel,strips:Array.from({length:6},()=>['scatter'])};
+  const sequence=()=>{let i=0;return ()=>[0.5,0,0][i++%3];};
+  const base=gatesSuperRound(model,sequence(),2);
+  assert.ok(base.grid.flat().includes('superScatter'));
+  for(const ctx of [{free:true},{forceFs:true,purchaseType:0},{forceFs:true,purchaseType:1}]){
+    const round=gatesSuperRound(model,sequence(),2,ctx);
+    assert.ok(round.steps.every(step=>!step.grid.flat().includes('superScatter')));
+  }
+  const resource=fs.readFileSync(new URL('../games/08-gates-super-scatter/hub-demo/common/v3/games-html5/games/vs/vs20olympgold/desktop/game/game003.json',import.meta.url),'utf8');
+  assert.match(resource,/"symbolId":13/);
+});
+
+test('Super Scatter: native bridge preserves mixed sprite IDs, pays once, and runs the natural FS', async () => {
+  const result=engine21Spin(GATES,mulberry32(3307),2);
+  assert.ok(result.rounds[0].scatter.superCount>0);
+  assert.equal(result.rounds[0].scatter.pay,200);
+  assert.ok(result.fs);
+  const b=bridge(GATES,[{win:result.totalWin,fs:true,rounds:result.rounds}]);
+  await b.call('doInit');
+  let reply=await b.call('doSpin'),sum=0,events=0,frames=0,seenSuper=false;
+  while(true){
+    checkGatesReply(reply,0.1);sum+=money(reply.w);
+    const grid=reply.s.split(',').map(Number);
+    if(reply.fs&&Number(reply.fs)>1)assert.ok(!grid.includes(13),'Super Scatter is base-only');
+    if(grid.includes(13))seenSuper=true;
+    if(reply.psym&&money(reply.psym.split('~')[1])===200){
+      events++;
+      const [id,,positions]=reply.psym.split('~');
+      assert.equal(id,'1','client common scatter bucket drives the FS transition');
+      const cells=positions.split(',').map(Number);
+      assert.ok(cells.length>=4&&cells.every(p=>grid[p]===1||grid[p]===13));
+      assert.equal(cells.filter(p=>grid[p]===13).length,1);
+    }
+    if(b.state().pending.waitingCollect)break;
+    assert.ok(++frames<1000);
+    reply=await b.call('doSpin');
+  }
+  assert.ok(seenSuper);assert.equal(events,1);
+  assert.ok(Math.abs(sum-result.totalWin)<0.001);
+  await b.call('doCollect');
+  assert.equal(b.requests.filter(r=>r.url.includes('/spin')).length,1);
+});
+
+test('Super Scatter: x50000 ends the cycle and forfeits all 15 awarded FS without extra credit', async () => {
+  let calls=0;
+  const result=gatesSuperCycle(ctx=>{calls++;return controlledGatesRound(superGrid(0,4),ctx);},2);
+  assert.equal(calls,1);assert.equal(result.totalWin,GATES_MAX_WIN_X*2);
+  assert.equal(result.maxWinReached,true);
+  assert.equal(result.fs.played,0);assert.equal(result.fs.forfeited,15);
+  assert.equal(result.rounds[0].fsTotal,0);
+  const b=bridge(GATES,[{win:result.totalWin,fs:true,rounds:result.rounds}]);
+  await b.call('doInit');
+  const reply=await b.call('doSpin');
+  assert.equal(money(reply.w),100000);assert.equal(money(reply.tw),100000);
+  assert.equal(reply.s.split(',').filter(s=>s==='13').length,4);
+  assert.equal(reply.fs,undefined);assert.equal(reply.fsmax,undefined);
+  assert.equal(reply.na,'c','no fake free spin after the maximum win');
+  await b.call('doCollect');
+  assert.equal(b.state().lastWin,100000);
+  assert.equal(b.requests.find(r=>r.url.includes('/settle')).body.win,100000);
+});
+
+test('Gates maximum is shared across base + FS, with light/full consistency and partial cap exception only', async () => {
+  function run(light){
+    let calls=0;
+    const result=gatesSuperCycle(ctx=>{
+      calls++;
+      if(!ctx.free)return controlledGatesRound(superGrid(1,3),{...ctx,light});
+      const grid=Array.from({length:6},()=>Array(5).fill('s0_0'));
+      grid[5][4]={symbol:'orb',value:500};
+      return controlledGatesRound(grid,{...ctx,light});
+    },2,{light});
+    assert.equal(calls,3);
+    return result;
+  }
+  const full=run(false),light=run(true);
+  assert.equal(full.baseWin,10000);
+  assert.equal(full.totalWin,100000);assert.equal(light.totalWin,full.totalWin);
+  assert.equal(full.fs.played,2);assert.equal(full.fs.forfeited,13);
+  assert.equal(full.rounds[2].win,40000);
+  assert.equal(full.rounds[2].maxWinReached,true);
+  assert.equal(full.rounds.reduce((s,r)=>s+r.win,0),full.totalWin);
+  const b=bridge(GATES,[{win:full.totalWin,fs:true,rounds:full.rounds}]);
+  await b.call('doInit');let reply=await b.call('doSpin'),sum=0,n=0;
+  while(true){sum+=money(reply.w);if(b.state().pending.waitingCollect)break;assert.ok(++n<100);reply=await b.call('doSpin');}
+  assert.equal(sum,100000);assert.equal(reply.fs_total,'2');await b.call('doCollect');
+  const partial=controlledGatesRound(gatesGrid({winning:true}),{free:true,remainingWin:0.2});
+  assert.equal(partial.win,0.2);assert.equal(partial.maxWinReached,true);
+  assert.equal(partial.steps[0].wins[0].pay,0.2);
+  assert.equal(partial.steps[0].wins[0].uncappedPay,0.5);
+  assert.equal(partial.steps.reduce((s,r)=>s+r.win,0)+partial.scatter.pay,0.2);
+});
+
+test('Super Scatter API normalization keeps capped zero FS and all Super Scatter positions', async () => {
+  const cap=gatesSuperCycle(ctx=>controlledGatesRound(superGrid(0,4),ctx),2);
+  const rounds=normRounds(cap);
+  assert.equal(rounds.length,1);assert.equal(rounds[0].fsTotal,0);
+  assert.equal(rounds[0].maxWinReached,true);
+  assert.equal(rounds[0].scatter.superCount,4);
+  assert.deepEqual(rounds[0].scatter.superCells,cap.rounds[0].scatter.superCells);
+  const b=bridge(GATES,[{win:cap.totalWin,fs:true,rounds}]);
+  await b.call('doInit');const response=await b.call('doSpin');
+  assert.equal(response.fs,undefined);assert.equal(response.na,'c');
+  assert.equal(money(response.w),100000);await b.call('doCollect');
+  const partial=controlledGatesRound(gatesGrid({winning:true}),{free:true,remainingWin:0.2});
+  partial.mode='fs';partial.fsTotal=1;
+  const normalized=normRounds({rounds:[partial],fs:{awarded:15,played:1}})[0];
+  assert.equal(normalized.steps[0].wins[0].uncappedPay,0.5);
+  assert.equal(normalized.steps[0].wins[0].pay,0.2);
+  assert.equal(normalized.maxWinReached,true);
+});
+
+test('Four Super Scatters plus ordinary/orb wins still settle once at x50000, without scaling combinations', async () => {
+  const grid=superGrid(0,4,{winning:true});grid[3][4]={symbol:'orb',value:25};
+  const result=gatesSuperCycle(ctx=>controlledGatesRound(grid,ctx),2);
+  const base=result.rounds[0];
+  assert.equal(base.steps[0].wins[0].pay,0.5,'normal combination remains its paytable amount');
+  assert.equal(base.scatter.uncappedPay,100000);
+  assert.equal(base.scatter.pay,99987.5);
+  assert.equal(base.uncappedWin,100012.5);
+  assert.equal(result.totalWin,100000);
+  const b=bridge(GATES,[{win:result.totalWin,fs:true,rounds:normRounds(result)}]);
+  await b.call('doInit');let reply=await b.call('doSpin'),sum=money(reply.w);
+  while(!b.state().pending.waitingCollect){reply=await b.call('doSpin');sum+=money(reply.w);}
+  assert.equal(sum,100000);assert.equal(money(reply.psym.split('~')[1]),99987.5);
+  assert.equal(money(reply.apwa),12);await b.call('doCollect');assert.equal(b.state().lastWin,100000);
 });
