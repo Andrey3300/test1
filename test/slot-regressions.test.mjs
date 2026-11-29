@@ -668,21 +668,16 @@ test('Gates frequency audit light mode exactly matches actual full natural outco
   assert.equal(fullRng(),lightRng());
 });
 
-test('Gates separate natural profile does not change purchased bonus outcomes or feature frequency profiles', () => {
-  // Recorded before the natural-base fix. Natural/cache use must not leak into
-  // purchased entry or FS, for either purchase type. No profit floor is applied.
-  const expected=[
-    {type:0,seed:0,win:830.7,played:20},
-    {type:0,seed:64,win:220.9,played:25},
-    {type:0,seed:99,win:87.2,played:25},
-    {type:1,seed:0,win:1681.5,played:20},
-    {type:1,seed:64,win:477.5,played:25},
-    {type:1,seed:99,win:105.6,played:25},
-  ];
-  for(const {type,seed,win,played} of expected){
-    const r=engine21Spin(GATES,mulberry32(seed),2,{forceFs:true,purchaseType:type});
-    assert.ok(Math.abs(r.totalWin-win)<1e-7);
-    assert.equal(r.fs.played,played);
+test('Gates natural, ante and purchase profiles do not leak through the strip cache', () => {
+  // Purchase probabilities were intentionally revised after the matrix audit;
+  // old cash snapshots are no longer the contract. Cache/mode isolation is.
+  for(const type of [0,1])for(const seed of [0,64,99]){
+    const opts={forceFs:true,purchaseType:type};
+    const before=engine21Spin(GATES,mulberry32(seed),2,opts);
+    engine21Spin(GATES,mulberry32(seed),2);
+    engine21Spin(GATES,mulberry32(seed),2,{ante:true});
+    engine21Spin(GATES,mulberry32(seed),2,{forceFs:true,purchaseType:1-type});
+    assert.deepEqual(engine21Spin(GATES,mulberry32(seed),2,opts),before);
   }
 });
 
@@ -903,7 +898,7 @@ function selectableCoins(id){
   return coins;
 }
 test('All three Gates: every selectable stake 0.20–240.00 has identical outcomes and linear, cent-exact awards', () => {
-  for(const id of [GATES1000,GATES_CLASSIC,GATES])for(const options of [{},{forceFs:true,purchaseType:0},...(id===GATES?[{forceFs:true,purchaseType:1}]:[{ante:true}])]){
+  for(const id of [GATES1000,GATES_CLASSIC,GATES])for(const options of [{},{ante:true},{forceFs:true,purchaseType:0},...(id===GATES?[{forceFs:true,purchaseType:1}]:[])]){
     for(const seed of [0,2,64,141,25228]){
       const reference=engine21Spin(id,mulberry32(seed),2,options);
       for(const coin of selectableCoins(id)){
@@ -1133,4 +1128,36 @@ test('Ordinary Gates: actual native parser supports rmul/tmb and cap termination
     const {b}=await run1000Bridge(r,{bl:'1',c:String(coin)},GATES_CLASSIC);
     assert.equal(b.requests.find(x=>x.url.includes('/spin')).body.bet,cents(coin*25));
   }
+});
+
+test('Super Scatter ante: all native stakes debit 30 coins but pay from 20, including natural FS and settlement', async () => {
+  assert.deepEqual(bonus21Options(GATES,3,false,0,true),{stake:2,options:{ante:true}});
+  for(const type of [0,1])assert.throws(()=>bonus21Options(GATES,1000,true,type,true));
+  assert.throws(()=>bonus21Options(GATES,3,false,0,'true'));
+  for(const coin of selectableCoins(GATES)){
+    const cost=cents(coin*30),p=bonus21Options(GATES,cost,false,0,true);
+    assert.ok(Math.abs(p.stake-coin*20)<1e-9);
+    const r=engine21Spin(GATES,mulberry32(152),p.stake,p.options);
+    assert.ok(r.fs,'exercise a natural ante bonus');
+    const b=bridge(GATES,[{win:r.totalWin,fs:true,rounds:normRounds(r)}],1000000);
+    await b.call('doInit');
+    let reply=await b.call('doSpin',{c:String(coin),bl:'1'}),sum=0,frames=0;
+    while(true){
+      checkGatesReply(reply,coin);
+      sum=cents(sum+money(reply.w));assert.equal(money(reply.tw),sum);
+      if(!b.state().pending||b.state().pending.waitingCollect)break;
+      assert.ok(++frames<1500);
+      reply=await b.call('doSpin',{c:String(coin),bl:'1'});
+    }
+    assert.equal(sum,cents(r.totalWin));
+    assert.ok(sum<=50000*p.stake+1e-7);
+    await b.call('doCollect');
+    const spins=b.requests.filter(x=>x.url.includes('/spin'));
+    assert.equal(spins.length,1);assert.equal(spins[0].body.bet,cost);assert.equal(spins[0].body.ante,true);
+    assert.equal(b.requests.find(x=>x.url.includes('/settle')).body.win,sum);
+    assert.equal(b.state().lastWin,sum);
+  }
+  const b=bridge(GATES,[]);await b.call('doInit');
+  await assert.rejects(b.call('doSpin',{bl:'1',pur:'1'}));
+  assert.equal(b.requests.filter(x=>x.url.includes('/spin')).length,0);
 });

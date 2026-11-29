@@ -1,0 +1,167 @@
+{
+  "note": "Actual isolated HTTP checks; new test account funded and nonce searched only in /tmp DB. Not RTP estimates.",
+  "cases": [
+    {
+      "game": "04-gates-olympus",
+      "mode": "natural",
+      "baseStake": 0.2,
+      "cost": 0.2,
+      "win": 0,
+      "fsPlayed": 0
+    },
+    {
+      "game": "04-gates-olympus",
+      "mode": "ante",
+      "baseStake": 0.2,
+      "cost": 0.25,
+      "win": 9.54,
+      "fsPlayed": 25
+    },
+    {
+      "game": "04-gates-olympus",
+      "mode": "buy100",
+      "baseStake": 0.2,
+      "cost": 20,
+      "win": 38.31,
+      "fsPlayed": 15
+    },
+    {
+      "game": "04-gates-olympus",
+      "mode": "natural",
+      "baseStake": 240,
+      "cost": 240,
+      "win": 0,
+      "fsPlayed": 0
+    },
+    {
+      "game": "04-gates-olympus",
+      "mode": "ante",
+      "baseStake": 240,
+      "cost": 300,
+      "win": 11448,
+      "fsPlayed": 25
+    },
+    {
+      "game": "04-gates-olympus",
+      "mode": "buy100",
+      "baseStake": 240,
+      "cost": 24000,
+      "win": 45972,
+      "fsPlayed": 15
+    },
+    {
+      "game": "03-gates-olympus-1000",
+      "mode": "natural",
+      "baseStake": 0.2,
+      "cost": 0.2,
+      "win": 0,
+      "fsPlayed": 0
+    },
+    {
+      "game": "03-gates-olympus-1000",
+      "mode": "ante",
+      "baseStake": 0.2,
+      "cost": 0.25,
+      "win": 12.53,
+      "fsPlayed": 30
+    },
+    {
+      "game": "03-gates-olympus-1000",
+      "mode": "buy100",
+      "baseStake": 0.2,
+      "cost": 20,
+      "win": 38.36,
+      "fsPlayed": 20
+    },
+    {
+      "game": "03-gates-olympus-1000",
+      "mode": "natural",
+      "baseStake": 240,
+      "cost": 240,
+      "win": 0,
+      "fsPlayed": 0
+    },
+    {
+      "game": "03-gates-olympus-1000",
+      "mode": "ante",
+      "baseStake": 240,
+      "cost": 300,
+      "win": 15036,
+      "fsPlayed": 30
+    },
+    {
+      "game": "03-gates-olympus-1000",
+      "mode": "buy100",
+      "baseStake": 240,
+      "cost": 24000,
+      "win": 46032,
+      "fsPlayed": 20
+    },
+    {
+      "game": "08-gates-super-scatter",
+      "mode": "natural",
+      "baseStake": 0.2,
+      "cost": 0.2,
+      "win": 0.08,
+      "fsPlayed": 0
+    },
+    {
+      "game": "08-gates-super-scatter",
+      "mode": "ante",
+      "baseStake": 0.2,
+      "cost": 0.3,
+      "win": 12.4,
+      "fsPlayed": 25
+    },
+    {
+      "game": "08-gates-super-scatter",
+      "mode": "buy100",
+      "baseStake": 0.2,
+      "cost": 20,
+      "win": 66.12,
+      "fsPlayed": 15
+    },
+    {
+      "game": "08-gates-super-scatter",
+      "mode": "buy500",
+      "baseStake": 0.2,
+      "cost": 100,
+      "win": 324.43,
+      "fsPlayed": 15
+    },
+    {
+      "game": "08-gates-super-scatter",
+      "mode": "natural",
+      "baseStake": 240,
+      "cost": 240,
+      "win": 96,
+      "fsPlayed": 0
+    },
+    {
+      "game": "08-gates-super-scatter",
+      "mode": "ante",
+      "baseStake": 240,
+      "cost": 360,
+      "win": 14880,
+      "fsPlayed": 25
+    },
+    {
+      "game": "08-gates-super-scatter",
+      "mode": "buy100",
+      "baseStake": 240,
+      "cost": 24000,
+      "win": 79344,
+      "fsPlayed": 15
+    },
+    {
+      "game": "08-gates-super-scatter",
+      "mode": "buy500",
+      "baseStake": 240,
+      "cost": 120000,
+      "win": 389316,
+      "fsPlayed": 15
+    }
+  ],
+  "fsSteps": 290,
+  "settlementRepeated": true
+}

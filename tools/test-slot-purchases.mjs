@@ -75,8 +75,8 @@ try {
     assert.equal(settled.balance,spin.balance);
     console.log(`${game} type=${type} cost=${cost} stake=${stake} win=${spin.win} FS=${spin.result.fs.played}: OK`);
   }
-  for(const game of ['03-gates-olympus-1000','04-gates-olympus'])for(const ante of [false,true]){
-    const before=await api('/api/sync/start?game='+game),bet=ante?2.5:2;
+  for(const game of ['03-gates-olympus-1000','04-gates-olympus','08-gates-super-scatter'])for(const ante of [false,true]){
+    const before=await api('/api/sync/start?game='+game),bet=ante?(game==='08-gates-super-scatter'?3:2.5):2;
     const p=bonus21Options(game,bet,false,0,ante);
     const expected=engine21Spin(game,fairRng(user.server_seed,user.client_seed,before.nonce+1),p.stake,p.options);
     const spin=await api('/api/sync/spin',{game,bet,ante});assert.equal(spin.status,200);
@@ -92,6 +92,8 @@ try {
   const game='04-gates-olympus';
   for(const bad of [
     {game:'08-gates-super-scatter',bet:100,buy:1,purchaseType:2},
+    {game:'08-gates-super-scatter',bet:500,buy:1,purchaseType:1,ante:true},
+    {game:'08-gates-super-scatter',bet:3,ante:'true'},
     {game,bet:200,buy:1,purchaseType:1},
     {game,bet:200,buy:1,ante:true},
     {game,bet:2.5,ante:'true'},

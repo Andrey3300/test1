@@ -1,0 +1,885 @@
+{
+  "createdAt": "2026-11-29T15:44:43.457Z",
+  "commit": "7bd22928a561d0456bd0999dfa5ab20048119cff",
+  "productionMathSha256": {
+    "lib/engine21.js": "10ffc79ae429a9a1c08475ab6842681383fe98c5876749ac9e6cf441856c464a",
+    "lib/bonus21.js": "255386683fb9bd64048de3f5555f477264e16a7b6058d26482952258ad8776b5",
+    "lib/gates-super21.js": "a3eb0d7477852226040900b1b1377d837cca0b27b845e7d949422989973ab71c",
+    "lib/gates1000-21.js": "247df2edccec9c0f8bd304ebaffc76a96f8807faa420fb29c2f492ed1aa7193c",
+    "lib/gates-olympus21.js": "3190e8f0688455bddd712d04b02702aa7f6c39c90f1e08228ed03aa8c30280de",
+    "lib/games21.js": "cf1ca6bd0ab9db4ef1f2fdf64987317a0f00038938d700309def699d702de8c9"
+  },
+  "countsPerSeed": {
+    "natural": 250000,
+    "buys": 10000
+  },
+  "seeds": [
+    314159,
+    271828,
+    161803,
+    141421
+  ],
+  "note": "No math changes. All paid natural cycles include all triggered FS. Purchases are separate experiments and are NEVER added to natural RTP. Intervals are normal approximations, not proofs about rare tails or provider RTP.",
+  "games": [
+    {
+      "game": "08-gates-super-scatter",
+      "anteProbe": {
+        "nativeBetLevels": "20,30",
+        "request": {
+          "game": "08-gates-super-scatter",
+          "bet": 3,
+          "buy": 0,
+          "purchaseType": 0
+        },
+        "expectedBaseStake": 2,
+        "actualMathStake": 3,
+        "apiSupportsAnte": false,
+        "antePropagated": false,
+        "valid": false
+      },
+      "scenarios": [
+        {
+          "mode": "natural",
+          "cost": 1,
+          "bought": false,
+          "ante": false,
+          "mathStake": 1,
+          "awardUnit": "amount per one UI base stake (base stake = 1)",
+          "maxWinX": 50000,
+          "n": 1000000,
+          "meanAwardX": 0.947694650001517,
+          "medianAwardX": 0,
+          "returnPerCost": 0.947694650001517,
+          "normalApprox95Return": [
+            0.9173605901271298,
+            0.9780287098759042
+          ],
+          "lossRate": 0.897383,
+          "profitRate": 0.093746,
+          "breakEvenRate": 0.008871,
+          "zeroRate": 0.71529,
+          "awardQuantilesX": {
+            "0.01": 0,
+            "0.1": 0,
+            "0.25": 0,
+            "0.5": 0,
+            "0.75": 0.25,
+            "0.9": 1,
+            "0.95": 1.95,
+            "0.99": 11.900500000000468,
+            "0.999": 132.55010000000482
+          },
+          "maxAwardX": 7325.399999999999,
+          "awardBandsBaseStakeX": {
+            "0": 715290,
+            "(0,15)x": 276145,
+            "[15,40)x": 4590,
+            "[40,100)x": 2474,
+            "[100,500)x": 1409,
+            "500x+": 92
+          },
+          "baseContribution": 0.5242688499998023,
+          "fsContribution": 0.4234257999999999,
+          "baseShareOfReturn": 0.553204399750396,
+          "fsShareOfReturn": 0.4467956002496039,
+          "fsTriggerRate": 0.004624,
+          "oneFsPerPaidCycles": 216.26297577854672,
+          "conditionalMeanFsAwardX": 91.57132352941176,
+          "observedGapQuantiles": {
+            "n": 4620,
+            "median": 148,
+            "p95": 644,
+            "max": 2071
+          },
+          "meanFsPlayed": 24.045198961937718,
+          "capCount": 0,
+          "perSeed": [
+            {
+              "seed": 314159,
+              "n": 250000,
+              "meanAwardX": 0.9546467999996167,
+              "medianAwardX": 0,
+              "returnPerCost": 0.9546467999996167,
+              "normalApprox95Return": [
+                0.9006551026955045,
+                1.0086384973037288
+              ],
+              "lossRate": 0.896184,
+              "profitRate": 0.094692,
+              "breakEvenRate": 0.009124,
+              "zeroRate": 0.714112,
+              "awardQuantilesX": {
+                "0.01": 0,
+                "0.1": 0,
+                "0.25": 0,
+                "0.5": 0,
+                "0.75": 0.25,
+                "0.9": 1,
+                "0.95": 1.9500000000000002,
+                "0.99": 12,
+                "0.999": 130
+              },
+              "maxAwardX": 2448.7,
+              "awardBandsBaseStakeX": {
+                "0": 178528,
+                "(0,15)x": 69306,
+                "[15,40)x": 1150,
+                "[40,100)x": 626,
+                "[100,500)x": 366,
+                "500x+": 24
+              },
+              "baseContribution": 0.5227673999997936,
+              "fsContribution": 0.4318793999999999,
+              "fsTriggerRate": 0.004688,
+              "oneFsPerPaidCycles": 213.31058020477815,
+              "capCount": 0
+            },
+            {
+              "seed": 271828,
+              "n": 250000,
+              "meanAwardX": 0.9771531999996266,
+              "medianAwardX": 0,
+              "returnPerCost": 0.9771531999996266,
+              "normalApprox95Return": [
+                0.8999450951616026,
+                1.0543613048376506
+              ],
+              "lossRate": 0.897236,
+              "profitRate": 0.093852,
+              "breakEvenRate": 0.008912,
+              "zeroRate": 0.714944,
+              "awardQuantilesX": {
+                "0.01": 0,
+                "0.1": 0,
+                "0.25": 0,
+                "0.5": 0,
+                "0.75": 0.25,
+                "0.9": 1,
+                "0.95": 1.95,
+                "0.99": 11.650500000000466,
+                "0.999": 133.20014999999844
+              },
+              "maxAwardX": 7325.399999999999,
+              "awardBandsBaseStakeX": {
+                "0": 178736,
+                "(0,15)x": 69123,
+                "[15,40)x": 1115,
+                "[40,100)x": 660,
+                "[100,500)x": 341,
+                "500x+": 25
+              },
+              "baseContribution": 0.5314779999997975,
+              "fsContribution": 0.44567519999999994,
+              "fsTriggerRate": 0.00466,
+              "oneFsPerPaidCycles": 214.59227467811158,
+              "capCount": 0
+            },
+            {
+              "seed": 161803,
+              "n": 250000,
+              "meanAwardX": 0.9513091999996376,
+              "medianAwardX": 0,
+              "returnPerCost": 0.9513091999996376,
+              "normalApprox95Return": [
+                0.8898666296316162,
+                1.012751770367659
+              ],
+              "lossRate": 0.898752,
+              "profitRate": 0.092536,
+              "breakEvenRate": 0.008712,
+              "zeroRate": 0.71706,
+              "awardQuantilesX": {
+                "0.01": 0,
+                "0.1": 0,
+                "0.25": 0,
+                "0.5": 0,
+                "0.75": 0.25,
+                "0.9": 1,
+                "0.95": 1.9,
+                "0.99": 11.5,
+                "0.999": 136.0000499999995
+              },
+              "maxAwardX": 5103.45,
+              "awardBandsBaseStakeX": {
+                "0": 179265,
+                "(0,15)x": 68621,
+                "[15,40)x": 1139,
+                "[40,100)x": 589,
+                "[100,500)x": 362,
+                "500x+": 24
+              },
+              "baseContribution": 0.5331515999998045,
+              "fsContribution": 0.4181576,
+              "fsTriggerRate": 0.004536,
+              "oneFsPerPaidCycles": 220.4585537918871,
+              "capCount": 0
+            },
+            {
+              "seed": 141421,
+              "n": 250000,
+              "meanAwardX": 0.907669399999633,
+              "medianAwardX": 0,
+              "returnPerCost": 0.907669399999633,
+              "normalApprox95Return": [
+                0.862160016316781,
+                0.9531787836824851
+              ],
+              "lossRate": 0.89736,
+              "profitRate": 0.093904,
+              "breakEvenRate": 0.008736,
+              "zeroRate": 0.715044,
+              "awardQuantilesX": {
+                "0.01": 0,
+                "0.1": 0,
+                "0.25": 0,
+                "0.5": 0,
+                "0.75": 0.25,
+                "0.9": 1,
+                "0.95": 1.95,
+                "0.99": 12,
+                "0.999": 130.7504499999952
+              },
+              "maxAwardX": 2797.9,
+              "awardBandsBaseStakeX": {
+                "0": 178761,
+                "(0,15)x": 69095,
+                "[15,40)x": 1186,
+                "[40,100)x": 599,
+                "[100,500)x": 340,
+                "500x+": 19
+              },
+              "baseContribution": 0.5096783999998133,
+              "fsContribution": 0.39799099999999976,
+              "fsTriggerRate": 0.004612,
+              "oneFsPerPaidCycles": 216.8256721595837,
+              "capCount": 0
+            }
+          ]
+        },
+        {
+          "mode": "ui-ante-legacy",
+          "cost": 1.5,
+          "bought": false,
+          "ante": false,
+          "warning": "Actual UI request omits ante. API treats the surcharge as stake; this is NOT a correctly implemented ante mode.",
+          "mathStake": 1.5,
+          "awardUnit": "amount per one UI base stake (base stake = 1)",
+          "maxWinX": 50000,
+          "n": 1000000,
+          "meanAwardX": 1.4215419750010105,
+          "medianAwardX": 0,
+          "returnPerCost": 0.9476946500006737,
+          "normalApprox95Return": [
+            0.9173605901262706,
+            0.9780287098750767
+          ],
+          "lossRate": 0.897383,
+          "profitRate": 0.093746,
+          "breakEvenRate": 0.008871,
+          "zeroRate": 0.71529,
+          "awardQuantilesX": {
+            "0.01": 0,
+            "0.1": 0,
+            "0.25": 0,
+            "0.5": 0,
+            "0.75": 0.375,
+            "0.9": 1.5,
+            "0.95": 2.9250000000000003,
+            "0.99": 17.8507500000007,
+            "0.999": 198.82515000000708
+          },
+          "maxAwardX": 10988.1,
+          "awardBandsBaseStakeX": {
+            "0": 715290,
+            "(0,15)x": 273016,
+            "[15,40)x": 6119,
+            "[40,100)x": 3252,
+            "[100,500)x": 2112,
+            "500x+": 211
+          },
+          "baseContribution": 0.5242688500002217,
+          "fsContribution": 0.4234258,
+          "baseShareOfReturn": 0.5532043997505938,
+          "fsShareOfReturn": 0.4467956002494063,
+          "fsTriggerRate": 0.004624,
+          "oneFsPerPaidCycles": 216.26297577854672,
+          "conditionalMeanFsAwardX": 137.35698529411766,
+          "observedGapQuantiles": {
+            "n": 4620,
+            "median": 148,
+            "p95": 644,
+            "max": 2071
+          },
+          "meanFsPlayed": 24.045198961937718,
+          "capCount": 0,
+          "perSeed": [
+            {
+              "seed": 314159,
+              "n": 250000,
+              "meanAwardX": 1.4319701999997507,
+              "medianAwardX": 0,
+              "returnPerCost": 0.9546467999998338,
+              "normalApprox95Return": [
+                0.9006551026957171,
+                1.0086384973039506
+              ],
+              "lossRate": 0.896184,
+              "profitRate": 0.094692,
+              "breakEvenRate": 0.009124,
+              "zeroRate": 0.714112,
+              "awardQuantilesX": {
+                "0.01": 0,
+                "0.1": 0,
+                "0.25": 0,
+                "0.5": 0,
+                "0.75": 0.375,
+                "0.9": 1.5,
+                "0.95": 2.9250000000000003,
+                "0.99": 18.000000000000004,
+                "0.999": 195
+              },
+              "maxAwardX": 3673.05,
+              "awardBandsBaseStakeX": {
+                "0": 178528,
+                "(0,15)x": 68505,
+                "[15,40)x": 1552,
+                "[40,100)x": 842,
+                "[100,500)x": 518,
+                "500x+": 55
+              },
+              "baseContribution": 0.5227674000002223,
+              "fsContribution": 0.4318793999999998,
+              "fsTriggerRate": 0.004688,
+              "oneFsPerPaidCycles": 213.31058020477815,
+              "capCount": 0
+            },
+            {
+              "seed": 271828,
+              "n": 250000,
+              "meanAwardX": 1.4657297999997019,
+              "medianAwardX": 0,
+              "returnPerCost": 0.9771531999998012,
+              "normalApprox95Return": [
+                0.8999450951617584,
+                1.0543613048378442
+              ],
+              "lossRate": 0.897236,
+              "profitRate": 0.093852,
+              "breakEvenRate": 0.008912,
+              "zeroRate": 0.714944,
+              "awardQuantilesX": {
+                "0.01": 0,
+                "0.1": 0,
+                "0.25": 0,
+                "0.5": 0,
+                "0.75": 0.375,
+                "0.9": 1.5,
+                "0.95": 2.9250000000000003,
+                "0.99": 17.4757500000007,
+                "0.999": 199.80022499999754
+              },
+              "maxAwardX": 10988.1,
+              "awardBandsBaseStakeX": {
+                "0": 178736,
+                "(0,15)x": 68333,
+                "[15,40)x": 1521,
+                "[40,100)x": 812,
+                "[100,500)x": 542,
+                "500x+": 56
+              },
+              "baseContribution": 0.531478000000231,
+              "fsContribution": 0.44567520000000016,
+              "fsTriggerRate": 0.00466,
+              "oneFsPerPaidCycles": 214.59227467811158,
+              "capCount": 0
+            },
+            {
+              "seed": 161803,
+              "n": 250000,
+              "meanAwardX": 1.4269637999997606,
+              "medianAwardX": 0,
+              "returnPerCost": 0.9513091999998404,
+              "normalApprox95Return": [
+                0.8898666296318053,
+                1.0127517703678757
+              ],
+              "lossRate": 0.898752,
+              "profitRate": 0.092536,
+              "breakEvenRate": 0.008712,
+              "zeroRate": 0.71706,
+              "awardQuantilesX": {
+                "0.01": 0,
+                "0.1": 0,
+                "0.25": 0,
+                "0.5": 0,
+                "0.75": 0.375,
+                "0.9": 1.5,
+                "0.95": 2.85,
+                "0.99": 17.25,
+                "0.999": 204.00007499999916
+              },
+              "maxAwardX": 7655.175000000002,
+              "awardBandsBaseStakeX": {
+                "0": 179265,
+                "(0,15)x": 67868,
+                "[15,40)x": 1469,
+                "[40,100)x": 812,
+                "[100,500)x": 530,
+                "500x+": 56
+              },
+              "baseContribution": 0.5331516000002167,
+              "fsContribution": 0.41815759999999996,
+              "fsTriggerRate": 0.004536,
+              "oneFsPerPaidCycles": 220.4585537918871,
+              "capCount": 0
+            },
+            {
+              "seed": 141421,
+              "n": 250000,
+              "meanAwardX": 1.3615040999998007,
+              "medianAwardX": 0,
+              "returnPerCost": 0.9076693999998672,
+              "normalApprox95Return": [
+                0.8621600163170152,
+                0.953178783682719
+              ],
+              "lossRate": 0.89736,
+              "profitRate": 0.093904,
+              "breakEvenRate": 0.008736,
+              "zeroRate": 0.715044,
+              "awardQuantilesX": {
+                "0.01": 0,
+                "0.1": 0,
+                "0.25": 0,
+                "0.5": 0,
+                "0.75": 0.375,
+                "0.9": 1.5,
+                "0.95": 2.925,
+                "0.99": 18,
+                "0.999": 196.12567499999278
+              },
+              "maxAwardX": 4196.85,
+              "awardBandsBaseStakeX": {
+                "0": 178761,
+                "(0,15)x": 68310,
+                "[15,40)x": 1577,
+                "[40,100)x": 786,
+                "[100,500)x": 522,
+                "500x+": 44
+              },
+              "baseContribution": 0.5096784000002171,
+              "fsContribution": 0.3979910000000003,
+              "fsTriggerRate": 0.004612,
+              "oneFsPerPaidCycles": 216.8256721595837,
+              "capCount": 0
+            }
+          ]
+        },
+        {
+          "mode": "buy100",
+          "cost": 100,
+          "bought": true,
+          "ante": false,
+          "purchaseType": 0,
+          "mathStake": 1,
+          "awardUnit": "amount per one UI base stake (base stake = 1)",
+          "maxWinX": 50000,
+          "n": 40000,
+          "meanAwardX": 98.27383125000055,
+          "medianAwardX": 55.699999999999996,
+          "returnPerCost": 0.9827383125000055,
+          "normalApprox95Return": [
+            0.9667858463004635,
+            0.9986907786995477
+          ],
+          "lossRate": 0.7249,
+          "profitRate": 0.275025,
+          "breakEvenRate": 0.000075,
+          "zeroRate": 0,
+          "awardQuantilesX": {
+            "0.01": 16.55,
+            "0.1": 24.749999999999996,
+            "0.25": 34.15,
+            "0.5": 55.699999999999996,
+            "0.75": 109.10000000000002,
+            "0.9": 197.2599999999999,
+            "0.95": 292.10499999999956,
+            "0.99": 647.2504999999998,
+            "0.999": 1926.029899999897
+          },
+          "maxAwardX": 9406.049999999997,
+          "awardBandsBaseStakeX": {
+            "0": 0,
+            "(0,15)x": 168,
+            "[15,40)x": 13208,
+            "[40,100)x": 15620,
+            "[100,500)x": 10316,
+            "500x+": 688
+          },
+          "baseContribution": 0.07839523749999962,
+          "fsContribution": 0.9043430749999999,
+          "baseShareOfReturn": 0.0797722409952341,
+          "fsShareOfReturn": 0.9202277590047659,
+          "meanFsPlayed": 24.072,
+          "capCount": 0,
+          "perSeed": [
+            {
+              "seed": 314159,
+              "n": 10000,
+              "meanAwardX": 99.2812049999999,
+              "medianAwardX": 56.699999999999996,
+              "returnPerCost": 0.9928120499999991,
+              "normalApprox95Return": [
+                0.9609350958127105,
+                1.0246890041872876
+              ],
+              "lossRate": 0.7183,
+              "profitRate": 0.2816,
+              "breakEvenRate": 0.0001,
+              "zeroRate": 0,
+              "awardQuantilesX": {
+                "0.01": 16.65,
+                "0.1": 24.999999999999996,
+                "0.25": 34.449999999999996,
+                "0.5": 56.699999999999996,
+                "0.75": 111.20000000000002,
+                "0.9": 201.61000000000007,
+                "0.95": 292.0574999999999,
+                "0.99": 628.3559999999999,
+                "0.999": 1905.1168500000042
+              },
+              "maxAwardX": 5794.5,
+              "awardBandsBaseStakeX": {
+                "0": 0,
+                "(0,15)x": 42,
+                "[15,40)x": 3262,
+                "[40,100)x": 3879,
+                "[100,500)x": 2646,
+                "500x+": 171
+              },
+              "baseContribution": 0.07995044999999944,
+              "fsContribution": 0.912861599999999,
+              "capCount": 0
+            },
+            {
+              "seed": 271828,
+              "n": 10000,
+              "meanAwardX": 98.86503499999993,
+              "medianAwardX": 55.349999999999994,
+              "returnPerCost": 0.9886503499999993,
+              "normalApprox95Return": [
+                0.9559791676980018,
+                1.0213215323019968
+              ],
+              "lossRate": 0.7282,
+              "profitRate": 0.2716,
+              "breakEvenRate": 0.0002,
+              "zeroRate": 0,
+              "awardQuantilesX": {
+                "0.01": 16.6495,
+                "0.1": 24.55,
+                "0.25": 33.949999999999996,
+                "0.5": 55.349999999999994,
+                "0.75": 108.1125,
+                "0.9": 195.05500000000006,
+                "0.95": 290.2574999999999,
+                "0.99": 663.5045000000001,
+                "0.999": 2293.6643000000035
+              },
+              "maxAwardX": 4536.9,
+              "awardBandsBaseStakeX": {
+                "0": 0,
+                "(0,15)x": 42,
+                "[15,40)x": 3302,
+                "[40,100)x": 3938,
+                "[100,500)x": 2535,
+                "500x+": 183
+              },
+              "baseContribution": 0.07764139999999961,
+              "fsContribution": 0.9110089500000007,
+              "capCount": 0
+            },
+            {
+              "seed": 161803,
+              "n": 10000,
+              "meanAwardX": 97.53819499999996,
+              "medianAwardX": 55.52499999999999,
+              "returnPerCost": 0.9753819499999996,
+              "normalApprox95Return": [
+                0.9411983105410779,
+                1.0095655894589213
+              ],
+              "lossRate": 0.7291,
+              "profitRate": 0.2709,
+              "breakEvenRate": 0,
+              "zeroRate": 0,
+              "awardQuantilesX": {
+                "0.01": 16.349500000000003,
+                "0.1": 24.599999999999994,
+                "0.25": 34.29999999999999,
+                "0.5": 55.52499999999999,
+                "0.75": 107.4,
+                "0.9": 195.61000000000007,
+                "0.95": 287.8699999999997,
+                "0.99": 647.0715000000015,
+                "0.999": 1704.3218500000148
+              },
+              "maxAwardX": 9406.049999999997,
+              "awardBandsBaseStakeX": {
+                "0": 0,
+                "(0,15)x": 44,
+                "[15,40)x": 3320,
+                "[40,100)x": 3927,
+                "[100,500)x": 2542,
+                "500x+": 167
+              },
+              "baseContribution": 0.0774455499999999,
+              "fsContribution": 0.8979363999999994,
+              "capCount": 0
+            },
+            {
+              "seed": 141421,
+              "n": 10000,
+              "meanAwardX": 97.41088999999984,
+              "medianAwardX": 55,
+              "returnPerCost": 0.9741088999999984,
+              "normalApprox95Return": [
+                0.9454761413629795,
+                1.0027416586370173
+              ],
+              "lossRate": 0.724,
+              "profitRate": 0.276,
+              "breakEvenRate": 0,
+              "zeroRate": 0,
+              "awardQuantilesX": {
+                "0.01": 16.55,
+                "0.1": 24.849999999999998,
+                "0.25": 34.05,
+                "0.5": 55,
+                "0.75": 109.36250000000004,
+                "0.9": 197.71000000000006,
+                "0.95": 298.2124999999998,
+                "0.99": 661.8180000000001,
+                "0.999": 1558.2483500000096
+              },
+              "maxAwardX": 4500.8,
+              "awardBandsBaseStakeX": {
+                "0": 0,
+                "(0,15)x": 40,
+                "[15,40)x": 3324,
+                "[40,100)x": 3876,
+                "[100,500)x": 2593,
+                "500x+": 167
+              },
+              "baseContribution": 0.07854354999999955,
+              "fsContribution": 0.8955653500000003,
+              "capCount": 0
+            }
+          ]
+        },
+        {
+          "mode": "buy500",
+          "cost": 500,
+          "bought": true,
+          "ante": false,
+          "purchaseType": 1,
+          "mathStake": 1,
+          "awardUnit": "amount per one UI base stake (base stake = 1)",
+          "maxWinX": 50000,
+          "n": 40000,
+          "meanAwardX": 197.77387124999936,
+          "medianAwardX": 93.97500000000002,
+          "returnPerCost": 0.39554774249999874,
+          "normalApprox95Return": [
+            0.3888162239273374,
+            0.40227926107266004
+          ],
+          "lossRate": 0.916325,
+          "profitRate": 0.083675,
+          "breakEvenRate": 0,
+          "zeroRate": 0,
+          "awardQuantilesX": {
+            "0.01": 16.95,
+            "0.1": 27.5,
+            "0.25": 44.35,
+            "0.5": 93.97500000000002,
+            "0.75": 212.41250000000005,
+            "0.9": 439.8599999999998,
+            "0.95": 697.4049999999994,
+            "0.99": 1592.8075000000015,
+            "0.999": 3918.3922499998553
+          },
+          "maxAwardX": 11177.949999999997,
+          "awardBandsBaseStakeX": {
+            "0": 0,
+            "(0,15)x": 133,
+            "[15,40)x": 8459,
+            "[40,100)x": 12208,
+            "[100,500)x": 15853,
+            "500x+": 3347
+          },
+          "baseContribution": 0.015679047499999925,
+          "fsContribution": 0.3798686949999998,
+          "baseShareOfReturn": 0.03963882438287442,
+          "fsShareOfReturn": 0.9603611756171256,
+          "meanFsPlayed": 24.072,
+          "capCount": 0,
+          "perSeed": [
+            {
+              "seed": 314159,
+              "n": 10000,
+              "meanAwardX": 199.1562699999996,
+              "medianAwardX": 95.50000000000001,
+              "returnPerCost": 0.3983125399999992,
+              "normalApprox95Return": [
+                0.38530110366494746,
+                0.41132397633505097
+              ],
+              "lossRate": 0.9129,
+              "profitRate": 0.0871,
+              "breakEvenRate": 0,
+              "zeroRate": 0,
+              "awardQuantilesX": {
+                "0.01": 16.9995,
+                "0.1": 27.84999999999999,
+                "0.25": 45.58749999999999,
+                "0.5": 95.50000000000001,
+                "0.75": 215.84999999999997,
+                "0.9": 457.4599999999999,
+                "0.95": 698.7099999999998,
+                "0.99": 1578.0965000000012,
+                "0.999": 3719.75025000001
+              },
+              "maxAwardX": 7145.049999999994,
+              "awardBandsBaseStakeX": {
+                "0": 0,
+                "(0,15)x": 34,
+                "[15,40)x": 2028,
+                "[40,100)x": 3080,
+                "[100,500)x": 3987,
+                "500x+": 871
+              },
+              "baseContribution": 0.015990089999999887,
+              "fsContribution": 0.38232244999999937,
+              "capCount": 0
+            },
+            {
+              "seed": 271828,
+              "n": 10000,
+              "meanAwardX": 199.39802000000017,
+              "medianAwardX": 93.14999999999999,
+              "returnPerCost": 0.39879604000000035,
+              "normalApprox95Return": [
+                0.3845715798552731,
+                0.4130205001447276
+              ],
+              "lossRate": 0.9193,
+              "profitRate": 0.0807,
+              "breakEvenRate": 0,
+              "zeroRate": 0,
+              "awardQuantilesX": {
+                "0.01": 17.099500000000003,
+                "0.1": 27.349999999999998,
+                "0.25": 43.9,
+                "0.5": 93.14999999999999,
+                "0.75": 210.26250000000002,
+                "0.9": 431.775,
+                "0.95": 707.1149999999996,
+                "0.99": 1663.260500000003,
+                "0.999": 4216.833850000007
+              },
+              "maxAwardX": 8255.349999999997,
+              "awardBandsBaseStakeX": {
+                "0": 0,
+                "(0,15)x": 30,
+                "[15,40)x": 2159,
+                "[40,100)x": 3038,
+                "[100,500)x": 3966,
+                "500x+": 807
+              },
+              "baseContribution": 0.015528279999999924,
+              "fsContribution": 0.38326775999999985,
+              "capCount": 0
+            },
+            {
+              "seed": 161803,
+              "n": 10000,
+              "meanAwardX": 196.53664000000006,
+              "medianAwardX": 93.775,
+              "returnPerCost": 0.39307328000000014,
+              "normalApprox95Return": [
+                0.378983872190472,
+                0.40716268780952825
+              ],
+              "lossRate": 0.9186,
+              "profitRate": 0.0814,
+              "breakEvenRate": 0,
+              "zeroRate": 0,
+              "awardQuantilesX": {
+                "0.01": 16.85,
+                "0.1": 27.149999999999995,
+                "0.25": 44.29999999999999,
+                "0.5": 93.775,
+                "0.75": 209.26250000000002,
+                "0.9": 426.4499999999999,
+                "0.95": 677.6524999999998,
+                "0.99": 1575.8235000000025,
+                "0.999": 4410.304550000022
+              },
+              "maxAwardX": 11177.949999999997,
+              "awardBandsBaseStakeX": {
+                "0": 0,
+                "(0,15)x": 36,
+                "[15,40)x": 2135,
+                "[40,100)x": 3035,
+                "[100,500)x": 3980,
+                "500x+": 814
+              },
+              "baseContribution": 0.01548910999999998,
+              "fsContribution": 0.3775841700000002,
+              "capCount": 0
+            },
+            {
+              "seed": 141421,
+              "n": 10000,
+              "meanAwardX": 196.0045550000009,
+              "medianAwardX": 93.25000000000001,
+              "returnPerCost": 0.39200911000000177,
+              "normalApprox95Return": [
+                0.3795628435000679,
+                0.4044553764999356
+              ],
+              "lossRate": 0.9145,
+              "profitRate": 0.0855,
+              "breakEvenRate": 0,
+              "zeroRate": 0,
+              "awardQuantilesX": {
+                "0.01": 16.95,
+                "0.1": 27.694999999999997,
+                "0.25": 43.849999999999994,
+                "0.5": 93.25000000000001,
+                "0.75": 213.5625,
+                "0.9": 441.7300000000001,
+                "0.95": 711.5299999999994,
+                "0.99": 1523.812500000001,
+                "0.999": 3292.2402000000184
+              },
+              "maxAwardX": 4928.2,
+              "awardBandsBaseStakeX": {
+                "0": 0,
+                "(0,15)x": 33,
+                "[15,40)x": 2137,
+                "[40,100)x": 3055,
+                "[100,500)x": 3920,
+                "500x+": 855
+              },
+              "baseContribution": 0.01570870999999991,
+              "fsContribution": 0.3763003999999999,
+              "capCount": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
