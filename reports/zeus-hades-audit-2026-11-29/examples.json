@@ -1,0 +1,163 @@
+{
+  "note": "Diagnostic examples, not frequency estimates or acceptance tests.",
+  "purchaseStakeError": [
+    {
+      "type": 0,
+      "cost": 300,
+      "expectedBaseStake": 2,
+      "mathStake": 300,
+      "seed": 1,
+      "totalWin": 1864.550057097524,
+      "fsWinField": 1980,
+      "featureWin": 1864.550057097524,
+      "observedCashScale": 0.9416919480290524
+    },
+    {
+      "type": 1,
+      "cost": 600,
+      "expectedBaseStake": 2,
+      "mathStake": 600,
+      "seed": 1,
+      "totalWin": 3729.100114195048,
+      "fsWinField": 3960,
+      "featureWin": 3729.100114195048,
+      "observedCashScale": 0.9416919480290524
+    },
+    {
+      "type": 2,
+      "cost": 150,
+      "expectedBaseStake": 2,
+      "mathStake": 150,
+      "seed": 1,
+      "totalWin": 932.275028548762,
+      "fsWinField": 990,
+      "featureWin": 932.275028548762,
+      "observedCashScale": 0.9416919480290524
+    },
+    {
+      "type": 3,
+      "cost": 600,
+      "expectedBaseStake": 2,
+      "mathStake": 600,
+      "seed": 1,
+      "totalWin": 3729.100114195048,
+      "fsWinField": 3960,
+      "featureWin": 3729.100114195048,
+      "observedCashScale": 0.9416919480290524
+    }
+  ],
+  "normalWinningBridge": [
+    {
+      "seed": 2,
+      "profile": 0,
+      "purchaseType": null,
+      "coin": 0.2,
+      "expectedBaseStake": 2,
+      "expectedDebit": 2,
+      "request": {
+        "game": "12-zeus-vs-hades",
+        "bet": 2,
+        "buy": 0
+      },
+      "mathStake": 2,
+      "win": 3.77,
+      "fs": false,
+      "fsPlayed": 0,
+      "displayedTotal": 3.77,
+      "displayedSum": 3.77,
+      "displayMatchesWallet": true,
+      "displayToWalletRatio": 1,
+      "settleClientWin": 3.77,
+      "finalBalance": 1000000001.77,
+      "serverBalance": 1000000001.77,
+      "frames": 1,
+      "combinations": 1,
+      "paytableMismatches": 1,
+      "paytableMismatchExamples": [
+        {
+          "line": 7,
+          "cells": [
+            0,
+            6,
+            2,
+            8
+          ],
+          "symbol": 6,
+          "multiplier": 1,
+          "shown": 3.77,
+          "nativePay": 5
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "profile": 1,
+      "purchaseType": null,
+      "coin": 0.2,
+      "expectedBaseStake": 2,
+      "expectedDebit": 2,
+      "request": {
+        "game": "12-zeus-vs-hades",
+        "bet": 2,
+        "buy": 0
+      },
+      "mathStake": 2,
+      "win": 3.77,
+      "fs": false,
+      "fsPlayed": 0,
+      "displayedTotal": 3.77,
+      "displayedSum": 3.77,
+      "displayMatchesWallet": true,
+      "displayToWalletRatio": 1,
+      "settleClientWin": 3.77,
+      "finalBalance": 1000000001.77,
+      "serverBalance": 1000000001.77,
+      "frames": 1,
+      "combinations": 2,
+      "paytableMismatches": 2,
+      "paytableMismatchExamples": [
+        {
+          "line": 5,
+          "cells": [
+            0,
+            6,
+            12
+          ],
+          "symbol": 8,
+          "multiplier": 3,
+          "shown": 0.63,
+          "nativePay": 0.6
+        },
+        {
+          "line": 6,
+          "cells": [
+            20,
+            16,
+            12,
+            8
+          ],
+          "symbol": 8,
+          "multiplier": 3,
+          "shown": 3.14,
+          "nativePay": 3
+        }
+      ]
+    }
+  ],
+  "capViolation": {
+    "uiBaseStake": 1,
+    "cost": 300,
+    "type": 1,
+    "seed": 88,
+    "mathStake": 300,
+    "totalWin": 57236.03660120581,
+    "maxAllowedFromNative": 15000,
+    "maxWinReached": null
+  },
+  "unsupportedPurchaseTypeAccepted": {
+    "stake": 300,
+    "options": {
+      "forceFs": true
+    }
+  }
+}

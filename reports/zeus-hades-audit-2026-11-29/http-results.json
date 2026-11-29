@@ -1,0 +1,50 @@
+{
+  "note": "Characterizes current server behavior, NOT acceptance of the game math.",
+  "purchases": [
+    {
+      "purchaseType": 0,
+      "cost": 300,
+      "expectedBaseStake": 2,
+      "actualMathStake": 300,
+      "win": 2373.06,
+      "fsPlayed": 10
+    },
+    {
+      "purchaseType": 1,
+      "cost": 600,
+      "expectedBaseStake": 2,
+      "actualMathStake": 600,
+      "win": 1695.05,
+      "fsPlayed": 10
+    },
+    {
+      "purchaseType": 2,
+      "cost": 150,
+      "expectedBaseStake": 2,
+      "actualMathStake": 150,
+      "win": 2966.33,
+      "fsPlayed": 10
+    },
+    {
+      "purchaseType": 3,
+      "cost": 600,
+      "expectedBaseStake": 2,
+      "actualMathStake": 600,
+      "win": 12317.33,
+      "fsPlayed": 10
+    }
+  ],
+  "normal": [
+    {
+      "ind": 0,
+      "win": 0,
+      "mathReceivesProfile": false
+    },
+    {
+      "ind": 1,
+      "win": 0,
+      "mathReceivesProfile": false
+    }
+  ],
+  "fsSteps": 40
+}

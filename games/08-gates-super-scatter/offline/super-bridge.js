@@ -10,10 +10,10 @@ async function callRetry(path,body,retryNet=true){let j=await call(path,body);if
 async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
 return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
 async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
-async spin(bet,buy){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet),buy:buy?1:0},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async spin(bet,buy,purchaseType=0,ante=false){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet),buy:buy?1:0,purchaseType,ante:!!ante},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs,rounds:Array.isArray(j.rounds)?j.rounds:null};return j&&typeof j.balance==='number'?fromR(j.balance):null},
 async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
 async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
-/* Gates of Olympus Super Scatter offline visual experiment: deterministic sample scenes.
+/* Gates Super Scatter: server-driven cascades in synced mode; recorded scenes offline.
    This is not the provider's server, original RNG, game math or real wagering. */
 (() => {
  'use strict';
@@ -64,6 +64,105 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    reply[k]=reply[k].split(';').map(part=>{let fields=part.split('~');if(fields.length>1)fields[1]=amount(numeric(fields[1])*scale);return fields.join('~')}).join(';');
   }
  }
+ // Translate actual server cascades; never fit a recorded bonus to its total.
+ // Client paytable IDs 3..11 correspond to the nine distinct model symbols.
+ const WIRE={s0_0:3,s1_0:4,s2_0:5,s3_0:6,s4_0:7,s5_0:8,s6_0:9,s7_0:10,s8_0:11,scatter:1,superScatter:13,orb:12};
+ function wireGrid(grid){
+  if(!Array.isArray(grid)||grid.length!==6||grid.some(col=>!Array.isArray(col)||col.length!==5))throw new Error('Invalid server grid');
+  const out=[];
+  for(let r=0;r<5;r++)for(let c=0;c<6;c++){
+   const id=WIRE[grid[c][r]];
+   if(id==null)throw new Error('Unknown server symbol: '+grid[c][r]);
+   out.push(id);
+  }
+  return out;
+ }
+ function serverSequence(data,o,purchaseType,coin){
+  if(!Array.isArray(o.rounds)||!o.rounds.length)throw new Error('Server rounds required; recorded payout scaling is disabled');
+  const seq=[],fsTotal=o.rounds.filter(r=>r.mode==='fs').length;
+  const initialFs=Number(o.rounds[0].fsTotal)||(fsTotal?15:0);
+  let cumulative=0,baseWin=0;
+  for(let ri=0;ri<o.rounds.length;ri++){
+   const roundData=o.rounds[ri],isFs=roundData.mode==='fs';
+   const steps=roundData.steps?.length?roundData.steps:[{grid:roundData.grid,wins:roundData.wins||[],win:roundData.win}];
+   let roundPaid=0;
+   const scatterPay=numeric(roundData.scatter?.pay||0);
+   const scatterStep=Number.isInteger(roundData.scatter?.stepIndex)?roundData.scatter.stepIndex:0;
+   const fsBefore=Number(roundData.fsTotalBefore)||initialFs;
+   const fsAfter=Number(roundData.fsTotal)||fsBefore;
+   const ordinaryPay=steps.reduce((sum,step)=>sum+numeric(step.win||0),0);
+   const multiplierExtra=round(numeric(roundData.win)-ordinaryPay-scatterPay);
+   const emit=(step,win,terminal,si)=>{
+    // A clean losing response supplies only the renderer's static envelope.
+    // No recorded l*, fs*, rs*, money symbols or transformations survive.
+    const reply=copy(data.losses[0]);
+    for(const k of Object.keys(reply))if(/^(l\d+$|fs|rs_|mo|psym|pw$|is$|stf$|g$|bw$|pur)/.test(k))delete reply[k];
+    const grid=wireGrid(step.grid||roundData.grid);
+    reply.s=grid.join(',');reply.sa=grid.slice(0,6).join(',');reply.sb=grid.slice(-6).join(',');
+    reply.reel_set=isFs?'4':purchaseType!=null?'6':'1';
+    const wins=terminal?[]:(step.wins||[]);
+    wins.forEach((w,i)=>{
+     const cells=w.cells||[];
+     reply['l'+i]='0~'+amount(numeric(w.pay))+'~'+cells.map(([c,r])=>r*6+c).join('~');
+    });
+    if(wins.length){const cells=wins.flatMap(w=>w.cells).map(([c,r])=>r*6+c).sort((a,b)=>a-b);reply.s_mark='tmb~'+cells.map(p=>grid[p]+':'+p).join(',');}
+    const scatterEvent=si===scatterStep&&(scatterPay>0||Number(roundData.retrigger)>0);
+    // The client's common Scatter paying-symbol group is ID 1. Explicit
+    // positions include both IDs 1 and 13; the grid retains the Super sprite.
+    if(scatterEvent)reply.psym='1~'+amount(scatterPay)+'~'+(roundData.scatter?.cells||[]).map(([c,r])=>r*6+c).join(',');
+    roundPaid=round(roundPaid+win);cumulative=round(cumulative+win);
+    reply.w=amount(win);reply.tw=amount(cumulative);
+    if(steps.some(s=>(s.wins||[]).length)){
+     reply.rs_iw=amount(numeric(steps[0].win||0));
+     if(terminal){reply.rs_t=String(si);reply.rs_win=amount(roundPaid-numeric(steps[0].win||0)-(si>=scatterStep?scatterPay:0));}
+     else {reply.rs_p=String(si);reply.rs_c=String(si+1);reply.rs_m=String(si+1);reply.pw='0.00';if(si>0){reply.rs_more='1';reply.rs_win=amount(roundPaid-numeric(steps[0].win||0)-(si>=scatterStep?scatterPay:0));}}
+    }
+    // Orbs are real cells of every spin/tumble grid, even on losing spins.
+    // Values and positions are server data, not an invented aggregate at [0,0].
+    const orbs=step.orbs||[];
+    if(orbs.length){
+     const mo=Array(30).fill(0),types=Array(30).fill('r');
+     for(const orb of orbs){
+      const pos=orb.r*6+orb.c;
+      if(grid[pos]!==12)throw new Error('Server orb disagrees with its grid cell');
+      mo[pos]=numeric(orb.value);types[pos]='m';
+     }
+     reply.mo=mo.join(',');reply.mo_t=types.join(',');
+    }
+    if(isFs){
+     const before=numeric(roundData.multiplierBefore||0),after=numeric(roundData.multiplierAfter??before);
+     reply.accm='cp~sc';reply.acci='0';
+     reply.accv=String(terminal?after:before)+'~'+String(terminal?after-before:0);
+    }
+    if(terminal&&multiplierExtra>0){reply.apwa=amount(multiplierExtra);reply.apt='ma';reply.apv=String(round(multiplierExtra/coin));}
+    if(fsTotal){
+     if(terminal&&ri===o.rounds.length-1){reply.fs_total=String(fsTotal);reply.fsend_total='1';reply.fsmul_total='1';reply.fswin_total=reply.fsres_total=amount(cumulative-baseWin);}
+     else {reply.fs=String(isFs?ri+1:1);reply.fsmax=String(isFs?(terminal?fsAfter:fsBefore):initialFs);reply.fsmul='1';reply.fswin=reply.fsres=amount(isFs?cumulative-baseWin:0);}
+    }
+    if(purchaseType!=null){reply.puri=String(purchaseType);if(ri===0&&si===0)reply.purtr='1';}
+    reply.na=terminal&&ri===o.rounds.length-1?'c':'s';
+    seq.push(reply);
+   };
+   steps.forEach((step,si)=>{
+    const terminal=si===steps.length-1&&!(step.wins||[]).length;
+    const win=terminal?round(numeric(roundData.win)-roundPaid):round(numeric(step.win||0)+(si===scatterStep?scatterPay:0));
+    if(win<0)throw new Error('Inconsistent server cascade total');
+    emit(step,win,terminal,si);
+   });
+   // The synthetic engine caps cascade length; still emit a settlement screen.
+   if((steps.at(-1).wins||[]).length){
+    const win=round(numeric(roundData.win)-roundPaid);
+    if(win<0)throw new Error('Inconsistent server round total');
+    emit({...steps.at(-1),wins:[]},win,true,steps.length);
+   }
+   if(!isFs)baseWin=cumulative;
+  }
+  if(Math.abs(cumulative-numeric(o.win))>0.011)throw new Error('Server bonus total disagrees with its rounds');
+  // A no-win ordinary spin has no collect action. Bonuses always finish with it.
+  if(!fsTotal&&seq.length===1&&cumulative===0){seq[0].na='s';return seq;}
+  seq.push({na:'s'});
+  return seq;
+ }
  async function gameService(body) {
   const q=new URLSearchParams(requestBody(body)),data=await fixtures,action=q.get('action');let reply;
   if(action==='doInit') {
@@ -82,25 +181,31 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     const pending=state.pending;if(pending.waitingCollect||purchase)throw new Error('Waiting for the local scenario to complete.');
     if(pending.coin!==coin||pending.bl!==bl)throw new Error('Stake changed during a test cascade or bonus.');
     scenario=pending.scenario;phase=pending.phase;scale=pending.scale;
-    const list=data[scenario];reply=copy(list[phase]);pending.phase++;
+    const list=pending.list||data[scenario];reply=copy(list[phase]);pending.phase++;
     if(pending.phase===list.length-1)pending.waitingCollect=true;
    } else {
     if(purchase&&bl!==0)throw new Error('Switch double chance off before starting a sample bonus.');
     const bet=round(coin*(purchase?(purchaseType==='0'?2000:10000):(bl===1?30:20)));
-    const twM=n=>Array.isArray(data[n])&&data[n].length>1?numeric((data[n].at(-2).reply||data[n].at(-2)).tw):0;
     const pickScene=(list,test)=>{const ok=list.filter(x=>!test||test(x[1]));let r=Math.random(),s=0;for(const x of ok){s+=x[0];if(r<s)return x[1]}return ok.length?ok[ok.length-1][1]:'loss'};
-    const clsFor=m=>{let best='loss',bd=Infinity;for(const n of ['single','double','single2','orb']){const t=twM(n);if(!(t>0))continue;const d=Math.abs(Math.log(m/(t/bet)));if(d<bd){bd=d;best=n}}return best};
     if(state.balance<bet){state.balance=(AURUM?await AURUM.topup(START_BALANCE):null)??START_BALANCE;state.events.push('low-balance-reset')}
-    state.balance=round(state.balance-bet);if(AURUM){const _b=await AURUM.spin(bet,purchase?1:0);if(_b!=null)state.balance=_b;}state.lastBet=bet;state.lastWin=0;
-    const count=++state.spins;const o=AURUM?AURUM.outcome():null;scenario=purchase?(purchaseType==='0'?'bonus':'super'):(o&&o.fs&&data.natural)?'natural':(o&&o.win>0)?clsFor(o.win/bet):(!o)?pickScene([[1/150,'natural'],[.20,'single'],[.12,'double'],[.12,'single2'],[.06,'orb']],n=>!!data[n]):'loss';phase=0;scale=coin/0.1;if(scenario!=='loss'&&o&&o.win>0)scale=o.win/twM(scenario);
-    reply=copy(scenario==='loss'?data.losses[(count-1)%data.losses.length]:data[scenario][0]);
-    if(scenario!=='loss')state.pending={scenario,phase:1,coin,bl,scale,waitingCollect:false,payout:round(numeric(data[scenario][data[scenario].length-2].tw)*scale)};
+    state.balance=round(state.balance-bet);if(AURUM){const _b=await AURUM.spin(bet,purchase?1:0,Number(purchaseType||0),!purchase&&bl===1);if(_b!=null)state.balance=_b;}state.lastBet=bet;state.lastWin=0;
+    const count=++state.spins;const o=AURUM?AURUM.outcome():null;phase=0;
+    if(AURUM){
+     if(!o)throw new Error('Server spin failed; refusing a recorded fallback');
+     const list=serverSequence(data,o,purchase?purchaseType:null,coin);
+     scenario='server';scale=1;reply=copy(list[0]);
+     if(list.length>1)state.pending={scenario,list,phase:1,coin,bl,scale:1,waitingCollect:list.length===2,payout:round(o.win)};
+    }else{
+     scenario=purchase?(purchaseType==='0'?'bonus':'super'):pickScene([[1/150,'natural'],[.20,'single'],[.12,'double'],[.12,'single2'],[.06,'orb']],n=>!!data[n]);
+     scale=coin/0.1;reply=copy(scenario==='loss'?data.losses[(count-1)%data.losses.length]:data[scenario][0]);
+     if(scenario!=='loss')state.pending={scenario,phase:1,coin,bl,scale,waitingCollect:false,payout:round(numeric(data[scenario][data[scenario].length-2].tw)*scale)};
+    }
    }
-   scaleReply(reply,scale,scale/(coin/0.1));reply.c=amount(coin);reply.bl=String(bl);reply.l=String(bl===1?30:20);{const ow=AURUM?AURUM.outcome():null;if(ow&&scenario!=='loss'){reply.w=amount(ow.win)}}setCommon(reply,q);
+   if(scenario!=='server')scaleReply(reply,scale,scale/(coin/0.1));reply.c=amount(coin);reply.bl=String(bl);reply.l=String(bl===1?30:20);setCommon(reply,q);
    state.events.push(`spin:${state.spins}:${scenario}:${phase}`);
   } else if(action==='doCollect') {
    if(!state.pending||!state.pending.waitingCollect)throw new Error('Unexpected local test collect.');
-   const pending=state.pending;reply=copy(data[pending.scenario][data[pending.scenario].length-1]);
+   const pending=state.pending,list=pending.list||data[pending.scenario];reply=copy(list.at(-1));
    state.balance=round(state.balance+pending.payout);if(AURUM){const _s=await AURUM.settle(pending.payout);if(_s!=null)state.balance=_s;}state.lastWin=pending.payout;state.pending=null;setCommon(reply,q);
    state.events.push(`collect:${state.spins}:${pending.scenario}`);
   } else throw new Error('Unsupported local game action: '+String(action));

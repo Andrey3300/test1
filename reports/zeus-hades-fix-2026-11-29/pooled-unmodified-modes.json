@@ -1,0 +1,56 @@
+{
+  "note": "Supplement only, not a replacement for the final holdout. Pool only modes whose mathematical parameters did not change in any of these three passes. Hades normal and all purchases unchanged; Zeus NORMAL deliberately excluded because its base mixtures changed .65/.69/.67. Bought entry bypasses base mixtures. Earlier development/calibration samples excluded.",
+  "sources": [
+    "validation-first-pass.json",
+    "validation-second-pass.json",
+    "results.json"
+  ],
+  "scenarios": [
+    {
+      "mode": "natural",
+      "profile": 0,
+      "n": 20000000,
+      "returnPerCost": 0.9768975449915175,
+      "normalApprox95Return": [
+        0.9585688428840107,
+        0.9952262470990243
+      ]
+    },
+    {
+      "mode": "purchase0",
+      "n": 1200000,
+      "returnPerCost": 0.9669227800015697,
+      "normalApprox95Return": [
+        0.958230597533491,
+        0.9756149624696484
+      ]
+    },
+    {
+      "mode": "purchase1",
+      "n": 1200000,
+      "returnPerCost": 0.9610432641663644,
+      "normalApprox95Return": [
+        0.9551441982790797,
+        0.9669423300536492
+      ]
+    },
+    {
+      "mode": "purchase2",
+      "n": 1200000,
+      "returnPerCost": 0.9665311422230373,
+      "normalApprox95Return": [
+        0.956239313924521,
+        0.9768229705215535
+      ]
+    },
+    {
+      "mode": "purchase3",
+      "n": 1200000,
+      "returnPerCost": 0.9623936783331881,
+      "normalApprox95Return": [
+        0.9567161024053419,
+        0.9680712542610344
+      ]
+    }
+  ]
+}
