@@ -1,0 +1,54 @@
+{
+  "branch": "arena/dc81248c-test1",
+  "productionHashes": "match frozen-model.json",
+  "protectedGames": "all 9 files unchanged",
+  "testsPassed": 97,
+  "httpCases": 9,
+  "httpFsSteps": 90,
+  "invalidHttpRejected": 6,
+  "native": {
+    "normal": {
+      "completed": true,
+      "returnedToBase": true,
+      "nextNormalSpinCompleted": true,
+      "results": [
+        {
+          "cost": 200,
+          "win": 4.8,
+          "fs": {
+            "awarded": 10,
+            "played": 10,
+            "win": 4.8
+          }
+        },
+        {
+          "cost": 2,
+          "win": 0,
+          "fs": null
+        }
+      ]
+    },
+    "super": {
+      "completed": true,
+      "returnedToBase": true,
+      "nextNormalSpinCompleted": true,
+      "results": [
+        {
+          "cost": 1000,
+          "win": 185.8,
+          "fs": {
+            "awarded": 10,
+            "played": 10,
+            "win": 185.8
+          }
+        },
+        {
+          "cost": 2,
+          "win": 0,
+          "fs": null
+        }
+      ]
+    }
+  },
+  "note": "Working-tree changes; no commit, push, merge or deployment performed for Sugar."
+}

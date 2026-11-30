@@ -1,0 +1,10 @@
+{
+  "lib/sugar21.js": "9cae0746dc11f2d52c3d1b2e0c97010723e38bdaf70b7149c15f5337263dfceb",
+  "lib/sugar-data21.json": "8725b663ff117cbbfac17241ca935a7dc764390cc67ce0cf1b0f8af84c476e52",
+  "lib/sugar-frequencies21.js": "272d3f231042e14b3515aab4db2e48e8f16299acba3f9c8be3925ced1e75c72f",
+  "games/05-sugar-rush-1000/offline/sugar-bridge.js": "d8e721d878375a77e579f7a5028e2a4bc76b38452f1ac6104bdca1565e0ff0cc",
+  "lib/engine21.js": "107cdc039dcaf4cd39b89f4b83d91bf29438ef40e62ea1031ed60de11569a44f",
+  "lib/bonus21.js": "f4049a0863e6ac8be1b440fdb04a83a9c4df5c4f505767f556051c1097b74c48",
+  "lib/games21.js": "d91344ac0f2357c6e2b3d97ab2377d41c6ee8e9ad7dc8d06b929be84dec4b477",
+  "lib/protocol21.js": "1dce2714e9f02be7cbb46bff75fb90509c5755b05ef464b1263e46d38b2c8c59"
+}

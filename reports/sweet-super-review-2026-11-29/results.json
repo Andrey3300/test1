@@ -1,0 +1,189 @@
+{
+  "note": "Current local model only, not provider distribution or replay of the user rounds. No parameters changed. Threshold events, not exact-value probabilities. Triples are non-overlapping independent seeded purchase groups.",
+  "stake": 2,
+  "cost": 1000,
+  "n": 150000,
+  "seeds": [
+    330033,
+    112233,
+    445566
+  ],
+  "sourceSha256": {
+    "lib/sweet21.js": "39a492f4cd562d867e711f84a875ca46eee463c154e88a16d44c27d8b1bf3a32",
+    "lib/sweet-frequencies21.js": "a1b0c7369a8df3a366e7ba76055c350b9e5b0593010e01a1c44405ae0e463867",
+    "lib/sweet-data21.json": "2bf2d0e08b89707c6df9d552edd1fb77fbb8186eb1e35ef3b9a3f01b39c67063"
+  },
+  "distribution": {
+    "n": 150000,
+    "returnPerCost": 0.9636256619998618,
+    "normalApprox95Return": [
+      0.958864123104446,
+      0.9683872008952776
+    ],
+    "lossRate": 0.6636733333333333,
+    "profitRate": 0.33613333333333334,
+    "breakEvenRate": 0.00019333333333333333,
+    "zeroRate": 0,
+    "meanAward": 963.6256619998618,
+    "medianAward": 728.5,
+    "awardQuantiles": {
+      "0.01": 66,
+      "0.1": 239,
+      "0.25": 420.5,
+      "0.5": 728.5,
+      "0.75": 1201,
+      "0.9": 1886.820000000001,
+      "0.95": 2513,
+      "0.99": 4593.505000000005,
+      "0.999": 7919.005799999938
+    },
+    "maxAward": 50000
+  },
+  "thresholdRates": {
+    "1000": {
+      "count": 50449,
+      "rate": 0.33632666666666666
+    },
+    "1110": {
+      "count": 42811,
+      "rate": 0.28540666666666664
+    },
+    "1500": {
+      "count": 24659,
+      "rate": 0.16439333333333334
+    },
+    "2000": {
+      "count": 13151,
+      "rate": 0.08767333333333334
+    },
+    "3000": {
+      "count": 4756,
+      "rate": 0.03170666666666667
+    },
+    "670.5": {
+      "count": 81440,
+      "rate": 0.5429333333333334
+    }
+  },
+  "independentModelProbabilities": {
+    "firstAtLeast1500SecondAtLeast1110": 0.046918953288888884,
+    "firstAtLeast1500SecondAtLeast1110ThirdAtLeast670_5": 0.025473863705647408
+  },
+  "fs": {
+    "count": 2123167,
+    "winning": 1010901,
+    "withBombs": 1952927,
+    "winningWithBombs": 947507,
+    "sumAtLeast200": 114832,
+    "sumAtLeast250": 44731,
+    "winningSumAtLeast200": 66938,
+    "winningSumAtLeast250": 26357,
+    "bombSumTotal": 183883635,
+    "maxBombSum": 2215,
+    "averageSumAllFS": 86.60818249341668,
+    "sumAtLeast200RateAllFS": 0.0540852415283395,
+    "sumAtLeast250RateAllFS": 0.02106805540967809,
+    "winningSumAtLeast200RateAmongWinningFS": 0.06621617744962167,
+    "winningSumAtLeast250RateAmongWinningFS": 0.02607278061847797
+  },
+  "perPurchase": {
+    "anyWinningFsSumAtLeast200": 0.3532533333333333,
+    "anyWinningFsSumAtLeast250": 0.15960666666666667
+  },
+  "triples": {
+    "count": 49998,
+    "atLeastTwoProfitable": 13077,
+    "totalAtLeast3280_5": 14768,
+    "firstAtLeast1500SecondAtLeast1110": 2311,
+    "firstAtLeast1500SecondAtLeast1110ThirdAtLeast670_5": 1245,
+    "rates": {
+      "atLeastTwoProfitable": 0.26155046201848076,
+      "totalAtLeast3280_5": 0.2953718148725949,
+      "firstAtLeast1500SecondAtLeast1110": 0.04622184887395496,
+      "firstAtLeast1500SecondAtLeast1110ThirdAtLeast670_5": 0.024900996039841593
+    }
+  },
+  "perSeed": [
+    {
+      "seed": 330033,
+      "n": 50000,
+      "returnPerCost": 0.9607133499999493,
+      "normalApprox95Return": [
+        0.9522683348014633,
+        0.9691583651984352
+      ],
+      "lossRate": 0.66638,
+      "profitRate": 0.33336,
+      "breakEvenRate": 0.00026,
+      "zeroRate": 0,
+      "meanAward": 960.7133499999493,
+      "medianAward": 725.5,
+      "awardQuantiles": {
+        "0.01": 66,
+        "0.1": 236.5,
+        "0.25": 419.5,
+        "0.5": 725.5,
+        "0.75": 1193.5,
+        "0.9": 1878.0499999999993,
+        "0.95": 2505,
+        "0.99": 4592.317000000004,
+        "0.999": 8040.543499999851
+      },
+      "maxAward": 50000
+    },
+    {
+      "seed": 112233,
+      "n": 50000,
+      "returnPerCost": 0.9708221519999449,
+      "normalApprox95Return": [
+        0.962498462211033,
+        0.979145841788857
+      ],
+      "lossRate": 0.66064,
+      "profitRate": 0.33924,
+      "breakEvenRate": 0.00012,
+      "zeroRate": 0,
+      "meanAward": 970.8221519999449,
+      "medianAward": 731,
+      "awardQuantiles": {
+        "0.01": 66,
+        "0.1": 241.5,
+        "0.25": 421,
+        "0.5": 731,
+        "0.75": 1208.5,
+        "0.9": 1899.5,
+        "0.95": 2538.119999999998,
+        "0.99": 4659.005000000001,
+        "0.999": 7859.001799999994
+      },
+      "maxAward": 26945
+    },
+    {
+      "seed": 445566,
+      "n": 50000,
+      "returnPerCost": 0.9593414839999481,
+      "normalApprox95Return": [
+        0.9513762558086171,
+        0.9673067121912791
+      ],
+      "lossRate": 0.664,
+      "profitRate": 0.3358,
+      "breakEvenRate": 0.0002,
+      "zeroRate": 0,
+      "meanAward": 959.3414839999481,
+      "medianAward": 728.5,
+      "awardQuantiles": {
+        "0.01": 66,
+        "0.1": 238.9800000000001,
+        "0.25": 420.5,
+        "0.5": 728.5,
+        "0.75": 1199,
+        "0.9": 1886,
+        "0.95": 2498.5149999999985,
+        "0.99": 4526.807000000002,
+        "0.999": 7761.094799999674
+      },
+      "maxAward": 25634
+    }
+  ]
+}
