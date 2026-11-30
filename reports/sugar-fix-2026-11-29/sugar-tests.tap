@@ -1,0 +1,102 @@
+TAP version 13
+# [offline-bridge] spin failed: 503
+# [offline-bridge] settle failed: 503
+# Subtest: Sugar has exact seven native count-indexed paytables and x25000 cap
+ok 1 - Sugar has exact seven native count-indexed paytables and x25000 cap
+  ---
+  duration_ms: 1.271879
+  type: 'test'
+  ...
+# Subtest: Sugar pays adjacent orthogonal clusters, not anywhere, diagonals or row wrapping
+ok 2 - Sugar pays adjacent orthogonal clusters, not anywhere, diagonals or row wrapping
+  ---
+  duration_ms: 0.592987
+  type: 'test'
+  ...
+# Subtest: Sugar spots: mark first, x2 second, double to x1024; use sum BEFORE explosion
+ok 3 - Sugar spots: mark first, x2 second, double to x1024; use sum BEFORE explosion
+  ---
+  duration_ms: 2.697058
+  type: 'test'
+  ...
+# Subtest: Sugar native recorded awards agree with cluster pays and sum of participating spots
+ok 4 - Sugar native recorded awards agree with cluster pays and sum of participating spots
+  ---
+  duration_ms: 8.296081
+  type: 'test'
+  ...
+# Subtest: Sugar scatter 3/4/5/6/7+ gives 10/12/15/20/30 FS and identical FS retriggers, no scatter cash
+ok 5 - Sugar scatter 3/4/5/6/7+ gives 10/12/15/20/30 FS and identical FS retriggers, no scatter cash
+  ---
+  duration_ms: 0.956919
+  type: 'test'
+  ...
+# Subtest: Sugar cycle resets base spots, carries FS memory, super starts with all x2; no 40FS cut
+ok 6 - Sugar cycle resets base spots, carries FS memory, super starts with all x2; no 40FS cut
+  ---
+  duration_ms: 0.802448
+  type: 'test'
+  ...
+# Subtest: Sugar purchase debit is separate from game stake; every native coin and invalid inputs
+ok 7 - Sugar purchase debit is separate from game stake; every native coin and invalid inputs
+  ---
+  duration_ms: 0.915942
+  type: 'test'
+  ...
+# Subtest: Sugar light/full cycles preserve payout, FS and RNG advancement
+ok 8 - Sugar light/full cycles preserve payout, FS and RNG advancement
+  ---
+  duration_ms: 428.551137
+  type: 'test'
+  ...
+# Subtest: Actual Sugar bridge sends purchase variant; serializes every grid/cluster/spot without scaling
+ok 9 - Actual Sugar bridge sends purchase variant; serializes every grid/cluster/spot without scaling
+  ---
+  duration_ms: 83.297965
+  type: 'test'
+  ...
+# Subtest: Actual Sugar bridge full native stake range: normal / buy100 / buy500 completes
+ok 10 - Actual Sugar bridge full native stake range: normal / buy100 / buy500 completes
+  ---
+  duration_ms: 1095.811547
+  type: 'test'
+  ...
+# Subtest: Sugar bridge fails closed on transport/missing rounds and preserves pending on failed collect
+ok 11 - Sugar bridge fails closed on transport/missing rounds and preserves pending on failed collect
+  ---
+  duration_ms: 44.303367
+  type: 'test'
+  ...
+# Subtest: Sugar bridge rejects stake changes/unsupported ante and allows next paid spin after collect
+ok 12 - Sugar bridge rejects stake changes/unsupported ante and allows next paid spin after collect
+  ---
+  duration_ms: 27.70189
+  type: 'test'
+  ...
+# Subtest: Sugar independent full-step invariants: pays, fixed spots and column gravity
+ok 13 - Sugar independent full-step invariants: pays, fixed spots and column gravity
+  ---
+  duration_ms: 478.005472
+  type: 'test'
+  ...
+# Subtest: Sugar account/admin targets cannot change fixed draws and awards
+ok 14 - Sugar account/admin targets cannot change fixed draws and awards
+  ---
+  duration_ms: 97.193015
+  type: 'test'
+  ...
+# Subtest: Sugar zero-award FS still plays and collects; final native markers cover all FS
+ok 15 - Sugar zero-award FS still plays and collects; final native markers cover all FS
+  ---
+  duration_ms: 10.402266
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2391.268319

@@ -1,0 +1,103 @@
+TAP version 13
+# [offline-bridge] spin failed: 503
+# [offline-bridge] settle failed: 503
+# [offline-bridge] spin failed: net
+# Subtest: Sweet native paytable has nine distinct symbols, exact 8/10/12 bands and x25000 cap
+ok 1 - Sweet native paytable has nine distinct symbols, exact 8/10/12 bands and x25000 cap
+  ---
+  duration_ms: 1.765633
+  type: 'test'
+  ...
+# Subtest: Sweet purchase stake, super selection and ante surcharge are separate from math stake
+ok 2 - Sweet purchase stake, super selection and ante surcharge are separate from math stake
+  ---
+  duration_ms: 0.964746
+  type: 'test'
+  ...
+# Subtest: Sweet bombs have native values, super minimum x20, no Gates accumulation
+ok 3 - Sweet bombs have native values, super minimum x20, no Gates accumulation
+  ---
+  duration_ms: 21.040099
+  type: 'test'
+  ...
+# Subtest: Sweet scatters trigger only at 4 base, retrigger +5 at 3 FS, scatter award not multiplied
+ok 4 - Sweet scatters trigger only at 4 base, retrigger +5 at 3 FS, scatter award not multiplied
+  ---
+  duration_ms: 0.86962
+  type: 'test'
+  ...
+# Subtest: Sweet cycle retains +5 retriggers beyond old 40FS guard, resets bombs per FS and shares max budget
+ok 5 - Sweet cycle retains +5 retriggers beyond old 40FS guard, resets bombs per FS and shares max budget
+  ---
+  duration_ms: 0.566062
+  type: 'test'
+  ...
+# Subtest: Sweet light/full production cycles have identical money, features and RNG advancement
+ok 6 - Sweet light/full production cycles have identical money, features and RNG advancement
+  ---
+  duration_ms: 233.358199
+  type: 'test'
+  ...
+# Subtest: Actual Sweet bridge sends both purchase variants and ante; sums steps without scaling
+ok 7 - Actual Sweet bridge sends both purchase variants and ante; sums steps without scaling
+  ---
+  duration_ms: 180.25694
+  type: 'test'
+  ...
+# Subtest: Actual Sweet bridge handles the entire native stake range in regular/ante/both buys
+ok 8 - Actual Sweet bridge handles the entire native stake range in regular/ante/both buys
+  ---
+  duration_ms: 923.061548
+  type: 'test'
+  ...
+# Subtest: Sweet bridge fails closed on missing rounds and failed spin; no recorded fallback/local debit
+ok 9 - Sweet bridge fails closed on missing rounds and failed spin; no recorded fallback/local debit
+  ---
+  duration_ms: 6.595432
+  type: 'test'
+  ...
+# Subtest: Sweet collect failure is retryable, does not add cash or start another paid cycle
+ok 10 - Sweet collect failure is retryable, does not add cash or start another paid cycle
+  ---
+  duration_ms: 17.447658
+  type: 'test'
+  ...
+# Subtest: Actual native Sweet patcher reads marked positions, unmultipled win and terminal bomb uplift
+ok 11 - Actual native Sweet patcher reads marked positions, unmultipled win and terminal bomb uplift
+  ---
+  duration_ms: 37.499466
+  type: 'test'
+  ...
+# Subtest: Negative control: restoring old payload drops ante and purchaseType
+ok 12 - Negative control: restoring old payload drops ante and purchaseType
+  ---
+  duration_ms: 5.847694
+  type: 'test'
+  ...
+# Subtest: Sweet fixed odds ignore balance/admin targets and never rescale native combination awards
+ok 13 - Sweet fixed odds ignore balance/admin targets and never rescale native combination awards
+  ---
+  duration_ms: 286.104928
+  type: 'test'
+  ...
+# Subtest: Sweet zero-award FS keep their zero values and exact server length, including bombs on losses
+ok 14 - Sweet zero-award FS keep their zero values and exact server length, including bombs on losses
+  ---
+  duration_ms: 10.856764
+  type: 'test'
+  ...
+# Subtest: Sweet ante approximately doubles observed full-cycle feature triggers, not the paytable stake
+ok 15 - Sweet ante approximately doubles observed full-cycle feature triggers, not the paytable stake
+  ---
+  duration_ms: 3997.218651
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5830.459956
