@@ -1,0 +1,71 @@
+{
+  "note": "Purchase intake/ledger validation only. Cost uses prior recorded doInit purInit fs bet=1000 coins; c=16 =>16000. No math changes; sample return not theoretical RTP.",
+  "entries": 62,
+  "purchases": 4,
+  "freeSpins": 50,
+  "allComplete": true,
+  "missingResponses": 0,
+  "totalCost": "64000",
+  "totalWins": "78640.00",
+  "sampleReturn": 1.22875,
+  "cycles": [
+    {
+      "index": 1,
+      "baseStake": "160",
+      "cost": "16000",
+      "triggerWin": "320.00",
+      "freeWin": "18560.00",
+      "fs": 20,
+      "retriggerAwards": [
+        10
+      ],
+      "choice": 6,
+      "symbol": 9,
+      "initialFs": 10,
+      "totalWin": "18880.00"
+    },
+    {
+      "index": 2,
+      "baseStake": "160",
+      "cost": "16000",
+      "triggerWin": "1040.00",
+      "freeWin": "14240.00",
+      "fs": 10,
+      "retriggerAwards": [],
+      "choice": 8,
+      "symbol": 11,
+      "initialFs": 10,
+      "totalWin": "15280.00"
+    },
+    {
+      "index": 3,
+      "baseStake": "160",
+      "cost": "16000",
+      "triggerWin": "320.00",
+      "freeWin": "8480.00",
+      "fs": 10,
+      "retriggerAwards": [],
+      "choice": 7,
+      "symbol": 10,
+      "initialFs": 10,
+      "totalWin": "8800.00"
+    },
+    {
+      "index": 4,
+      "baseStake": "160",
+      "cost": "16000",
+      "triggerWin": "400.00",
+      "freeWin": "35280.00",
+      "fs": 10,
+      "retriggerAwards": [],
+      "choice": 5,
+      "symbol": 8,
+      "initialFs": 10,
+      "totalWin": "35680.00"
+    }
+  ],
+  "limitations": [
+    "No doInit in this segment; native pricing config is available in the previous recording.",
+    "Line/expansion mechanics not independently evaluated by this intake ledger."
+  ]
+}

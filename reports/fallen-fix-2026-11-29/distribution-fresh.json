@@ -1,0 +1,392 @@
+{
+  "model": "fallen-structural-v1",
+  "policy": "Fixed model, no retuning. Normal FS choices uniform 0..8 only for audit; native users choose. CI is Monte Carlo only, ignores model error. Finite observed role masks omit unobserved tails. SD is measured for this estimate, not confirmation of advertised Medium.",
+  "manifest": {
+    "lib/fallen21.js": "34208ba96e264fb6c5b3cf5bd9ccce67b5c4d76c33b257945f7b7e34ac4daa7e",
+    "lib/fallen-data21.json": "938113eeaf7cba65a6c203a544ee4f8733fabae9d14360815a8d82d647c9049f",
+    "tools/extract-fallen-model.mjs": "7a5e30932816a6767710c83744078fdada97c29de1456008416952ca9ed1f625"
+  },
+  "fresh": true,
+  "results": [
+    {
+      "mode": "normal",
+      "seed": 2137009809,
+      "paidCycles": 1000000,
+      "costX": 1,
+      "return": 0.7388785,
+      "approximate95ci": [
+        0.7253526624920091,
+        0.7524043375079909
+      ],
+      "sdPerCost": 6.900937504076977,
+      "baseReturn": 0.532776,
+      "featureReturn": 0.2061025,
+      "hitRate": 0.284398,
+      "bonusEntries": 1960,
+      "freeSpins": 21830,
+      "retriggers": 223,
+      "maxObservedWinX": 618,
+      "caps": 0
+    },
+    {
+      "mode": "enhanced-0",
+      "seed": 496478282,
+      "paidCycles": 100000,
+      "costX": 10,
+      "return": 4.4846375,
+      "approximate95ci": [
+        4.383351221211626,
+        4.5859237787883735
+      ],
+      "sdPerCost": 16.34159881092149,
+      "baseReturn": 4.4115215,
+      "featureReturn": 0.073116,
+      "hitRate": 0.63287,
+      "bonusEntries": 683,
+      "freeSpins": 7460,
+      "retriggers": 63,
+      "maxObservedWinX": 1010.5,
+      "caps": 0
+    },
+    {
+      "mode": "enhanced-1",
+      "seed": 3150914051,
+      "paidCycles": 100000,
+      "costX": 10,
+      "return": 1.9010265,
+      "approximate95ci": [
+        1.8600230874069605,
+        1.9420299125930394
+      ],
+      "sdPerCost": 6.615519164981383,
+      "baseReturn": 1.8304310000000001,
+      "featureReturn": 0.0705955,
+      "hitRate": 0.64045,
+      "bonusEntries": 696,
+      "freeSpins": 7600,
+      "retriggers": 64,
+      "maxObservedWinX": 523,
+      "caps": 0
+    },
+    {
+      "mode": "enhanced-2",
+      "seed": 1510382524,
+      "paidCycles": 100000,
+      "costX": 10,
+      "return": 0.9625920000000001,
+      "approximate95ci": [
+        0.9492641108546501,
+        0.9759198891453501
+      ],
+      "sdPerCost": 2.150330923548003,
+      "baseReturn": 0.8881005,
+      "featureReturn": 0.0744915,
+      "hitRate": 0.63867,
+      "bonusEntries": 697,
+      "freeSpins": 7690,
+      "retriggers": 72,
+      "maxObservedWinX": 530.5,
+      "caps": 0
+    },
+    {
+      "mode": "enhanced-3",
+      "seed": 4164818293,
+      "paidCycles": 100000,
+      "costX": 10,
+      "return": 0.945966,
+      "approximate95ci": [
+        0.9329340169140276,
+        0.9589979830859724
+      ],
+      "sdPerCost": 2.102589233697076,
+      "baseReturn": 0.8747555,
+      "featureReturn": 0.0712105,
+      "hitRate": 0.62876,
+      "bonusEntries": 719,
+      "freeSpins": 7890,
+      "retriggers": 70,
+      "maxObservedWinX": 666,
+      "caps": 0
+    },
+    {
+      "mode": "enhanced-4",
+      "seed": 2524286766,
+      "paidCycles": 100000,
+      "costX": 10,
+      "return": 0.307183,
+      "approximate95ci": [
+        0.2989527739050066,
+        0.3154132260949934
+      ],
+      "sdPerCost": 1.3278704142006361,
+      "baseReturn": 0.23631649999999998,
+      "featureReturn": 0.0708665,
+      "hitRate": 0.45246,
+      "bonusEntries": 690,
+      "freeSpins": 7630,
+      "retriggers": 73,
+      "maxObservedWinX": 793,
+      "caps": 0
+    },
+    {
+      "mode": "enhanced-5",
+      "seed": 883755239,
+      "paidCycles": 100000,
+      "costX": 10,
+      "return": 0.309923,
+      "approximate95ci": [
+        0.30162867658949327,
+        0.31821732341050674
+      ],
+      "sdPerCost": 1.3382119197580111,
+      "baseReturn": 0.24103400000000003,
+      "featureReturn": 0.068889,
+      "hitRate": 0.47081,
+      "bonusEntries": 666,
+      "freeSpins": 7400,
+      "retriggers": 74,
+      "maxObservedWinX": 748.5,
+      "caps": 0
+    },
+    {
+      "mode": "enhanced-6",
+      "seed": 3538191008,
+      "paidCycles": 100000,
+      "costX": 10,
+      "return": 0.2698745,
+      "approximate95ci": [
+        0.26217936041835566,
+        0.2775696395816444
+      ],
+      "sdPerCost": 1.2415391832097706,
+      "baseReturn": 0.197754,
+      "featureReturn": 0.0721205,
+      "hitRate": 0.4495,
+      "bonusEntries": 661,
+      "freeSpins": 7550,
+      "retriggers": 94,
+      "maxObservedWinX": 639,
+      "caps": 0
+    },
+    {
+      "mode": "enhanced-7",
+      "seed": 1897659481,
+      "paidCycles": 100000,
+      "costX": 10,
+      "return": 0.2639695,
+      "approximate95ci": [
+        0.256337207422666,
+        0.271601792577334
+      ],
+      "sdPerCost": 1.231399403733275,
+      "baseReturn": 0.19493149999999998,
+      "featureReturn": 0.069038,
+      "hitRate": 0.44745,
+      "bonusEntries": 646,
+      "freeSpins": 7110,
+      "retriggers": 65,
+      "maxObservedWinX": 548.5,
+      "caps": 0
+    },
+    {
+      "mode": "enhanced-8",
+      "seed": 257127954,
+      "paidCycles": 100000,
+      "costX": 10,
+      "return": 0.26818949999999997,
+      "approximate95ci": [
+        0.26081180905306023,
+        0.2755671909469397
+      ],
+      "sdPerCost": 1.190321799241536,
+      "baseReturn": 0.1974225,
+      "featureReturn": 0.070767,
+      "hitRate": 0.44483,
+      "bonusEntries": 695,
+      "freeSpins": 7490,
+      "retriggers": 54,
+      "maxObservedWinX": 522.5,
+      "caps": 0
+    },
+    {
+      "mode": "purchase-0",
+      "seed": 2911563723,
+      "paidCycles": 100000,
+      "costX": 100,
+      "return": 1.7723240999999998,
+      "approximate95ci": [
+        1.7654297282308764,
+        1.7792184717691233
+      ],
+      "sdPerCost": 1.1123427462446283,
+      "baseReturn": 0.040556850000000005,
+      "featureReturn": 1.73176725,
+      "hitRate": 1,
+      "bonusEntries": 100000,
+      "freeSpins": 1000000,
+      "retriggers": 0,
+      "maxObservedWinX": 918.5,
+      "caps": 0
+    },
+    {
+      "mode": "purchase-1",
+      "seed": 1271032196,
+      "paidCycles": 100000,
+      "costX": 100,
+      "return": 0.77922185,
+      "approximate95ci": [
+        0.7763415979912183,
+        0.7821021020087817
+      ],
+      "sdPerCost": 0.4647018664808919,
+      "baseReturn": 0.0403228,
+      "featureReturn": 0.73889905,
+      "hitRate": 1,
+      "bonusEntries": 100000,
+      "freeSpins": 1000000,
+      "retriggers": 0,
+      "maxObservedWinX": 737,
+      "caps": 0
+    },
+    {
+      "mode": "purchase-2",
+      "seed": 3925467965,
+      "paidCycles": 100000,
+      "costX": 100,
+      "return": 0.6290008,
+      "approximate95ci": [
+        0.6267824679643635,
+        0.6312191320356365
+      ],
+      "sdPerCost": 0.35790723669026414,
+      "baseReturn": 0.03959385,
+      "featureReturn": 0.58940695,
+      "hitRate": 1,
+      "bonusEntries": 100000,
+      "freeSpins": 1000000,
+      "retriggers": 0,
+      "maxObservedWinX": 705.5,
+      "caps": 0
+    },
+    {
+      "mode": "purchase-3",
+      "seed": 2284936438,
+      "paidCycles": 100000,
+      "costX": 100,
+      "return": 0.62980665,
+      "approximate95ci": [
+        0.6275793107321421,
+        0.6320339892678579
+      ],
+      "sdPerCost": 0.3593604698144332,
+      "baseReturn": 0.0402693,
+      "featureReturn": 0.5895373500000001,
+      "hitRate": 1,
+      "bonusEntries": 100000,
+      "freeSpins": 1000000,
+      "retriggers": 0,
+      "maxObservedWinX": 629,
+      "caps": 0
+    },
+    {
+      "mode": "purchase-4",
+      "seed": 644404911,
+      "paidCycles": 100000,
+      "costX": 100,
+      "return": 1.43940515,
+      "approximate95ci": [
+        1.4331634056406457,
+        1.4456468943593543
+      ],
+      "sdPerCost": 1.0070473851055053,
+      "baseReturn": 0.04025875,
+      "featureReturn": 1.3991464,
+      "hitRate": 1,
+      "bonusEntries": 100000,
+      "freeSpins": 1201180,
+      "retriggers": 20118,
+      "maxObservedWinX": 1305,
+      "caps": 0
+    },
+    {
+      "mode": "purchase-5",
+      "seed": 3298840680,
+      "paidCycles": 100000,
+      "costX": 100,
+      "return": 1.4415090000000002,
+      "approximate95ci": [
+        1.435249163093233,
+        1.4477688369067674
+      ],
+      "sdPerCost": 1.0099664493146727,
+      "baseReturn": 0.03970535,
+      "featureReturn": 1.40180365,
+      "hitRate": 1,
+      "bonusEntries": 100000,
+      "freeSpins": 1197900,
+      "retriggers": 19790,
+      "maxObservedWinX": 1497.5,
+      "caps": 0
+    },
+    {
+      "mode": "purchase-6",
+      "seed": 1658309153,
+      "paidCycles": 100000,
+      "costX": 100,
+      "return": 1.0297249,
+      "approximate95ci": [
+        1.0254385925119507,
+        1.0340112074880492
+      ],
+      "sdPerCost": 0.6915558374525901,
+      "baseReturn": 0.0404932,
+      "featureReturn": 0.9892316999999999,
+      "hitRate": 1,
+      "bonusEntries": 100000,
+      "freeSpins": 1199980,
+      "retriggers": 19998,
+      "maxObservedWinX": 1079,
+      "caps": 0
+    },
+    {
+      "mode": "purchase-7",
+      "seed": 17777626,
+      "paidCycles": 100000,
+      "costX": 100,
+      "return": 1.03489455,
+      "approximate95ci": [
+        1.0306428435893051,
+        1.0391462564106948
+      ],
+      "sdPerCost": 0.6859732755170894,
+      "baseReturn": 0.04021065,
+      "featureReturn": 0.9946839,
+      "hitRate": 1,
+      "bonusEntries": 100000,
+      "freeSpins": 1201070,
+      "retriggers": 20107,
+      "maxObservedWinX": 899.5,
+      "caps": 0
+    },
+    {
+      "mode": "purchase-8",
+      "seed": 2672213395,
+      "paidCycles": 100000,
+      "costX": 100,
+      "return": 1.04083705,
+      "approximate95ci": [
+        1.0365478147067528,
+        1.045126285293247
+      ],
+      "sdPerCost": 0.6920282115837142,
+      "baseReturn": 0.039679700000000005,
+      "featureReturn": 1.00115735,
+      "hitRate": 1,
+      "bonusEntries": 100000,
+      "freeSpins": 1199250,
+      "retriggers": 19925,
+      "maxObservedWinX": 989,
+      "caps": 0
+    }
+  ]
+}

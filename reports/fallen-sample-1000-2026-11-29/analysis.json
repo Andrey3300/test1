@@ -1,0 +1,44 @@
+{
+  "note": "Ordered recording intake and ledger validation only; sample return is not theoretical/provider RTP. No gameplay parameters changed.",
+  "entries": 1311,
+  "paidCycles": 1000,
+  "freeSpins": 20,
+  "naturalBonuses": 2,
+  "missingResponses": 0,
+  "allCyclesComplete": true,
+  "stakes": {
+    "160": 1000
+  },
+  "totalStake": "160000",
+  "baseWins": "85440.00",
+  "freeWins": "19440.00",
+  "totalWins": "104880.00",
+  "sampleReturn": 0.6555,
+  "bonuses": [
+    {
+      "paidIndex": 677,
+      "stake": "160",
+      "baseWin": "400.00",
+      "freeWin": "8240.00",
+      "freeSpins": 10,
+      "symbol": 4,
+      "choice": 1,
+      "awarded": 10
+    },
+    {
+      "paidIndex": 1000,
+      "stake": "160",
+      "baseWin": "880.00",
+      "freeWin": "11200.00",
+      "freeSpins": 10,
+      "symbol": 5,
+      "choice": 2,
+      "awarded": 10
+    }
+  ],
+  "expansionScreens": 7,
+  "limitations": [
+    "Sequence continuity validates the exported sequence, not external independence or absence of gaps in the original recording.",
+    "Intake checks cumulative wins/FS totals, not independent paytable or expansion evaluation."
+  ]
+}

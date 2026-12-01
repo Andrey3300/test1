@@ -1,0 +1,108 @@
+TAP version 13
+# (node:44679) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Fallen independent replay: all 1230 screens, line prefixes, expansion geometry, scatter arithmetic reconcile
+ok 1 - Fallen independent replay: all 1230 screens, line prefixes, expansion geometry, scatter arithmetic reconcile
+  ---
+  duration_ms: 84.924102
+  type: 'test'
+  ...
+# Subtest: Fallen captured cycle ledgers are complete; costs x1/x10/x100 are not payout targets
+ok 2 - Fallen captured cycle ledgers are complete; costs x1/x10/x100 are not payout targets
+  ---
+  duration_ms: 24.69691
+  type: 'test'
+  ...
+# Subtest: Fallen uses first non-book identity, not most lucrative short wild prefix
+ok 3 - Fallen uses first non-book identity, not most lucrative short wild prefix
+  ---
+  duration_ms: 0.329559
+  type: 'test'
+  ...
+# Subtest: Fallen expansion is non-adjacent distinct reels: high needs 2, low 3; ordinary lines paid before expansion
+ok 4 - Fallen expansion is non-adjacent distinct reels: high needs 2, low 3; ordinary lines paid before expansion
+  ---
+  duration_ms: 0.73981
+  type: 'test'
+  ...
+# Subtest: Fallen retrigger +10 on 3/4/5 books and scatter pays use base stake, not enhanced cost
+ok 5 - Fallen retrigger +10 on 3/4/5 books and scatter pays use base stake, not enhanced cost
+  ---
+  duration_ms: 0.660626
+  type: 'test'
+  ...
+# Subtest: Fallen every native local denomination accepted in all modes; invalid profile/mode/cost rejected
+ok 6 - Fallen every native local denomination accepted in all modes; invalid profile/mode/cost rejected
+  ---
+  duration_ms: 1.122253
+  type: 'test'
+  ...
+# Subtest: Fallen full/light, engine dispatch and protocol preserve results; account/target do not influence outcomes
+ok 7 - Fallen full/light, engine dispatch and protocol preserve results; account/target do not influence outcomes
+  ---
+  duration_ms: 96.185655
+  type: 'test'
+  ...
+# Subtest: Fallen wallet deferred choice has no hidden preselected symbol, debit once, credit bonus once; deterministic replay
+ok 8 - Fallen wallet deferred choice has no hidden preselected symbol, debit once, credit bonus once; deterministic replay
+  ---
+  duration_ms: 5.424271
+  type: 'test'
+  ...
+# Subtest: Fallen wallet rejects invalid inputs without debit; requestId mode collision rejected; choice affects actual math
+ok 9 - Fallen wallet rejects invalid inputs without debit; requestId mode collision rejected; choice affects actual math
+  ---
+  duration_ms: 5.585472
+  type: 'test'
+  ...
+# Subtest: Fallen actual bridge replays all 7 bonuses and every enhanced paid expansion from independent records
+ok 10 - Fallen actual bridge replays all 7 bonuses and every enhanced paid expansion from independent records
+  ---
+  duration_ms: 651.234241
+  type: 'test'
+  ...
+# Subtest: Fallen bridge x10 selected and x100 purchase carry real modes; fail closed, retry same paid request after committed response lost
+ok 11 - Fallen bridge x10 selected and x100 purchase carry real modes; fail closed, retry same paid request after committed response lost
+  ---
+  duration_ms: 17.572117
+  type: 'test'
+  ...
+# Subtest: Fallen bridge duplicate indexed native spin cached without a second debit
+ok 12 - Fallen bridge duplicate indexed native spin cached without a second debit
+  ---
+  duration_ms: 5.738964
+  type: 'test'
+  ...
+# Subtest: Fallen frozen counts and rule implementation unchanged after audits
+ok 13 - Fallen frozen counts and rule implementation unchanged after audits
+  ---
+  duration_ms: 0.634637
+  type: 'test'
+  ...
+# Subtest: Fallen pending choice persists through SQLite close/reopen; completing it twice credits once
+ok 14 - Fallen pending choice persists through SQLite close/reopen; completing it twice credits once
+  ---
+  duration_ms: 13.616007
+  type: 'test'
+  ...
+# Subtest: Fallen actual bridge covers all local denominations and choice range; failure before debit never uses recorded scenarios
+ok 15 - Fallen actual bridge covers all local denominations and choice range; failure before debit never uses recorded scenarios
+  ---
+  duration_ms: 424.407308
+  type: 'test'
+  ...
+# Subtest: Fallen cap partitions line/scatter/expansion awards, preserving geometry and nominal amount
+ok 16 - Fallen cap partitions line/scatter/expansion awards, preserving geometry and nominal amount
+  ---
+  duration_ms: 0.333078
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1455.067683

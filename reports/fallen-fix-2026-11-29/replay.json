@@ -1,0 +1,35 @@
+{
+  "note": "Independent reference arithmetic; engine, bridge and native-prefix geometry separately asserted in test/fallen-audit.test.mjs.",
+  "screens": 1230,
+  "lineAwards": 524,
+  "expansions": 107,
+  "records": [
+    {
+      "file": "recording.json",
+      "screens": 1020,
+      "lineAwards": 409,
+      "expansions": 7,
+      "paidCycles": 1000,
+      "freeSpins": 20,
+      "wins": 104880
+    },
+    {
+      "file": "recording-enhanced-x10.json",
+      "screens": 156,
+      "lineAwards": 82,
+      "expansions": 73,
+      "paidCycles": 146,
+      "freeSpins": 10,
+      "wins": 216560
+    },
+    {
+      "file": "recording-buy100.json",
+      "screens": 54,
+      "lineAwards": 33,
+      "expansions": 27,
+      "paidCycles": 4,
+      "freeSpins": 50,
+      "wins": 78640
+    }
+  ]
+}

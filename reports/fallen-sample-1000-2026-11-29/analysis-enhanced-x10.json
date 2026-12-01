@@ -1,0 +1,37 @@
+{
+  "note": "Enhanced x10 collection, not ordinary bigger-denomination play or direct FS purchase. Intake/ledger only, no gameplay changes. Cost inferred from native purInit bet=100 coins, ten-line base=10 coins.",
+  "entries": 250,
+  "paidCycles": 146,
+  "freeSpins": 10,
+  "naturalBonuses": 1,
+  "collects": 92,
+  "missingResponses": 0,
+  "allCyclesComplete": true,
+  "baseStake": "160",
+  "costPerCycle": "1600",
+  "requestMode": {
+    "pur": "0",
+    "ind": "3"
+  },
+  "selectedExpandingSymbol": 6,
+  "totalCost": "233600",
+  "baseWins": "205520.00",
+  "freeWins": "11040.00",
+  "totalWins": "216560.00",
+  "sampleReturnOnActualCost": 0.927054794520548,
+  "bonuses": [
+    {
+      "paidIndex": 98,
+      "baseStake": "160",
+      "cost": "1600",
+      "baseWin": "400.00",
+      "freeWin": "11040.00",
+      "freeSpins": 10,
+      "freeSymbol": 10
+    }
+  ],
+  "limitations": [
+    "Sample return is not theoretical RTP.",
+    "Intake checks cumulative/FS totals, not independent line/expansion math."
+  ]
+}

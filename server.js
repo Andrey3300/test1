@@ -19,6 +19,7 @@ import { engine21Spin } from './lib/engine21.js';
 import { normRounds } from './lib/protocol21.js';
 import { bonus21Options } from './lib/bonus21.js';
 import { handleAdmin } from './lib/admin.js';
+import { FALLEN, fallenSchema, fallenResume, fallenPaid, fallenChoose } from './lib/fallen-wallet21.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
@@ -33,6 +34,7 @@ const round2 = x => Math.round(x * 100) / 100;
 
 seed();
 seedRoot();
+fallenSchema(db);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8',
@@ -282,7 +284,7 @@ async function handleApi(req, res, url) {
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
       if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
       const account = simAccount(u.id);
-      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false });
+      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false, ...(game.id===FALLEN?{resume:fallenResume(db,u.id)}:{}) });
     }
     if (p === '/api/sync/topup' && method === 'POST') {
       if (!guardActive(u, res)) return;
@@ -292,6 +294,11 @@ async function handleApi(req, res, url) {
       const account = simAccount(u.id);
       return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce });
     }
+    if (p === '/api/sync/fallen/choice' && method === 'POST') {
+      if (!guardActive(u, res)) return;
+      try { return json(res, 200, fallenChoose(db,u.id,body)); }
+      catch (err) { if (!err.status) console.error('Fallen choice failed',err); return json(res, err.status||500, {error:'fallen_choice',message:err.status?err.message:'Fallen settlement failed'}); }
+    }
     if (p === '/api/sync/spin' && method === 'POST') {
       if (!guardActive(u, res)) return;
       if (!rateLimit(`sim:${u.id}`, 400, 60000)) return json(res, 429, { error:'rate', message:'Слишком частые спины, подожди немного.' });
@@ -300,6 +307,11 @@ async function handleApi(req, res, url) {
       if (!game) return json(res, 404, { error:'game', message:'Игра не найдена.' });
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
       if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
+      if (game.id===FALLEN) {
+        simAccount(u.id);
+        try { return json(res, 200, fallenPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`fallen-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
+        catch (err) { if (!err.status) console.error('Fallen spin failed',err); return json(res, err.status||500, {error:'fallen_spin',message:err.status?err.message:'Fallen settlement failed'}); }
+      }
       // Покупка фичи: bet = полная стоимость покупки (может превышать обычный кап).
       const bought = Number(body.buy) > 0 || Number(body.purchase) > 0;
       // Блок 3.3: пошаговая выдача бонуса — {fs:true, fsIndex:n}: без ставки и без

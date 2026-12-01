@@ -1,0 +1,99 @@
+{
+  "note": "Native Chromium client + real isolated HTTP wallet. No fake outcome transport. Test sets nonce only to exercise a natural trigger; no probability inference.",
+  "mode": "enhanced",
+  "requests": [
+    {
+      "path": "/api/sync/start",
+      "body": {}
+    },
+    {
+      "path": "/api/sync/spin",
+      "body": {
+        "game": "20-book-of-the-fallen",
+        "bet": 20,
+        "buy": 0,
+        "purchaseType": 0,
+        "ind": 3,
+        "requestId": "mx591k12_1_op2lj5fdis"
+      }
+    },
+    {
+      "path": "/api/sync/settle",
+      "body": {
+        "id": 24,
+        "win": 1
+      }
+    },
+    {
+      "path": "/api/sync/spin",
+      "body": {
+        "game": "20-book-of-the-fallen",
+        "bet": 20,
+        "buy": 0,
+        "purchaseType": 0,
+        "ind": 3,
+        "requestId": "mx591nl9_2_fv4kuddiidj"
+      }
+    }
+  ],
+  "errors": [],
+  "states": [
+    {
+      "lab": {
+        "balance": 999981,
+        "spins": 0,
+        "superSpins": 1,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 3,
+        "lastBet": 20,
+        "lastWin": 1,
+        "pending": null,
+        "events": [
+          "server:doCollect"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": false,
+      "stage": 2
+    }
+  ],
+  "completed": true,
+  "returnedToBase": true,
+  "nextSpinCompleted": true,
+  "final": {
+    "balance": 999961,
+    "spins": 0,
+    "superSpins": 2,
+    "purchases": 0,
+    "rounds": 2,
+    "replies": 4,
+    "lastBet": 20,
+    "lastWin": 0,
+    "pending": null,
+    "events": [
+      "server:doInit",
+      "server:doSpin",
+      "server:doCollect",
+      "server:doSpin"
+    ],
+    "failures": [],
+    "blocked": []
+  },
+  "results": [
+    {
+      "cost": 20,
+      "win": 1,
+      "fs": null,
+      "selected": null
+    },
+    {
+      "cost": 20,
+      "win": 0,
+      "fs": null,
+      "selected": null
+    }
+  ]
+}
