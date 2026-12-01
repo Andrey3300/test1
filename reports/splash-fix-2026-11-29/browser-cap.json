@@ -1,0 +1,787 @@
+{
+  "note": "Native Chromium client with deterministic fake authoritative transport; no real wallet.",
+  "requests": [
+    {
+      "path": "/api/sync/start",
+      "body": {}
+    },
+    {
+      "path": "/api/sync/spin",
+      "body": {
+        "game": "06-big-bass-splash",
+        "bet": 200,
+        "buy": 1,
+        "purchaseType": 0,
+        "ante": false
+      }
+    },
+    {
+      "path": "/api/sync/settle",
+      "body": {
+        "id": 1,
+        "win": 10000
+      }
+    },
+    {
+      "path": "/api/sync/spin",
+      "body": {
+        "game": "06-big-bass-splash",
+        "bet": 2,
+        "buy": 0,
+        "purchaseType": 0,
+        "ante": false
+      }
+    }
+  ],
+  "errors": [],
+  "states": [
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 2,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 1,
+          "nextAction": "doBonus",
+          "waitingCollect": false
+        },
+        "events": [
+          "spin:1:0"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 2,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 1,
+          "nextAction": "doBonus",
+          "waitingCollect": false
+        },
+        "events": [
+          "spin:1:0"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 2,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 1,
+          "nextAction": "doBonus",
+          "waitingCollect": false
+        },
+        "events": [
+          "spin:1:0"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": false
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 2,
+          "nextAction": "doSpin",
+          "waitingCollect": false
+        },
+        "events": [
+          "doBonus:1:2"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "phase": 3,
+          "nextAction": "doCollect",
+          "waitingCollect": true
+        },
+        "events": [
+          "doSpin:1:3"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true
+    },
+    {
+      "lab": {
+        "balance": 1009800,
+        "spins": 1,
+        "replies": 5,
+        "lastBet": 200,
+        "lastWin": 10000,
+        "pending": null,
+        "events": [
+          "doCollect:1:4"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true
+    }
+  ],
+  "results": [
+    {
+      "cost": 200,
+      "win": 10000,
+      "fs": {
+        "awarded": 10,
+        "played": 1,
+        "win": 10000,
+        "forfeited": 9
+      }
+    },
+    {
+      "cost": 2,
+      "win": 0,
+      "fs": null
+    }
+  ],
+  "completed": true,
+  "returnedToBase": true,
+  "nextNormalSpinCompleted": true,
+  "final": {
+    "balance": 1009798,
+    "spins": 2,
+    "replies": 6,
+    "lastBet": 2,
+    "lastWin": 0,
+    "pending": null,
+    "events": [
+      "init",
+      "spin:1:0",
+      "doBonus:1:2",
+      "doSpin:1:3",
+      "doCollect:1:4",
+      "spin:2:0"
+    ],
+    "failures": [],
+    "blocked": []
+  }
+}

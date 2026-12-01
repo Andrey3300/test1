@@ -1,0 +1,77 @@
+{
+  "note": "Isolated HTTP acceptance, not provider math certification",
+  "cases": [
+    {
+      "stake": 0.1,
+      "mode": "normal",
+      "cost": 0.1,
+      "win": 2.7,
+      "fs": 10
+    },
+    {
+      "stake": 0.1,
+      "mode": "buy100",
+      "cost": 10,
+      "win": 2.4,
+      "fs": 10
+    },
+    {
+      "stake": 1,
+      "mode": "normal",
+      "cost": 1,
+      "win": 27,
+      "fs": 10
+    },
+    {
+      "stake": 1,
+      "mode": "buy100",
+      "cost": 100,
+      "win": 24,
+      "fs": 10
+    },
+    {
+      "stake": 250,
+      "mode": "normal",
+      "cost": 250,
+      "win": 6750,
+      "fs": 10
+    },
+    {
+      "stake": 250,
+      "mode": "buy100",
+      "cost": 25000,
+      "win": 6000,
+      "fs": 10
+    }
+  ],
+  "fsSteps": 60,
+  "rejected": [
+    {
+      "bet": 200,
+      "buy": 1,
+      "purchaseType": 2
+    },
+    {
+      "bet": 1000,
+      "buy": 1,
+      "purchaseType": 1,
+      "ante": true
+    },
+    {
+      "bet": 2,
+      "ante": "true"
+    },
+    {
+      "bet": 0.11
+    },
+    {
+      "bet": 251
+    },
+    {
+      "bet": 200,
+      "buy": 1,
+      "purchaseType": "0"
+    }
+  ],
+  "repeatSettle": "idempotent; authoritative amount"
+}

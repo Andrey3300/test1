@@ -1,0 +1,423 @@
+{
+  "note": "Native coin paytable and strips; fixed estimated stop/event/money weights. Not certified provider RTP or volatility. Normal CIs approximate.",
+  "frequencies": {
+    "scatterStopWeight": 0.193,
+    "fishermanStopWeight": 0.125,
+    "baseHookChance": 0.06,
+    "baseDownChance": 0.22,
+    "downContinueChance": 1,
+    "freeHookChance": 0.025,
+    "freeDynamiteChance": 0.08,
+    "freeBazookaChance": 0.035,
+    "extraFeatureFactor": 2,
+    "modifiers": {
+      "mm": 0.18,
+      "l2": 0.1,
+      "md": 0.2,
+      "mf": 0.15,
+      "fs": 0.12
+    },
+    "fishValues": [
+      20,
+      50,
+      100,
+      150,
+      200,
+      250,
+      500,
+      1000,
+      2000,
+      5000
+    ],
+    "fishWeights": [
+      65,
+      20,
+      10,
+      2.5,
+      1.2,
+      0.8,
+      0.35,
+      0.1,
+      0.04,
+      0.01
+    ],
+    "purchaseScatterWeights": [
+      0.94,
+      0.055,
+      0.005
+    ],
+    "purchaseHookChance": 0.18
+  },
+  "reports": [
+    {
+      "mode": "natural",
+      "n": 2000000,
+      "meanAwardX": 0.9670891499996577,
+      "medianAwardX": 0,
+      "returnPerCost": 0.9670891499996577,
+      "normalApprox95Return": [
+        0.9501397850955993,
+        0.9840385149037161
+      ],
+      "lossRate": 0.8957385,
+      "profitRate": 0.074051,
+      "breakEvenRate": 0.0302105,
+      "zeroRate": 0.8546315,
+      "awardQuantilesX": {
+        "0.01": 0,
+        "0.1": 0,
+        "0.25": 0,
+        "0.5": 0,
+        "0.75": 0,
+        "0.9": 1,
+        "0.95": 3,
+        "0.99": 20.5,
+        "0.999": 100
+      },
+      "maxAwardX": 2363.7,
+      "awardBandsBaseStakeX": {
+        "0": 1709263,
+        "(0,15)x": 260329,
+        "[15,40)x": 20743,
+        "[40,100)x": 7559,
+        "[100,500)x": 1911,
+        "500x+": 195
+      },
+      "triggerRate": 0.0035235,
+      "averageFs": 13.269334468568186,
+      "baseContribution": 0.6444274999997512,
+      "featureContribution": 0.3226616499999993,
+      "perSeed": [
+        {
+          "seed": 20261130,
+          "n": 500000,
+          "meanAwardX": 0.9905122000000836,
+          "medianAwardX": 0,
+          "returnPerCost": 0.9905122000000836,
+          "normalApprox95Return": [
+            0.9546025054998664,
+            1.0264218945003007
+          ],
+          "lossRate": 0.896164,
+          "profitRate": 0.073784,
+          "breakEvenRate": 0.030052,
+          "zeroRate": 0.85482,
+          "awardQuantilesX": {
+            "0.01": 0,
+            "0.1": 0,
+            "0.25": 0,
+            "0.5": 0,
+            "0.75": 0,
+            "0.9": 1,
+            "0.95": 3,
+            "0.99": 20.5,
+            "0.999": 100
+          },
+          "maxAwardX": 2079.1,
+          "awardBandsBaseStakeX": {
+            "0": 427410,
+            "(0,15)x": 65054,
+            "[15,40)x": 5036,
+            "[40,100)x": 1949,
+            "[100,500)x": 493,
+            "500x+": 58
+          },
+          "triggerRate": 0.003522
+        },
+        {
+          "seed": 11235813,
+          "n": 500000,
+          "meanAwardX": 0.9717288000000847,
+          "medianAwardX": 0,
+          "returnPerCost": 0.9717288000000847,
+          "normalApprox95Return": [
+            0.9370993845420383,
+            1.006358215458131
+          ],
+          "lossRate": 0.895396,
+          "profitRate": 0.073938,
+          "breakEvenRate": 0.030666,
+          "zeroRate": 0.854384,
+          "awardQuantilesX": {
+            "0.01": 0,
+            "0.1": 0,
+            "0.25": 0,
+            "0.5": 0,
+            "0.75": 0,
+            "0.9": 1,
+            "0.95": 3,
+            "0.99": 20.5,
+            "0.999": 100
+          },
+          "maxAwardX": 2138.9,
+          "awardBandsBaseStakeX": {
+            "0": 427192,
+            "(0,15)x": 65153,
+            "[15,40)x": 5213,
+            "[40,100)x": 1917,
+            "[100,500)x": 473,
+            "500x+": 52
+          },
+          "triggerRate": 0.003556
+        },
+        {
+          "seed": 7654321,
+          "n": 500000,
+          "meanAwardX": 0.9540804000000841,
+          "medianAwardX": 0,
+          "returnPerCost": 0.9540804000000841,
+          "normalApprox95Return": [
+            0.9220171234844208,
+            0.9861436765157474
+          ],
+          "lossRate": 0.895574,
+          "profitRate": 0.074354,
+          "breakEvenRate": 0.030072,
+          "zeroRate": 0.854756,
+          "awardQuantilesX": {
+            "0.01": 0,
+            "0.1": 0,
+            "0.25": 0,
+            "0.5": 0,
+            "0.75": 0,
+            "0.9": 1,
+            "0.95": 3,
+            "0.99": 20.5,
+            "0.999": 100
+          },
+          "maxAwardX": 2363.7,
+          "awardBandsBaseStakeX": {
+            "0": 427378,
+            "(0,15)x": 64933,
+            "[15,40)x": 5319,
+            "[40,100)x": 1860,
+            "[100,500)x": 463,
+            "500x+": 47
+          },
+          "triggerRate": 0.003466
+        },
+        {
+          "seed": 445566,
+          "n": 500000,
+          "meanAwardX": 0.9520352000000851,
+          "medianAwardX": 0,
+          "returnPerCost": 0.9520352000000851,
+          "normalApprox95Return": [
+            0.919175821915756,
+            0.9848945780844143
+          ],
+          "lossRate": 0.89582,
+          "profitRate": 0.074128,
+          "breakEvenRate": 0.030052,
+          "zeroRate": 0.854566,
+          "awardQuantilesX": {
+            "0.01": 0,
+            "0.1": 0,
+            "0.25": 0,
+            "0.5": 0,
+            "0.75": 0,
+            "0.9": 1,
+            "0.95": 2.5,
+            "0.99": 20.5,
+            "0.999": 100
+          },
+          "maxAwardX": 2207.7,
+          "awardBandsBaseStakeX": {
+            "0": 427283,
+            "(0,15)x": 65189,
+            "[15,40)x": 5175,
+            "[40,100)x": 1833,
+            "[100,500)x": 482,
+            "500x+": 38
+          },
+          "triggerRate": 0.00355
+        }
+      ]
+    },
+    {
+      "mode": "buy100",
+      "n": 400000,
+      "meanAwardX": 96.94977199997511,
+      "medianAwardX": 45,
+      "returnPerCost": 0.9694977199997511,
+      "normalApprox95Return": [
+        0.9638870586794657,
+        0.9751083813200365
+      ],
+      "lossRate": 0.76728,
+      "profitRate": 0.2314775,
+      "breakEvenRate": 0.0012425,
+      "zeroRate": 0.016015,
+      "awardQuantilesX": {
+        "0.01": 0,
+        "0.1": 8,
+        "0.25": 22.2,
+        "0.5": 45,
+        "0.75": 93,
+        "0.9": 207,
+        "0.95": 342.50499999999886,
+        "0.99": 996.5020000000019,
+        "0.999": 1768.5
+      },
+      "maxAwardX": 5000,
+      "awardBandsBaseStakeX": {
+        "0": 6406,
+        "(0,15)x": 59049,
+        "[15,40)x": 112912,
+        "[40,100)x": 128545,
+        "[100,500)x": 80340,
+        "500x+": 12748
+      },
+      "triggerRate": 1,
+      "averageFs": 13.7191,
+      "baseContribution": 0.002607527499999897,
+      "featureContribution": 0.9668901924997456,
+      "perSeed": [
+        {
+          "seed": 20261130,
+          "n": 100000,
+          "meanAwardX": 96.91339100000631,
+          "medianAwardX": 45,
+          "returnPerCost": 0.9691339100000631,
+          "normalApprox95Return": [
+            0.9579824729268259,
+            0.9802853470733004
+          ],
+          "lossRate": 0.76747,
+          "profitRate": 0.23142,
+          "breakEvenRate": 0.00111,
+          "zeroRate": 0.01587,
+          "awardQuantilesX": {
+            "0.01": 0,
+            "0.1": 8,
+            "0.25": 22,
+            "0.5": 45,
+            "0.75": 92.7,
+            "0.9": 208,
+            "0.95": 343.7,
+            "0.99": 984.2,
+            "0.999": 1736.2048000000184
+          },
+          "maxAwardX": 5000,
+          "awardBandsBaseStakeX": {
+            "0": 1587,
+            "(0,15)x": 14845,
+            "[15,40)x": 28243,
+            "[40,100)x": 32072,
+            "[100,500)x": 20022,
+            "500x+": 3231
+          },
+          "triggerRate": 1
+        },
+        {
+          "seed": 11235813,
+          "n": 100000,
+          "meanAwardX": 96.313597000007,
+          "medianAwardX": 45,
+          "returnPerCost": 0.9631359700000699,
+          "normalApprox95Return": [
+            0.9518906843074814,
+            0.9743812556926585
+          ],
+          "lossRate": 0.76956,
+          "profitRate": 0.22922,
+          "breakEvenRate": 0.00122,
+          "zeroRate": 0.01612,
+          "awardQuantilesX": {
+            "0.01": 0,
+            "0.1": 8,
+            "0.25": 22.5,
+            "0.5": 45,
+            "0.75": 92,
+            "0.9": 204.22000000000116,
+            "0.95": 337.5,
+            "0.99": 991.5,
+            "0.999": 1780.200500000002
+          },
+          "maxAwardX": 5000,
+          "awardBandsBaseStakeX": {
+            "0": 1612,
+            "(0,15)x": 14787,
+            "[15,40)x": 28139,
+            "[40,100)x": 32418,
+            "[100,500)x": 19907,
+            "500x+": 3137
+          },
+          "triggerRate": 1
+        },
+        {
+          "seed": 7654321,
+          "n": 100000,
+          "meanAwardX": 96.93778100000571,
+          "medianAwardX": 45,
+          "returnPerCost": 0.9693778100000572,
+          "normalApprox95Return": [
+            0.9581998972768538,
+            0.9805557227232604
+          ],
+          "lossRate": 0.76683,
+          "profitRate": 0.23183,
+          "breakEvenRate": 0.00134,
+          "zeroRate": 0.01589,
+          "awardQuantilesX": {
+            "0.01": 0,
+            "0.1": 8.2,
+            "0.25": 22.2,
+            "0.5": 45,
+            "0.75": 93,
+            "0.9": 208,
+            "0.95": 343.5,
+            "0.99": 999.5099999999948,
+            "0.999": 1756.2123000000472
+          },
+          "maxAwardX": 5000,
+          "awardBandsBaseStakeX": {
+            "0": 1589,
+            "(0,15)x": 14700,
+            "[15,40)x": 28366,
+            "[40,100)x": 32028,
+            "[100,500)x": 20184,
+            "500x+": 3133
+          },
+          "triggerRate": 1
+        },
+        {
+          "seed": 445566,
+          "n": 100000,
+          "meanAwardX": 97.63431900000501,
+          "medianAwardX": 45.5,
+          "returnPerCost": 0.9763431900000501,
+          "normalApprox95Return": [
+            0.9650331938810349,
+            0.9876531861190653
+          ],
+          "lossRate": 0.76526,
+          "profitRate": 0.23344,
+          "breakEvenRate": 0.0013,
+          "zeroRate": 0.01618,
+          "awardQuantilesX": {
+            "0.01": 0,
+            "0.1": 8,
+            "0.25": 22.2,
+            "0.5": 45.5,
+            "0.75": 93.5,
+            "0.9": 207,
+            "0.95": 346.50999999999766,
+            "0.99": 1010.5039999999979,
+            "0.999": 1783.707000000027
+          },
+          "maxAwardX": 5000,
+          "awardBandsBaseStakeX": {
+            "0": 1618,
+            "(0,15)x": 14717,
+            "[15,40)x": 28164,
+            "[40,100)x": 32027,
+            "[100,500)x": 20227,
+            "500x+": 3247
+          },
+          "triggerRate": 1
+        }
+      ]
+    }
+  ]
+}

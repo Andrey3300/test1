@@ -1,0 +1,914 @@
+{
+  "note": "Ordered user-supplied sanitized sample; no deduplication and no gameplay probability changes. Empirical returns are not theoretical/provider RTP.",
+  "integrity": {
+    "inputFormat": "pragmatic-game-extract/v1",
+    "entries": 1237,
+    "sequenceContinuous": true,
+    "httpErrors": 0,
+    "missingOrUnreadableResponses": 0,
+    "allCyclesComplete": true,
+    "purchases": 0,
+    "actions": {
+      "doSpin": 1102,
+      "doCollect": 129,
+      "doBonus": 6
+    },
+    "sanitizerStats": {
+      "totalEntries": 1361,
+      "gameServiceEntries": 1237,
+      "exportedEntries": 1237,
+      "missingResponses": 0,
+      "unreadableResponses": 0,
+      "unsupportedActions": 0,
+      "removedFields": 15947,
+      "rejectedValues": 0,
+      "duplicateFields": 0
+    },
+    "omittedResponseFields": [
+      "fsmore"
+    ]
+  },
+  "counts": {
+    "paidCycles": 1000,
+    "baseScreens": 1030,
+    "extraDownRespinScreens": 30,
+    "freeSpins": 72,
+    "bonusEntrances": 6,
+    "downCycles": 25,
+    "downCyclesTriggeringBonus": 3,
+    "directBonusEntrances": 3,
+    "collectRequests": 129
+  },
+  "payouts": {
+    "coin": 16,
+    "stake": 160,
+    "paidStake": 160000,
+    "basePaid": 39456,
+    "freePaid": 54960,
+    "totalPaid": 94416,
+    "net": -65584,
+    "observedReturn": 0.5901,
+    "baseContribution": 0.2466,
+    "freeContribution": 0.3435
+  },
+  "bonusFrequency": {
+    "observed": 0.006,
+    "oneIn": 166.66666666666666,
+    "wilson95": [
+      0.0027526691418763745,
+      0.01302816824185209
+    ],
+    "paidIndices": [
+      50,
+      92,
+      209,
+      556,
+      621,
+      656
+    ],
+    "gapsBetweenEntrances": [
+      42,
+      117,
+      347,
+      65,
+      35
+    ],
+    "averageFreeSpins": 12
+  },
+  "base": {
+    "firstScreenScatters": {
+      "0": 672,
+      "1": 262,
+      "2": 63,
+      "3": 3
+    },
+    "reelSets": {
+      "0": 66,
+      "1": 58,
+      "2": 54,
+      "3": 74,
+      "4": 63,
+      "5": 64,
+      "6": 76,
+      "7": 66,
+      "8": 60,
+      "9": 51,
+      "10": 368
+    },
+    "downEligibleFirstScreens": 25,
+    "downStartsAmongEligible": 25,
+    "fishValues": {
+      "20": 834,
+      "50": 930,
+      "100": 638,
+      "150": 263,
+      "200": 143,
+      "250": 60,
+      "500": 33,
+      "2000": 1,
+      "50000": 1
+    },
+    "cyclesWithPositiveBasePay": 123
+  },
+  "free": {
+    "reelSets": {
+      "11": 52,
+      "13": 20
+    },
+    "fishValues": {
+      "20": 65,
+      "50": 73,
+      "100": 40,
+      "150": 27,
+      "200": 6,
+      "250": 1,
+      "500": 5,
+      "2000": 1
+    },
+    "totalFishermen": 15,
+    "screensWithFisherman": 13,
+    "multipleFishermanScreens": [
+      {
+        "sequence": 688,
+        "visibleFishermen": 2,
+        "mo_c": "1",
+        "mo_m": "2",
+        "mo_tv": "40",
+        "mo_tw": "1,280.00"
+      },
+      {
+        "sequence": 773,
+        "visibleFishermen": 2,
+        "mo_c": "1",
+        "mo_m": "2",
+        "mo_tv": "100",
+        "mo_tw": "3,200.00"
+      }
+    ],
+    "features": {
+      "post_hook": 1
+    }
+  },
+  "bonuses": [
+    {
+      "paidIndex": 50,
+      "startSequence": 58,
+      "entrySequence": 59,
+      "bonusSequence": 60,
+      "endSequence": 71,
+      "viaDown": true,
+      "entryScatters": 3,
+      "initialFs": 10,
+      "playedFs": 10,
+      "trail": "mm~0;l2~1;md~0;mf~0;fs~0",
+      "win": 5504,
+      "winX": 34.4,
+      "progress": [
+        {
+          "sequence": 61,
+          "spin": 1,
+          "fsmax": "10",
+          "accv": "5~4~1~1",
+          "accm": "cp~tp~lvl~sc",
+          "mo_c": "1",
+          "mo_m": "2",
+          "collectors": 1
+        },
+        {
+          "sequence": 62,
+          "spin": 2,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 63,
+          "spin": 3,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 64,
+          "spin": 4,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 65,
+          "spin": 5,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 66,
+          "spin": 6,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 67,
+          "spin": 7,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 68,
+          "spin": 8,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 69,
+          "spin": 9,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 70,
+          "spin": 10,
+          "fs_total": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        }
+      ]
+    },
+    {
+      "paidIndex": 92,
+      "startSequence": 121,
+      "entrySequence": 123,
+      "bonusSequence": 124,
+      "endSequence": 137,
+      "viaDown": true,
+      "entryScatters": 3,
+      "initialFs": 12,
+      "playedFs": 12,
+      "trail": "mm~0;l2~0;md~0;mf~0;fs~1",
+      "win": 6000,
+      "winX": 37.5,
+      "progress": [
+        {
+          "sequence": 125,
+          "spin": 1,
+          "fsmax": "12",
+          "accv": "0~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 126,
+          "spin": 2,
+          "fsmax": "12",
+          "accv": "0~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 127,
+          "spin": 3,
+          "fsmax": "12",
+          "accv": "1~4~0~1",
+          "accm": "cp~tp~lvl~sc",
+          "mo_c": "1",
+          "collectors": 1
+        },
+        {
+          "sequence": 128,
+          "spin": 4,
+          "fsmax": "12",
+          "accv": "1~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 129,
+          "spin": 5,
+          "fsmax": "12",
+          "accv": "1~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 130,
+          "spin": 6,
+          "fsmax": "12",
+          "accv": "1~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 131,
+          "spin": 7,
+          "fsmax": "12",
+          "accv": "2~4~0~1",
+          "accm": "cp~tp~lvl~sc",
+          "mo_c": "1",
+          "collectors": 1
+        },
+        {
+          "sequence": 132,
+          "spin": 8,
+          "fsmax": "12",
+          "accv": "2~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 133,
+          "spin": 9,
+          "fsmax": "12",
+          "accv": "2~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 134,
+          "spin": 10,
+          "fsmax": "12",
+          "accv": "2~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 135,
+          "spin": 11,
+          "fsmax": "12",
+          "accv": "2~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 136,
+          "spin": 12,
+          "fs_total": "12",
+          "accv": "3~4~0~1",
+          "accm": "cp~tp~lvl~sc",
+          "mo_c": "1",
+          "collectors": 1
+        }
+      ]
+    },
+    {
+      "paidIndex": 209,
+      "startSequence": 270,
+      "entrySequence": 272,
+      "bonusSequence": 273,
+      "endSequence": 284,
+      "viaDown": true,
+      "entryScatters": 3,
+      "initialFs": 10,
+      "playedFs": 10,
+      "trail": "mm~0;l2~1;md~0;mf~0;fs~0",
+      "win": 12800,
+      "winX": 80,
+      "progress": [
+        {
+          "sequence": 274,
+          "spin": 1,
+          "fsmax": "10",
+          "accv": "4~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 275,
+          "spin": 2,
+          "fsmax": "10",
+          "accv": "4~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 276,
+          "spin": 3,
+          "fsmax": "10",
+          "accv": "4~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 277,
+          "spin": 4,
+          "fsmax": "10",
+          "accv": "4~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 278,
+          "spin": 5,
+          "fsmax": "10",
+          "accv": "5~4~1~1",
+          "accm": "cp~tp~lvl~sc",
+          "mo_c": "1",
+          "mo_m": "2",
+          "collectors": 1
+        },
+        {
+          "sequence": 279,
+          "spin": 6,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 280,
+          "spin": 7,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 281,
+          "spin": 8,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 282,
+          "spin": 9,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 283,
+          "spin": 10,
+          "fs_total": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        }
+      ]
+    },
+    {
+      "paidIndex": 556,
+      "startSequence": 680,
+      "entrySequence": 680,
+      "bonusSequence": 681,
+      "endSequence": 702,
+      "viaDown": false,
+      "entryScatters": 3,
+      "initialFs": 10,
+      "playedFs": 20,
+      "trail": "mm~0;l2~0;md~1;mf~1;fs~0",
+      "win": 18112,
+      "winX": 113.2,
+      "progress": [
+        {
+          "sequence": 682,
+          "spin": 1,
+          "fsmax": "10",
+          "accv": "0~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 683,
+          "spin": 2,
+          "fsmax": "10",
+          "accv": "1~4~0~1",
+          "accm": "cp~tp~lvl~sc",
+          "mo_c": "1",
+          "collectors": 1
+        },
+        {
+          "sequence": 684,
+          "spin": 3,
+          "fsmax": "10",
+          "accv": "1~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 685,
+          "spin": 4,
+          "fsmax": "10",
+          "accv": "1~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 686,
+          "spin": 5,
+          "fsmax": "10",
+          "accv": "2~4~0~1",
+          "accm": "cp~tp~lvl~sc",
+          "mo_c": "1",
+          "collectors": 1
+        },
+        {
+          "sequence": 687,
+          "spin": 6,
+          "fsmax": "10",
+          "accv": "3~4~0~1",
+          "accm": "cp~tp~lvl~sc",
+          "mo_c": "1",
+          "collectors": 1
+        },
+        {
+          "sequence": 688,
+          "spin": 7,
+          "fsmax": "10",
+          "accv": "5~4~0~2",
+          "accm": "cp~tp~lvl~sc",
+          "mo_c": "1",
+          "mo_m": "2",
+          "collectors": 2
+        },
+        {
+          "sequence": 689,
+          "spin": 8,
+          "fsmax": "10",
+          "accv": "5~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 690,
+          "spin": 9,
+          "fsmax": "10",
+          "accv": "6~4~0~1",
+          "accm": "cp~tp~lvl~sc",
+          "mo_c": "1",
+          "collectors": 1
+        },
+        {
+          "sequence": 691,
+          "spin": 10,
+          "fsmax": "20",
+          "accv": "6~4~1~0~0",
+          "accm": "cp~tp~lvl~sc~cl",
+          "collectors": 0
+        },
+        {
+          "sequence": 692,
+          "spin": 11,
+          "fsmax": "20",
+          "accv": "6~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 693,
+          "spin": 12,
+          "fsmax": "20",
+          "accv": "7~4~1~1",
+          "accm": "cp~tp~lvl~sc",
+          "mo_c": "1",
+          "mo_m": "2",
+          "collectors": 1
+        },
+        {
+          "sequence": 694,
+          "spin": 13,
+          "fsmax": "20",
+          "accv": "7~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 695,
+          "spin": 14,
+          "fsmax": "20",
+          "accv": "7~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 696,
+          "spin": 15,
+          "fsmax": "20",
+          "accv": "7~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 697,
+          "spin": 16,
+          "fsmax": "20",
+          "accv": "7~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 698,
+          "spin": 17,
+          "fsmax": "20",
+          "accv": "7~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 699,
+          "spin": 18,
+          "fsmax": "20",
+          "accv": "7~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 700,
+          "spin": 19,
+          "fsmax": "20",
+          "accv": "7~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 701,
+          "spin": 20,
+          "fs_total": "20",
+          "accv": "7~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        }
+      ]
+    },
+    {
+      "paidIndex": 621,
+      "startSequence": 771,
+      "entrySequence": 771,
+      "bonusSequence": 772,
+      "endSequence": 783,
+      "viaDown": false,
+      "entryScatters": 3,
+      "initialFs": 10,
+      "playedFs": 10,
+      "trail": "mm~0;l2~0;md~1;mf~0;fs~0",
+      "win": 3264,
+      "winX": 20.4,
+      "progress": [
+        {
+          "sequence": 773,
+          "spin": 1,
+          "fsmax": "10",
+          "accv": "2~4~0~2",
+          "accm": "cp~tp~lvl~sc",
+          "mo_c": "1",
+          "mo_m": "2",
+          "collectors": 2
+        },
+        {
+          "sequence": 774,
+          "spin": 2,
+          "fsmax": "10",
+          "accv": "2~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 775,
+          "spin": 3,
+          "fsmax": "10",
+          "accv": "2~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 776,
+          "spin": 4,
+          "fsmax": "10",
+          "accv": "2~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 777,
+          "spin": 5,
+          "fsmax": "10",
+          "accv": "2~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 778,
+          "spin": 6,
+          "fsmax": "10",
+          "accv": "2~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 779,
+          "spin": 7,
+          "fsmax": "10",
+          "accv": "2~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 780,
+          "spin": 8,
+          "fsmax": "10",
+          "accv": "2~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 781,
+          "spin": 9,
+          "fsmax": "10",
+          "accv": "2~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 782,
+          "spin": 10,
+          "fs_total": "10",
+          "accv": "2~4~0~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        }
+      ]
+    },
+    {
+      "paidIndex": 656,
+      "startSequence": 822,
+      "entrySequence": 822,
+      "bonusSequence": 823,
+      "endSequence": 834,
+      "viaDown": false,
+      "entryScatters": 3,
+      "initialFs": 10,
+      "playedFs": 10,
+      "trail": "mm~0;l2~1;md~0;mf~0;fs~0",
+      "win": 9280,
+      "winX": 58,
+      "progress": [
+        {
+          "sequence": 824,
+          "spin": 1,
+          "fsmax": "10",
+          "accv": "4~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 825,
+          "spin": 2,
+          "fsmax": "10",
+          "accv": "4~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 826,
+          "spin": 3,
+          "fsmax": "10",
+          "accv": "4~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 827,
+          "spin": 4,
+          "fsmax": "10",
+          "accv": "4~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 828,
+          "spin": 5,
+          "fsmax": "10",
+          "accv": "4~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 829,
+          "spin": 6,
+          "fsmax": "10",
+          "accv": "4~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 830,
+          "spin": 7,
+          "fsmax": "10",
+          "accv": "5~4~1~1",
+          "accm": "cp~tp~lvl~sc",
+          "mo_c": "1",
+          "mo_m": "2",
+          "collectors": 1
+        },
+        {
+          "sequence": 831,
+          "spin": 8,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 832,
+          "spin": 9,
+          "fsmax": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        },
+        {
+          "sequence": 833,
+          "spin": 10,
+          "fs_total": "10",
+          "accv": "5~4~1~0",
+          "accm": "cp~tp~lvl~sc",
+          "collectors": 0
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "sequence": 687,
+      "paidIndex": 556,
+      "type": "post_hook",
+      "initial": [
+        11,
+        10,
+        7,
+        11,
+        7,
+        12,
+        5,
+        8,
+        5,
+        7,
+        8,
+        4,
+        4,
+        7,
+        4
+      ],
+      "final": [
+        11,
+        2,
+        7,
+        11,
+        7,
+        12,
+        7,
+        8,
+        5,
+        7,
+        8,
+        6,
+        4,
+        7,
+        4
+      ],
+      "changes": [
+        {
+          "from": 10,
+          "to": 2,
+          "position": 1
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "position": 6
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "position": 11
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "lineAwards": 190,
+    "moneyCollections": 13,
+    "transformationCells": 3
+  },
+  "limitations": [
+    "Only 6 bonus entrances: frequencies and modifier odds remain uncertain.",
+    "The recording is stated by the user to be 1000 consecutive ordinary spins; protocol confirms 1000 complete paid cycles, but sanitized data has no timestamps and cannot prove external selection independence.",
+    "Original fsmore was omitted by the older sanitizer; its value cannot be recovered.",
+    "Do not multiply native mo_m again by collector count when replaying provider fields."
+  ]
+}
