@@ -88,3 +88,35 @@ test('Bonanza ordered natural/purchased sessions retain duplicates, pur=0, FS an
  const splash=ctx.api.extract({log:{entries:frames}},'big-bass-splash');assert.equal(splash.output.game.selectedProfile,'big-bass-splash');
  assert.throws(()=>ctx.api.extract({log:{entries:frames}},'__proto__'),/Unknown game profile/);
 });
+
+
+function fallenFrames(){
+ const x=JSON.parse(fs.readFileSync(new URL('../games/20-book-of-the-fallen/offline/mock-data.json',import.meta.url))),out=[];
+ function visit(v){
+  if(Array.isArray(v)){v.forEach(visit);return;}
+  if(!v||typeof v!=='object')return;
+  if(v.reply){out.push(v);return;}
+  if(v.na){out.push({action:v.paytable?'doInit':'doSpin',reply:v});return;}
+  Object.values(v).forEach(visit);
+ }visit(x);return out;
+}
+test('Fallen every native nested choice/FS fixture keeps expansion, selection, purchase and grid fields',()=>{
+ const frames=fallenFrames();assert.ok(frames.length>250);
+ const {output,serialized}=ctx.api.extract({log:{entries:frames.map(f=>entry({action:f.action,response:new URLSearchParams(f.reply).toString()}))}},'book-of-the-fallen');
+ assert.equal(output.entries.length,frames.length);assert.equal(output.game.selectedProfile,'book-of-the-fallen');assert.equal(output.stats.unsupportedActions,0);assert.equal(output.stats.rejectedValues,3,'only empty scatters/wilds/bonuses omitted');
+ assert.equal(output.entries.filter(e=>e.action==='doMysteryScatter').length,18);
+ for(const [i,f]of frames.entries())for(const [k,v]of Object.entries(f.reply)){
+  if(['balance','balance_cash','balance_bonus','index','counter','stime','ntp','gmb','fsbonus'].includes(k)||String(v)==='')continue;
+  assert.equal(output.entries[i].response[k],String(v),`${i}: ${k}`);
+ }
+ assert.ok(output.entries.some(e=>e.response.me&&e.response.mes));assert.ok(output.entries.some(e=>e.response.ch));assert.ok(!serialized.includes('100,000.00'));assert.ok(!serialized.includes('DEMO_'));
+});
+test('Fallen new allowlisted fields validate values and preserve mystery choice requests without leaking secrets',()=>{
+ const frames=[entry({action:'doMysteryScatter',post:'action=doMysteryScatter&ind=8&c=0.2&l=10&mgckey=DEMO_SECRET',response:'ms=11&ch=ind~8&me=11~1,2~6,7&mes=11~11,11,3&fsmore=10&ls=0'}),entry({response:'ms=DEMO_SECRET&ch=ind~token&me=https://demo.invalid&mes=12345678901234567890&wsc=session~private'})];
+ const {output,serialized}=ctx.api.extract({log:{entries:frames}},'book-of-the-fallen');assert.equal(output.entries[0].request.ind,'8');assert.equal(output.entries[0].response.ms,'11');assert.equal(output.entries[0].response.ch,'ind~8');assert.equal(output.entries[0].response.fsmore,'10');assert.equal(Object.keys(output.entries[1].response).length,0);assert.equal(output.stats.rejectedValues,5);assert.ok(!serialized.includes('DEMO_SECRET'));assert.ok(!serialized.includes('demo.invalid'));
+});
+test('Fallen long ordered export is complete even beyond preview limit and missing bodies stay explicit',()=>{
+ const frames=Array.from({length:1500},()=>entry({response:'s=1,2,3,4,5,6,7,8,9,10,11,1,2,3,4&sa=1,2,3,4,5&sb=5,4,3,2,1&w=0.00&tw=0.00&na=s'}));frames.push(entry({response:''}));
+ const {output,serialized}=ctx.api.extract({log:{entries:frames}},'book-of-the-fallen');assert.ok(serialized.length>240000);const downloaded=JSON.parse(serialized);assert.equal(downloaded.entries.length,1501);assert.equal(downloaded.entries[1499].sequence,1500);assert.equal(downloaded.entries[1500].responseUnavailable,true);assert.equal(output.stats.missingResponses,1);
+ assert.match(html,/<option value="book-of-the-fallen" selected>/);assert.match(html,/book-of-the-fallen-sanitized.json/);
+});
