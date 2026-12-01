@@ -32,7 +32,8 @@ test('Zeus four purchases preserve stake, validate profile/type/range, and disal
   }
   for(const bad of [-1,4,999,.5,'1'])assert.throws(()=>bonus21Options(GAME,300,true,bad));
   for(const bad of [-1,2,'1',false,null])assert.throws(()=>bonus21Options(GAME,2,false,0,false,bad));
-  for(const stake of [0,NaN,.11,.6,251])assert.throws(()=>bonus21Options(GAME,stake,false));
+  // .6 is a native effective stake (.01 coin ×6 levels ×10 units); .61 is not.
+  for(const stake of [0,NaN,.11,.61,251])assert.throws(()=>bonus21Options(GAME,stake,false));
 });
 
 test('Zeus native line awards: ten distinct symbols, three/four/five left-adjacent cells, highest win only', () => {

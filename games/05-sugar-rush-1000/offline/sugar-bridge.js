@@ -35,8 +35,25 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
  // Enough fictional credit for even the largest advertised Super purchase.
  const START_BALANCE=250000;
  const state={balance:START_BALANCE,spins:0,replies:0,pending:null,lastBet:0,lastWin:0,events:[],failures:[],blocked:[]};
+ // A native XHR error otherwise leaves the renderer on its loading spinner.
+ // Stop visibly; never synthesize a result, refund, or automatically retry a debit.
+ function showFailure(error){
+  if(typeof document==='undefined'||!document.body||document.getElementById('local-game-request-error'))return;
+  const panel=document.createElement('div');panel.id='local-game-request-error';panel.setAttribute('role','alert');
+  panel.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;box-sizing:border-box;background:rgba(12,10,30,.96);color:white;text-align:center;font:18px/1.5 sans-serif';
+  const title=document.createElement('strong');title.textContent='Не удалось завершить запрос игры';
+  const text=document.createElement('div');text.style.maxWidth='620px';text.textContent='Автоматического повтора покупки нет. Не повторяйте покупку до проверки баланса. Перезагрузка запросит сохранённый сервером баланс и сама по себе новую покупку не сделает.';
+  const detail=document.createElement('small');detail.textContent=String(error?.message||error).slice(0,300);
+  const reload=document.createElement('button');reload.type='button';reload.textContent='Перезагрузить игру и проверить баланс';reload.style.cssText='padding:12px 20px;cursor:pointer;font:inherit';reload.onclick=()=>location.reload();
+  panel.append(title,text,detail,reload);document.body.append(panel);reload.focus();
+ }
  const nativeFetch=window.fetch.bind(window);
  const fixtures=nativeFetch('/offline/mock-data.json').then(r=>{if(!r.ok)throw new Error('Offline examples missing');return r.json()});
+ // CoinManager's effective c includes levels 1..10, not only raw init.sc.
+ function supportedCoin(coin,sc){
+  if(!Number.isFinite(coin)||coin<.01-1e-9||coin>12+1e-9)return false;
+  return String(sc).split(',').some(c=>Math.abs(Number(c)-coin)<1e-9)||[.01,.05,.1,.2,.5,1.2].some(c=>Array.from({length:10},(_,i)=>c*(i+1)).some(c=>Math.abs(c-coin)<1e-9));
+ }
  const round=n=>Math.round((n+Number.EPSILON)*100)/100;
  // Captured amounts may contain thousands separators, e.g. "1,363.60".
  const numeric=value=>{const n=Number(String(value).replace(/,/g,''));if(!Number.isFinite(n))throw new Error('Invalid monetary amount in local scenario');return n};
@@ -114,7 +131,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   seq.push({na:'s'});return seq;
  }
  let busy=false;
- async function gameService(body){if(busy)throw new Error('Sugar request already in progress');busy=true;try{return await gameServiceUnlocked(body)}finally{busy=false}}
+ async function gameService(body){if(busy)throw new Error('Sugar request already in progress');busy=true;try{return await gameServiceUnlocked(body)}catch(error){showFailure(error);throw error}finally{busy=false}}
  async function gameServiceUnlocked(body) {
   const q=new URLSearchParams(requestBody(body)),data=await fixtures,action=q.get('action');let reply;
   if(action==='doInit') {
@@ -124,7 +141,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   } else if(action==='doSpin') {
    let coin=Number(q.get('c')),lines=Number(q.get('l')),bl=Number(q.get('bl')||0);const purchase=q.has('pur'),purchaseType=purchase?q.get('pur'):null;
    // c is the effective coin value after the client's bet multiplier.
-   if(!Number.isFinite(coin)||coin<=0||!String(data.init.sc).split(',').some(c=>Number(c)===coin)||lines!==20||bl!==0){
+   if(!supportedCoin(coin,data.init.sc)||lines!==20||bl!==0){
      throw new Error('Unsupported local test stake.');
    }
    if(q.has('buy')||q.has('purchase')||(purchase&&!['0','1'].includes(purchaseType)))throw new Error('Unsupported local bonus request.');

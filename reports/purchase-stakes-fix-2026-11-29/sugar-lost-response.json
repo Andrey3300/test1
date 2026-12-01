@@ -1,0 +1,64 @@
+{
+  "game": "05-sugar-rush-1000",
+  "scenario": "lost-response",
+  "note": "Real Chromium native controls and real isolated HTTP wallet; no scripted outcomes. Balance25375.43; target base50/super25000 unless small/regular control.",
+  "requests": [
+    {
+      "path": "/api/sync/start",
+      "body": {}
+    },
+    {
+      "path": "/api/sync/spin",
+      "body": {
+        "game": "05-sugar-rush-1000",
+        "bet": 25000,
+        "buy": 1,
+        "purchaseType": 1,
+        "ante": false
+      }
+    },
+    {
+      "path": "/api/sync/start",
+      "body": {}
+    }
+  ],
+  "errors": [
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "states": [],
+  "nativeStake": {
+    "coin": 2.5,
+    "base": 50,
+    "levels": 10,
+    "denominations": [
+      0.01,
+      0.05,
+      0.1,
+      0.2,
+      0.5,
+      1.2
+    ]
+  },
+  "final": {
+    "balance": 25375.43,
+    "spins": 0,
+    "replies": 1,
+    "lastBet": 0,
+    "lastWin": 0,
+    "pending": null,
+    "events": [
+      "init"
+    ],
+    "failures": [
+      "Sugar server spin failed; refusing recorded fallback"
+    ],
+    "blocked": [
+      "http://www.google-analytics.com/analytics.js",
+      "https://unpkg.com/@grafana/faro-web-sdk@%5E1.0.0/dist/bundle/faro-web-sdk.iife.js"
+    ]
+  },
+  "wallet": 6130.43,
+  "visibleError": "Не удалось завершить запрос игры\nАвтоматического повтора покупки нет. Не повторяйте покупку до проверки баланса. Перезагрузка запросит сохранённый сервером баланс и сама по себе новую покупку не сделает.\nSugar server spin failed; refusing recorded fallback\nПерезагрузить игру и проверить баланс",
+  "reloadNoExtraDebit": true,
+  "passed": true
+}

@@ -28,6 +28,18 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
  });
  const START_BALANCE=250000,BASE_COIN=0.20;
  const state={balance:START_BALANCE,spins:0,purchases:0,rounds:0,replies:0,pending:null,lastBet:0,lastStake:0,lastWin:0,events:[],failures:[],blocked:[]};
+ // A native XHR error otherwise leaves the renderer on its loading spinner.
+ // Stop visibly; never synthesize a result, refund, or automatically retry a debit.
+ function showFailure(error){
+  if(typeof document==='undefined'||!document.body||document.getElementById('local-game-request-error'))return;
+  const panel=document.createElement('div');panel.id='local-game-request-error';panel.setAttribute('role','alert');
+  panel.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;box-sizing:border-box;background:rgba(12,10,30,.96);color:white;text-align:center;font:18px/1.5 sans-serif';
+  const title=document.createElement('strong');title.textContent='Не удалось завершить запрос игры';
+  const text=document.createElement('div');text.style.maxWidth='620px';text.textContent='Автоматического повтора покупки нет. Не повторяйте покупку до проверки баланса. Перезагрузка запросит сохранённый сервером баланс и сама по себе новую покупку не сделает.';
+  const detail=document.createElement('small');detail.textContent=String(error?.message||error).slice(0,300);
+  const reload=document.createElement('button');reload.type='button';reload.textContent='Перезагрузить игру и проверить баланс';reload.style.cssText='padding:12px 20px;cursor:pointer;font:inherit';reload.onclick=()=>location.reload();
+  panel.append(title,text,detail,reload);document.body.append(panel);reload.focus();
+ }
  const nativeFetch=window.fetch.bind(window);
  const fixtures=nativeFetch('/offline/mock-data.json').then(r=>{if(!r.ok)throw new Error('Offline examples missing');return r.json()});
  const round=n=>Math.round((n+Number.EPSILON)*100)/100;
@@ -110,7 +122,8 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   if(!Number.isFinite(coin)||coin<0.01||coin>25||lines!==15||!['0','1'].includes(ind))throw new Error('Unsupported local test stake or volatility profile.');
   return {coin,ind};
  }
- async function gameService(body){
+ async function gameService(body){try{return await gameServiceUnlocked(body)}catch(error){showFailure(error);throw error}}
+ async function gameServiceUnlocked(body){
   const q=new URLSearchParams(requestBody(body)),data=await fixtures,action=q.get('action');let reply;
   if(action==='doInit'){
    Object.assign(state,{balance:START_BALANCE,spins:0,purchases:0,rounds:0,pending:null,lastBet:0,lastStake:0,lastWin:0,events:[]});

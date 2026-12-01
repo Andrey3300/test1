@@ -1,0 +1,1049 @@
+
+> playdemo-project@1.0.0 test
+> node --test test/*.test.mjs
+
+TAP version 13
+# [offline-bridge] spin failed: 503
+# [offline-bridge] settle failed: 503
+# Subtest: Bonanza native doInit table/stake/cap independent of Splash; complete captured pay rules reconcile
+ok 1 - Bonanza native doInit table/stake/cap independent of Splash; complete captured pay rules reconcile
+  ---
+  duration_ms: 63.777384
+  type: 'test'
+  ...
+# Subtest: Bonanza left-to-right best wild substitution; no scatter or standalone wild awards
+ok 2 - Bonanza left-to-right best wild substitution; no scatter or standalone wild awards
+  ---
+  duration_ms: 0.325665
+  type: 'test'
+  ...
+# Subtest: Bonanza all native stakes accepted, purchase/ante/profile rejected including direct engine forcing
+ok 3 - Bonanza all native stakes accepted, purchase/ante/profile rejected including direct engine forcing
+  ---
+  duration_ms: 1.214495
+  type: 'test'
+  ...
+# Subtest: Bonanza base money fish do not collect; FS mma collector multiplies fish only and increments without fish
+ok 4 - Bonanza base money fish do not collect; FS mma collector multiplies fish only and increments without fish
+  ---
+  duration_ms: 3.033515
+  type: 'test'
+  ...
+# Subtest: Bonanza fourth fisherman is banked; award at batch end; old multiplier on retrigger spin
+ok 5 - Bonanza fourth fisherman is banked; award at batch end; old multiplier on retrigger spin
+  ---
+  duration_ms: 3.216349
+  type: 'test'
+  ...
+# Subtest: Bonanza all levels x1/x2/x3/x10; banked excess sequentially opens blocks, never a fifth level
+ok 6 - Bonanza all levels x1/x2/x3/x10; banked excess sequentially opens blocks, never a fifth level
+  ---
+  duration_ms: 16.104567
+  type: 'test'
+  ...
+# Subtest: Bonanza multi-fisherman payouts support distinct collectors without counting mma coins as fish
+ok 7 - Bonanza multi-fisherman payouts support distinct collectors without counting mma coins as fish
+  ---
+  duration_ms: 0.517466
+  type: 'test'
+  ...
+# Subtest: Bonanza cap x2100 limits whole cycle, truncates line/fish pay and forfeits remaining FS
+ok 8 - Bonanza cap x2100 limits whole cycle, truncates line/fish pay and forfeits remaining FS
+  ---
+  duration_ms: 0.585176
+  type: 'test'
+  ...
+# Subtest: Bonanza round serializer retains authoritative progress, no dependency on account or target; light/full RNG match
+ok 9 - Bonanza round serializer retains authoritative progress, no dependency on account or target; light/full RNG match
+  ---
+  duration_ms: 169.87814
+  type: 'test'
+  ...
+# Subtest: Bonanza fixed counts/distributions have no payout-fit inputs; observed conditional tail and role density documented
+ok 10 - Bonanza fixed counts/distributions have no payout-fit inputs; observed conditional tail and role density documented
+  ---
+  duration_ms: 0.802833
+  type: 'test'
+  ...
+# Subtest: Bonanza actual bridge replays every recorded bonus with exact native money/progress/lines, one debit and collect
+ok 11 - Bonanza actual bridge replays every recorded bonus with exact native money/progress/lines, one debit and collect
+  ---
+  duration_ms: 284.751155
+  type: 'test'
+  ...
+# Subtest: Bonanza bridge accepts entire stake range and rejects buys before any debit
+ok 12 - Bonanza bridge accepts entire stake range and rejects buys before any debit
+  ---
+  duration_ms: 143.049835
+  type: 'test'
+  ...
+# Subtest: Bonanza bridge fail-closed spin and retryable idempotent collect; no fixture scaling on live transport
+ok 13 - Bonanza bridge fail-closed spin and retryable idempotent collect; no fixture scaling on live transport
+  ---
+  duration_ms: 49.409513
+  type: 'test'
+  ...
+# Subtest: Bonanza batch sampler preserves observed count correlations with weak prior; does not assert a provider quota
+ok 14 - Bonanza batch sampler preserves observed count correlations with weak prior; does not assert a provider quota
+  ---
+  duration_ms: 0.444166
+  type: 'test'
+  ...
+# Subtest: Bonanza bridge native cap and x1/x2/x3/x10 final level serialize without purchase or double multiplier
+ok 15 - Bonanza bridge native cap and x1/x2/x3/x10 final level serialize without purchase or double multiplier
+  ---
+  duration_ms: 53.070537
+  type: 'test'
+  ...
+# (node:53206) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Fallen independent replay: all 1230 screens, line prefixes, expansion geometry, scatter arithmetic reconcile
+ok 16 - Fallen independent replay: all 1230 screens, line prefixes, expansion geometry, scatter arithmetic reconcile
+  ---
+  duration_ms: 141.218675
+  type: 'test'
+  ...
+# Subtest: Fallen captured cycle ledgers are complete; costs x1/x10/x100 are not payout targets
+ok 17 - Fallen captured cycle ledgers are complete; costs x1/x10/x100 are not payout targets
+  ---
+  duration_ms: 32.26942
+  type: 'test'
+  ...
+# Subtest: Fallen uses first non-book identity, not most lucrative short wild prefix
+ok 18 - Fallen uses first non-book identity, not most lucrative short wild prefix
+  ---
+  duration_ms: 0.727586
+  type: 'test'
+  ...
+# Subtest: Fallen expansion is non-adjacent distinct reels: high needs 2, low 3; ordinary lines paid before expansion
+ok 19 - Fallen expansion is non-adjacent distinct reels: high needs 2, low 3; ordinary lines paid before expansion
+  ---
+  duration_ms: 3.743916
+  type: 'test'
+  ...
+# Subtest: Fallen retrigger +10 on 3/4/5 books and scatter pays use base stake, not enhanced cost
+ok 20 - Fallen retrigger +10 on 3/4/5 books and scatter pays use base stake, not enhanced cost
+  ---
+  duration_ms: 1.040477
+  type: 'test'
+  ...
+# Subtest: Fallen every native local denomination accepted in all modes; invalid profile/mode/cost rejected
+ok 21 - Fallen every native local denomination accepted in all modes; invalid profile/mode/cost rejected
+  ---
+  duration_ms: 4.084734
+  type: 'test'
+  ...
+# Subtest: Fallen full/light, engine dispatch and protocol preserve results; account/target do not influence outcomes
+ok 22 - Fallen full/light, engine dispatch and protocol preserve results; account/target do not influence outcomes
+  ---
+  duration_ms: 169.959325
+  type: 'test'
+  ...
+# Subtest: Fallen wallet deferred choice has no hidden preselected symbol, debit once, credit bonus once; deterministic replay
+ok 23 - Fallen wallet deferred choice has no hidden preselected symbol, debit once, credit bonus once; deterministic replay
+  ---
+  duration_ms: 10.378331
+  type: 'test'
+  ...
+# Subtest: Fallen wallet rejects invalid inputs without debit; requestId mode collision rejected; choice affects actual math
+ok 24 - Fallen wallet rejects invalid inputs without debit; requestId mode collision rejected; choice affects actual math
+  ---
+  duration_ms: 8.094863
+  type: 'test'
+  ...
+# Subtest: Fallen actual bridge replays all 7 bonuses and every enhanced paid expansion from independent records
+ok 25 - Fallen actual bridge replays all 7 bonuses and every enhanced paid expansion from independent records
+  ---
+  duration_ms: 1255.728379
+  type: 'test'
+  ...
+# Subtest: Fallen bridge x10 selected and x100 purchase carry real modes; fail closed, retry same paid request after committed response lost
+ok 26 - Fallen bridge x10 selected and x100 purchase carry real modes; fail closed, retry same paid request after committed response lost
+  ---
+  duration_ms: 43.464291
+  type: 'test'
+  ...
+# Subtest: Fallen bridge duplicate indexed native spin cached without a second debit
+ok 27 - Fallen bridge duplicate indexed native spin cached without a second debit
+  ---
+  duration_ms: 23.497335
+  type: 'test'
+  ...
+# Subtest: Fallen frozen counts and rule implementation unchanged after audits
+ok 28 - Fallen frozen counts and rule implementation unchanged after audits
+  ---
+  duration_ms: 3.360701
+  type: 'test'
+  ...
+# Subtest: Fallen pending choice persists through SQLite close/reopen; completing it twice credits once
+ok 29 - Fallen pending choice persists through SQLite close/reopen; completing it twice credits once
+  ---
+  duration_ms: 34.231809
+  type: 'test'
+  ...
+# Subtest: Fallen actual bridge covers all local denominations and choice range; failure before debit never uses recorded scenarios
+ok 30 - Fallen actual bridge covers all local denominations and choice range; failure before debit never uses recorded scenarios
+  ---
+  duration_ms: 777.383809
+  type: 'test'
+  ...
+# Subtest: Fallen cap partitions line/scatter/expansion awards, preserving geometry and nominal amount
+ok 31 - Fallen cap partitions line/scatter/expansion awards, preserving geometry and nominal amount
+  ---
+  duration_ms: 0.378006
+  type: 'test'
+  ...
+# Subtest: audit statistics distinguish mean, median, loss and return per purchase cost
+ok 32 - audit statistics distinguish mean, median, loss and return per purchase cost
+  ---
+  duration_ms: 11.02507
+  type: 'test'
+  ...
+# Subtest: all three actual ante bridges preserve the base stake and propagate the API flag
+ok 33 - all three actual ante bridges preserve the base stake and propagate the API flag
+  ---
+  duration_ms: 113.296321
+  type: 'test'
+  ...
+# Subtest: audit light mode matches production full cycles, including RNG advancement
+ok 34 - audit light mode matches production full cycles, including RNG advancement
+  ---
+  duration_ms: 2218.155417
+  type: 'test'
+  ...
+# Subtest: fixed purchase frequencies are isolated from natural FS, base play and account data
+ok 35 - fixed purchase frequencies are isolated from natural FS, base play and account data
+  ---
+  duration_ms: 0.366903
+  type: 'test'
+  ...
+# Subtest: Super 500x return smoke guard catches the former roughly 40% purchase model
+ok 36 - Super 500x return smoke guard catches the former roughly 40% purchase model
+  ---
+  duration_ms: 5818.356412
+  type: 'test'
+  ...
+# Subtest: HAR export has no origin, credentials, headers, raw payload, timestamps or balances
+ok 37 - HAR export has no origin, credentials, headers, raw payload, timestamps or balances
+  ---
+  duration_ms: 3.60512
+  type: 'test'
+  ...
+# Subtest: Only exact gameService endpoints with supported game actions are extracted
+ok 38 - Only exact gameService endpoints with supported game actions are extracted
+  ---
+  duration_ms: 0.868468
+  type: 'test'
+  ...
+# Subtest: Native Splash fixtures retain grids, fish, extra-spin and bonus scene fields
+ok 39 - Native Splash fixtures retain grids, fish, extra-spin and bonus scene fields
+  ---
+  duration_ms: 52.092368
+  type: 'test'
+  ...
+# Subtest: Splash fsmore retrigger is retained only as a validated numeric field
+ok 40 - Splash fsmore retrigger is retained only as a validated numeric field
+  ---
+  duration_ms: 4.338072
+  type: 'test'
+  ...
+# Subtest: Unknown features are reported as field names only, never as values
+ok 41 - Unknown features are reported as field names only, never as values
+  ---
+  duration_ms: 0.563161
+  type: 'test'
+  ...
+# Subtest: Known field names do not bypass value validation, including nested objects and encoded secrets
+ok 42 - Known field names do not bypass value validation, including nested objects and encoded secrets
+  ---
+  duration_ms: 0.559054
+  type: 'test'
+  ...
+# Subtest: Base64 UTF-8 responses and form params work without exporting their raw encoding
+ok 43 - Base64 UTF-8 responses and form params work without exporting their raw encoding
+  ---
+  duration_ms: 0.551843
+  type: 'test'
+  ...
+# Subtest: Missing, invalid and unsupported response encodings do not fall back to raw content
+ok 44 - Missing, invalid and unsupported response encodings do not fall back to raw content
+  ---
+  duration_ms: 0.515561
+  type: 'test'
+  ...
+# Subtest: Nested JSON wrappers, duplicate and prototype-like fields fail safely
+ok 45 - Nested JSON wrappers, duplicate and prototype-like fields fail safely
+  ---
+  duration_ms: 1.159879
+  type: 'test'
+  ...
+# Subtest: Single HTML contains no remote assets, persistence or network API calls; UI renders data as text
+ok 46 - Single HTML contains no remote assets, persistence or network API calls; UI renders data as text
+  ---
+  duration_ms: 0.927828
+  type: 'test'
+  ...
+# Subtest: Bonanza native fixture retains nonempty game fields, RTP declaration and retriggers
+ok 47 - Bonanza native fixture retains nonempty game fields, RTP declaration and retriggers
+  ---
+  duration_ms: 48.929237
+  type: 'test'
+  ...
+# Subtest: Bonanza ordered natural/purchased sessions retain duplicates, pur=0, FS and collect without website filtering
+ok 48 - Bonanza ordered natural/purchased sessions retain duplicates, pur=0, FS and collect without website filtering
+  ---
+  duration_ms: 24.057918
+  type: 'test'
+  ...
+# Subtest: Fallen every native nested choice/FS fixture keeps expansion, selection, purchase and grid fields
+ok 49 - Fallen every native nested choice/FS fixture keeps expansion, selection, purchase and grid fields
+  ---
+  duration_ms: 126.308997
+  type: 'test'
+  ...
+# Subtest: Fallen new allowlisted fields validate values and preserve mystery choice requests without leaking secrets
+ok 50 - Fallen new allowlisted fields validate values and preserve mystery choice requests without leaking secrets
+  ---
+  duration_ms: 0.721389
+  type: 'test'
+  ...
+# Subtest: Fallen long ordered export is complete even beyond preview limit and missing bodies stay explicit
+ok 51 - Fallen long ordered export is complete even beyond preview limit and missing bodies stay explicit
+  ---
+  duration_ms: 123.80585
+  type: 'test'
+  ...
+# [offline-bridge] spin failed: 503
+# (node:53231) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Sugar reported regression: old bridge rejects native c2.50 before debit; old helper rejects super cost25000
+ok 52 - Sugar reported regression: old bridge rejects native c2.50 before debit; old helper rejects super cost25000
+  ---
+  duration_ms: 68.067823
+  type: 'test'
+  ...
+# Subtest: Native ladders: preserve all legacy sc and all 10 effective levels; do not accept arbitrary fractions or out-of-range stakes
+ok 53 - Native ladders: preserve all legacy sc and all 10 effective levels; do not accept arbitrary fractions or out-of-range stakes
+  ---
+  duration_ms: 2.552817
+  type: 'test'
+  ...
+# Subtest: Sugar/Sweet actual bridge: all effective coins complete normal, buy100 and buy500; price/stake separated
+ok 54 - Sugar/Sweet actual bridge: all effective coins complete normal, buy100 and buy500; price/stake separated
+  ---
+  duration_ms: 8569.664817
+  type: 'test'
+  ...
+# Subtest: Exact Sugar user amounts: balance25375.43, base50, super25000 completes and next normal spin works
+ok 55 - Exact Sugar user amounts: balance25375.43, base50, super25000 completes and next normal spin works
+  ---
+  duration_ms: 55.601097
+  type: 'test'
+  ...
+# Subtest: Splash, Bonanza and Fallen: intermediate native coins no longer blocked by raw-sc-only bridge/server validation
+ok 56 - Splash, Bonanza and Fallen: intermediate native coins no longer blocked by raw-sc-only bridge/server validation
+  ---
+  duration_ms: 2999.401303
+  type: 'test'
+  ...
+# Subtest: Zeus effective native ladder accepted for both sides/all four purchases; native .6 replaces obsolete invalid-stake expectation
+ok 57 - Zeus effective native ladder accepted for both sides/all four purchases; native .6 replaces obsolete invalid-stake expectation
+  ---
+  duration_ms: 1.702642
+  type: 'test'
+  ...
+# Subtest: Visible error panel for failed native request: no fake result, auto-debit retry or HTML injection; reload requires user click
+ok 58 - Visible error panel for failed native request: no fake result, auto-debit retry or HTML injection; reload requires user click
+  ---
+  duration_ms: 6.717406
+  type: 'test'
+  ...
+# Subtest: Validation-only patch: all model/evaluator/data files remain byte-identical to pre-fix commit
+ok 59 - Validation-only patch: all model/evaluator/data files remain byte-identical to pre-fix commit
+  ---
+  duration_ms: 2.202718
+  type: 'test'
+  ...
+# Subtest: Big Bass: visible scatter count agrees with the server trigger (0, 1, 2, 3)
+ok 60 - Big Bass: visible scatter count agrees with the server trigger (0, 1, 2, 3)
+  ---
+  duration_ms: 92.303328
+  type: 'test'
+  ...
+# Subtest: Big Bass: complete bonuses of different lengths follow server rounds, not the recording
+ok 61 - Big Bass: complete bonuses of different lengths follow server rounds, not the recording
+  ---
+  duration_ms: 69.52032
+  type: 'test'
+  ...
+# Subtest: Big Bass: bought bonus evaluates 3–5 scatters and native modifier-adjusted FS
+ok 62 - Big Bass: bought bonus evaluates 3–5 scatters and native modifier-adjusted FS
+  ---
+  duration_ms: 66.976733
+  type: 'test'
+  ...
+# Subtest: purchase cost is not a per-spin stake; variants are validated
+ok 63 - purchase cost is not a per-spin stake; variants are validated
+  ---
+  duration_ms: 1.247036
+  type: 'test'
+  ...
+# Subtest: Gates: fixed-seed purchases can lose; normalization is exactly linear, with 15 FS
+ok 64 - Gates: fixed-seed purchases can lose; normalization is exactly linear, with 15 FS
+  ---
+  duration_ms: 581.377437
+  type: 'test'
+  ...
+# Subtest: Gates: all nine symbols and count bands match the bundled client paytable
+ok 65 - Gates: all nine symbols and count bands match the bundled client paytable
+  ---
+  duration_ms: 0.27502
+  type: 'test'
+  ...
+# Subtest: Gates bridge: real server cascades, both 1000-cost purchases, retriggers and settlement
+ok 66 - Gates bridge: real server cascades, both 1000-cost purchases, retriggers and settlement
+  ---
+  duration_ms: 961.559358
+  type: 'test'
+  ...
+# Subtest: Gates: every engine combination obeys paytable, without payout scaling or minimum clamps
+ok 67 - Gates: every engine combination obeys paytable, without payout scaling or minimum clamps
+  ---
+  duration_ms: 2460.987981
+  type: 'test'
+  ...
+# Subtest: Gates bridge: no-win ordinary spins stay zero and missing rounds never replay a scaled recording
+ok 68 - Gates bridge: no-win ordinary spins stay zero and missing rounds never replay a scaled recording
+  ---
+  duration_ms: 25.075186
+  type: 'test'
+  ...
+# Subtest: Big Bass: natural server bonuses require at least three actual scatters
+ok 69 - Big Bass: natural server bonuses require at least three actual scatters
+  ---
+  duration_ms: 92.076687
+  type: 'test'
+  ...
+# Subtest: Gates bridge: ordinary winning spins and natural bonuses use the same paytable protocol
+ok 70 - Gates bridge: ordinary winning spins and natural bonuses use the same paytable protocol
+  ---
+  duration_ms: 122.383759
+  type: 'test'
+  ...
+# Subtest: Gates rules: 3+ FS scatters add exactly five spins; 4+ also pay the scatter table
+ok 71 - Gates rules: 3+ FS scatters add exactly five spins; 4+ also pay the scatter table
+  ---
+  duration_ms: 0.730856
+  type: 'test'
+  ...
+# Subtest: Gates rules: scatter refills pay/retrigger once at settlement, and orb values follow gravity
+ok 72 - Gates rules: scatter refills pay/retrigger once at settlement, and orb values follow gravity
+  ---
+  duration_ms: 2.822454
+  type: 'test'
+  ...
+# Subtest: Gates rules: FS multipliers accumulate only on symbol wins and require a new orb to apply
+ok 73 - Gates rules: FS multipliers accumulate only on symbol wins and require a new orb to apply
+  ---
+  duration_ms: 0.485978
+  type: 'test'
+  ...
+# Subtest: Gates rules: native orb values match client mo_v, Super purchase minimum is x10
+ok 74 - Gates rules: native orb values match client mo_v, Super purchase minimum is x10
+  ---
+  duration_ms: 56.236225
+  type: 'test'
+  ...
+# Subtest: Gates bridge: four scatters arriving in FS tumbles pay and increase fsmax by five exactly once
+ok 75 - Gates bridge: four scatters arriving in FS tumbles pay and increase fsmax by five exactly once
+  ---
+  duration_ms: 64.341517
+  type: 'test'
+  ...
+# Subtest: Super Scatter: mixed 4+ triggers pay x100/x500/x5000/x50000 instead of ordinary scatters
+ok 76 - Super Scatter: mixed 4+ triggers pay x100/x500/x5000/x50000 instead of ordinary scatters
+  ---
+  duration_ms: 0.696425
+  type: 'test'
+  ...
+# Subtest: Super Scatter: base refills join the scatter group once and do not get orb-multiplied
+ok 77 - Super Scatter: base refills join the scatter group once and do not get orb-multiplied
+  ---
+  duration_ms: 0.356101
+  type: 'test'
+  ...
+# Subtest: Super Scatter can arrive during a base tumble, remain visible, and trigger with regular scatters
+ok 78 - Super Scatter can arrive during a base tumble, remain visible, and trigger with regular scatters
+  ---
+  duration_ms: 0.213997
+  type: 'test'
+  ...
+# Subtest: Super Scatter: real draw path can generate ID 13, but FS and purchases never promote scatters
+ok 79 - Super Scatter: real draw path can generate ID 13, but FS and purchases never promote scatters
+  ---
+  duration_ms: 7.846243
+  type: 'test'
+  ...
+# Subtest: Super Scatter: native bridge preserves mixed sprite IDs, pays once, and runs the natural FS
+ok 80 - Super Scatter: native bridge preserves mixed sprite IDs, pays once, and runs the natural FS
+  ---
+  duration_ms: 75.402058
+  type: 'test'
+  ...
+# Subtest: Super Scatter: x50000 ends the cycle and forfeits all 15 awarded FS without extra credit
+ok 81 - Super Scatter: x50000 ends the cycle and forfeits all 15 awarded FS without extra credit
+  ---
+  duration_ms: 6.010998
+  type: 'test'
+  ...
+# Subtest: Gates maximum is shared across base + FS, with light/full consistency and partial cap exception only
+ok 82 - Gates maximum is shared across base + FS, with light/full consistency and partial cap exception only
+  ---
+  duration_ms: 20.580305
+  type: 'test'
+  ...
+# Subtest: Super Scatter API normalization keeps capped zero FS and all Super Scatter positions
+ok 83 - Super Scatter API normalization keeps capped zero FS and all Super Scatter positions
+  ---
+  duration_ms: 8.958504
+  type: 'test'
+  ...
+# Subtest: Four Super Scatters plus ordinary/orb wins still settle once at x50000, without scaling combinations
+ok 84 - Four Super Scatters plus ordinary/orb wins still settle once at x50000, without scaling combinations
+  ---
+  duration_ms: 8.437117
+  type: 'test'
+  ...
+# Subtest: Gates natural frequencies: broad 100k-cycle guard catches the former ~490% return
+ok 85 - Gates natural frequencies: broad 100k-cycle guard catches the former ~490% return
+  ---
+  duration_ms: 4711.191601
+  type: 'test'
+  ...
+# Subtest: Gates frequency audit light mode exactly matches actual full natural outcomes and RNG progression
+ok 86 - Gates frequency audit light mode exactly matches actual full natural outcomes and RNG progression
+  ---
+  duration_ms: 140.870201
+  type: 'test'
+  ...
+# Subtest: Gates natural, ante and purchase profiles do not leak through the strip cache
+ok 87 - Gates natural, ante and purchase profiles do not leak through the strip cache
+  ---
+  duration_ms: 32.339894
+  type: 'test'
+  ...
+# Subtest: Gates 1000 purchase: price 200 is stake 2, one legal option; ante cannot be bought
+ok 88 - Gates 1000 purchase: price 200 is stake 2, one legal option; ante cannot be bought
+  ---
+  duration_ms: 1.123869
+  type: 'test'
+  ...
+# Subtest: Gates 1000: every symbol/count matches the native paytable; actual limit is x15000, not x50000
+ok 89 - Gates 1000: every symbol/count matches the native paytable; actual limit is x15000, not x50000
+  ---
+  duration_ms: 0.637674
+  type: 'test'
+  ...
+# Subtest: Gates 1000 rules: scatter refills, exact +5 retrigger, x1000 and persistent FS multiplier
+ok 90 - Gates 1000 rules: scatter refills, exact +5 retrigger, x1000 and persistent FS multiplier
+  ---
+  duration_ms: 0.657274
+  type: 'test'
+  ...
+# Subtest: Gates 1000: 1000 purchases can lose or profit; all combinations obey the unscaled table
+ok 91 - Gates 1000: 1000 purchases can lose or profit; all combinations obey the unscaled table
+  ---
+  duration_ms: 1733.039656
+  type: 'test'
+  ...
+# Subtest: Gates 1000 bridge: actual purchase, real rmul/tmb/cp protocol and four-scatter FS retrigger
+ok 92 - Gates 1000 bridge: actual purchase, real rmul/tmb/cp protocol and four-scatter FS retrigger
+  ---
+  duration_ms: 97.948356
+  type: 'test'
+  ...
+# Subtest: Gates 1000 bridge: ordinary loss, paid orb, losing orb, natural FS and ante use real server rounds
+ok 93 - Gates 1000 bridge: ordinary loss, paid orb, losing orb, natural FS and ante use real server rounds
+  ---
+  duration_ms: 96.602282
+  type: 'test'
+  ...
+# Subtest: Gates 1000: native client parser reads our tmb and rmul formats, including x1000
+ok 94 - Gates 1000: native client parser reads our tmb and rmul formats, including x1000
+  ---
+  duration_ms: 16.94318
+  type: 'test'
+  ...
+# Subtest: Gates 1000 max win: shared x15000 ends FS and signals the native cap
+ok 95 - Gates 1000 max win: shared x15000 ends FS and signals the native cap
+  ---
+  duration_ms: 6.462601
+  type: 'test'
+  ...
+# Subtest: Gates 1000: full/light natural results and RNG progression match; broad frequency guard
+ok 96 - Gates 1000: full/light natural results and RNG progression match; broad frequency guard
+  ---
+  duration_ms: 3885.50073
+  type: 'test'
+  ...
+# Subtest: Gates 1000 ante: paid surcharge is separate from payout stake, more scatters without a profit guarantee
+ok 97 - Gates 1000 ante: paid surcharge is separate from payout stake, more scatters without a profit guarantee
+  ---
+  duration_ms: 5341.967575
+  type: 'test'
+  ...
+# Subtest: All three Gates: every selectable stake 0.20–240.00 has identical outcomes and linear, cent-exact awards
+ok 98 - All three Gates: every selectable stake 0.20–240.00 has identical outcomes and linear, cent-exact awards
+  ---
+  duration_ms: 806.104161
+  type: 'test'
+  ...
+# Subtest: All three Gates bridges: every native coin value, normal play and all purchases settle the same cent-exact server win
+ok 99 - All three Gates bridges: every native coin value, normal play and all purchases settle the same cent-exact server win
+  ---
+  duration_ms: 5589.388962
+  type: 'test'
+  ...
+# Subtest: All three Gates maximum limits scale correctly over the complete native stake range
+ok 100 - All three Gates maximum limits scale correctly over the complete native stake range
+  ---
+  duration_ms: 12.558181
+  type: 'test'
+  ...
+# Subtest: Ordinary Gates: audited purchase price, native table, x500 maximum orb and x5000 cycle limit
+ok 101 - Ordinary Gates: audited purchase price, native table, x500 maximum orb and x5000 cycle limit
+  ---
+  duration_ms: 0.79204
+  type: 'test'
+  ...
+# Subtest: Ordinary Gates rules: 15 FS, exact +5, 31+5=36 and 2.50x36=90, losing/no-new orbs do not collect/apply
+ok 102 - Ordinary Gates rules: 15 FS, exact +5, 31+5=36 and 2.50x36=90, losing/no-new orbs do not collect/apply
+  ---
+  duration_ms: 0.728891
+  type: 'test'
+  ...
+# Subtest: Ordinary Gates: 1000 complete bought bonuses follow unscaled table, can lose or profit, with no x1000/Super symbol
+ok 103 - Ordinary Gates: 1000 complete bought bonuses follow unscaled table, can lose or profit, with no x1000/Super symbol
+  ---
+  duration_ms: 1245.864567
+  type: 'test'
+  ...
+# Subtest: Ordinary Gates native bridge: actual purchase/FS retrigger, losing/paid orbs, natural bonus and paid ante
+ok 104 - Ordinary Gates native bridge: actual purchase/FS retrigger, losing/paid orbs, natural bonus and paid ante
+  ---
+  duration_ms: 117.331618
+  type: 'test'
+  ...
+# Subtest: Ordinary Gates: full/light modes share exact results/RNG, natural and ante return smoke tests
+ok 105 - Ordinary Gates: full/light modes share exact results/RNG, natural and ante return smoke tests
+  ---
+  duration_ms: 5147.481574
+  type: 'test'
+  ...
+# Subtest: Ordinary Gates: actual native parser supports rmul/tmb and cap termination uses wl_ta
+ok 106 - Ordinary Gates: actual native parser supports rmul/tmb and cap termination uses wl_ta
+  ---
+  duration_ms: 81.690958
+  type: 'test'
+  ...
+# Subtest: Super Scatter ante: all native stakes debit 30 coins but pay from 20, including natural FS and settlement
+ok 107 - Super Scatter ante: all native stakes debit 30 coins but pay from 20, including natural FS and settlement
+  ---
+  duration_ms: 740.182663
+  type: 'test'
+  ...
+# [offline-bridge] spin failed: 503
+# [offline-bridge] settle failed: 503
+# Subtest: Splash reference corpus: exact lines and fish money match original server without rescaling
+ok 108 - Splash reference corpus: exact lines and fish money match original server without rescaling
+  ---
+  duration_ms: 32.746683
+  type: 'test'
+  ...
+# Subtest: Splash purchase is x100 not math stake; native coins; no unknown purchase or ante
+ok 109 - Splash purchase is x100 not math stake; native coins; no unknown purchase or ante
+  ---
+  duration_ms: 1.129809
+  type: 'test'
+  ...
+# Subtest: Splash scatter awards 3/4/5 => 10/15/20, purchased triggers evaluate the real grid
+ok 110 - Splash scatter awards 3/4/5 => 10/15/20, purchased triggers evaluate the real grid
+  ---
+  duration_ms: 101.429818
+  type: 'test'
+  ...
+# Subtest: Splash bazooka reference replay preserves fisherman and exactly reproduces line+fish x2
+ok 111 - Splash bazooka reference replay preserves fisherman and exactly reproduces line+fish x2
+  ---
+  duration_ms: 0.528408
+  type: 'test'
+  ...
+# Subtest: Splash dynamite preserves collectors and adds only fish; hook replaces one column and supplies collector at any row
+ok 112 - Splash dynamite preserves collectors and adds only fish; hook replaces one column and supplies collector at any row
+  ---
+  duration_ms: 0.428534
+  type: 'test'
+  ...
+# Subtest: Splash two-scatter down-respins retain/scatter-shift columns and finish at bottom with no forced trigger
+ok 113 - Splash two-scatter down-respins retain/scatter-shift columns and finish at bottom with no forced trigger
+  ---
+  duration_ms: 0.864027
+  type: 'test'
+  ...
+# Subtest: Splash fourth fisherman awards extra batch, but that spin still uses old multiplier
+ok 114 - Splash fourth fisherman awards extra batch, but that spin still uses old multiplier
+  ---
+  duration_ms: 1.162056
+  type: 'test'
+  ...
+# Subtest: Splash multiple thresholds queue sequential x1/x2/x3/x10 batches, +2 and start-level modifiers
+ok 115 - Splash multiple thresholds queue sequential x1/x2/x3/x10 batches, +2 and start-level modifiers
+  ---
+  duration_ms: 0.861602
+  type: 'test'
+  ...
+# Subtest: Splash collector counts even without fish and cap is shared across lines, fish, base, all FS
+ok 116 - Splash collector counts even without fish and cap is shared across lines, fish, base, all FS
+  ---
+  duration_ms: 0.535954
+  type: 'test'
+  ...
+# Subtest: Splash light/full preserve RNG and all totals; account state cannot tune outcomes
+ok 117 - Splash light/full preserve RNG and all totals; account state cannot tune outcomes
+  ---
+  duration_ms: 189.987337
+  type: 'test'
+  ...
+# Subtest: Splash actual bridge serializes native steps, features, money and both phases with one debit
+ok 118 - Splash actual bridge serializes native steps, features, money and both phases with one debit
+  ---
+  duration_ms: 59.108702
+  type: 'test'
+  ...
+# Subtest: Splash all native denominations finish normal and buy100; invalid inputs do not debit
+ok 119 - Splash all native denominations finish normal and buy100; invalid inputs do not debit
+  ---
+  duration_ms: 393.619981
+  type: 'test'
+  ...
+# Subtest: Splash bridge fail closed and retry collect without advancing or double-crediting
+ok 120 - Splash bridge fail closed and retry collect without advancing or double-crediting
+  ---
+  duration_ms: 15.387246
+  type: 'test'
+  ...
+# Subtest: Splash bridge serializes all three FS transformations, banked vs active levels, and native cap
+ok 121 - Splash bridge serializes all three FS transformations, banked vs active levels, and native cap
+  ---
+  duration_ms: 15.534379
+  type: 'test'
+  ...
+# Subtest: Splash native modifier naming: mm adds fishermen, mf adds fish; corpus reelsets agree
+ok 122 - Splash native modifier naming: mm adds fishermen, mf adds fish; corpus reelsets agree
+  ---
+  duration_ms: 1.453169
+  type: 'test'
+  ...
+# Subtest: Splash ordered bonus replay: cp5 on FS7 waits until FS10; hook and two-fisherman fields match original
+ok 123 - Splash ordered bonus replay: cp5 on FS7 waits until FS10; hook and two-fisherman fields match original
+  ---
+  duration_ms: 18.826563
+  type: 'test'
+  ...
+# Subtest: Splash full payout cap supports observed 50000 coin fish without turning ordinary fish into instant wins
+ok 124 - Splash full payout cap supports observed 50000 coin fish without turning ordinary fish into instant wins
+  ---
+  duration_ms: 0.27503
+  type: 'test'
+  ...
+# Subtest: Splash empirical set/scatter/value estimates are frozen and reproducible, not account/RTP fitted
+ok 125 - Splash empirical set/scatter/value estimates are frozen and reproducible, not account/RTP fitted
+  ---
+  duration_ms: 189.295541
+  type: 'test'
+  ...
+# Subtest: Splash banked progress beyond twelve cannot index outside the native trail
+ok 126 - Splash banked progress beyond twelve cannot index outside the native trail
+  ---
+  duration_ms: 46.898595
+  type: 'test'
+  ...
+# [offline-bridge] spin failed: 503
+# [offline-bridge] settle failed: 503
+# Subtest: Sugar has exact seven native count-indexed paytables and x25000 cap
+ok 127 - Sugar has exact seven native count-indexed paytables and x25000 cap
+  ---
+  duration_ms: 1.325311
+  type: 'test'
+  ...
+# Subtest: Sugar pays adjacent orthogonal clusters, not anywhere, diagonals or row wrapping
+ok 128 - Sugar pays adjacent orthogonal clusters, not anywhere, diagonals or row wrapping
+  ---
+  duration_ms: 0.522571
+  type: 'test'
+  ...
+# Subtest: Sugar spots: mark first, x2 second, double to x1024; use sum BEFORE explosion
+ok 129 - Sugar spots: mark first, x2 second, double to x1024; use sum BEFORE explosion
+  ---
+  duration_ms: 2.224669
+  type: 'test'
+  ...
+# Subtest: Sugar native recorded awards agree with cluster pays and sum of participating spots
+ok 130 - Sugar native recorded awards agree with cluster pays and sum of participating spots
+  ---
+  duration_ms: 3.487284
+  type: 'test'
+  ...
+# Subtest: Sugar scatter 3/4/5/6/7+ gives 10/12/15/20/30 FS and identical FS retriggers, no scatter cash
+ok 131 - Sugar scatter 3/4/5/6/7+ gives 10/12/15/20/30 FS and identical FS retriggers, no scatter cash
+  ---
+  duration_ms: 1.319646
+  type: 'test'
+  ...
+# Subtest: Sugar cycle resets base spots, carries FS memory, super starts with all x2; no 40FS cut
+ok 132 - Sugar cycle resets base spots, carries FS memory, super starts with all x2; no 40FS cut
+  ---
+  duration_ms: 0.681716
+  type: 'test'
+  ...
+# Subtest: Sugar purchase debit is separate from game stake; every native coin and invalid inputs
+ok 133 - Sugar purchase debit is separate from game stake; every native coin and invalid inputs
+  ---
+  duration_ms: 1.12388
+  type: 'test'
+  ...
+# Subtest: Sugar light/full cycles preserve payout, FS and RNG advancement
+ok 134 - Sugar light/full cycles preserve payout, FS and RNG advancement
+  ---
+  duration_ms: 327.694058
+  type: 'test'
+  ...
+# Subtest: Actual Sugar bridge sends purchase variant; serializes every grid/cluster/spot without scaling
+ok 135 - Actual Sugar bridge sends purchase variant; serializes every grid/cluster/spot without scaling
+  ---
+  duration_ms: 80.505874
+  type: 'test'
+  ...
+# Subtest: Actual Sugar bridge full native stake range: normal / buy100 / buy500 completes
+ok 136 - Actual Sugar bridge full native stake range: normal / buy100 / buy500 completes
+  ---
+  duration_ms: 1194.231389
+  type: 'test'
+  ...
+# Subtest: Sugar bridge fails closed on transport/missing rounds and preserves pending on failed collect
+ok 137 - Sugar bridge fails closed on transport/missing rounds and preserves pending on failed collect
+  ---
+  duration_ms: 33.707674
+  type: 'test'
+  ...
+# Subtest: Sugar bridge rejects stake changes/unsupported ante and allows next paid spin after collect
+ok 138 - Sugar bridge rejects stake changes/unsupported ante and allows next paid spin after collect
+  ---
+  duration_ms: 31.962088
+  type: 'test'
+  ...
+# Subtest: Sugar independent full-step invariants: pays, fixed spots and column gravity
+ok 139 - Sugar independent full-step invariants: pays, fixed spots and column gravity
+  ---
+  duration_ms: 381.406492
+  type: 'test'
+  ...
+# Subtest: Sugar account/admin targets cannot change fixed draws and awards
+ok 140 - Sugar account/admin targets cannot change fixed draws and awards
+  ---
+  duration_ms: 90.63278
+  type: 'test'
+  ...
+# Subtest: Sugar zero-award FS still plays and collects; final native markers cover all FS
+ok 141 - Sugar zero-award FS still plays and collects; final native markers cover all FS
+  ---
+  duration_ms: 10.541955
+  type: 'test'
+  ...
+# [offline-bridge] spin failed: 503
+# [offline-bridge] settle failed: 503
+# [offline-bridge] spin failed: net
+# Subtest: Sweet native paytable has nine distinct symbols, exact 8/10/12 bands and x25000 cap
+ok 142 - Sweet native paytable has nine distinct symbols, exact 8/10/12 bands and x25000 cap
+  ---
+  duration_ms: 1.781797
+  type: 'test'
+  ...
+# Subtest: Sweet purchase stake, super selection and ante surcharge are separate from math stake
+ok 143 - Sweet purchase stake, super selection and ante surcharge are separate from math stake
+  ---
+  duration_ms: 1.236142
+  type: 'test'
+  ...
+# Subtest: Sweet bombs have native values, super minimum x20, no Gates accumulation
+ok 144 - Sweet bombs have native values, super minimum x20, no Gates accumulation
+  ---
+  duration_ms: 18.333996
+  type: 'test'
+  ...
+# Subtest: Sweet scatters trigger only at 4 base, retrigger +5 at 3 FS, scatter award not multiplied
+ok 145 - Sweet scatters trigger only at 4 base, retrigger +5 at 3 FS, scatter award not multiplied
+  ---
+  duration_ms: 1.165736
+  type: 'test'
+  ...
+# Subtest: Sweet cycle retains +5 retriggers beyond old 40FS guard, resets bombs per FS and shares max budget
+ok 146 - Sweet cycle retains +5 retriggers beyond old 40FS guard, resets bombs per FS and shares max budget
+  ---
+  duration_ms: 0.686997
+  type: 'test'
+  ...
+# Subtest: Sweet light/full production cycles have identical money, features and RNG advancement
+ok 147 - Sweet light/full production cycles have identical money, features and RNG advancement
+  ---
+  duration_ms: 294.976535
+  type: 'test'
+  ...
+# Subtest: Actual Sweet bridge sends both purchase variants and ante; sums steps without scaling
+ok 148 - Actual Sweet bridge sends both purchase variants and ante; sums steps without scaling
+  ---
+  duration_ms: 102.005584
+  type: 'test'
+  ...
+# Subtest: Actual Sweet bridge handles the entire native stake range in regular/ante/both buys
+ok 149 - Actual Sweet bridge handles the entire native stake range in regular/ante/both buys
+  ---
+  duration_ms: 1068.919277
+  type: 'test'
+  ...
+# Subtest: Sweet bridge fails closed on missing rounds and failed spin; no recorded fallback/local debit
+ok 150 - Sweet bridge fails closed on missing rounds and failed spin; no recorded fallback/local debit
+  ---
+  duration_ms: 7.325735
+  type: 'test'
+  ...
+# Subtest: Sweet collect failure is retryable, does not add cash or start another paid cycle
+ok 151 - Sweet collect failure is retryable, does not add cash or start another paid cycle
+  ---
+  duration_ms: 18.583069
+  type: 'test'
+  ...
+# Subtest: Actual native Sweet patcher reads marked positions, unmultipled win and terminal bomb uplift
+ok 152 - Actual native Sweet patcher reads marked positions, unmultipled win and terminal bomb uplift
+  ---
+  duration_ms: 36.663596
+  type: 'test'
+  ...
+# Subtest: Negative control: restoring old payload drops ante and purchaseType
+ok 153 - Negative control: restoring old payload drops ante and purchaseType
+  ---
+  duration_ms: 5.282982
+  type: 'test'
+  ...
+# Subtest: Sweet fixed odds ignore balance/admin targets and never rescale native combination awards
+ok 154 - Sweet fixed odds ignore balance/admin targets and never rescale native combination awards
+  ---
+  duration_ms: 282.526034
+  type: 'test'
+  ...
+# Subtest: Sweet zero-award FS keep their zero values and exact server length, including bombs on losses
+ok 155 - Sweet zero-award FS keep their zero values and exact server length, including bombs on losses
+  ---
+  duration_ms: 10.755444
+  type: 'test'
+  ...
+# Subtest: Sweet ante approximately doubles observed full-cycle feature triggers, not the paytable stake
+ok 156 - Sweet ante approximately doubles observed full-cycle feature triggers, not the paytable stake
+  ---
+  duration_ms: 4113.178658
+  type: 'test'
+  ...
+# [offline-bridge] spin failed: 503
+# Subtest: Zeus native extraction: all fifteen lines, paytable and nineteen reel sets match the bundled client
+ok 157 - Zeus native extraction: all fifteen lines, paytable and nineteen reel sets match the bundled client
+  ---
+  duration_ms: 6.137416
+  type: 'test'
+  ...
+# Subtest: Zeus four purchases preserve stake, validate profile/type/range, and disallow ante
+ok 158 - Zeus four purchases preserve stake, validate profile/type/range, and disallow ante
+  ---
+  duration_ms: 0.972755
+  type: 'test'
+  ...
+# Subtest: Zeus native line awards: ten distinct symbols, three/four/five left-adjacent cells, highest win only
+ok 159 - Zeus native line awards: ten distinct symbols, three/four/five left-adjacent cells, highest win only
+  ---
+  duration_ms: 3.463238
+  type: 'test'
+  ...
+# Subtest: Zeus expanding wilds: base needs a possible win; FS collects even losing reels; sticky multipliers add
+ok 160 - Zeus expanding wilds: base needs a possible win; FS collects even losing reels; sticky multipliers add
+  ---
+  duration_ms: 1.123461
+  type: 'test'
+  ...
+# Subtest: Zeus FS rules: exactly ten, no retrigger/scatters; special buys guarantee an expanded reel on first FS
+ok 161 - Zeus FS rules: exactly ten, no retrigger/scatters; special buys guarantee an expanded reel on first FS
+  ---
+  duration_ms: 107.150873
+  type: 'test'
+  ...
+# Subtest: Zeus cap: shared 15000x cycle budget, partial final line explicit, remaining FS forfeited
+ok 162 - Zeus cap: shared 15000x cycle budget, partial final line explicit, remaining FS forfeited
+  ---
+  duration_ms: 49.147311
+  type: 'test'
+  ...
+# Subtest: Zeus bridge: actual server rounds, one debit, equal wallet/display, no recorded scaling, all native stakes
+ok 163 - Zeus bridge: actual server rounds, one debit, equal wallet/display, no recorded scaling, all native stakes
+  ---
+  duration_ms: 1470.657611
+  type: 'test'
+  ...
+# Subtest: Zeus full/light preserve results and RNG in both normal profiles and all four purchases
+ok 164 - Zeus full/light preserve results and RNG in both normal profiles and all four purchases
+  ---
+  duration_ms: 459.814364
+  type: 'test'
+  ...
+# Subtest: Zeus native parser reads emitted expanding/sticky wilds and line multiplier metadata
+ok 165 - Zeus native parser reads emitted expanding/sticky wilds and line multiplier metadata
+  ---
+  duration_ms: 18.616216
+  type: 'test'
+  ...
+# Subtest: Zeus all native stakes: linear cent-exact awards and identical grids/RNG, all six modes
+ok 166 - Zeus all native stakes: linear cent-exact awards and identical grids/RNG, all six modes
+  ---
+  duration_ms: 86.241502
+  type: 'test'
+  ...
+# Subtest: Zeus actual native ParseVars consumes all emitted FS frames without protocol mismatches
+ok 167 - Zeus actual native ParseVars consumes all emitted FS frames without protocol mismatches
+  ---
+  duration_ms: 77.121028
+  type: 'test'
+  ...
+# Subtest: Zeus bridge normal zero/nonzero and naturally triggered FS render exact engine grids/lines
+ok 168 - Zeus bridge normal zero/nonzero and naturally triggered FS render exact engine grids/lines
+  ---
+  duration_ms: 44.990409
+  type: 'test'
+  ...
+# Subtest: Zeus sticky lifetime: native reel manager holds old expanded FS reels until the final frame
+ok 169 - Zeus sticky lifetime: native reel manager holds old expanded FS reels until the final frame
+  ---
+  duration_ms: 88.972072
+  type: 'test'
+  ...
+# Subtest: Zeus five WILD award is horizontal per payline, not per vertical column or total count
+ok 170 - Zeus five WILD award is horizontal per payline, not per vertical column or total count
+  ---
+  duration_ms: 0.197696
+  type: 'test'
+  ...
+1..170
+# tests 170
+# suites 0
+# pass 170
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71104.575224
