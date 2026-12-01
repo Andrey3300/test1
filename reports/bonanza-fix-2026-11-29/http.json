@@ -1,0 +1,53 @@
+{
+  "note": "Isolated real HTTP wallet checks; deterministic natural triggers, no purchase.",
+  "cases": [
+    {
+      "stake": 0.1,
+      "win": 6.55,
+      "fs": 20,
+      "nonce": 54
+    },
+    {
+      "stake": 1,
+      "win": 65.5,
+      "fs": 20,
+      "nonce": 54
+    },
+    {
+      "stake": 250,
+      "win": 16375,
+      "fs": 20,
+      "nonce": 54
+    }
+  ],
+  "fsSteps": 60,
+  "rejected": [
+    {
+      "bet": 100,
+      "buy": 1
+    },
+    {
+      "bet": 100,
+      "purchase": 1
+    },
+    {
+      "bet": 2,
+      "ante": true
+    },
+    {
+      "bet": 2,
+      "ante": "true"
+    },
+    {
+      "bet": 2,
+      "ind": 0
+    },
+    {
+      "bet": 0.11
+    },
+    {
+      "bet": 251
+    }
+  ],
+  "repeatSettle": "idempotent, server amount authoritative"
+}

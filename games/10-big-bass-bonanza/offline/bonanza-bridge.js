@@ -7,35 +7,43 @@ const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
 const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
 async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
 async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
-async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
+async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&!j.error&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
 return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
 async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
-async spin(bet){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet)},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async spin(bet,buy,purchaseType=0,ante=false){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet),buy:buy?1:0,purchaseType,ante},false)}catch(e){FAIL='net'}if(!j||j.error||!Number.isFinite(j.balance)||!Number.isFinite(j.win)||j.id==null){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs,rounds:Array.isArray(j.rounds)?j.rounds:null};return j&&typeof j.balance==='number'?fromR(j.balance):null},
 async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
 async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
-/* Big Bass Bonanza offline visual experiment: fixed, deterministic example scenes.
+/* Big Bass Bonanza: server grids/steps when synced; recorded examples offline only.
    This is not the provider's server, original RNG, game math or real wagering. */
 (() => {
  'use strict';
- // Synthetic local context for the original renderer; no provider session is used.
+ // Synthetic, dynamically generated local context. No provider session/token is used.
+ // The original engine publishes Vars after this bridge is loaded; attach a local
+ // byte array as it is assigned. The details match this browser and this host.
  let localEngineVars;
- Object.defineProperty(window,'Vars',{
-  configurable:true,enumerable:true,
+ Object.defineProperty(window, 'Vars', {
+  configurable:true, enumerable:true,
   get(){return localEngineVars},
-  set(value){localEngineVars=value;if(value&&typeof value==='object')Object.defineProperty(value,'LocalVisualSession',{
-   configurable:true,get(){return Array.from(new TextEncoder().encode(JSON.stringify({serverHostname:location.hostname,serverSeconds:Math.floor(Date.now()/1000),userAgent:navigator.userAgent})))}
-  })}
+  set(value){
+   localEngineVars=value;
+   if(value && typeof value==='object') Object.defineProperty(value,'LocalVisualSession',{
+    configurable:true,
+    get(){return Array.from(new TextEncoder().encode(JSON.stringify({serverHostname:location.hostname,serverSeconds:Math.floor(Date.now()/1000),userAgent:navigator.userAgent})))}
+   });
+  }
  });
- const START_BALANCE=100000,BASE_COIN=0.20;
+ // Fictional credit; Bonanza has no purchase.
+ const START_BALANCE=250000;
  const state={balance:START_BALANCE,spins:0,replies:0,pending:null,lastBet:0,lastWin:0,events:[],failures:[],blocked:[]};
  const nativeFetch=window.fetch.bind(window);
  const fixtures=nativeFetch('/offline/mock-data.json').then(r=>{if(!r.ok)throw new Error('Offline examples missing');return r.json()});
  const round=n=>Math.round((n+Number.EPSILON)*100)/100;
+ // Captured amounts may contain thousands separators, e.g. "1,363.60".
  const numeric=value=>{const n=Number(String(value).replace(/,/g,''));if(!Number.isFinite(n))throw new Error('Invalid monetary amount in local scenario');return n};
  const amount=n=>round(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const balanceString=amount;
  const copy=x=>JSON.parse(JSON.stringify(x));
- const pickScene=(list,test)=>{const ok=list.filter(x=>!test||test(x[1]));let r=Math.random(),s=0;for(const x of ok){s+=x[0];if(r<s)return x[1]}return ok.length?ok[ok.length-1][1]:'loss'};
- function requestBody(body){
+ function requestBody(body) {
   if(typeof body==='string')return body;
   if(body instanceof URLSearchParams)return body.toString();
   if(body instanceof ArrayBuffer||ArrayBuffer.isView(body))return new TextDecoder().decode(body);
@@ -43,84 +51,119 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   throw new Error('Unexpected offline request body');
  }
  const encodeResponse=obj=>Object.entries(obj).map(([k,v])=>k+'='+String(v)).join('&');
- function setCommon(reply,q){
-  reply.index=q.get('index')||'0';reply.counter=String((Number(q.get('counter'))||0)+1);
-  reply.stime=String(Date.now());reply.balance=amount(state.balance);reply.balance_cash=reply.balance;
+ function setCommon(reply,q) {
+  reply.index=q.get('index')||'0'; reply.counter=String((Number(q.get('counter'))||0)+1);
+  reply.stime=String(Date.now()); reply.balance=balanceString(state.balance);reply.balance_cash=reply.balance;
   reply.balance_bonus='0.00';reply.ntp=amount(state.balance-START_BALANCE);state.replies++;
  }
- function scaleReply(reply,scale,ratio){
-  // mo — денежные значения money-symbol: рендер уже умножает их на ставку,
-  // поэтому масштабируем только относительным коэффициентом server/fixture (ratio).
-  for(const k of ['w','tw','mo_tw','fswin','fsres','fswin_total','fsres_total'])if(k in reply)reply[k]=amount(numeric(reply[k])*scale);
-  if('mo'in reply&&Number.isFinite(ratio)){const types=String(reply.mo_t||'').split(',');reply.mo=String(reply.mo).split(',').map((v,i)=>{const n=Number(v);if(!Number.isFinite(n)||types[i]==='m')return v;return String(Math.round(n*ratio))}).join(',');}
-  for(const k of Object.keys(reply))if(/^l\d+$/.test(k)||k==='psym'){
-   reply[k]=reply[k].split(';').map(part=>{const fields=part.split('~');if(fields.length>1)fields[1]=amount(numeric(fields[1])*scale);return fields.join('~')}).join(';');
+ function scaleReply(reply,scale) {
+  for(const k of ['mo_tw','w','tw','tmb_win','tmb_res','fswin','fsres','fswin_total','fsres_total','apwa','rs_iw','rs_win','pw'])if(k in reply)reply[k]=amount(numeric(reply[k])*scale);
+  // Standalone recorded examples only; synced results are never scaled.
+  for(const k of Object.keys(reply))if(/^l\d+$/.test(k)||k==='psym') {
+   reply[k]=reply[k].split(';').map(part=>{let fields=part.split('~');if(fields.length>1)fields[1]=amount(numeric(fields[1])*scale);return fields.join('~')}).join(';');
   }
  }
- function validCoin(q){const coin=Number(q.get('c')),lines=Number(q.get('l'));if(!Number.isFinite(coin)||coin<0.01||coin>25||lines!==10)throw new Error('Unsupported local test stake.');return coin}
- async function gameService(body){
+ // No synced fixture scaling: every screen/feature/money field comes from API.
+ function wireGrid(grid){
+  if(!Array.isArray(grid)||grid.length!==5||grid.some(c=>!Array.isArray(c)||c.length!==3))throw new Error('Invalid Bonanza grid');
+  const result=[];for(let r=0;r<3;r++)for(let c=0;c<5;c++){
+   const id=Number(grid[c][r]);if(!Number.isInteger(id)||id<1||id>12)throw new Error('Unknown Bonanza symbol');result.push(id);
+  }return result;
+ }
+ function serverSequence(o){
+  if(!o||!Array.isArray(o.rounds)||!o.rounds.length)throw new Error('Bonanza server rounds required; refusing recorded fallback');
+  const list=[],base=o.rounds[0],free=o.rounds.filter(r=>r.mode==='fs');let cumulative=0,fsWin=0;
+  function render(rd){
+   const sp=rd.bonanza,g=wireGrid(rd.grid);if(!sp||!Array.isArray(sp.mo)||sp.mo.length!==15)throw new Error('Bonanza money/progress required');
+   const reply={s:g.join(','),sa:sp.sa.join(','),sb:sp.sb.join(','),reel_set:String(sp.reelSet),sver:'5'};
+   if(sp.mo.some(x=>x>0)){
+    reply.mo=sp.mo.join(',');reply.mo_t=g.map(s=>s===7?'v':s===2?'mma':'r').join(',');
+   }
+   (rd.wins||[]).forEach((w,i)=>reply['l'+i]=w.line+'~'+amount(w.pay)+'~'+w.cells.map(([c,r])=>r*5+c).join('~'));
+   if(sp.collectorCount&&sp.fishCoins){reply.mo_c='1';reply.mo_tv=String(sp.collectionCoins);reply.mo_tw=amount(sp.fishPay);}
+   cumulative=round(cumulative+numeric(rd.win||0));reply.w=amount(rd.win||0);reply.tw=amount(cumulative);
+   if(rd.maxWinReached)reply.wl_ta=amount(o.win);
+   return reply;
+  }
+  const first=render(base);first.na=free.length?'s':cumulative?'c':'s';
+  if(free.length)Object.assign(first,{fs:'1',fsmax:String(base.fsTotal),fsmul:'1',fswin:'0.00',fsres:'0.00'});
+  list.push({action:'doSpin',reply:first});
+  free.forEach((rd,i)=>{
+   const reply=render(rd),sp=rd.bonanza;fsWin=round(fsWin+numeric(rd.win));
+   reply.acci='0;1';reply.accm='cp;cp~mp';reply.accv=sp.cp+';'+(sp.level+1)+'~4';
+   if(rd.retrigger)reply.fsmore=String(rd.retrigger);
+   if(i===free.length-1){Object.assign(reply,{fs_total:String(free.length),fswin_total:amount(fsWin),fsres_total:amount(fsWin),fsmul_total:'1',fsend_total:'1',na:'c'});}
+   else Object.assign(reply,{fs:String(rd.fsIndex+1),fsmax:String(rd.fsTotal),fsmul:'1',fswin:amount(fsWin),fsres:amount(fsWin),na:'s'});
+   list.push({action:'doSpin',reply});
+  });
+  if(Math.abs(cumulative-numeric(o.win))>.011)throw new Error('Bonanza cycle total mismatch');
+  if(list.at(-1).reply.na==='c')list.push({action:'doCollect',reply:{na:'s',sver:'5'}});
+  return list;
+ }
+ let busy=false;
+ async function gameService(body){if(busy)throw new Error('Bonanza request already in progress');busy=true;try{return await gameServiceUnlocked(body)}finally{busy=false}}
+ async function gameServiceUnlocked(body){
   const q=new URLSearchParams(requestBody(body)),data=await fixtures,action=q.get('action');let reply;
   if(action==='doInit'){
-   state.balance=(AURUM?await AURUM.start():null)??START_BALANCE;state.spins=0;state.pending=null;state.lastBet=0;state.lastWin=0;
+   if(state.pending)throw new Error('Complete the current Bonanza cycle first');
+   const initial=AURUM?await AURUM.start():START_BALANCE;if(initial==null)throw new Error('Bonanza server unavailable');state.balance=initial;state.spins=0;state.lastBet=0;state.lastWin=0;
    reply=copy(data.init);setCommon(reply,q);state.events.push('init');
-  }else if(action==='doSpin'&&!state.pending){
-   const coin=validCoin(q);
-   if(q.has('pur')||q.has('buy')||q.has('purchase'))throw new Error('This local demo does not include bonus purchase.');
-   const bet=round(coin*10);
-   if(state.balance<bet){state.balance=(AURUM?await AURUM.topup(START_BALANCE):null)??START_BALANCE;state.events.push('low-balance-reset')}
-   state.balance=round(state.balance-bet);if(AURUM){const _b=await AURUM.spin(bet);if(_b!=null)state.balance=_b;}state.lastBet=bet;state.lastWin=0;
-   const count=++state.spins;let scale=coin/BASE_COIN*(AURUM?AURUM.k():1);
-   const twM=n=>Array.isArray(data[n])?numeric(data[n].at(-2).reply.tw):0;
-   const o=AURUM?AURUM.outcome():null;
-   const clsFor=m=>{let best='loss',bd=Infinity;for(const n of ['winA','winB','winC','winD']){const t=twM(n);if(!(t>0))continue;const d=Math.abs(Math.log(m/(t/(10*BASE_COIN))));if(d<bd){bd=d;best=n}}return best};
-   const scenario=(o&&o.fs&&data.natural2)?'natural2':(o&&o.win>0)?clsFor(o.win/bet):(!o)?pickScene([[1/300,'natural2'],[1/150,'natural'],[.16,'winA'],[.12,'winB'],[.12,'winC'],[.07,'winD']],n=>!!data[n]):'loss';
-   if(scenario!=='loss'&&o&&o.win>0){const t=twM(scenario);if(t>0)scale=o.win/t;}
-   if(scenario==='loss')reply=copy(data.losses[(count-1)%data.losses.length]);
-   else{
-    const list=data[scenario];if(!Array.isArray(list)||list[0].action!=='doSpin'||list.at(-1).action!=='doCollect')throw new Error('Invalid local scenario');
-    reply=copy(list[0].reply);
-    state.pending={scenario,phase:1,coin,scale,nextAction:list[1].action,payout:round(numeric(list.at(-2).reply.tw)*scale)};
-   }
-   scaleReply(reply,scale,scale/(coin/BASE_COIN));if('c'in reply)reply.c=amount(coin);if('l'in reply)reply.l='10';setCommon(reply,q);
-   state.events.push(`spin:${count}:${scenario}:0`);
-  }else if(state.pending&&['doSpin','doBonus','doCollect'].includes(action)){
-   const pending=state.pending,list=data[pending.scenario],step=list[pending.phase];
-   if(!step||step.action!==action)throw new Error('Unexpected local scenario action: '+action);
-   if(action==='doSpin'){
-    const coin=validCoin(q);if(q.has('pur')||coin!==pending.coin)throw new Error('Stake changed during a local bonus.');
-   }
-   reply=copy(step.reply);scaleReply(reply,pending.scale,pending.scale/(pending.coin/BASE_COIN));
-   if('c'in reply)reply.c=amount(pending.coin);if('l'in reply)reply.l='10';
-   const phase=pending.phase++;pending.nextAction=list[pending.phase]?.action||null;
+  }else if(action==='doSpin'&&(q.has('pur')||q.has('buy')||q.has('purchase')||Number(q.get('bl')||0)!==0)){
+   throw new Error('Bonanza has no purchase or ante');
+  }else if(state.pending){
+   const p=state.pending,step=p.list[p.phase];
+   if(action!==step?.action)throw new Error('Unexpected Bonanza action: '+action+'; expected '+step?.action);
+   if(action==='doSpin'&&(Number(q.get('c'))!==p.coin||Number(q.get('l'))!==10||q.has('pur')))throw new Error('Stake changed during Bonanza cycle');
    if(action==='doCollect'){
-    if(pending.phase!==list.length)throw new Error('Unexpected early collect.');
-    state.balance=round(state.balance+pending.payout);if(AURUM){const _s=await AURUM.settle(pending.payout);if(_s!=null)state.balance=_s;}state.lastWin=pending.payout;state.pending=null;
-    state.events.push(`collect:${state.spins}:${pending.scenario}`);
-   }else state.events.push(`${action==='doBonus'?'bonus':'spin'}:${state.spins}:${pending.scenario}:${phase}`);
-   setCommon(reply,q);
-  }else throw new Error('Unsupported local game action: '+String(action));
+    if(AURUM){const balance=await AURUM.settleAbs(p.payout);if(balance==null)throw new Error('Bonanza collect failed; retry collect');state.balance=balance;}
+    else state.balance=round(state.balance+p.payout);
+    state.lastWin=p.payout;
+   }
+   reply=copy(step.reply);p.phase++;p.nextAction=p.list[p.phase]?.action||null;p.waitingCollect=p.nextAction==='doCollect';
+   if(p.phase===p.list.length)state.pending=null;
+   reply.c=amount(p.coin);reply.l='10';setCommon(reply,q);state.events.push(action+':'+state.spins+':'+p.phase);
+  }else if(action==='doSpin'){
+   const coin=Number(q.get('c'));const purchase=false;
+   if(!String(data.init.sc).split(',').some(c=>Number(c)===coin)||Number(q.get('l'))!==10||Number(q.get('bl')||0)!==0)throw new Error('Unsupported Bonanza stake');
+   if(q.has('pur')||q.has('buy')||q.has('purchase'))throw new Error('Bonanza has no purchase');
+   const bet=round(coin*10);if(state.balance<bet)throw new Error('Insufficient Bonanza balance');
+   let list,payout;
+   if(AURUM){
+    const balance=await AURUM.spin(bet,purchase?1:0,0,false);if(balance==null)throw new Error('Bonanza server spin failed; refusing recorded fallback');
+    const outcome=AURUM.outcome();list=serverSequence(outcome);payout=round(outcome.win);state.balance=balance;
+   }else{
+    // Explicit offline recorded examples only. Never used after an API failure.
+    const name=Math.random()<.3?'winA':null;
+    list=name?copy(data[name]):[{action:'doSpin',reply:copy(data.losses[state.spins%data.losses.length])}];
+    list.forEach(s=>scaleReply(s.reply,coin/.2));payout=round(numeric(list.at(-1).action==='doCollect'?list.at(-2).reply.tw:list[0].reply.tw));state.balance=round(state.balance-bet);
+   }
+   state.spins++;state.lastBet=bet;state.lastWin=0;reply=copy(list[0].reply);
+   if(list.length>1)state.pending={list,phase:1,coin,payout,nextAction:list[1].action,waitingCollect:list[1].action==='doCollect'};
+   reply.c=amount(coin);reply.l='10';setCommon(reply,q);state.events.push('spin:'+state.spins+':0');
+  }else throw new Error('Unexpected Bonanza action: '+action);
   return {type:'text/plain; charset=utf-8',body:encodeResponse(reply)};
  }
  const settings=new Map();
- async function handle(method,path,body){
+ async function handle(method,path,body) {
   if(/\/gameService$/i.test(path))return gameService(body);
-  if(/\/saveSettings\.do$/i.test(path)){
-   const q=new URLSearchParams(requestBody(body)),id=q.get('id')||'default';if(q.has('settings'))settings.set(id,q.get('settings'));
+  if(/\/saveSettings\.do$/i.test(path)) {
+   const q=new URLSearchParams(requestBody(body)),id=q.get('id')||'default';
+   if(q.has('settings'))settings.set(id,q.get('settings'));
    return {type:'text/plain; charset=utf-8',body:settings.get(id)||''};
   }
   if(/\/announcements\/unread\/?$/i.test(path))return {type:'application/xml; charset=utf-8',body:'<EmptyGetUnreadAnnouncementsResponseDTO><error>0</error><description>OK</description><announcements/></EmptyGetUnreadAnnouncementsResponseDTO>'};
   if(/\/promo\/frb\/available\/?$/i.test(path))return {type:'application/xml; charset=utf-8',body:'<PromoDisabledResponse><error>4</error><description>Promo system is disabled</description></PromoDisabledResponse>'};
-  if(/\/(stats\.do|stats|regulation|clientLog\.do|reloadBalance\.do|closeGame\.do|jackpot\/reload\.do)/i.test(path))return {type:'application/json; charset=utf-8',body:'{"error":0,"description":"OK"}'};
+  if(/\/(stats\.do|stats|regulation|clientLog\.do|reloadBalance\.do)/i.test(path))return {type:'application/json; charset=utf-8',body:'{"error":0,"description":"OK"}'};
   return {type:'text/plain; charset=utf-8',body:''};
  }
- const external=u=>u&&/^https?:$/.test(u.protocol)&&u.origin!==location.origin;
- const intercepted=u=>u&&(/\/gameService$/i.test(u.pathname)||/\/saveSettings\.do$/i.test(u.pathname)||/\/announcements\/unread\/?$/i.test(u.pathname)||/\/promo\/frb\/available\/?$/i.test(u.pathname)||/\/offline\/(stats|regulation)$/i.test(u.pathname)||/\/(clientLog|reloadBalance|stats|closeGame)\.do$/i.test(u.pathname)||/\/jackpot\/reload\.do$/i.test(u.pathname));
+ const external=u=>u && /^https?:$/.test(u.protocol)&&u.origin!==location.origin;
+ const intercepted=u=>u && (/\/gameService$/i.test(u.pathname)||/\/saveSettings\.do$/i.test(u.pathname)||/\/announcements\/unread\/?$/i.test(u.pathname)||/\/promo\/frb\/available\/?$/i.test(u.pathname)||/\/offline\/(stats|regulation)$/i.test(u.pathname)||/\/(clientLog|reloadBalance|stats|closeGame)\.do$/i.test(u.pathname));
  const proto=XMLHttpRequest.prototype,nativeOpen=proto.open,nativeSend=proto.send,nativeAbort=proto.abort,nativeHeader=proto.getResponseHeader,nativeHeaders=proto.getAllResponseHeaders;
  const props=['readyState','status','statusText','response','responseText','responseURL'];
- proto.open=function(method,url,...rest){
+ proto.open=function(method,url,...rest) {
   if(this.__bonanzaOffline)for(const k of props){try{delete this[k]}catch(_){}}
   this.__bonanzaOffline=null;let u;try{u=new URL(String(url),location.href)}catch(_){}
-  if(external(u)||intercepted(u)){
+  if(external(u)||intercepted(u)) {
    const blocked=external(u);if(blocked)state.blocked.push(u.origin+u.pathname);
    this.__bonanzaOffline={method:String(method),path:blocked?'/offline/blocked':u.pathname,cancelled:false,ready:false,type:''};
    return nativeOpen.call(this,method,'/offline/no-network',...rest);
@@ -134,7 +177,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   const m=this.__bonanzaOffline;if(!m)return nativeSend.apply(this,arguments);const xhr=this;
   Promise.resolve().then(()=>handle(m.method,m.path,body)).then(result=>{
    if(m.cancelled||xhr.__bonanzaOffline!==m)return;const text=result.body,bytes=new TextEncoder().encode(text),raw=bytes.buffer;
-   const response=xhr.responseType==='arraybuffer'?raw:xhr.responseType==='json'?JSON.parse(text||'null'):text;
+   let response=xhr.responseType==='arraybuffer'?raw:xhr.responseType==='json'?JSON.parse(text||'null'):text;
    for(const [name,value] of Object.entries({readyState:4,status:200,statusText:'OK',response,responseText:text,responseURL:location.origin+m.path}))Object.defineProperty(xhr,name,{configurable:true,enumerable:true,get:()=>value});
    m.type=result.type;m.ready=true;xhr.dispatchEvent(new Event('readystatechange'));xhr.dispatchEvent(new ProgressEvent('load',{lengthComputable:true,loaded:bytes.length,total:bytes.length}));xhr.dispatchEvent(new ProgressEvent('loadend',{lengthComputable:true,loaded:bytes.length,total:bytes.length}));
   }).catch(error=>{if(m.cancelled)return;state.failures.push(String(error?.message||error));console.error('[Big Bass Bonanza offline test]',error);xhr.dispatchEvent(new ProgressEvent('error'));xhr.dispatchEvent(new ProgressEvent('loadend'))});
@@ -145,8 +188,9 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   return nativeFetch(input,options);
  };
  function localizeElement(proto,fallback){let d=Object.getOwnPropertyDescriptor(proto,'src');if(!d?.get||!d?.set)return;Object.defineProperty(proto,'src',{...d,set(value){try{let u=new URL(String(value),location.href);if(external(u)){state.blocked.push(u.origin+u.pathname);value=fallback}}catch(_){}d.set.call(this,value)}})}
- localizeElement(HTMLScriptElement.prototype,'/offline/noop.js');localizeElement(HTMLIFrameElement.prototype,'/offline/blank.html');
+ localizeElement(HTMLScriptElement.prototype,'/offline/noop.js');
+ localizeElement(HTMLIFrameElement.prototype,'/offline/blank.html');
  localizeElement(HTMLImageElement.prototype,'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==');
  try{navigator.sendBeacon=()=>true}catch(_){}
- window.__bonanzaVisualLab=Object.freeze({getState:()=>({balance:state.balance,spins:state.spins,replies:state.replies,lastBet:state.lastBet,lastWin:state.lastWin,pending:state.pending?{scenario:state.pending.scenario,phase:state.pending.phase,nextAction:state.pending.nextAction}:null,events:state.events.slice(),failures:state.failures.slice(),blocked:state.blocked.slice()}),note:'Offline fixed visual scenarios; no real money or original server mathematics.'});
+ window.__bonanzaVisualLab=Object.freeze({getState:()=>({balance:state.balance,spins:state.spins,replies:state.replies,lastBet:state.lastBet,lastWin:state.lastWin,pending:state.pending?{phase:state.pending.phase,nextAction:state.pending.nextAction,waitingCollect:state.pending.waitingCollect}:null,events:state.events.slice(),failures:state.failures.slice(),blocked:state.blocked.slice()}),note:'Native Bonanza grids/FS from authoritative rounds; no purchase/modifiers; probabilities estimated, no provider RNG.'});
 })();

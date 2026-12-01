@@ -1,0 +1,102 @@
+TAP version 13
+# [offline-bridge] spin failed: 503
+# [offline-bridge] settle failed: 503
+# Subtest: Bonanza native doInit table/stake/cap independent of Splash; complete captured pay rules reconcile
+ok 1 - Bonanza native doInit table/stake/cap independent of Splash; complete captured pay rules reconcile
+  ---
+  duration_ms: 46.963829
+  type: 'test'
+  ...
+# Subtest: Bonanza left-to-right best wild substitution; no scatter or standalone wild awards
+ok 2 - Bonanza left-to-right best wild substitution; no scatter or standalone wild awards
+  ---
+  duration_ms: 0.423251
+  type: 'test'
+  ...
+# Subtest: Bonanza all native stakes accepted, purchase/ante/profile rejected including direct engine forcing
+ok 3 - Bonanza all native stakes accepted, purchase/ante/profile rejected including direct engine forcing
+  ---
+  duration_ms: 1.091869
+  type: 'test'
+  ...
+# Subtest: Bonanza base money fish do not collect; FS mma collector multiplies fish only and increments without fish
+ok 4 - Bonanza base money fish do not collect; FS mma collector multiplies fish only and increments without fish
+  ---
+  duration_ms: 2.863564
+  type: 'test'
+  ...
+# Subtest: Bonanza fourth fisherman is banked; award at batch end; old multiplier on retrigger spin
+ok 5 - Bonanza fourth fisherman is banked; award at batch end; old multiplier on retrigger spin
+  ---
+  duration_ms: 2.724251
+  type: 'test'
+  ...
+# Subtest: Bonanza all levels x1/x2/x3/x10; banked excess sequentially opens blocks, never a fifth level
+ok 6 - Bonanza all levels x1/x2/x3/x10; banked excess sequentially opens blocks, never a fifth level
+  ---
+  duration_ms: 12.411054
+  type: 'test'
+  ...
+# Subtest: Bonanza multi-fisherman payouts support distinct collectors without counting mma coins as fish
+ok 7 - Bonanza multi-fisherman payouts support distinct collectors without counting mma coins as fish
+  ---
+  duration_ms: 0.374561
+  type: 'test'
+  ...
+# Subtest: Bonanza cap x2100 limits whole cycle, truncates line/fish pay and forfeits remaining FS
+ok 8 - Bonanza cap x2100 limits whole cycle, truncates line/fish pay and forfeits remaining FS
+  ---
+  duration_ms: 0.459845
+  type: 'test'
+  ...
+# Subtest: Bonanza round serializer retains authoritative progress, no dependency on account or target; light/full RNG match
+ok 9 - Bonanza round serializer retains authoritative progress, no dependency on account or target; light/full RNG match
+  ---
+  duration_ms: 145.77023
+  type: 'test'
+  ...
+# Subtest: Bonanza fixed counts/distributions have no payout-fit inputs; observed conditional tail and role density documented
+ok 10 - Bonanza fixed counts/distributions have no payout-fit inputs; observed conditional tail and role density documented
+  ---
+  duration_ms: 0.805674
+  type: 'test'
+  ...
+# Subtest: Bonanza actual bridge replays every recorded bonus with exact native money/progress/lines, one debit and collect
+ok 11 - Bonanza actual bridge replays every recorded bonus with exact native money/progress/lines, one debit and collect
+  ---
+  duration_ms: 201.336062
+  type: 'test'
+  ...
+# Subtest: Bonanza bridge accepts entire stake range and rejects buys before any debit
+ok 12 - Bonanza bridge accepts entire stake range and rejects buys before any debit
+  ---
+  duration_ms: 128.893086
+  type: 'test'
+  ...
+# Subtest: Bonanza bridge fail-closed spin and retryable idempotent collect; no fixture scaling on live transport
+ok 13 - Bonanza bridge fail-closed spin and retryable idempotent collect; no fixture scaling on live transport
+  ---
+  duration_ms: 39.579304
+  type: 'test'
+  ...
+# Subtest: Bonanza batch sampler preserves observed count correlations with weak prior; does not assert a provider quota
+ok 14 - Bonanza batch sampler preserves observed count correlations with weak prior; does not assert a provider quota
+  ---
+  duration_ms: 0.430676
+  type: 'test'
+  ...
+# Subtest: Bonanza bridge native cap and x1/x2/x3/x10 final level serialize without purchase or double multiplier
+ok 15 - Bonanza bridge native cap and x1/x2/x3/x10 final level serialize without purchase or double multiplier
+  ---
+  duration_ms: 62.006651
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 775.7968

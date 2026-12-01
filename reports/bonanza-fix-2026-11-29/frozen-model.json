@@ -1,0 +1,9 @@
+{
+  "note": "Final batch generation model frozen before final large audits and fresh seeds. Superseded iid trial retained.",
+  "hashes": {
+    "lib/bonanza21.js": "b598cedd7654f5646eec7628c4c2bb6c718428aef8bd6ef3ebca00fffe814be4",
+    "lib/bonanza-data21.json": "4f02a0f8763c73dd76ef44c0832766e570ebd9bde007e8f5e444a65b919dffe7",
+    "lib/bonanza-observed21.json": "fc475008521f1b8a7cd96a7f674082bd2b1d75e0339be81b440f03f16ca5526c",
+    "lib/bonanza-frequencies21.js": "c89407acb19eb9bc0328697ae8ed6db9fb08ea96303e4d8a3e97ce59f4ee78e1"
+  }
+}

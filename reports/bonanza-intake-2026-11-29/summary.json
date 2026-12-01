@@ -1,0 +1,26 @@
+{
+  "note": "Attachment intake only. No original attachment content, opaque values or request identifiers retained. No model changes.",
+  "expectedFormat": "pragmatic-game-extract/v1",
+  "matchesExpectedFormat": false,
+  "counts": {
+    "entries": 1263,
+    "actions": {
+      "unknown": 63,
+      "doInit": 1,
+      "doSpin": 1088,
+      "doCollect": 111
+    },
+    "nonemptyResponses": 10,
+    "spinResponsesAvailable": 0
+  },
+  "issues": [
+    "All doSpin responses are empty: cannot recover grids, wins, bonus boundaries or paid-cycle count.",
+    "Request mappings contain long opaque keys/values; source is not safe to copy into repository or republish.",
+    "Format differs from the current allowlist sanitizer. Reprocess original local HAR using current index.html; if response bodies are missing in the original, recapture with response content."
+  ],
+  "userCorrection": "This Bonanza version has no bonus purchase; do not add one.",
+  "inferenceLimits": [
+    "1088 doSpin requests do not prove 1088 paid spins; FS may be included.",
+    "No RTP/empirical return, bonus count or purchase mechanics inferred."
+  ]
+}

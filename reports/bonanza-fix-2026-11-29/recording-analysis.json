@@ -1,0 +1,51 @@
+{
+  "paidCycles": 756,
+  "freeSpins": 100,
+  "bonuses": [
+    {
+      "paidIndex": 87,
+      "fs": 20,
+      "win": 7440
+    },
+    {
+      "paidIndex": 99,
+      "fs": 10,
+      "win": 6720
+    },
+    {
+      "paidIndex": 209,
+      "fs": 10,
+      "win": 2880
+    },
+    {
+      "paidIndex": 337,
+      "fs": 20,
+      "win": 36320
+    },
+    {
+      "paidIndex": 423,
+      "fs": 10,
+      "win": 8640
+    },
+    {
+      "paidIndex": 542,
+      "fs": 10,
+      "win": 4640
+    },
+    {
+      "paidIndex": 695,
+      "fs": 10,
+      "win": 6400
+    },
+    {
+      "paidIndex": 722,
+      "fs": 10,
+      "win": 3600
+    }
+  ],
+  "lines": 164,
+  "collections": 20,
+  "stake": 120960,
+  "total": 128080,
+  "observedReturn": 1.058862433862434
+}
