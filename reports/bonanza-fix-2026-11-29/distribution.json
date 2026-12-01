@@ -1,0 +1,161 @@
+{
+  "note": "Local estimated sampler only, not recovered provider RTP. Normal CI is an approximation for high-variance returns. Fresh RNG seeds are NOT an independent provider-data holdout.",
+  "model": "bonanza-sample756-v2-batches",
+  "seeds": [
+    20261129,
+    731993,
+    199337,
+    974651
+  ],
+  "runs": [
+    {
+      "seed": 20261129,
+      "n": 500000,
+      "sum": 578854,
+      "sq": 123045439,
+      "base": 163808.5,
+      "feature": 415045.5,
+      "bonuses": 5132,
+      "fs": 64901,
+      "caps": 3,
+      "maxWin": 2100,
+      "bonusLengthCounts": {
+        "10": 4042,
+        "16": 1,
+        "17": 1,
+        "20": 871,
+        "30": 165,
+        "38": 1,
+        "40": 51
+      },
+      "observedReturn": 1.157708,
+      "normal95": [
+        1.1143443932785724,
+        1.2010716067214275
+      ],
+      "baseReturn": 0.327617,
+      "featureReturn": 0.830091,
+      "triggerProbability": 0.010264,
+      "averageFs": 12.646336710833983
+    },
+    {
+      "seed": 731993,
+      "n": 500000,
+      "sum": 591364.5,
+      "sq": 132299782.25,
+      "base": 164390.5,
+      "feature": 426974,
+      "bonuses": 5133,
+      "fs": 65193,
+      "caps": 2,
+      "maxWin": 2100,
+      "bonusLengthCounts": {
+        "8": 1,
+        "10": 4035,
+        "15": 1,
+        "20": 860,
+        "30": 182,
+        "40": 54
+      },
+      "observedReturn": 1.182729,
+      "normal95": [
+        1.1377606391982584,
+        1.2276973608017414
+      ],
+      "baseReturn": 0.328781,
+      "featureReturn": 0.853948,
+      "triggerProbability": 0.010266,
+      "averageFs": 12.700759789596727
+    },
+    {
+      "seed": 199337,
+      "n": 500000,
+      "sum": 607256,
+      "sq": 139509498.5,
+      "base": 167493,
+      "feature": 439763,
+      "bonuses": 5276,
+      "fs": 66879,
+      "caps": 2,
+      "maxWin": 2100,
+      "bonusLengthCounts": {
+        "7": 1,
+        "10": 4188,
+        "12": 1,
+        "20": 835,
+        "30": 176,
+        "40": 75
+      },
+      "observedReturn": 1.214512,
+      "normal95": [
+        1.1683346069074565,
+        1.2606893930925436
+      ],
+      "baseReturn": 0.334986,
+      "featureReturn": 0.879526,
+      "triggerProbability": 0.010552,
+      "averageFs": 12.676080363912055
+    },
+    {
+      "seed": 974651,
+      "n": 500000,
+      "sum": 595768.5,
+      "sq": 141041622.25,
+      "base": 163316,
+      "feature": 432452.5,
+      "bonuses": 5338,
+      "fs": 66877,
+      "caps": 1,
+      "maxWin": 2100,
+      "bonusLengthCounts": {
+        "7": 1,
+        "10": 4268,
+        "20": 842,
+        "30": 173,
+        "40": 54
+      },
+      "observedReturn": 1.191537,
+      "normal95": [
+        1.1451008207240194,
+        1.2379731792759807
+      ],
+      "baseReturn": 0.326632,
+      "featureReturn": 0.864905,
+      "triggerProbability": 0.010676,
+      "averageFs": 12.528475084301236
+    }
+  ],
+  "total": {
+    "n": 2000000,
+    "sum": 2373243,
+    "sq": 535896342,
+    "base": 659008,
+    "feature": 1714235,
+    "bonuses": 20879,
+    "fs": 263850,
+    "caps": 8,
+    "maxWin": 2100,
+    "bonusLengthCounts": {
+      "7": 2,
+      "8": 1,
+      "10": 16533,
+      "12": 1,
+      "15": 1,
+      "16": 1,
+      "17": 1,
+      "20": 3408,
+      "30": 696,
+      "38": 1,
+      "40": 234
+    },
+    "observedReturn": 1.1866215,
+    "normal95": [
+      1.163995151070462,
+      1.209247848929538
+    ],
+    "baseReturn": 0.329504,
+    "featureReturn": 0.8571175,
+    "triggerProbability": 0.0104395,
+    "averageFs": 12.637099477944346
+  }
+}

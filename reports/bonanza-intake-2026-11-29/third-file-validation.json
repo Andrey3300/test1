@@ -1,0 +1,80 @@
+{
+  "note": "Verified ordered complete user recording. Empirical return is sample-only, not provider RTP; no probability or gameplay changes.",
+  "sourceSha256": "1834c5835b2cd4aee8d4982641b34cda6b2a739dc159e057c7736d89334c9a99",
+  "entries": 966,
+  "paidCycles": 756,
+  "baseScreens": 756,
+  "freeSpins": 100,
+  "naturalBonuses": 8,
+  "collects": 109,
+  "missingResponses": 0,
+  "allCyclesComplete": true,
+  "lineAwardsCheckedAgainstRecordedW": 164,
+  "stakes": {
+    "160.0": 756
+  },
+  "totalStake": 120960.0,
+  "baseWins": 51440.0,
+  "freeWins": 76640.0,
+  "totalWins": 128080.0,
+  "sampleReturn": 1.058862433862434,
+  "bonuses": [
+    {
+      "paidIndex": 87,
+      "playedFs": 20,
+      "freeWin": 7440.0,
+      "retriggerFields": [
+        "10"
+      ]
+    },
+    {
+      "paidIndex": 99,
+      "playedFs": 10,
+      "freeWin": 6720.0,
+      "retriggerFields": []
+    },
+    {
+      "paidIndex": 209,
+      "playedFs": 10,
+      "freeWin": 2880.0,
+      "retriggerFields": []
+    },
+    {
+      "paidIndex": 337,
+      "playedFs": 20,
+      "freeWin": 36320.0,
+      "retriggerFields": [
+        "10"
+      ]
+    },
+    {
+      "paidIndex": 423,
+      "playedFs": 10,
+      "freeWin": 8640.0,
+      "retriggerFields": []
+    },
+    {
+      "paidIndex": 542,
+      "playedFs": 10,
+      "freeWin": 4640.0,
+      "retriggerFields": []
+    },
+    {
+      "paidIndex": 695,
+      "playedFs": 10,
+      "freeWin": 6400.0,
+      "retriggerFields": []
+    },
+    {
+      "paidIndex": 722,
+      "playedFs": 10,
+      "freeWin": 3600.0,
+      "retriggerFields": []
+    }
+  ],
+  "limitations": [
+    "Sanitized sequence cannot prove absence of external selection or gaps.",
+    "Recorded line amounts and fish amounts reconcile with wins; this intake does not independently reconstruct paytable or collector multipliers.",
+    "Do not combine with earlier 100-spin test without checking for overlap."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "note": "Final source checksums; generation model equals pre-audit frozen-model.json. Previously accepted implementations unchanged.",
+  "hashes": {
+    "lib/bonanza21.js": "b598cedd7654f5646eec7628c4c2bb6c718428aef8bd6ef3ebca00fffe814be4",
+    "lib/bonanza-data21.json": "4f02a0f8763c73dd76ef44c0832766e570ebd9bde007e8f5e444a65b919dffe7",
+    "lib/bonanza-observed21.json": "fc475008521f1b8a7cd96a7f674082bd2b1d75e0339be81b440f03f16ca5526c",
+    "lib/bonanza-frequencies21.js": "c89407acb19eb9bc0328697ae8ed6db9fb08ea96303e4d8a3e97ce59f4ee78e1",
+    "games/10-big-bass-bonanza/offline/bonanza-bridge.js": "a7ee9702e9f107663533b5994025d6e6921eb80ed71621d676d59ca7a0675058",
+    "lib/bonus21.js": "7d9fd7e319acc3cfb36bf440625890cdd9682c3485f63e1cfcff70607347ae5e",
+    "lib/engine21.js": "a6b69aa8f89f984d965e0f99c0db5abc700b2a60a8a6030c06ad2d536fde5734",
+    "lib/protocol21.js": "d0e962f2b525b0fa5a5272f8d2b9e5d2e86828aecef3fee4867159e3ff31e0c4",
+    "lib/games21.js": "247f63a19914c185e87b3feacab83c9bbc680235dbf29982e4a5f6426899b3b0"
+  }
+}

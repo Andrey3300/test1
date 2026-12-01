@@ -1,0 +1,9 @@
+{
+  "note": "Generation model frozen before large audits. Bridge presentation is verified separately.",
+  "hashes": {
+    "lib/bonanza21.js": "285742ddde28ac13ac0825ab8e6bc869036d72c340b4d9b1e1a52c6bea4e6261",
+    "lib/bonanza-data21.json": "4f02a0f8763c73dd76ef44c0832766e570ebd9bde007e8f5e444a65b919dffe7",
+    "lib/bonanza-observed21.json": "d159c256c16760d7202cc4528da63aeea3e37b9d4ad881cdf0c21115b25adb59",
+    "lib/bonanza-frequencies21.js": "dc7e59df23e99d53c4af059febc0748bcdc1b69b0e0e2efddcd576d3082a4ec6"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "note": "Intake validation only; no gameplay/model changes. Recorded return is descriptive, not theoretical RTP.",
+  "firstFile": {
+    "validJson": true,
+    "gameEntries": 1200,
+    "spinRequests": 1088,
+    "availableResponses": 0,
+    "usableForOutcomeAnalysis": false
+  },
+  "secondFile": {
+    "validJson": true,
+    "entries": 113,
+    "paidSpins": 100,
+    "collects": 12,
+    "allHttp200": true,
+    "allResponsesAvailable": true,
+    "sequenceContinuous": true,
+    "stakeCounts": {
+      "160.0": 100
+    },
+    "totalStake": 16000.0,
+    "totalWins": 2640.0,
+    "observedReturn": 0.165,
+    "positiveSpins": 12,
+    "naturalBonusEntries": 0,
+    "scatterCounts": {
+      "2": 9,
+      "1": 36,
+      "0": 55
+    },
+    "reelSetCounts": {
+      "0": 96,
+      "1": 4
+    },
+    "declaredRtpInInit": "96.71",
+    "issues": []
+  },
+  "nextStep": "Export the original large HAR with response content if retained; otherwise record a new series using the now verified working export method. No bonus purchase in this version."
+}
