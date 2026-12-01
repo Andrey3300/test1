@@ -1,0 +1,186 @@
+{
+  "note": "Real HTTP + isolated database. No working wallet touched.",
+  "cases": [
+    {
+      "mode": "normal",
+      "baseStake": 1,
+      "cost": 1,
+      "win": 119,
+      "fs": 10
+    },
+    {
+      "mode": "enhanced",
+      "ind": 0,
+      "baseStake": 1,
+      "cost": 10,
+      "win": 0.5,
+      "fs": 0
+    },
+    {
+      "mode": "enhanced",
+      "ind": 1,
+      "baseStake": 1,
+      "cost": 10,
+      "win": 0,
+      "fs": 0
+    },
+    {
+      "mode": "enhanced",
+      "ind": 2,
+      "baseStake": 1,
+      "cost": 10,
+      "win": 0,
+      "fs": 0
+    },
+    {
+      "mode": "enhanced",
+      "ind": 3,
+      "baseStake": 1,
+      "cost": 10,
+      "win": 5,
+      "fs": 0
+    },
+    {
+      "mode": "enhanced",
+      "ind": 4,
+      "baseStake": 1,
+      "cost": 10,
+      "win": 0,
+      "fs": 0
+    },
+    {
+      "mode": "enhanced",
+      "ind": 5,
+      "baseStake": 1,
+      "cost": 10,
+      "win": 0.5,
+      "fs": 0
+    },
+    {
+      "mode": "enhanced",
+      "ind": 6,
+      "baseStake": 1,
+      "cost": 10,
+      "win": 0,
+      "fs": 0
+    },
+    {
+      "mode": "enhanced",
+      "ind": 7,
+      "baseStake": 1,
+      "cost": 10,
+      "win": 0,
+      "fs": 0
+    },
+    {
+      "mode": "enhanced",
+      "ind": 8,
+      "baseStake": 1,
+      "cost": 10,
+      "win": 0,
+      "fs": 0
+    },
+    {
+      "mode": "purchase",
+      "ind": 0,
+      "baseStake": 1,
+      "cost": 100,
+      "win": 115.5,
+      "fs": 10
+    },
+    {
+      "mode": "purchase",
+      "ind": 1,
+      "baseStake": 1,
+      "cost": 100,
+      "win": 66.5,
+      "fs": 10
+    },
+    {
+      "mode": "purchase",
+      "ind": 2,
+      "baseStake": 1,
+      "cost": 100,
+      "win": 128,
+      "fs": 10
+    },
+    {
+      "mode": "purchase",
+      "ind": 3,
+      "baseStake": 1,
+      "cost": 100,
+      "win": 92.5,
+      "fs": 10
+    },
+    {
+      "mode": "purchase",
+      "ind": 4,
+      "baseStake": 1,
+      "cost": 100,
+      "win": 26,
+      "fs": 10
+    },
+    {
+      "mode": "purchase",
+      "ind": 5,
+      "baseStake": 1,
+      "cost": 100,
+      "win": 74,
+      "fs": 10
+    },
+    {
+      "mode": "purchase",
+      "ind": 6,
+      "baseStake": 1,
+      "cost": 100,
+      "win": 96,
+      "fs": 10
+    },
+    {
+      "mode": "purchase",
+      "ind": 7,
+      "baseStake": 1,
+      "cost": 100,
+      "win": 18,
+      "fs": 10
+    },
+    {
+      "mode": "purchase",
+      "ind": 8,
+      "baseStake": 1,
+      "cost": 100,
+      "win": 55,
+      "fs": 10
+    }
+  ],
+  "rejects": [
+    {
+      "bet": 100,
+      "buy": 1,
+      "purchaseType": 0
+    },
+    {
+      "bet": 1,
+      "ante": true
+    },
+    {
+      "bet": 1,
+      "ind": 9
+    },
+    {
+      "bet": 0.11
+    },
+    {
+      "bet": 1,
+      "ind": "3"
+    },
+    {
+      "bet": 100,
+      "buy": 1,
+      "purchaseType": 1,
+      "ind": 0
+    }
+  ],
+  "resume": true,
+  "idempotency": true
+}

@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-29",
+  "model": "fallen-structural-v1",
+  "tests": {
+    "full": 162,
+    "fallen": 16,
+    "skipped": 0
+  },
+  "protectedFilesUnchanged": 23,
+  "frozenModelUnchanged": true,
+  "deployment": "not merged or deployed",
+  "sha256": {
+    "lib/fallen21.js": "34208ba96e264fb6c5b3cf5bd9ccce67b5c4d76c33b257945f7b7e34ac4daa7e",
+    "lib/fallen-data21.json": "938113eeaf7cba65a6c203a544ee4f8733fabae9d14360815a8d82d647c9049f",
+    "lib/fallen-wallet21.js": "42b77f7b13601a233d951f63b78e11e4ebee6963e154548b384a9341e9ef2d31",
+    "lib/bonus21.js": "95e7ac849b2e56447c7d4659a78e06f30ef613879600e3f351758fa6876f12bf",
+    "lib/engine21.js": "f6f449a410a90f2c4c7bec186c4117d44e8840895fa1f4de242fe40ea2862f3c",
+    "lib/games21.js": "b0203b5082278c75358ccdd0428c94e1e79274e9a34653b9cdb234e47439fca1",
+    "lib/protocol21.js": "85161c4de462c3d71a709d23914ff24685b73a785397f514080cc972dc76f950",
+    "server.js": "823bf4afc1bcee05449c289745eb6535bc919bbe63447e69063f362ec54ec20f",
+    "games/20-book-of-the-fallen/offline/fallen-bridge.js": "88e33fa465b977b9e1a3324b9e747a7e5792204504c32e041256e885dd0f7fc0",
+    "test/fallen-audit.test.mjs": "bfd0e1ea6dcdf54435dbf8823e201ca9bd97101b90ae74b4adf0deefc020b030",
+    "reports/fallen-fix-2026-11-29/frozen-model.json": "64913bfd1ed7e88aaf79f6e80d1b03dda323697c246a4362e6a99dbedb4f0220",
+    "reports/fallen-fix-2026-11-29/distribution.json": "4d5efd55823d9cecdd54661808b01e0a9dce47ce1b27e7913e15166dbd86ba67",
+    "reports/fallen-fix-2026-11-29/distribution-fresh.json": "de3eef98a9d47f3b4e87cbfe22a81c3e18cfc00b4b9f79d071b241c66ac014f1",
+    "reports/fallen-fix-2026-11-29/http.json": "e9f5c680694eaff3792a06abed4a63d5aeccf0cfc7e3dbe77bbb0d930a5a1948",
+    "reports/fallen-fix-2026-11-29/browser-natural.json": "7df5526b8c44f53396cc8fba7a4429377ade8c8d7a9e612b52766080899fe211",
+    "reports/fallen-fix-2026-11-29/browser-enhanced.json": "6020b09503be9d4e801a74032e3ce4ce19f0c86ca355c26471f45fc6106043e8",
+    "reports/fallen-fix-2026-11-29/browser-purchase.json": "a91a4e82dc9cc36fa0bacc2af367ad593728fce9f6008b297249ec0bb4ddac5d",
+    "reports/fallen-fix-2026-11-29/protected-after.json": "b3971a5e1e120671bdf4e4797ac5fff01a90729dbd53ab4a079dcaff21bb67ad",
+    "reports/fallen-fix-2026-11-29/replay.json": "01494b2854c4260846232a2e34b569c60e006855c4fc86f661b3b243992e6a72",
+    "reports/fallen-fix-2026-11-29/browser-resume.json": "491d4d987ef6e9673b6a93f0fb1bd7ce9aa8c04a82ff7455c579ebe22d86a8df"
+  }
+}

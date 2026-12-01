@@ -1,0 +1,1199 @@
+{
+  "note": "Native Chromium client + real isolated HTTP wallet. No fake outcome transport. Test sets nonce only to exercise a natural trigger; no probability inference.",
+  "mode": "resume",
+  "requests": [
+    {
+      "path": "/api/sync/start",
+      "body": {}
+    },
+    {
+      "path": "/api/sync/fallen/choice",
+      "body": {
+        "id": 28,
+        "ind": 5
+      }
+    },
+    {
+      "path": "/api/sync/settle",
+      "body": {
+        "id": 28,
+        "win": 368
+      }
+    },
+    {
+      "path": "/api/sync/spin",
+      "body": {
+        "game": "20-book-of-the-fallen",
+        "bet": 2,
+        "buy": 0,
+        "purchaseType": 0,
+        "requestId": "mx598cdf_1_lubair1ggw"
+      }
+    }
+  ],
+  "errors": [],
+  "states": [
+    {
+      "lab": {
+        "balance": 999804,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 1,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "nextAction": "doMysteryScatter",
+          "choice": null
+        },
+        "events": [
+          "server:doInit"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": false,
+      "stage": 7
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 2,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 0,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doMysteryScatter"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": false,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 3,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 1,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true,
+      "stage": 3
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 2,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true,
+      "stage": 3
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 2,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 2,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 2,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 4,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 2,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 5,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 3,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true,
+      "stage": 3
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 5,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 3,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 5,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 3,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 6,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 4,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true,
+      "stage": 3
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 6,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 4,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 6,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 4,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 6,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 4,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 6,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 4,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 6,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 4,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 6,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 4,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 3
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 7,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 5,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 7,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 5,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 7,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 5,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 8,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 6,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 8,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 6,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 8,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 6,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 8,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 6,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 8,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 6,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 8,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 6,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 3
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 9,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 7,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 9,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 7,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 10,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 8,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true,
+      "stage": 3
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 10,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 8,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 10,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 8,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 10,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 8,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 10,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 8,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 10,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 8,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 10,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 8,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 10,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 8,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 11,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 9,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true,
+      "stage": 3
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 11,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 9,
+          "nextAction": "doSpin",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 12,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 10,
+          "nextAction": "doCollect",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": false,
+      "free": true,
+      "stage": 3
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 12,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 10,
+          "nextAction": "doCollect",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 12,
+        "lastBet": 200,
+        "lastWin": 0,
+        "pending": {
+          "scenario": "server-choice",
+          "phase": 10,
+          "nextAction": "doCollect",
+          "choice": "5"
+        },
+        "events": [
+          "server:doSpin"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    },
+    {
+      "lab": {
+        "balance": 1000168,
+        "spins": 0,
+        "superSpins": 0,
+        "purchases": 0,
+        "rounds": 1,
+        "replies": 13,
+        "lastBet": 200,
+        "lastWin": 368,
+        "pending": null,
+        "events": [
+          "server:doCollect"
+        ],
+        "failures": [],
+        "blocked": []
+      },
+      "canSpin": true,
+      "free": true,
+      "stage": 4
+    }
+  ],
+  "completed": true,
+  "returnedToBase": true,
+  "nextSpinCompleted": true,
+  "final": {
+    "balance": 1000166,
+    "spins": 1,
+    "superSpins": 0,
+    "purchases": 0,
+    "rounds": 2,
+    "replies": 14,
+    "lastBet": 2,
+    "lastWin": 0,
+    "pending": null,
+    "events": [
+      "server:doInit",
+      "server:doMysteryScatter",
+      "server:doSpin",
+      "server:doSpin",
+      "server:doSpin",
+      "server:doSpin",
+      "server:doSpin",
+      "server:doSpin",
+      "server:doSpin",
+      "server:doSpin",
+      "server:doSpin",
+      "server:doSpin",
+      "server:doCollect",
+      "server:doSpin"
+    ],
+    "failures": [],
+    "blocked": []
+  },
+  "results": [
+    {
+      "cost": 200,
+      "win": 368,
+      "fs": {
+        "awarded": 10,
+        "played": 10,
+        "win": 364
+      },
+      "selected": 8
+    },
+    {
+      "cost": 2,
+      "win": 0,
+      "fs": null,
+      "selected": null
+    }
+  ]
+}

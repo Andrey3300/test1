@@ -1,0 +1,17 @@
+{
+  "model": "fallen-structural-v1",
+  "frozenAt": "2026-12-01T21:58:55.530Z",
+  "policy": "Frozen before distribution audits. No target fitting. Changes for rule/protocol defects require a new manifest; do not optimize payouts against measured return.",
+  "knownLimits": [
+    "Native init strips fail contiguous-window reconstruction on most columns; cosmetic, not authoritative probability strips.",
+    "Only 146 enhanced cycles, all symbol6; other selected-symbol frequencies are extrapolated.",
+    "FS 20 high/60 low screens pooled within group; observed role masks only, no recovery of unseen scatter/expansion tails. High FS group has no sampled retrigger, low group one.",
+    "All-book line top-symbol convention not observed in supplied recordings.",
+    "Medium / 96.5% are advertised only, not reproduced."
+  ],
+  "files": {
+    "lib/fallen21.js": "34208ba96e264fb6c5b3cf5bd9ccce67b5c4d76c33b257945f7b7e34ac4daa7e",
+    "lib/fallen-data21.json": "938113eeaf7cba65a6c203a544ee4f8733fabae9d14360815a8d82d647c9049f",
+    "tools/extract-fallen-model.mjs": "7a5e30932816a6767710c83744078fdada97c29de1456008416952ca9ed1f625"
+  }
+}
