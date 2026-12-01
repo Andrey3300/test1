@@ -20,6 +20,7 @@ import { normRounds } from './lib/protocol21.js';
 import { bonus21Options } from './lib/bonus21.js';
 import { handleAdmin } from './lib/admin.js';
 import { FALLEN, fallenSchema, fallenResume, fallenPaid, fallenChoose } from './lib/fallen-wallet21.js';
+import { tokenWalletSchema, addTestTokens, testTokenHistory, TOKEN_TOPUP_LIMITS } from './lib/token-wallet21.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
@@ -35,6 +36,7 @@ const round2 = x => Math.round(x * 100) / 100;
 seed();
 seedRoot();
 fallenSchema(db);
+tokenWalletSchema(db);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8',
@@ -398,6 +400,14 @@ async function handleApi(req, res, url) {
     if (!needAuth()) return;
     const a = simAccount(u.id);
     return json(res, 200, { tokens:a.tokens, nonce:a.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed });
+  }
+  if (p === '/api/sim/topup' && (method === 'POST' || method === 'GET')) {
+    if (!needAuth()) return;
+    if (!guardActive(u, res)) return;
+    if (method === 'GET') return json(res, 200, { history:testTokenHistory(db,u.id), limits:TOKEN_TOPUP_LIMITS });
+    if (!rateLimit(`topup:${u.id}`, 30, 60000)) return json(res, 429, { error:'rate', message:'Слишком частые пополнения. Подождите минуту.' });
+    try { return json(res, 200, addTestTokens(db,u.id,body)); }
+    catch(err) { if (!err.status) console.error('Token top-up failed',err); return json(res,err.status||500,{error:'token_topup',message:err.status?err.message:'Не удалось пополнить жетоны. Повторите тот же запрос.'}); }
   }
   if (method === 'POST' && p === '/api/sim/reset') {
     if (!needAuth()) return;

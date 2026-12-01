@@ -114,7 +114,7 @@
       ha.innerHTML = html; da.innerHTML = `<div class="drawer-auth-row">${html}</div>`;
     } else {
       const staff = me.role && me.role !== 'user';
-      ha.innerHTML = `<button class="bal-chip" type="button" data-account title="Виртуальные жетоны"><span>ЖЕТОНЫ</span><strong>${money(me.tokens)} ${CUR}</strong></button>`
+      ha.innerHTML = `<button class="bal-chip" type="button" data-account title="Виртуальные жетоны"><span>ЖЕТОНЫ · ПОПОЛНИТЬ</span><strong>${money(me.tokens)} ${CUR}</strong></button>`
         + `<div class="user-chip"><button class="user-btn" type="button" data-account>${icon('user')}<span>Logged as <b>${esc(me.username)}</b></span></button>`
         + (staff ? `<a class="user-admin" href="/admin" target="_blank" rel="noopener" title="Панель управления">${icon('shield')}</a>` : '')
         + `<button class="user-logout" type="button" data-logout title="Выйти">${icon('logout')}</button></div>`;
@@ -172,11 +172,24 @@
     const box = openModal(`
       <div class="acc-head"><h2>Кабинет</h2><span class="acc-user">Logged as <b>${esc(me.username)}</b></span></div>
       <div class="acc-bal"><span>ВИРТУАЛЬНЫЕ ЖЕТОНЫ</span><strong id="acc-bal">${money(me.tokens)} ${CUR}</strong></div>
-      <div class="acc-tabs"><button type="button" data-atab="wallet" class="on">Жетоны</button><button type="button" data-atab="profile">Профиль</button></div>
+      <div class="acc-tabs"><button type="button" data-atab="wallet" class="on">Пополнить жетоны</button><button type="button" data-atab="profile">Профиль</button></div>
       <div class="acc-pane" id="pane-wallet">
         <p class="acc-sub">Локальный тестовый баланс. Жетоны нельзя купить, вывести или обменять.</p>
-        <button class="acc-btn" type="button" id="reset-tokens">Сбросить баланс до 10 000 жетонов</button>
-        <div class="acc-msg" id="wallet-msg" hidden></div>
+        <form id="token-topup-form" class="money-form">
+          <label for="token-amount">Сумма пополнения (добавить к балансу)</label>
+          <div class="token-presets" aria-label="Быстрый выбор суммы">
+            <button type="button" data-token-amount="10000">+10 000</button>
+            <button type="button" data-token-amount="100000">+100 000</button>
+            <button type="button" data-token-amount="1000000">+1 000 000</button>
+          </div>
+          <div class="money-row"><input id="token-amount" name="amount" type="number" min="1" max="100000000" step="0.01" value="100000" inputmode="decimal" required aria-describedby="token-limits"></div>
+          <p id="token-limits" class="token-hint">От 1 до 100 000 000 за раз. Максимальный баланс — 1 000 000 000 жетонов. Бесплатно, без оплаты.</p>
+          <button class="acc-btn green" type="submit">Добавить жетоны</button>
+        </form>
+        <p class="token-hint">Если игра уже открыта, завершите текущий раунд и откройте её заново, чтобы обновить игровой счётчик.</p>
+        <details class="token-reset"><summary>Сброс тестового баланса</summary><button class="acc-btn" type="button" id="reset-tokens">Сбросить баланс до 10 000 жетонов</button></details>
+        <div class="acc-msg" id="wallet-msg" role="status" aria-live="polite" hidden></div>
+        <h3 class="acc-sub">Последние пополнения</h3><div id="token-history" class="tx-list"><p class="tx-empty">Загрузка…</p></div>
         <p class="acc-sub">Seed: <span class="mono">${esc(me.pf?.clientSeed || '—')}</span> · nonce: ${Number(me.pf?.nonce || 0)}</p>
       </div>
       <div class="acc-pane" id="pane-profile" hidden>
@@ -193,13 +206,40 @@
       box.querySelector('#pane-wallet').hidden = b.dataset.atab !== 'wallet';
       box.querySelector('#pane-profile').hidden = b.dataset.atab !== 'profile';
     }));
-    const setBal = v => { me.tokens = v; box.querySelector('#acc-bal').textContent = money(v) + ' ' + CUR; renderAuth(); };
+    const accountOwner=me.id;
+    const setBal = v => { if(me?.id!==accountOwner)return; me.tokens = v; box.querySelector('#acc-bal').textContent = money(v) + ' ' + CUR; renderAuth(); };
     const msg = (el, text, ok) => { el.textContent = text; el.className = 'acc-msg' + (ok ? ' ok' : ' bad'); el.hidden = false; };
+    const balanceReady=api('/api/sim/account',null,'GET').then(j=>setBal(j.tokens)).catch(()=>{});
+    const history = async () => {
+      try {
+        const j = await api('/api/sim/topup', null, 'GET');
+        box.querySelector('#token-history').innerHTML = j.history.length ? j.history.map(row => `<div class="tx"><span>Бесплатные жетоны</span><time>${esc(new Date(row.created_at).toLocaleString('ru-RU'))}</time><strong class="tx-amt">+${money(row.amount)}</strong></div>`).join('') : '<p class="tx-empty">Пополнений пока нет</p>';
+      } catch { box.querySelector('#token-history').textContent = 'История недоступна. Откройте кабинет заново.'; }
+    };
+    history();
+    const topupForm=box.querySelector('#token-topup-form'), amountInput=box.querySelector('#token-amount');
+    let pendingTopup=null;
+    box.querySelectorAll('[data-token-amount]').forEach(b=>b.addEventListener('click',()=>{ amountInput.value=b.dataset.tokenAmount; amountInput.focus(); }));
+    topupForm.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(!topupForm.reportValidity())return;
+      const amount=Number(amountInput.value),button=topupForm.querySelector('[type="submit"]'),reset=box.querySelector('#reset-tokens');
+      if(button.disabled)return;
+      // Reuse the key after a lost response; retrying must not credit twice.
+      if(!pendingTopup||pendingTopup.amount!==amount)pendingTopup={amount,requestId:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')};
+      button.disabled=true;reset.disabled=true;
+      try {
+        await balanceReady;
+        const j=await api('/api/sim/topup',pendingTopup);pendingTopup=null;setBal(j.tokens);
+        msg(box.querySelector('#wallet-msg'),`Добавлено ${money(j.amount)} виртуальных жетонов.`,true);history();
+      } catch(er) { msg(box.querySelector('#wallet-msg'),er.message+' При потере ответа повторите ту же сумму, не закрывая кабинет.',false); }
+      finally { button.disabled=false;reset.disabled=false; }
+    });
     box.querySelector('#reset-tokens').addEventListener('click', async () => {
-      const button=box.querySelector('#reset-tokens'); button.disabled=true;
-      try { const j=await api('/api/sim/reset', {}); setBal(j.tokens); msg(box.querySelector('#wallet-msg'),'Баланс жетонов сброшен.',true); }
+      const button=box.querySelector('#reset-tokens'),topupButton=topupForm.querySelector('[type="submit"]'); button.disabled=true;topupButton.disabled=true;
+      try { await balanceReady; const j=await api('/api/sim/reset', {}); setBal(j.tokens); msg(box.querySelector('#wallet-msg'),'Баланс жетонов сброшен.',true); }
       catch(er) { msg(box.querySelector('#wallet-msg'),er.message,false); }
-      finally { button.disabled=false; }
+      finally { button.disabled=false;topupButton.disabled=false; }
     });
     box.querySelector('#prof-form').addEventListener('submit', async e => {
       e.preventDefault(); const f = e.target, m = box.querySelector('#prof-msg');
