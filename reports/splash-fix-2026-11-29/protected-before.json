@@ -1,0 +1,19 @@
+{
+  "lib/cal21.json": "50304b185ad864aa1d600042bb0804da2121804e5fd50c4ab49bb5f36ffb6e4a",
+  "lib/gates-frequencies21.js": "148af37183c98ba316fb40b0bae09b959a96d008563038dfdcf276a9d5063d3a",
+  "lib/gates-olympus21.js": "3190e8f0688455bddd712d04b02702aa7f6c39c90f1e08228ed03aa8c30280de",
+  "lib/gates-super21.js": "86bd3a5d00b9ba8a939a36302a2bb9365b715f00c6389f99e64af596c7ad0ca0",
+  "lib/gates1000-21.js": "247df2edccec9c0f8bd304ebaffc76a96f8807faa420fb29c2f492ed1aa7193c",
+  "lib/sim21.js": "b265c54e90384aa7a1f5e4cc9672aebecdf01047fa8a4aa7b6bba436c98f5b8a",
+  "lib/strips21.js": "348ead99904f2c72ac1c0e779959a029e41c62b7b04824e4fc82b6b4ec6b8bfc",
+  "lib/sugar-data21.json": "8725b663ff117cbbfac17241ca935a7dc764390cc67ce0cf1b0f8af84c476e52",
+  "lib/sugar-frequencies21.js": "272d3f231042e14b3515aab4db2e48e8f16299acba3f9c8be3925ced1e75c72f",
+  "lib/sugar21.js": "9cae0746dc11f2d52c3d1b2e0c97010723e38bdaf70b7149c15f5337263dfceb",
+  "lib/sweet-data21.json": "2bf2d0e08b89707c6df9d552edd1fb77fbb8186eb1e35ef3b9a3f01b39c67063",
+  "lib/sweet-frequencies21.js": "a1b0c7369a8df3a366e7ba76055c350b9e5b0593010e01a1c44405ae0e463867",
+  "lib/sweet21.js": "39a492f4cd562d867e711f84a875ca46eee463c154e88a16d44c27d8b1bf3a32",
+  "lib/zeus-hades21.js": "3495af22642016a663644bde92cddf694e042fd3c4e2a61b8b079cd388596e3f",
+  "lib/zeus-native21.json": "c0a21c24905441386f92500eaf62d8302bed0cf46bf4470696bb45770178ae4d",
+  "games/09-sweet-bonanza-1000/offline/sweet-bridge.js": "8573e923ca2fac58d2d34b7dc9021896587e4cb16f70983acd32b5d8d78ea52b",
+  "games/05-sugar-rush-1000/offline/sugar-bridge.js": "d8e721d878375a77e579f7a5028e2a4bc76b38452f1ac6104bdca1565e0ff0cc"
+}

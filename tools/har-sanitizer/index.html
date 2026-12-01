@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>HAR → игровой JSON · локально</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1220;--panel:#151e30;--line:#2b3850;--text:#edf2fa;--muted:#aebbd0;--accent:#82e8c0;--warn:#ffd58a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:44px 22px}h1{font-size:clamp(27px,5vw,40px);line-height:1.2;margin:12px 0 16px}h2{font-size:20px;margin:0 0 14px}p{margin:12px 0}.badge{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.09em}.sub,small{color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:20px}.drop{border:2px dashed #587390;background:#101a2a;text-align:center;padding:30px 18px;border-radius:12px;transition:.15s}.drop.over{border-color:var(--accent);background:#173330}input[type=file]{max-width:100%;font:inherit;margin-top:12px}input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-align:middle;margin-right:9px}label{cursor:pointer}button{font:inherit;font-weight:650;border:1px solid var(--line);border-radius:9px;background:#26354c;color:var(--text);padding:11px 18px;cursor:pointer}button.primary{background:var(--accent);color:#0e2920;border-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:4px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.notice{color:var(--warn);background:#30291d;border:1px solid #5e5036;padding:14px 18px;border-radius:10px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:18px}.stat{padding:14px;border:1px solid var(--line);border-radius:10px}.stat strong{display:block;font-size:28px;color:var(--accent)}.stat span{font-size:13px;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;padding:18px;background:#090f1b;border-radius:10px;border:1px solid var(--line);font:12px/1.6 ui-monospace,monospace}ul{padding-left:22px}.status{min-height:28px;margin-top:16px;overflow-wrap:anywhere}details{margin-top:16px}summary{cursor:pointer;color:var(--accent)}[hidden]{display:none!important}.check{display:block;margin-top:14px}footer{font-size:13px;color:var(--muted);margin-top:24px}code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<div class="badge">OFFLINE · БЕЗ ЗАГРУЗКИ НА СЕРВЕР</div>
+<h1>Из HAR — только игровые данные</h1>
+<p class="sub">Для разбора Big Bass Splash / Pragmatic Play. Один файл: сохраните этот index.html и откройте двойным щелчком. Интернет не нужен. Исходный HAR не изменяется.</p>
+<div class="notice"><strong>Не отправляйте сырой HAR.</strong> Здесь используется белый список полей, а не простая замена слова «token». Даже очищенный JSON может содержать ставки и выигрыши. Перед отправкой просмотрите результат: автоматическая очистка не даёт абсолютной гарантии отсутствия персональных данных.</div>
+<section>
+<h2>1. Выберите HAR</h2>
+<div class="drop" id="drop"><strong>Перетащите сюда один файл .har</strong><br><span class="sub">или выберите файл с диска · до 128 МБ</span><br><input id="file" type="file" accept=".har,.json,application/json" aria-label="Выбрать HAR"></div>
+<p><small>Берём только запросы к <code>gameService</code> с игровыми действиями doInit / doSpin / doBonus / doCollect и др. Страницы сайта, логин, реклама, аналитика и остальные сетевые запросы не экспортируются. Если в HAR есть несколько игр Pragmatic, их записи могут смешаться: лучше записывать одну игру за раз.</small></p>
+<div class="status" id="status" role="status" aria-live="polite">Файл ещё не выбран.</div>
+<div class="actions"><button id="clear" type="button">Очистить всё</button></div>
+</section>
+<section id="result" hidden>
+<h2>2. Проверьте результат</h2>
+<div class="stats" id="stats"></div>
+<p id="summary"></p>
+<div class="notice" id="warnings" hidden></div>
+<details><summary>Что удаляется и что остаётся</summary><ul><li>Удаляются все URL, домены, пути, заголовки, cookies, IP, даты, имя исходного файла, session/token/key, баланс, идентификаторы пользователя, исходные тела запросов и ответов.</li><li>Остаются разрешённые игровые параметры: ставка, покупка, сетки, выплаты, FS, денежные рыбы, множители, признаки дополнительных прокручиваний и мини-сцен. Значения проверяются по типу/формату. Очерёдность сохраняется без времени.</li><li>Неизвестные поля не копируются. Их безопасные имена можно увидеть ниже, но значения не экспортируются. Это может убрать ещё не поддержанный признак механики — лучше уточнить список полей, чем отправлять сырой HAR.</li><li>Ничего не исполняется из HAR. Нет внешних библиотек, сетевых запросов, localStorage или автоматического сохранения.</li><li>Пустые ответы HAR не восстановить. При записи нужен вариант экспорта HAR с содержимым ответов (with content).</li></ul></details>
+<details><summary>Отброшенные неизвестные имена полей (без значений)</summary><pre id="unknown"></pre></details>
+<details open><summary>Предпросмотр очищенного JSON</summary><pre id="preview"></pre><small id="previewNote"></small></details>
+<label class="check"><input type="checkbox" id="confirmed">Я просмотрел(а) очищенный JSON и согласен(на) сохранить игровые ставки и выигрыши.</label>
+<div class="actions"><button id="download" class="primary" disabled type="button">Скачать очищенный JSON</button></div>
+<p><small>Скачивается новый <code>big-bass-splash-sanitized.json</code>, а не исходный HAR. Скачать файл можно только после просмотра и подтверждения.</small></p>
+</section>
+<footer>Проверить локальность можно, отключив интернет перед открытием. Политика CSP дополнительно запрещает сетевые подключения этой страницы. «Очистить всё» убирает данные из интерфейса и освобождает ссылки на них; это не гарантированное стирание памяти браузера. Не используйте страницу в браузере с недоверенными расширениями.</footer>
+</main>
+<script id="sanitizer-core">
+'use strict';
+// Pure core: no DOM, network, eval, persistence or raw HAR pass-through.
+const HarGameSanitizer = (() => {
+ const MAX_BYTES=128*1024*1024,MAX_VALUE=500000;
+ const actions=new Set(['doInit','doSpin','doBonus','doCollect','doFSOption','doGamble','doGambleOption','doMystery','doRespin']);
+ const requestFields=new Set(['c','l','bl','pur','ind','i','choice','option','bet','multiplier']);
+ const numeric=new Set(('c l bl pur ind i choice option bet multiplier w tw bw puri purtr fs fsmax fsmore fsmul fswin fsres fs_total fsmul_total fswin_total fsres_total fsend_total rs_p rs_c rs_m rs_t rs_win rs_iw rs_more tmb_win tmb_res tmb_mul tmb_res_mul tmb_win_mul acci sw sh sver ver cfgs defc reel_set reel_set_size purInit_e total_bet_min total_bet_max mo_tv mo_m mo_c mo_tw pw apwa apv wl_ta').split(' '));
+ const vectors=new Set(('s sa sb is def_s def_sa def_sb sc paytable scatters wilds bonuses mo mo_wpos slm_mp slm_mv slm_lmi slm_lmv lmi lmv sn').split(' '));
+ const structured=new Set(('stf trail g mo_t accm accv accInit purInit gameInfo wl_i s_mark tmb rmul msr srf sty stime_feature fs_opt fs_opt_mask').split(' '));
+ const enums=new Set(['na','st','rt','apt']);
+ const privateName=/token|password|passwd|secret|authorization|auth|cookie|session|mgckey|(?:^|_)key|username|userid|user_id|player|account|wallet|balance|email|phone|address|fingerprint|device|ipaddress|clientseed|serverseed/i;
+ const privateText=/https?:|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|bearer\s|password|passwd|token|secret|cookie|session|authorization|mgckey|username|user_id|userid|playerid|accountid|wallet|balance|email|eyJ[a-zA-Z0-9_-]{10,}|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b|\b(?:\d{1,3}\.){3}\d{1,3}\b/i;
+ function safeValue(key,value,type){
+  if(value===null||value===undefined)return null;
+  if(typeof value==='object'){
+   try{value=JSON.stringify(value)}catch{return null;}
+  }
+  if(!['string','number','boolean'].includes(typeof value))return null;
+  const s=String(value).trim();
+  // No arbitrary prose, encoded payloads, URLs, executable markup, long opaque IDs.
+  if(!s||s.length>MAX_VALUE||privateText.test(s)||/[%@<>\\\r\n\u0000-\u001f\u007f-\uffff]/.test(s))return null;
+  if(type==='number')return /^-?\d{1,12}(?:,\d{3})*(?:\.\d{1,10})?$/.test(s)?s:null;
+  if(type==='vector')return /^[\d\s.,;~|:+\-\[\]]+$/.test(s)&&!/[0-9]{16,}/.test(s)?s:null;
+  if(type==='enum')return /^(?:s|c|b|f|r|d|rect|hex|ma|m|none)$/.test(s)?s:null;
+  if(!/^[a-zA-Z0-9_ .,:;~|{}\[\]"'+()\-]+$/.test(s))return null;
+  // Long opaque strings can be tokens even under an innocent-looking key.
+  if(/[a-zA-Z0-9_-]{24,}/.test(s))return null;
+  return s;
+ }
+ function fieldType(key){
+  if(numeric.has(key))return 'number';
+  if(vectors.has(key)||/^reel_set\d{1,3}$/.test(key)||/^l\d{1,3}$/.test(key)||key==='psym')return 'vector';
+  if(structured.has(key))return 'structured';
+  if(enums.has(key))return 'enum';
+  return null;
+ }
+ function pairs(text){
+  if(typeof text!=='string'||!text.trim())return [];
+  const trimmed=text.trim();
+  if(trimmed.startsWith('{')||trimmed.startsWith('[')){
+   let object;try{object=JSON.parse(trimmed)}catch{return []}
+   const out=[];
+   function visit(o,depth){
+    if(!o||Array.isArray(o)||typeof o!=='object'||depth>3)return;
+    for(const [k,v]of Object.entries(o)){
+     if(['data','result','response','request'].includes(k)&&v&&typeof v==='object')visit(v,depth+1);
+     else out.push([k,v]);
+    }
+   }visit(object,0);return out;
+  }
+  if(!/^[a-zA-Z_][\w]*=/.test(trimmed))return [];
+  return [...new URLSearchParams(trimmed)];
+ }
+ function clean(input,side,stats,unknown){
+  const out=Object.create(null),seen=new Set();
+  for(const pair of input){
+   if(!Array.isArray(pair)||pair.length<2)continue;
+   const [key,value]=pair;
+   if(typeof key!=='string')continue;
+   if(seen.has(key)){delete out[key];stats.duplicateFields++;continue;}seen.add(key);
+   if(privateName.test(key)||['index','counter','stime','ntp'].includes(key)){stats.removedFields++;continue;}
+   let type;
+   if(side==='request')type=requestFields.has(key)?'number':null;
+   else type=fieldType(key);
+   if(key==='action')continue;
+   if(!type){
+    stats.removedFields++;
+    if(/^[a-zA-Z_][a-zA-Z0-9_]{0,39}$/.test(key)&&!privateName.test(key)&&unknown.size<200)unknown.add(key);
+    continue;
+   }
+   const safe=safeValue(key,value,type);
+   if(safe===null){stats.rejectedValues++;continue;}
+   out[key]=safe;
+  }return out;
+ }
+ function bodyText(content){
+  if(!content||typeof content.text!=='string'||!content.text.length)return '';
+  if(!content.encoding)return content.text;
+  if(String(content.encoding).toLowerCase()!=='base64')throw new Error('encoding');
+  // Decode once only; no encoded/raw fallback is ever exported.
+  const binary=atob(content.text),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+  return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+ }
+ function extract(har){
+  if(!har||!Array.isArray(har.log?.entries))throw new Error('Это не HAR: не найден массив log.entries.');
+  const source=har.log.entries;
+  if(source.length>100000)throw new Error('Слишком много записей (больше 100 000). Запишите более короткий HAR одной игры.');
+  const stats={totalEntries:source.length,gameServiceEntries:0,exportedEntries:0,missingResponses:0,unreadableResponses:0,unsupportedActions:0,removedFields:0,rejectedValues:0,duplicateFields:0};
+  const unknownRequest=new Set(),unknownResponse=new Set(),entries=[];
+  for(const entry of source){
+   let url;try{url=new URL(entry?.request?.url)}catch{continue;}
+   if(!['http:','https:'].includes(url.protocol)||!/^.*\/gameService\/?$/i.test(url.pathname))continue;
+   stats.gameServiceEntries++;
+   const req=entry.request,post=req.postData;
+   let requestPairs=pairs(post?.text);
+   if(!requestPairs.length&&Array.isArray(post?.params))requestPairs=post.params.filter(p=>p&&typeof p.name==='string').map(p=>[p.name,p.value]);
+   requestPairs.push(...url.searchParams);
+   if(Array.isArray(req.queryString))for(const p of req.queryString){
+    if(p&&typeof p.name==='string'&&!requestPairs.some(([k])=>k===p.name))requestPairs.push([p.name,p.value]);
+   }
+   const actionValues=requestPairs.filter(([key])=>key==='action').map(([,value])=>value);
+   if(!actionValues.length||actionValues.some(a=>a!==actionValues[0])||!actions.has(actionValues[0])){stats.unsupportedActions++;continue;}
+   let text='';try{text=bodyText(entry.response?.content)}catch{stats.unreadableResponses++;}
+   if(!text)stats.missingResponses++;
+   const responsePairs=pairs(text);
+   if(text&&!responsePairs.length)stats.unreadableResponses++;
+   const request=clean(requestPairs,'request',stats,unknownRequest),response=clean(responsePairs,'response',stats,unknownResponse);
+   const row={sequence:entries.length+1,action:actionValues[0],request,response};
+   const status=Number(entry.response?.status);if(Number.isInteger(status)&&status>=100&&status<=599)row.httpStatus=status;
+   if(!Object.keys(response).length)row.responseUnavailable=true;
+   entries.push(row);
+  }
+  stats.exportedEntries=entries.length;
+  const output={format:'pragmatic-game-extract/v1',policy:'Allowlisted game fields only. No source URL, headers, cookies, identity, balance, raw bodies, timestamps or source filename. Unknown fields omitted. Manual review still required.',stats,unknownFieldNames:{request:[...unknownRequest].sort(),response:[...unknownResponse].sort()},entries};
+  // Independent last pass: fail closed; never silently return the raw source.
+  const serialized=JSON.stringify(output,null,2);
+  if(/https?:\/\/|[\w.+-]+@[\w.-]+\.[a-z]{2,}|eyJ[a-zA-Z0-9_-]{10,}/i.test(serialized))throw new Error('Финальная проверка нашла подозрительное содержимое. Экспорт заблокирован.');
+  return {output,serialized};
+ }
+ return Object.freeze({extract,MAX_BYTES});
+})();
+</script>
+<script>
+(() => {
+ const $=id=>document.getElementById(id),file=$('file'),drop=$('drop');
+ let serialized='',revision=0,objectUrl=null;
+ function reset(){revision++;serialized='';if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}file.value='';$('result').hidden=true;$('preview').textContent='';$('unknown').textContent='';$('stats').replaceChildren();$('summary').textContent='';$('warnings').textContent='';$('confirmed').checked=false;$('download').disabled=true;$('status').textContent='Данные очищены. Выберите HAR.';}
+ function stat(value,label){const cell=document.createElement('div');cell.className='stat';const n=document.createElement('strong'),l=document.createElement('span');n.textContent=value;l.textContent=label;cell.append(n,l);return cell;}
+ async function load(selected){
+  reset();const ticket=revision;
+  if(!selected)return;
+  if(selected.size>HarGameSanitizer.MAX_BYTES){$('status').textContent='Файл больше 128 МБ. Нужна более короткая запись HAR одной игры.';return;}
+  $('status').textContent='Читаю и очищаю локально…';
+  try{
+   const text=await selected.text();if(ticket!==revision)return;
+   let har;try{har=JSON.parse(text)}catch{throw new Error('Не удалось прочитать JSON. Выберите исходный файл .har, не ZIP и не HTML-страницу.');}
+   const result=HarGameSanitizer.extract(har);if(ticket!==revision)return;
+   serialized=result.serialized;const s=result.output.stats;
+   $('stats').replaceChildren(stat(s.totalEntries,'записей в HAR'),stat(s.exportedEntries,'игровых записей'),stat(s.removedFields+s.rejectedValues,'полей/значений исключено'));
+   $('summary').textContent='Сохранены последовательность действий и разрешённые игровые поля. Баланс, авторизация и данные сайта не включены.';
+   $('unknown').textContent=JSON.stringify(result.output.unknownFieldNames,null,2);
+   // Bound DOM work; the downloaded JSON remains complete. Never preview raw HAR.
+   const previewLimit=240000;$('preview').textContent=serialized.slice(0,previewLimit);
+   $('previewNote').textContent=serialized.length>previewLimit?'Предпросмотр сокращён до 240 000 символов. Скачанный JSON будет полным; проверьте и его перед отправкой.':'Предпросмотр полный. Проверьте его перед скачиванием и отправкой.';
+   const warnings=[];
+   if(!s.exportedEntries)warnings.push('Игровые записи не найдены. Возможно, в HAR нет gameService, действия не поддержаны или запросы записаны без тела. Пустой файл для анализа не поможет.');
+   if(s.missingResponses)warnings.push('У '+s.missingResponses+' игровых записей нет доступного тела ответа. При необходимости экспортируйте HAR «с содержимым / with content».');
+   if(s.unreadableResponses)warnings.push('Не удалось разобрать ответов: '+s.unreadableResponses+'. Сырые данные в JSON не добавлены.');
+   if(result.output.unknownFieldNames.response.length)warnings.push('Есть неизвестные поля ответа: их значения исключены. Для редких мини-сцен это может потребовать доработки списка разрешённых полей.');
+   if(s.rejectedValues)warnings.push('Подозрительных или неподдержанных значений исключено: '+s.rejectedValues+'.');
+   if(s.duplicateFields)warnings.push('Повторяющиеся имена полей удалены: '+s.duplicateFields+'.');
+   $('warnings').textContent=warnings.join(' ');$('warnings').hidden=!warnings.length;$('result').hidden=false;
+   $('status').textContent=s.exportedEntries?'Готово. Никакие данные не отправлялись. Перед скачиванием проверьте JSON.':'Обработка завершена, но подходящих игровых записей нет.';
+   $('confirmed').disabled=!s.exportedEntries;
+  }catch(error){
+   if(ticket!==revision)return;
+   serialized='';$('download').disabled=true;$('result').hidden=true;
+   // Parser errors can contain input fragments: never display the original error.
+   const safeMessages=['Это не HAR: не найден массив log.entries.','Слишком много записей (больше 100 000). Запишите более короткий HAR одной игры.','Не удалось прочитать JSON. Выберите исходный файл .har, не ZIP и не HTML-страницу.','Финальная проверка нашла подозрительное содержимое. Экспорт заблокирован.'];
+   $('status').textContent=safeMessages.includes(error?.message)?error.message:'Не удалось безопасно обработать файл. Ничего не экспортировано.';
+  }finally{if(ticket===revision)file.value='';}
+ }
+ file.addEventListener('change',()=>load(file.files[0]));
+ for(const event of ['dragenter','dragover'])drop.addEventListener(event,e=>{e.preventDefault();drop.classList.add('over');});
+ for(const event of ['dragleave','drop'])drop.addEventListener(event,e=>{e.preventDefault();drop.classList.remove('over');});
+ drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length!==1){reset();$('status').textContent='Перетащите ровно один HAR.';return;}load(e.dataTransfer.files[0]);});
+ // Prevent dropping a HAR elsewhere from navigating away and exposing the raw file.
+ window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+ $('clear').addEventListener('click',reset);
+ $('confirmed').addEventListener('change',()=>{$('download').disabled=!$('confirmed').checked||!serialized||$('confirmed').disabled;});
+ $('download').addEventListener('click',()=>{
+  if(!serialized||!$('confirmed').checked||$('confirmed').disabled)return;
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+  objectUrl=URL.createObjectURL(new Blob([serialized],{type:'application/json;charset=utf-8'}));
+  const a=document.createElement('a');a.href=objectUrl;a.download='big-bass-splash-sanitized.json';document.body.append(a);a.click();a.remove();
+  const created=objectUrl;setTimeout(()=>{URL.revokeObjectURL(created);if(objectUrl===created)objectUrl=null;},30000);
+ });
+})();
+</script>
+</body>
+</html>

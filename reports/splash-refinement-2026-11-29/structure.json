@@ -1,0 +1,90 @@
+{
+  "note": "Observations were used for fitting. This is a generated-model structural check, not out-of-sample validation against the provider.",
+  "n": 100000,
+  "generated": {
+    "sets": [
+      6562,
+      5850,
+      5578,
+      7282,
+      6325,
+      6442,
+      7602,
+      6701,
+      6184,
+      5159,
+      36315
+    ],
+    "set10Rate": 0.36315,
+    "scatterCounts": [
+      66942,
+      26447,
+      6210,
+      401,
+      0,
+      0
+    ],
+    "downCycles": 2682,
+    "extraRespinScreens": 3272,
+    "eligibleFirstScreens": 2765,
+    "triggerRate": 0.00739,
+    "averageFs": 12.533152909336941,
+    "fishPerFs": 2.924854243144029,
+    "fishermenPerFs": 0.20837832001727488,
+    "baseReturn": 0.3296600000000138,
+    "featureReturn": 0.5503089999999988,
+    "capCycles": 0,
+    "ordinaryFishValues": {
+      "20": 83644,
+      "50": 93212,
+      "100": 64206,
+      "150": 26526,
+      "200": 14345,
+      "250": 5998,
+      "500": 3262,
+      "1000": 50,
+      "2000": 100,
+      "5000": 6,
+      "50000": 100
+    },
+    "collectedFsFishValues": {
+      "20": 1977,
+      "50": 1531,
+      "100": 771,
+      "150": 448,
+      "200": 186,
+      "250": 62,
+      "500": 34,
+      "2000": 2
+    },
+    "features": {
+      "post_hook": 225,
+      "post_dynamite": 4,
+      "post_bazooka": 3
+    }
+  },
+  "observed": {
+    "paidCycles": 1000,
+    "set10Rate": 0.368,
+    "firstScreenScatters": {
+      "0": 672,
+      "1": 262,
+      "2": 63,
+      "3": 3
+    },
+    "downCycles": 25,
+    "extraRespinScreens": 30,
+    "eligibleFirstScreens": 25,
+    "triggerRate": 0.006,
+    "averageFs": 12,
+    "fishPerFs": 3.0277777777777777,
+    "fishermenPerFs": 0.20833333333333334,
+    "baseReturn": 0.2466,
+    "featureReturn": 0.3435
+  },
+  "limitations": [
+    "One thousand paid spins and six bonuses do not identify theoretical RTP, conditional server rules or rare tail odds.",
+    "Only 35 fish on 13 collection screens inform the partially pooled collected-value weights.",
+    "Large seeded runs verify the fixed local model; additional independent original recordings are needed for provider calibration."
+  ]
+}

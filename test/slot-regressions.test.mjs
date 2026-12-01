@@ -65,18 +65,19 @@ function bridge(id, outcomes, startingBalance = 100000) {
   };
 }
 
+// Current native Splash API schema; no legacy sN_0 symbol fallback.
 function bassRound(scatterCount, win=0) {
-  const grid = Array.from({length:5},()=>Array(3).fill('s4_0'));
-  grid[3][0]='s0_0'; // fisherman must never render as a scatter
-  grid[4][0]='s2_0';
-  for(let i=0;i<scatterCount;i++)grid[i][1]='scatter';
-  return {grid, win, wins:[], scatter:{count:scatterCount}};
+  const grid = Array.from({length:5},()=>Array(3).fill('8'));
+  grid[3][0]='2';grid[4][0]='5';
+  for(let i=0;i<scatterCount;i++)grid[i][1]='1';
+  return {mode:scatterCount>=3?'base':'fs',grid, win, wins:[], scatter:{count:scatterCount},fsTotal:10,
+    splash:{reelSet:0,mo:Array(15).fill(0),sa:[8,9,10,11,12],sb:[8,9,10,11,12],modifiers:{},collectorCount:0,cp:0,level:0}};
 }
 
 test('Big Bass: visible scatter count agrees with the server trigger (0, 1, 2, 3)', async () => {
   for(const n of [0,1,2,3]) {
     const hasFs = n >= 3;
-    const b = bridge(BASS,[{ win:0, fs:hasFs, rounds:[bassRound(n), ...(hasFs?[bassRound(0)]:[])] }]);
+    const b = bridge(BASS,[{ win:0, fs:hasFs, rounds:[{...bassRound(n),mode:'base'}, ...(hasFs?[bassRound(0)]:[])] }]);
     await b.call('doInit');
     const reply = await b.call('doSpin');
     assert.equal(reply.s.split(',').filter(s=>s==='1').length,n);
@@ -90,10 +91,10 @@ test('Big Bass: visible scatter count agrees with the server trigger (0, 1, 2, 3
 
 test('Big Bass: complete bonuses of different lengths follow server rounds, not the recording', async () => {
   for(const count of [10,14,40]) {
-    const rounds = [bassRound(3), ...Array.from({length:count},(_,i)=>bassRound(0,i===count-1?7:0))];
+    const rounds = [{...bassRound(3),fsTotal:count}, ...Array.from({length:count},(_,i)=>({...bassRound(0,i===count-1?7:0),fsIndex:i+1,fsTotal:count}))];
     const b=bridge(BASS,[{win:7,fs:true,rounds}]);
     await b.call('doInit');await b.call('doSpin');
-    assert.equal((await b.call('doBonus')).fsmax,String(count));
+    assert.equal((await b.call('doBonus',{ind:'0'})).fsmax,String(count));
     for(let n=1;n<=count;n++) {
       const reply=await b.call('doSpin');
       assert.equal(money(reply.tw),n===count?7:0);
@@ -106,18 +107,18 @@ test('Big Bass: complete bonuses of different lengths follow server rounds, not 
     assert.equal(b.state().lastWin,7);
     const spins=b.requests.filter(r=>r.url.includes('/spin'));
     assert.equal(spins.filter(r=>!r.body.fs).length,1,'one debit per full bonus');
-    assert.equal(spins.filter(r=>r.body.fs).length,count);
+    assert.equal(spins.filter(r=>r.body.fs).length,0,'precomputed authoritative FS need no extra HTTP calls');
     assert.equal(b.requests.find(r=>r.url.includes('/settle')).body.win,7);
   }
 });
 
-test('Big Bass: bought bonus displays three scatters in its evaluated base grid', () => {
+test('Big Bass: bought bonus evaluates 3–5 scatters and native modifier-adjusted FS', () => {
   for(let seed=0;seed<50;seed++) {
     const r=engine21Spin(BASS,mulberry32(seed),1,{forceFs:true});
-    assert.equal(r.rounds[0].grid.flat().filter(s=>s==='scatter').length,3);
-    assert.equal(r.rounds[0].scatter.count,3);
+    const base=r.rounds[0],count=base.grid.flat().filter(s=>s==='1').length;
+    assert.ok(count>=3&&count<=5);assert.equal(base.scatter.count,count);
     assert.ok(r.fs);
-    assert.equal(r.fs.awarded,10);
+    assert.equal(r.fs.awarded,(count===3?10:count===4?15:20)+(base.splash.modifiers.fs?2:0));
   }
 });
 
@@ -303,7 +304,7 @@ test('Big Bass: natural server bonuses require at least three actual scatters', 
   for(let i=0;i<1500;i++) {
     const result=engine21Spin(BASS,rng,1);
     const base=result.rounds[0];
-    const count=base.grid.flat().filter(s=>s==='scatter').length;
+    const count=base.grid.flat().filter(s=>s==='1').length;
     assert.equal(base.scatter.count,count);
     assert.equal(!!result.fs,count>=3);
     if(result.fs)bonuses++;

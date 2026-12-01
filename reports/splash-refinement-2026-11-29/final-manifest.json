@@ -1,0 +1,16 @@
+{
+  "note": "All engine/data/frequency hashes equal the pre-audit frozen-model.json. Only the bridge received a post-audit visual cp<=12 guard; no generated outcomes, payouts or RNG change.",
+  "hashes": {
+    "lib/splash21.js": "cb4ea7e2249bea09fad917943766fbf0d543d743ff2a68a01126d6ababb574a1",
+    "lib/splash-data21.json": "969e49d9502410492dcb7876fbbc3f070d224566cc7e9038facec78e03ed33d9",
+    "lib/splash-observed21.json": "cf669e63e71bdf91900300bca659926ddc4c17125d547eb1fade54d2054d33c9",
+    "lib/splash-frequencies21.js": "3842535662f8fd4e74772f23e7b005546141217b3f9eb8aeae0a33c38b6732a8",
+    "games/06-big-bass-splash/offline/bass-bridge.js": "586568cccb0d36bc67f6d0d9acebceea3194e40ad9104c386193cca864be6413"
+  },
+  "postAuditVisualGuard": {
+    "file": "games/06-big-bass-splash/offline/bass-bridge.js",
+    "before": "cdf3b7fb24f6e0126c83c56dea3f849a2179d4d62b5c046968b2ee2d55be9504",
+    "after": "586568cccb0d36bc67f6d0d9acebceea3194e40ad9104c386193cca864be6413",
+    "verification": "Native ShootParticle regression + out-of-bounds negative control; 19 Splash tests pass"
+  }
+}
