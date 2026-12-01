@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "GET/POST require authentication",
+    "invalid inputs cause no balance change",
+    "six concurrent identical requests credit once; conflicting retry rejected",
+    "funded wallet pays Sugar super purchase25000; persisted settlement and nonce match",
+    "inclusive1b balance cap enforced via HTTP",
+    "persistent history isolated per account",
+    "real-money endpoints remain disabled410"
+  ],
+  "passed": true
+}

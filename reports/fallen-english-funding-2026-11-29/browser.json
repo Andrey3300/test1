@@ -1,0 +1,1358 @@
+{
+  "checks": [
+    "UI custom100000.25 added, preset1m selectable, balance/history persist after reload",
+    "funding dialog fits390px without internal horizontal overflow",
+    "lost committed top-up response retried from UI without duplicate credit",
+    "English configuration and all7 native rules pages contain no Cyrillic",
+    "native English free-spin header visible beside selected symbol at1280x720 and640x422 (screenshots)",
+    "native English purchase/resume/choice/free spins/collect matches persisted token balance"
+  ],
+  "rules": [
+    {
+      "page": 1,
+      "labels": [
+        {
+          "name": "label0",
+          "text": "BUY"
+        },
+        {
+          "name": "label1",
+          "text": "FREE"
+        },
+        {
+          "name": "label2",
+          "text": "SPINS"
+        },
+        {
+          "name": "costTotalLabel",
+          "text": "$200"
+        },
+        {
+          "name": "Label",
+          "text": "OFF"
+        },
+        {
+          "name": "Label",
+          "text": "Expanding symbol for every spin"
+        },
+        {
+          "name": "Label",
+          "text": "Bet"
+        },
+        {
+          "name": "CurrencyLabel",
+          "text": "$20"
+        },
+        {
+          "name": "PaytableTitleLabel1",
+          "text": "GAME RULES"
+        },
+        {
+          "name": "AllSymbolsPayLabel",
+          "text": "All symbols pay from left to right on adjacent reels starting from the leftmost reel."
+        },
+        {
+          "name": "PaytableSymbol3ValuesLabel",
+          "text": "5 - $1,000.00\n4 - $200.00\n3 - $20.00\n2 - $2.00"
+        },
+        {
+          "name": "PaytableSymbol4ValuesLabel",
+          "text": "5 - $400.00\n4 - $80.00\n3 - $8.00\n2 - $1.00"
+        },
+        {
+          "name": "PaytableSymbol5ValuesLabel",
+          "text": "5 - $150.00\n4 - $20.00\n3 - $6.00\n2 - $1.00"
+        },
+        {
+          "name": "PaytableSymbol6ValuesLabel",
+          "text": "5 - $150.00\n4 - $20.00\n3 - $6.00\n2 - $1.00"
+        },
+        {
+          "name": "PaytableSymbol7ValuesLabel",
+          "text": "5 - $30.00\n4 - $8.00\n3 - $1.00"
+        },
+        {
+          "name": "PaytableSymbol8ValuesLabel",
+          "text": "5 - $30.00\n4 - $8.00\n3 - $1.00"
+        },
+        {
+          "name": "PaytableSymbol9ValuesLabel",
+          "text": "5 - $20.00\n4 - $5.00\n3 - $1.00"
+        },
+        {
+          "name": "PaytableSymbol10ValuesLabel",
+          "text": "5 - $20.00\n4 - $5.00\n3 - $1.00"
+        },
+        {
+          "name": "PaytableSymbol11ValuesLabel",
+          "text": "5 - $20.00\n4 - $5.00\n3 - $1.00"
+        },
+        {
+          "name": "ScatterWildPayout",
+          "text": "5 - 200x total bet\n4 - 20x total bet\n3 - 2x total bet"
+        },
+        {
+          "name": "Label",
+          "text": "This symbol is both SCATTER and WILD and substitutes for all symbols."
+        },
+        {
+          "name": "Label",
+          "text": "Hit 3 or more          anywhere on the reels to trigger the FREE SPINS FEATURE."
+        },
+        {
+          "name": "Label",
+          "text": "5x WILD symbols pay according to the WILD symbol paytable."
+        },
+        {
+          "name": "PageLabel",
+          "text": "Page"
+        },
+        {
+          "name": "PageIndexLabel",
+          "text": "1/7"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "LowVolLabel",
+          "text": "Low volatility games pay out more often in smaller amounts, while still having the chance to win big."
+        },
+        {
+          "name": "MidVolLabel",
+          "text": "Medium volatility games pay out steadily and the range of pays varies from low to very high."
+        },
+        {
+          "name": "HighVolLabel",
+          "text": "High volatility games pay out less often on average but the chance to hit big wins in a short time span is higher."
+        },
+        {
+          "name": "MoneyAndCoinsHintLabel",
+          "text": "CLICK TO CHANGE BETWEEN\nMONEY AND COIN VIEW"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "SpacingLabel",
+          "text": ""
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "MsgLabel",
+          "text": "HOLD SPACE FOR TURBO SPIN"
+        },
+        {
+          "name": "AggregatedInfoLabel",
+          "text": "PRAGMATIC PLAY"
+        },
+        {
+          "name": "QuickLabel",
+          "text": "QUICK"
+        },
+        {
+          "name": "SpinsEnabledLabel",
+          "text": "SPINS ENABLED"
+        },
+        {
+          "name": "AutoplayOpenLabel",
+          "text": "AUTOPLAY"
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "labels": [
+        {
+          "name": "label0",
+          "text": "BUY"
+        },
+        {
+          "name": "label1",
+          "text": "FREE"
+        },
+        {
+          "name": "label2",
+          "text": "SPINS"
+        },
+        {
+          "name": "costTotalLabel",
+          "text": "$200"
+        },
+        {
+          "name": "Label",
+          "text": "OFF"
+        },
+        {
+          "name": "Label",
+          "text": "Expanding symbol for every spin"
+        },
+        {
+          "name": "Label",
+          "text": "Bet"
+        },
+        {
+          "name": "CurrencyLabel",
+          "text": "$20"
+        },
+        {
+          "name": "PaytableTitleLabel1",
+          "text": "GAME RULES"
+        },
+        {
+          "name": "Label1",
+          "text": "In the FREE SPINS FEATURE, 10 free spins are awarded. Before the round starts, the player can select a symbol to be the special expanding symbol."
+        },
+        {
+          "name": "Label2",
+          "text": "During the FREE SPINS, after the payout of regular symbols, the special symbol expands vertically to cover all 3 positions on the reel."
+        },
+        {
+          "name": "Label3",
+          "text": "The special expanding symbol pays according to its paytable, on all reels, even on non-adjacent positions."
+        },
+        {
+          "name": "Label4",
+          "text": "Expansion is triggered only if enough symbols for a win are present."
+        },
+        {
+          "name": "Label1",
+          "text": "Hitting 3 or more          symbols during the FREE SPINS ROUND awards 10 more free spins with the currently selected special symbol. There is no limit to the number of possible re-triggers"
+        },
+        {
+          "name": "Title1",
+          "text": "MAX WIN"
+        },
+        {
+          "name": "Rule1",
+          "text": "The maximum win amount is limited to 5,000x bet in both base game and free spins. If the total win of a FREE SPINS ROUND reaches 5,000x bet the round immediately ends, win is awarded and all remaining free spins are forfeited"
+        },
+        {
+          "name": "PageLabel",
+          "text": "Page"
+        },
+        {
+          "name": "PageIndexLabel",
+          "text": "2/7"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "LowVolLabel",
+          "text": "Low volatility games pay out more often in smaller amounts, while still having the chance to win big."
+        },
+        {
+          "name": "MidVolLabel",
+          "text": "Medium volatility games pay out steadily and the range of pays varies from low to very high."
+        },
+        {
+          "name": "HighVolLabel",
+          "text": "High volatility games pay out less often on average but the chance to hit big wins in a short time span is higher."
+        },
+        {
+          "name": "MoneyAndCoinsHintLabel",
+          "text": "CLICK TO CHANGE BETWEEN\nMONEY AND COIN VIEW"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "SpacingLabel",
+          "text": ""
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "MsgLabel",
+          "text": "HOLD SPACE FOR TURBO SPIN"
+        },
+        {
+          "name": "AggregatedInfoLabel",
+          "text": "PRAGMATIC PLAY"
+        },
+        {
+          "name": "QuickLabel",
+          "text": "QUICK"
+        },
+        {
+          "name": "SpinsEnabledLabel",
+          "text": "SPINS ENABLED"
+        },
+        {
+          "name": "AutoplayOpenLabel",
+          "text": "AUTOPLAY"
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "labels": [
+        {
+          "name": "label0",
+          "text": "BUY"
+        },
+        {
+          "name": "label1",
+          "text": "FREE"
+        },
+        {
+          "name": "label2",
+          "text": "SPINS"
+        },
+        {
+          "name": "costTotalLabel",
+          "text": "$200"
+        },
+        {
+          "name": "Label",
+          "text": "OFF"
+        },
+        {
+          "name": "Label",
+          "text": "Expanding symbol for every spin"
+        },
+        {
+          "name": "Label",
+          "text": "Bet"
+        },
+        {
+          "name": "CurrencyLabel",
+          "text": "$20"
+        },
+        {
+          "name": "Title1",
+          "text": "SUPER SPIN ANTE BET"
+        },
+        {
+          "name": "Rule1",
+          "text": "In the base game the player can opt to pay 10x current total for every spin. When the ante bet is on each spin is played like a FREE SPINS feature spin. The player can preselect a special expanding symbol and all subsequent spins while on will have that symbol expand and pay anywhere like during FREE SPINS."
+        },
+        {
+          "name": "Rule2",
+          "text": "When playing with ante bet symbol wins are according to base bet, not including the 10x increase paid for the SUPER SPIN feature."
+        },
+        {
+          "name": "Title1",
+          "text": "BUY FREE SPINS"
+        },
+        {
+          "name": "Label",
+          "text": "The FREE SPINS ROUND with 10 starting free spins can be instantly triggered from the base game by buying it for 100x current total bet."
+        },
+        {
+          "name": "PageLabel",
+          "text": "Page"
+        },
+        {
+          "name": "PageIndexLabel",
+          "text": "3/7"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "LowVolLabel",
+          "text": "Low volatility games pay out more often in smaller amounts, while still having the chance to win big."
+        },
+        {
+          "name": "MidVolLabel",
+          "text": "Medium volatility games pay out steadily and the range of pays varies from low to very high."
+        },
+        {
+          "name": "HighVolLabel",
+          "text": "High volatility games pay out less often on average but the chance to hit big wins in a short time span is higher."
+        },
+        {
+          "name": "MoneyAndCoinsHintLabel",
+          "text": "CLICK TO CHANGE BETWEEN\nMONEY AND COIN VIEW"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "SpacingLabel",
+          "text": ""
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "MsgLabel",
+          "text": "HOLD SPACE FOR TURBO SPIN"
+        },
+        {
+          "name": "AggregatedInfoLabel",
+          "text": "PRAGMATIC PLAY"
+        },
+        {
+          "name": "QuickLabel",
+          "text": "QUICK"
+        },
+        {
+          "name": "SpinsEnabledLabel",
+          "text": "SPINS ENABLED"
+        },
+        {
+          "name": "AutoplayOpenLabel",
+          "text": "AUTOPLAY"
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "labels": [
+        {
+          "name": "label0",
+          "text": "BUY"
+        },
+        {
+          "name": "label1",
+          "text": "FREE"
+        },
+        {
+          "name": "label2",
+          "text": "SPINS"
+        },
+        {
+          "name": "costTotalLabel",
+          "text": "$200"
+        },
+        {
+          "name": "Label",
+          "text": "OFF"
+        },
+        {
+          "name": "Label",
+          "text": "Expanding symbol for every spin"
+        },
+        {
+          "name": "Label",
+          "text": "Bet"
+        },
+        {
+          "name": "CurrencyLabel",
+          "text": "$20"
+        },
+        {
+          "name": "PaytableTitleLabel1",
+          "text": "GAME RULES"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "VolatilityDescription",
+          "text": "Medium volatility games pay out steadily and the range of pays varies from low to very high."
+        },
+        {
+          "name": "AllWinsMultiplied",
+          "text": "All symbols pay from left to right on selected paylines.\nFree Spins win is added to the payline win.\nAll wins are multiplied by bet per line."
+        },
+        {
+          "name": "AllValuesExpressed",
+          "text": "All values are expressed as actual wins in coins."
+        },
+        {
+          "name": "WinningOnMultipleLines",
+          "text": "When winning on multiple paylines, all wins are added to the total win."
+        },
+        {
+          "name": "HighestWin",
+          "text": "Only the highest win is paid per line."
+        },
+        {
+          "name": "MalfunctionLabel",
+          "text": "Malfunction voids all pays and plays."
+        },
+        {
+          "name": "Label",
+          "text": "The theoretical RTP of this game is 0.00%"
+        },
+        {
+          "name": "Label ",
+          "text": "The RTP of the game when using the \"SUPER SPIN ANTE BET\" is 0.00%"
+        },
+        {
+          "name": "Label",
+          "text": "The RTP of the game when using \"BUY FREE SPINS\" is 0.00%"
+        },
+        {
+          "name": "SpaceAndEnter1",
+          "text": "SPACE and ENTER buttons on the keyboard can be used to start and stop the spin."
+        },
+        {
+          "name": "MinimumText",
+          "text": "MINIMUM BET:"
+        },
+        {
+          "name": "MinimumValue",
+          "text": "$0.10"
+        },
+        {
+          "name": "MaximumText",
+          "text": "MAXIMUM BET:"
+        },
+        {
+          "name": "MaximumValue",
+          "text": "$2,500.00"
+        },
+        {
+          "name": "PageLabel",
+          "text": "Page"
+        },
+        {
+          "name": "PageIndexLabel",
+          "text": "4/7"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "LowVolLabel",
+          "text": "Low volatility games pay out more often in smaller amounts, while still having the chance to win big."
+        },
+        {
+          "name": "MidVolLabel",
+          "text": "Medium volatility games pay out steadily and the range of pays varies from low to very high."
+        },
+        {
+          "name": "HighVolLabel",
+          "text": "High volatility games pay out less often on average but the chance to hit big wins in a short time span is higher."
+        },
+        {
+          "name": "MoneyAndCoinsHintLabel",
+          "text": "CLICK TO CHANGE BETWEEN\nMONEY AND COIN VIEW"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "SpacingLabel",
+          "text": ""
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "MsgLabel",
+          "text": "HOLD SPACE FOR TURBO SPIN"
+        },
+        {
+          "name": "AggregatedInfoLabel",
+          "text": "PRAGMATIC PLAY"
+        },
+        {
+          "name": "QuickLabel",
+          "text": "QUICK"
+        },
+        {
+          "name": "SpinsEnabledLabel",
+          "text": "SPINS ENABLED"
+        },
+        {
+          "name": "AutoplayOpenLabel",
+          "text": "AUTOPLAY"
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "labels": [
+        {
+          "name": "label0",
+          "text": "BUY"
+        },
+        {
+          "name": "label1",
+          "text": "FREE"
+        },
+        {
+          "name": "label2",
+          "text": "SPINS"
+        },
+        {
+          "name": "costTotalLabel",
+          "text": "$200"
+        },
+        {
+          "name": "Label",
+          "text": "OFF"
+        },
+        {
+          "name": "Label",
+          "text": "Expanding symbol for every spin"
+        },
+        {
+          "name": "Label",
+          "text": "Bet"
+        },
+        {
+          "name": "CurrencyLabel",
+          "text": "$20"
+        },
+        {
+          "name": "HowToPlayLabel",
+          "text": "HOW TO PLAY"
+        },
+        {
+          "name": "Rule1Label",
+          "text": "Click the       or       buttons to change the bet value and open the bet menu.\nSelect the bet you want to use in the game."
+        },
+        {
+          "name": "Rule2Label",
+          "text": "Press the SPIN button to play."
+        },
+        {
+          "name": "MainGameInterfaceLabel",
+          "text": "MAIN GAME INTERFACE"
+        },
+        {
+          "name": "Rule1Label",
+          "text": "       opens the SETTINGS menu that contains settings which affect the way the game is being played."
+        },
+        {
+          "name": "Label1Speed",
+          "text": "     - cycles through spin speed settings, normal speed, quick spin and turbo spin."
+        },
+        {
+          "name": "LabelHyper",
+          "text": "     - starts the HYPERPLAY feature."
+        },
+        {
+          "name": "Rule2Label",
+          "text": "     toggles sound and music on and off"
+        },
+        {
+          "name": "Rule3Label",
+          "text": "     opens the Information page"
+        },
+        {
+          "name": "Rule4Label",
+          "text": "CREDIT and BET labels show the current balance and current total bet.\nClick on the labels to switch between coins view and cash view. "
+        },
+        {
+          "name": "Rule5Label",
+          "text": "      and       change up or down the current bet and open the bet menu, where you can change the bet denominations."
+        },
+        {
+          "name": "Rule6Label",
+          "text": "     starts the game"
+        },
+        {
+          "name": "Label",
+          "text": "AUTOPLAY"
+        },
+        {
+          "name": "Rule7Label",
+          "text": "opens the automatic play menu."
+        },
+        {
+          "name": "Label",
+          "text": "AUTOPLAY"
+        },
+        {
+          "name": "ClickLabel",
+          "text": "Click the"
+        },
+        {
+          "name": "ToStopLabel",
+          "text": "button again to stop it."
+        },
+        {
+          "name": "PageLabel",
+          "text": "Page"
+        },
+        {
+          "name": "PageIndexLabel",
+          "text": "5/7"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "LowVolLabel",
+          "text": "Low volatility games pay out more often in smaller amounts, while still having the chance to win big."
+        },
+        {
+          "name": "MidVolLabel",
+          "text": "Medium volatility games pay out steadily and the range of pays varies from low to very high."
+        },
+        {
+          "name": "HighVolLabel",
+          "text": "High volatility games pay out less often on average but the chance to hit big wins in a short time span is higher."
+        },
+        {
+          "name": "MoneyAndCoinsHintLabel",
+          "text": "CLICK TO CHANGE BETWEEN\nMONEY AND COIN VIEW"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "SpacingLabel",
+          "text": ""
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "MsgLabel",
+          "text": "HOLD SPACE FOR TURBO SPIN"
+        },
+        {
+          "name": "AggregatedInfoLabel",
+          "text": "PRAGMATIC PLAY"
+        },
+        {
+          "name": "QuickLabel",
+          "text": "QUICK"
+        },
+        {
+          "name": "SpinsEnabledLabel",
+          "text": "SPINS ENABLED"
+        },
+        {
+          "name": "AutoplayOpenLabel",
+          "text": "AUTOPLAY"
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "labels": [
+        {
+          "name": "label0",
+          "text": "BUY"
+        },
+        {
+          "name": "label1",
+          "text": "FREE"
+        },
+        {
+          "name": "label2",
+          "text": "SPINS"
+        },
+        {
+          "name": "costTotalLabel",
+          "text": "$200"
+        },
+        {
+          "name": "Label",
+          "text": "OFF"
+        },
+        {
+          "name": "Label",
+          "text": "Expanding symbol for every spin"
+        },
+        {
+          "name": "Label",
+          "text": "Bet"
+        },
+        {
+          "name": "CurrencyLabel",
+          "text": "$20"
+        },
+        {
+          "name": "SettingsMenuLabel",
+          "text": "SETTINGS MENU"
+        },
+        {
+          "name": "Rule2Label",
+          "text": "INTRO SCREEN – toggles the introductory screen on and off"
+        },
+        {
+          "name": "Rule3Label",
+          "text": "AMBIENT – toggles the ambient sound and music in the game on and off"
+        },
+        {
+          "name": "Rule4Label",
+          "text": "SOUND FX – toggles the game`s sound effects on and off"
+        },
+        {
+          "name": "Rule5Label",
+          "text": "GAME HISTORY – opens the game history page"
+        },
+        {
+          "name": "InformationScreenLabel",
+          "text": "INFORMATION SCREEN"
+        },
+        {
+          "name": "SizerLeft",
+          "text": "       "
+        },
+        {
+          "name": "AND",
+          "text": "and"
+        },
+        {
+          "name": "SizerRight",
+          "text": "       "
+        },
+        {
+          "name": "Rule1Label",
+          "text": "scroll between information pages"
+        },
+        {
+          "name": "SpriteSizer",
+          "text": "       "
+        },
+        {
+          "name": "Rule2Label",
+          "text": "closes the information screen"
+        },
+        {
+          "name": "BetMenuLabel",
+          "text": "BET MENU"
+        },
+        {
+          "name": "Rule1Label",
+          "text": "The bet menu shows the number of lines available in the game, and the current total bet in both coins and cash.  "
+        },
+        {
+          "name": "Rule2Label",
+          "text": "Use the         and         buttons in the COINS PER LINE and COIN VALUE fields to change the values."
+        },
+        {
+          "name": "Rule1Label",
+          "text": "The maximum win amount is limited to 5000X bet. If the total win of a round reaches 5000X bet the round immediately ends, win is awarded up to the cap and all remaining features are forfeited."
+        },
+        {
+          "name": "PageLabel",
+          "text": "Page"
+        },
+        {
+          "name": "PageIndexLabel",
+          "text": "6/7"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "LowVolLabel",
+          "text": "Low volatility games pay out more often in smaller amounts, while still having the chance to win big."
+        },
+        {
+          "name": "MidVolLabel",
+          "text": "Medium volatility games pay out steadily and the range of pays varies from low to very high."
+        },
+        {
+          "name": "HighVolLabel",
+          "text": "High volatility games pay out less often on average but the chance to hit big wins in a short time span is higher."
+        },
+        {
+          "name": "MoneyAndCoinsHintLabel",
+          "text": "CLICK TO CHANGE BETWEEN\nMONEY AND COIN VIEW"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "SpacingLabel",
+          "text": ""
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "MsgLabel",
+          "text": "HOLD SPACE FOR TURBO SPIN"
+        },
+        {
+          "name": "AggregatedInfoLabel",
+          "text": "PRAGMATIC PLAY"
+        },
+        {
+          "name": "QuickLabel",
+          "text": "QUICK"
+        },
+        {
+          "name": "SpinsEnabledLabel",
+          "text": "SPINS ENABLED"
+        },
+        {
+          "name": "AutoplayOpenLabel",
+          "text": "AUTOPLAY"
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        }
+      ]
+    },
+    {
+      "page": 7,
+      "labels": [
+        {
+          "name": "label0",
+          "text": "BUY"
+        },
+        {
+          "name": "label1",
+          "text": "FREE"
+        },
+        {
+          "name": "label2",
+          "text": "SPINS"
+        },
+        {
+          "name": "costTotalLabel",
+          "text": "$200"
+        },
+        {
+          "name": "Label",
+          "text": "OFF"
+        },
+        {
+          "name": "Label",
+          "text": "Expanding symbol for every spin"
+        },
+        {
+          "name": "Label",
+          "text": "Bet"
+        },
+        {
+          "name": "CurrencyLabel",
+          "text": "$20"
+        },
+        {
+          "name": "AutoplayLabel",
+          "text": "AUTOPLAY"
+        },
+        {
+          "name": "Rule1Label",
+          "text": "Click on the buttons showing the number of possible auto-spins to start Autoplay"
+        },
+        {
+          "name": "Rule1Label",
+          "text": "SKIP SCREENS option auto-skips the feature introduction and end screens after a short period of time"
+        },
+        {
+          "name": "PageLabel",
+          "text": "Page"
+        },
+        {
+          "name": "PageIndexLabel",
+          "text": "7/7"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "Label1",
+          "text": "MEDIUM"
+        },
+        {
+          "name": "Label2",
+          "text": "VOLATILITY"
+        },
+        {
+          "name": "LowVolLabel",
+          "text": "Low volatility games pay out more often in smaller amounts, while still having the chance to win big."
+        },
+        {
+          "name": "MidVolLabel",
+          "text": "Medium volatility games pay out steadily and the range of pays varies from low to very high."
+        },
+        {
+          "name": "HighVolLabel",
+          "text": "High volatility games pay out less often on average but the chance to hit big wins in a short time span is higher."
+        },
+        {
+          "name": "MoneyAndCoinsHintLabel",
+          "text": "CLICK TO CHANGE BETWEEN\nMONEY AND COIN VIEW"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "SpacingLabel",
+          "text": ""
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "CoinsLabel",
+          "text": "CREDIT"
+        },
+        {
+          "name": "CoinsValue",
+          "text": "$110,123.70"
+        },
+        {
+          "name": "TotalBetLabel",
+          "text": "BET"
+        },
+        {
+          "name": "TotalBetValue",
+          "text": "$2.00"
+        },
+        {
+          "name": "MsgLabel",
+          "text": "HOLD SPACE FOR TURBO SPIN"
+        },
+        {
+          "name": "AggregatedInfoLabel",
+          "text": "PRAGMATIC PLAY"
+        },
+        {
+          "name": "QuickLabel",
+          "text": "QUICK"
+        },
+        {
+          "name": "SpinsEnabledLabel",
+          "text": "SPINS ENABLED"
+        },
+        {
+          "name": "AutoplayOpenLabel",
+          "text": "AUTOPLAY"
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        },
+        {
+          "name": "SampleLabel",
+          "text": "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium "
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "header": {
+    "phase": 6,
+    "labels": [
+      {
+        "text": "Free spin",
+        "width": 230,
+        "fontSize": 55,
+        "bounds": {
+          "x": 519.3225226432,
+          "y": 16.331531875199985,
+          "width": 197.4126124152,
+          "height": 75.423423348,
+          "type": 1
+        }
+      },
+      {
+        "text": "of",
+        "width": 54,
+        "fontSize": 55,
+        "bounds": {
+          "x": 715.423423348,
+          "y": 16.331531875199985,
+          "width": 81.98198190000005,
+          "height": 75.423423348,
+          "type": 1
+        }
+      }
+    ]
+  },
+  "final": {
+    "balance": 110356.7,
+    "rounds": 1
+  },
+  "passed": true
+}

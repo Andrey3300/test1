@@ -125,3 +125,17 @@ body.playing .site-header,body.playing .main-content,body.playing .footer,body.p
 .acc-logout svg{width:16px;height:16px}
 @media(max-width:720px){.header-auth{gap:6px}.user-btn span{display:none}.user-btn{padding:0;width:38px;justify-content:center}.bal-chip{min-width:auto;padding:5px 9px}.bal-chip span{display:none}.auth-btn{padding:0 11px;font-size:11px}}
 @media(max-width:480px){.acc-forms{grid-template-columns:1fr}.prof-row{grid-template-columns:1fr}.modal-box{padding:20px}}
+
+/* Free virtual-token funding (no real-money cashier). */
+.token-presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.token-presets button{border:1px solid #dcd6eb;border-radius:8px;background:#f7f3ff;color:#522297;padding:8px 10px;cursor:pointer;font-weight:800}
+.token-hint{font-size:12px;line-height:1.5;color:#716a92;margin:10px 0}
+.token-reset{margin:16px 0;font-size:12px;color:#716a92}
+.token-reset summary{cursor:pointer;margin-bottom:8px}
+.money-form>label{font-size:13px;font-weight:800}
+.acc-btn:disabled{opacity:.55;cursor:wait}
+.token-presets button:focus-visible,.money-row input:focus-visible{outline:2px solid #a500ed;outline-offset:2px}
+#token-history .tx{flex-wrap:wrap}
+#token-history time{font-size:10px;color:#716a92}
+.acc-head{padding-right:28px;flex-wrap:wrap}
+.acc-user{overflow-wrap:anywhere}
