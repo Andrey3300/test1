@@ -67,5 +67,24 @@ test('Single HTML contains no remote assets, persistence or network API calls; U
  assert.match(html,/connect-src 'none'/);assert.match(html,/form-action 'none'/);assert.match(html,/base-uri 'none'/);
  assert.ok(!/<(?:script|link|img|iframe)[^>]+(?:src|href)=/i.test(html));
  for(const pattern of [/\bfetch\s*\(/,/XMLHttpRequest/,/\bWebSocket\s*\(/,/localStorage\./,/sessionStorage\./,/\.innerHTML\s*=/,/\beval\s*\(/,/new Function/])assert.ok(!pattern.test(html),String(pattern));
- assert.match(html,/\.textContent=serialized\.slice/);assert.match(html,/\.download='big-bass-splash-sanitized\.json'/);
+ assert.match(html,/\.textContent=serialized\.slice/);assert.ok(html.includes("a.download=$('game').value+'-sanitized.json'"));
+});
+
+test('Bonanza native fixture retains nonempty game fields, RTP declaration and retriggers',()=>{
+ const fixture=JSON.parse(fs.readFileSync(new URL('../games/10-big-bass-bonanza/offline/mock-data.json',import.meta.url)));
+ const replies=[fixture.init,...Object.values(fixture).filter(Array.isArray).flat().map(f=>f.reply??f)];
+ const {output,serialized}=extract(replies.map((r,i)=>entry({action:i?'doSpin':'doInit',response:new URLSearchParams(r).toString()})));
+ const permitted=k=>!['balance','balance_cash','balance_bonus','index','counter','stime','ntp','gmb'].includes(k);
+ replies.forEach((r,i)=>{for(const [k,v]of Object.entries(r))if(String(v)&&permitted(k))assert.equal(output.entries[i].response[k],String(v),`${i}: ${k}`);});
+ assert.equal(output.game.selectedProfile,'big-bass-bonanza');assert.equal(output.entries[0].response.rtp,'96.71');
+ assert.ok(output.entries.some(r=>r.response.fsmore==='10'));assert.ok(!serialized.includes('100,000.00'));
+});
+test('Bonanza ordered natural/purchased sessions retain duplicates, pur=0, FS and collect without website filtering',()=>{
+ const frames=[entry({action:'doInit'}),entry(),entry(),entry({post:'action=doSpin&c=0.2&l=10&pur=0',response:'s=1,1,1&fsmax=10'}),entry({action:'doBonus'}),entry({response:'fs=1&fsmax=10&mo_c=1&accv=1;1~4&mo_tw=20'}),entry({action:'doCollect'})];
+ const {output}=extract(frames);assert.equal(output.entries.length,7);
+ assert.equal(output.entries[1].response.s,output.entries[2].response.s);assert.equal(output.entries[3].request.pur,'0');
+ assert.deepEqual(Array.from(output.entries,r=>r.sequence),[1,2,3,4,5,6,7]);
+ assert.equal(output.entries[5].response.accv,'1;1~4');assert.equal(output.entries[6].action,'doCollect');
+ const splash=ctx.api.extract({log:{entries:frames}},'big-bass-splash');assert.equal(splash.output.game.selectedProfile,'big-bass-splash');
+ assert.throws(()=>ctx.api.extract({log:{entries:frames}},'__proto__'),/Unknown game profile/);
 });

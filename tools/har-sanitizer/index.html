@@ -7,17 +7,20 @@
 <meta name="referrer" content="no-referrer">
 <title>HAR → игровой JSON · локально</title>
 <style>
-:root{color-scheme:dark;--bg:#0c1220;--panel:#151e30;--line:#2b3850;--text:#edf2fa;--muted:#aebbd0;--accent:#82e8c0;--warn:#ffd58a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:44px 22px}h1{font-size:clamp(27px,5vw,40px);line-height:1.2;margin:12px 0 16px}h2{font-size:20px;margin:0 0 14px}p{margin:12px 0}.badge{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.09em}.sub,small{color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:20px}.drop{border:2px dashed #587390;background:#101a2a;text-align:center;padding:30px 18px;border-radius:12px;transition:.15s}.drop.over{border-color:var(--accent);background:#173330}input[type=file]{max-width:100%;font:inherit;margin-top:12px}input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-align:middle;margin-right:9px}label{cursor:pointer}button{font:inherit;font-weight:650;border:1px solid var(--line);border-radius:9px;background:#26354c;color:var(--text);padding:11px 18px;cursor:pointer}button.primary{background:var(--accent);color:#0e2920;border-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:4px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.notice{color:var(--warn);background:#30291d;border:1px solid #5e5036;padding:14px 18px;border-radius:10px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:18px}.stat{padding:14px;border:1px solid var(--line);border-radius:10px}.stat strong{display:block;font-size:28px;color:var(--accent)}.stat span{font-size:13px;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;padding:18px;background:#090f1b;border-radius:10px;border:1px solid var(--line);font:12px/1.6 ui-monospace,monospace}ul{padding-left:22px}.status{min-height:28px;margin-top:16px;overflow-wrap:anywhere}details{margin-top:16px}summary{cursor:pointer;color:var(--accent)}[hidden]{display:none!important}.check{display:block;margin-top:14px}footer{font-size:13px;color:var(--muted);margin-top:24px}code{overflow-wrap:anywhere}
+:root{color-scheme:dark;--bg:#0c1220;--panel:#151e30;--line:#2b3850;--text:#edf2fa;--muted:#aebbd0;--accent:#82e8c0;--warn:#ffd58a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:44px 22px}h1{font-size:clamp(27px,5vw,40px);line-height:1.2;margin:12px 0 16px}h2{font-size:20px;margin:0 0 14px}p{margin:12px 0}.badge{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.09em}.sub,small{color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:20px}.drop{border:2px dashed #587390;background:#101a2a;text-align:center;padding:30px 18px;border-radius:12px;transition:.15s}.drop.over{border-color:var(--accent);background:#173330}input[type=file]{max-width:100%;font:inherit;margin-top:12px}select{font:inherit;background:var(--bg);color:var(--text);padding:8px;border:1px solid var(--line);border-radius:8px}input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-align:middle;margin-right:9px}label{cursor:pointer}button{font:inherit;font-weight:650;border:1px solid var(--line);border-radius:9px;background:#26354c;color:var(--text);padding:11px 18px;cursor:pointer}button.primary{background:var(--accent);color:#0e2920;border-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:4px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.notice{color:var(--warn);background:#30291d;border:1px solid #5e5036;padding:14px 18px;border-radius:10px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:18px}.stat{padding:14px;border:1px solid var(--line);border-radius:10px}.stat strong{display:block;font-size:28px;color:var(--accent)}.stat span{font-size:13px;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;padding:18px;background:#090f1b;border-radius:10px;border:1px solid var(--line);font:12px/1.6 ui-monospace,monospace}ul{padding-left:22px}.status{min-height:28px;margin-top:16px;overflow-wrap:anywhere}details{margin-top:16px}summary{cursor:pointer;color:var(--accent)}[hidden]{display:none!important}.check{display:block;margin-top:14px}footer{font-size:13px;color:var(--muted);margin-top:24px}code{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <main>
 <div class="badge">OFFLINE · БЕЗ ЗАГРУЗКИ НА СЕРВЕР</div>
 <h1>Из HAR — только игровые данные</h1>
-<p class="sub">Для разбора Big Bass Splash / Pragmatic Play. Один файл: сохраните этот index.html и откройте двойным щелчком. Интернет не нужен. Исходный HAR не изменяется.</p>
+<p class="sub">Для разбора Big Bass Bonanza и Big Bass Splash / Pragmatic Play. Один файл: сохраните этот index.html и откройте двойным щелчком. Интернет не нужен. Исходный HAR не изменяется.</p>
 <div class="notice"><strong>Не отправляйте сырой HAR.</strong> Здесь используется белый список полей, а не простая замена слова «token». Даже очищенный JSON может содержать ставки и выигрыши. Перед отправкой просмотрите результат: автоматическая очистка не даёт абсолютной гарантии отсутствия персональных данных.</div>
 <section>
-<h2>1. Выберите HAR</h2>
+<h2>1. Выберите игру и HAR</h2>
+<label for="game">Игра записи: </label><select id="game"><option value="big-bass-bonanza" selected>Big Bass Bonanza</option><option value="big-bass-splash">Big Bass Splash</option></select>
+<p><small>Выбор — ваша метка, не автоматическое определение игры и не фильтр домена. gameService может находиться внутри iframe провайдера, а не на slotslaunch.com. Записывайте только одну игру за раз.</small></p>
+<details><summary>Как записать 1000 обычных спинов и покупки Bonanza</summary><ul><li>Откройте DevTools → Network перед загрузкой игры, включите Preserve log и сохранение содержимого ответов. Начните запись с загрузки игры, чтобы попал doInit.</li><li>Желательно сохранить два HAR: непрерывную серию 1000 платных спинов (включая все естественные бонусы) и отдельную серию покупок. Не удаляйте проигрыши и повторяющиеся ответы.</li><li>FS и мини-сцены не считайте отдельными платными спинами. Каждую покупку и естественный бонус доиграйте до конца, соберите выплату и сделайте следующий обычный спин. По возможности сохраняйте одну базовую ставку и запишите число покупок.</li><li>Экспортируйте HAR with content. Каждый файл обработайте здесь отдельно; отправляйте только очищенные JSON. В записи нет ручной кнопки покупки? Не форсируйте её через консоль — сообщите об этом.</li><li>1000 спинов нужны для правил и структуры наблюдений, не для определения RTP.</li></ul></details>
 <div class="drop" id="drop"><strong>Перетащите сюда один файл .har</strong><br><span class="sub">или выберите файл с диска · до 128 МБ</span><br><input id="file" type="file" accept=".har,.json,application/json" aria-label="Выбрать HAR"></div>
 <p><small>Берём только запросы к <code>gameService</code> с игровыми действиями doInit / doSpin / doBonus / doCollect и др. Страницы сайта, логин, реклама, аналитика и остальные сетевые запросы не экспортируются. Если в HAR есть несколько игр Pragmatic, их записи могут смешаться: лучше записывать одну игру за раз.</small></p>
 <div class="status" id="status" role="status" aria-live="polite">Файл ещё не выбран.</div>
@@ -33,7 +36,7 @@
 <details open><summary>Предпросмотр очищенного JSON</summary><pre id="preview"></pre><small id="previewNote"></small></details>
 <label class="check"><input type="checkbox" id="confirmed">Я просмотрел(а) очищенный JSON и согласен(на) сохранить игровые ставки и выигрыши.</label>
 <div class="actions"><button id="download" class="primary" disabled type="button">Скачать очищенный JSON</button></div>
-<p><small>Скачивается новый <code>big-bass-splash-sanitized.json</code>, а не исходный HAR. Скачать файл можно только после просмотра и подтверждения.</small></p>
+<p><small>Скачивается новый <code><span id="filename">big-bass-bonanza-sanitized.json</span></code>, а не исходный HAR. Скачать файл можно только после просмотра и подтверждения.</small></p>
 </section>
 <footer>Проверить локальность можно, отключив интернет перед открытием. Политика CSP дополнительно запрещает сетевые подключения этой страницы. «Очистить всё» убирает данные из интерфейса и освобождает ссылки на них; это не гарантированное стирание памяти браузера. Не используйте страницу в браузере с недоверенными расширениями.</footer>
 </main>
@@ -43,9 +46,10 @@
 const HarGameSanitizer = (() => {
  const MAX_BYTES=128*1024*1024,MAX_VALUE=500000;
  const actions=new Set(['doInit','doSpin','doBonus','doCollect','doFSOption','doGamble','doGambleOption','doMystery','doRespin']);
+ const profiles=Object.freeze({'big-bass-bonanza':'Big Bass Bonanza','big-bass-splash':'Big Bass Splash'});
  const requestFields=new Set(['c','l','bl','pur','ind','i','choice','option','bet','multiplier']);
- const numeric=new Set(('c l bl pur ind i choice option bet multiplier w tw bw puri purtr fs fsmax fsmore fsmul fswin fsres fs_total fsmul_total fswin_total fsres_total fsend_total rs_p rs_c rs_m rs_t rs_win rs_iw rs_more tmb_win tmb_res tmb_mul tmb_res_mul tmb_win_mul acci sw sh sver ver cfgs defc reel_set reel_set_size purInit_e total_bet_min total_bet_max mo_tv mo_m mo_c mo_tw pw apwa apv wl_ta').split(' '));
- const vectors=new Set(('s sa sb is def_s def_sa def_sb sc paytable scatters wilds bonuses mo mo_wpos slm_mp slm_mv slm_lmi slm_lmv lmi lmv sn').split(' '));
+ const numeric=new Set(('c l bl pur ind i choice option bet multiplier w tw bw puri purtr fs fsmax fsmore fsmul fswin fsres fs_total fsmul_total fswin_total fsres_total fsend_total rs_p rs_c rs_m rs_t rs_win rs_iw rs_more tmb_win tmb_res tmb_mul tmb_res_mul tmb_win_mul sw sh sver ver cfgs defc reel_set reel_set_size purInit_e total_bet_min total_bet_max mo_tv mo_m mo_c mo_tw pw apwa apv wl_ta rtp').split(' '));
+ const vectors=new Set(('acci s sa sb is def_s def_sa def_sb sc paytable scatters wilds bonuses mo mo_wpos slm_mp slm_mv slm_lmi slm_lmv lmi lmv sn').split(' '));
  const structured=new Set(('stf trail g mo_t accm accv accInit purInit gameInfo wl_i s_mark tmb rmul msr srf sty stime_feature fs_opt fs_opt_mask').split(' '));
  const enums=new Set(['na','st','rt','apt']);
  const privateName=/token|password|passwd|secret|authorization|auth|cookie|session|mgckey|(?:^|_)key|username|userid|user_id|player|account|wallet|balance|email|phone|address|fingerprint|device|ipaddress|clientseed|serverseed/i;
@@ -121,7 +125,8 @@ const HarGameSanitizer = (() => {
   const binary=atob(content.text),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
   return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
  }
- function extract(har){
+ function extract(har,profile='big-bass-bonanza'){
+  if(!Object.hasOwn(profiles,profile))throw new Error('Unknown game profile');
   if(!har||!Array.isArray(har.log?.entries))throw new Error('Это не HAR: не найден массив log.entries.');
   const source=har.log.entries;
   if(source.length>100000)throw new Error('Слишком много записей (больше 100 000). Запишите более короткий HAR одной игры.');
@@ -151,13 +156,13 @@ const HarGameSanitizer = (() => {
    entries.push(row);
   }
   stats.exportedEntries=entries.length;
-  const output={format:'pragmatic-game-extract/v1',policy:'Allowlisted game fields only. No source URL, headers, cookies, identity, balance, raw bodies, timestamps or source filename. Unknown fields omitted. Manual review still required.',stats,unknownFieldNames:{request:[...unknownRequest].sort(),response:[...unknownResponse].sort()},entries};
+  const output={format:'pragmatic-game-extract/v1',game:{selectedProfile:profile,selectionSource:'user-selected; not auto-detected or domain-filtered'},policy:'Allowlisted game fields only. No source URL, headers, cookies, identity, balance, raw bodies, timestamps or source filename. Unknown fields omitted. Manual review still required.',stats,unknownFieldNames:{request:[...unknownRequest].sort(),response:[...unknownResponse].sort()},entries};
   // Independent last pass: fail closed; never silently return the raw source.
   const serialized=JSON.stringify(output,null,2);
   if(/https?:\/\/|[\w.+-]+@[\w.-]+\.[a-z]{2,}|eyJ[a-zA-Z0-9_-]{10,}/i.test(serialized))throw new Error('Финальная проверка нашла подозрительное содержимое. Экспорт заблокирован.');
   return {output,serialized};
  }
- return Object.freeze({extract,MAX_BYTES});
+ return Object.freeze({extract,MAX_BYTES,profiles});
 })();
 </script>
 <script>
@@ -174,15 +179,18 @@ const HarGameSanitizer = (() => {
   try{
    const text=await selected.text();if(ticket!==revision)return;
    let har;try{har=JSON.parse(text)}catch{throw new Error('Не удалось прочитать JSON. Выберите исходный файл .har, не ZIP и не HTML-страницу.');}
-   const result=HarGameSanitizer.extract(har);if(ticket!==revision)return;
+   const result=HarGameSanitizer.extract(har,$('game').value);if(ticket!==revision)return;
    serialized=result.serialized;const s=result.output.stats;
    $('stats').replaceChildren(stat(s.totalEntries,'записей в HAR'),stat(s.exportedEntries,'игровых записей'),stat(s.removedFields+s.rejectedValues,'полей/значений исключено'));
-   $('summary').textContent='Сохранены последовательность действий и разрешённые игровые поля. Баланс, авторизация и данные сайта не включены.';
+   const rows=result.output.entries,count=action=>rows.filter(r=>r.action===action).length;
+   const purchases=rows.filter(r=>r.action==='doSpin'&&Number.isFinite(Number(r.request.pur))&&Number(r.request.pur)>=0).length;
+   $('summary').textContent=HarGameSanitizer.profiles[$('game').value]+': doInit '+count('doInit')+', doSpin '+count('doSpin')+', doBonus '+count('doBonus')+', doCollect '+count('doCollect')+', doSpin с pur≥0 '+purchases+'. doSpin включает FS/продолжения: это НЕ число платных спинов или завершённых покупок. Порядок и одинаковые ответы сохранены без дедупликации.';
    $('unknown').textContent=JSON.stringify(result.output.unknownFieldNames,null,2);
    // Bound DOM work; the downloaded JSON remains complete. Never preview raw HAR.
    const previewLimit=240000;$('preview').textContent=serialized.slice(0,previewLimit);
    $('previewNote').textContent=serialized.length>previewLimit?'Предпросмотр сокращён до 240 000 символов. Скачанный JSON будет полным; проверьте и его перед отправкой.':'Предпросмотр полный. Проверьте его перед скачиванием и отправкой.';
    const warnings=[];
+   if(!count('doInit'))warnings.push('Нет doInit: таблицы/конфигурация могут отсутствовать. Лучше начать запись до загрузки игры.');
    if(!s.exportedEntries)warnings.push('Игровые записи не найдены. Возможно, в HAR нет gameService, действия не поддержаны или запросы записаны без тела. Пустой файл для анализа не поможет.');
    if(s.missingResponses)warnings.push('У '+s.missingResponses+' игровых записей нет доступного тела ответа. При необходимости экспортируйте HAR «с содержимым / with content».');
    if(s.unreadableResponses)warnings.push('Не удалось разобрать ответов: '+s.unreadableResponses+'. Сырые данные в JSON не добавлены.');
@@ -207,12 +215,13 @@ const HarGameSanitizer = (() => {
  // Prevent dropping a HAR elsewhere from navigating away and exposing the raw file.
  window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
  $('clear').addEventListener('click',reset);
+ $('game').addEventListener('change',()=>{reset();$('filename').textContent=$('game').value+'-sanitized.json';});
  $('confirmed').addEventListener('change',()=>{$('download').disabled=!$('confirmed').checked||!serialized||$('confirmed').disabled;});
  $('download').addEventListener('click',()=>{
   if(!serialized||!$('confirmed').checked||$('confirmed').disabled)return;
   if(objectUrl)URL.revokeObjectURL(objectUrl);
   objectUrl=URL.createObjectURL(new Blob([serialized],{type:'application/json;charset=utf-8'}));
-  const a=document.createElement('a');a.href=objectUrl;a.download='big-bass-splash-sanitized.json';document.body.append(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=objectUrl;a.download=$('game').value+'-sanitized.json';document.body.append(a);a.click();a.remove();
   const created=objectUrl;setTimeout(()=>{URL.revokeObjectURL(created);if(objectUrl===created)objectUrl=null;},30000);
  });
 })();
