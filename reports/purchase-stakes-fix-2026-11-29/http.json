@@ -1,0 +1,501 @@
+{
+  "note": "Real HTTP/SQLite, isolated test users/DB only. Complete effective ladder plus backwards-compatible sc. No evaluator/frequency changes.",
+  "paidCycles": 922,
+  "results": [
+    {
+      "game": "05-sugar-rush-1000",
+      "effectiveCoins": 50,
+      "modes": 3,
+      "paidCycles": 150,
+      "freeSpins": 1252,
+      "invalidInputsNoDebit": 3,
+      "examples": [
+        {
+          "stake": 1.2,
+          "cost": 1.2,
+          "mode": {},
+          "win": 0.6,
+          "free": 0
+        },
+        {
+          "stake": 1.2,
+          "cost": 120,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 0
+          },
+          "win": 10.86,
+          "free": 10
+        },
+        {
+          "stake": 1.2,
+          "cost": 600,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 1
+          },
+          "win": 86.16,
+          "free": 10
+        },
+        {
+          "stake": 50,
+          "cost": 50,
+          "mode": {},
+          "win": 10,
+          "free": 0
+        },
+        {
+          "stake": 50,
+          "cost": 5000,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 0
+          },
+          "win": 3495,
+          "free": 10
+        },
+        {
+          "stake": 50,
+          "cost": 25000,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 1
+          },
+          "win": 3810,
+          "free": 12
+        }
+      ]
+    },
+    {
+      "game": "09-sweet-bonanza-1000",
+      "effectiveCoins": 50,
+      "modes": 4,
+      "paidCycles": 200,
+      "freeSpins": 1390,
+      "invalidInputsNoDebit": 3,
+      "examples": [
+        {
+          "stake": 1.2,
+          "cost": 1.2,
+          "mode": {},
+          "win": 0.3,
+          "free": 0
+        },
+        {
+          "stake": 1.2,
+          "cost": 1.5,
+          "mode": {
+            "ante": true
+          },
+          "win": 0,
+          "free": 0
+        },
+        {
+          "stake": 1.2,
+          "cost": 120,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 0
+          },
+          "win": 69.66,
+          "free": 20
+        },
+        {
+          "stake": 1.2,
+          "cost": 600,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 1
+          },
+          "win": 2606.7,
+          "free": 15
+        },
+        {
+          "stake": 50,
+          "cost": 50,
+          "mode": {},
+          "win": 12.5,
+          "free": 0
+        },
+        {
+          "stake": 50,
+          "cost": 62.5,
+          "mode": {
+            "ante": true
+          },
+          "win": 0,
+          "free": 0
+        },
+        {
+          "stake": 50,
+          "cost": 5000,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 0
+          },
+          "win": 4670,
+          "free": 15
+        },
+        {
+          "stake": 50,
+          "cost": 25000,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 1
+          },
+          "win": 28225,
+          "free": 15
+        }
+      ]
+    },
+    {
+      "game": "06-big-bass-splash",
+      "effectiveCoins": 52,
+      "modes": 2,
+      "paidCycles": 104,
+      "freeSpins": 691,
+      "invalidInputsNoDebit": 3,
+      "examples": [
+        {
+          "stake": 0.6,
+          "cost": 0.6,
+          "mode": {},
+          "win": 0,
+          "free": 0
+        },
+        {
+          "stake": 0.6,
+          "cost": 60,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 0
+          },
+          "win": 49.8,
+          "free": 10
+        },
+        {
+          "stake": 25,
+          "cost": 25,
+          "mode": {},
+          "win": 0,
+          "free": 0
+        },
+        {
+          "stake": 25,
+          "cost": 2500,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 0
+          },
+          "win": 925,
+          "free": 10
+        },
+        {
+          "stake": 50,
+          "cost": 50,
+          "mode": {},
+          "win": 0,
+          "free": 0
+        },
+        {
+          "stake": 50,
+          "cost": 5000,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 0
+          },
+          "win": 2750,
+          "free": 10
+        }
+      ]
+    },
+    {
+      "game": "10-big-bass-bonanza",
+      "effectiveCoins": 52,
+      "modes": 1,
+      "paidCycles": 52,
+      "freeSpins": 10,
+      "invalidInputsNoDebit": 3,
+      "examples": [
+        {
+          "stake": 0.6,
+          "cost": 0.6,
+          "mode": {},
+          "win": 0,
+          "free": 0
+        },
+        {
+          "stake": 25,
+          "cost": 25,
+          "mode": {},
+          "win": 0,
+          "free": 0
+        },
+        {
+          "stake": 50,
+          "cost": 50,
+          "mode": {},
+          "win": 0,
+          "free": 0
+        }
+      ]
+    },
+    {
+      "game": "12-zeus-vs-hades",
+      "effectiveCoins": 52,
+      "modes": 5,
+      "paidCycles": 260,
+      "freeSpins": 2080,
+      "invalidInputsNoDebit": 3,
+      "examples": [
+        {
+          "stake": 0.6,
+          "cost": 0.6,
+          "mode": {
+            "ind": 0
+          },
+          "win": 1.2,
+          "free": 0
+        },
+        {
+          "stake": 0.6,
+          "cost": 90,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 0,
+            "ind": 0
+          },
+          "win": 0.48,
+          "free": 10
+        },
+        {
+          "stake": 0.6,
+          "cost": 180,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 1,
+            "ind": 0
+          },
+          "win": 403.5,
+          "free": 10
+        },
+        {
+          "stake": 0.6,
+          "cost": 45,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 2,
+            "ind": 1
+          },
+          "win": 3.6,
+          "free": 10
+        },
+        {
+          "stake": 0.6,
+          "cost": 180,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 3,
+            "ind": 1
+          },
+          "win": 433.8,
+          "free": 10
+        },
+        {
+          "stake": 25,
+          "cost": 25,
+          "mode": {
+            "ind": 0
+          },
+          "win": 0,
+          "free": 0
+        },
+        {
+          "stake": 25,
+          "cost": 3750,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 0,
+            "ind": 0
+          },
+          "win": 55,
+          "free": 10
+        },
+        {
+          "stake": 25,
+          "cost": 7500,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 1,
+            "ind": 0
+          },
+          "win": 15,
+          "free": 10
+        },
+        {
+          "stake": 25,
+          "cost": 1875,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 2,
+            "ind": 1
+          },
+          "win": 1732.5,
+          "free": 10
+        },
+        {
+          "stake": 25,
+          "cost": 7500,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 3,
+            "ind": 1
+          },
+          "win": 2.5,
+          "free": 10
+        },
+        {
+          "stake": 50,
+          "cost": 50,
+          "mode": {
+            "ind": 0
+          },
+          "win": 5,
+          "free": 0
+        },
+        {
+          "stake": 50,
+          "cost": 7500,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 0,
+            "ind": 0
+          },
+          "win": 3825,
+          "free": 10
+        },
+        {
+          "stake": 50,
+          "cost": 15000,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 1,
+            "ind": 0
+          },
+          "win": 500,
+          "free": 10
+        },
+        {
+          "stake": 50,
+          "cost": 3750,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 2,
+            "ind": 1
+          },
+          "win": 130,
+          "free": 10
+        },
+        {
+          "stake": 50,
+          "cost": 15000,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 3,
+            "ind": 1
+          },
+          "win": 4290,
+          "free": 10
+        }
+      ]
+    },
+    {
+      "game": "20-book-of-the-fallen",
+      "effectiveCoins": 52,
+      "modes": 3,
+      "paidCycles": 156,
+      "freeSpins": 530,
+      "invalidInputsNoDebit": 3,
+      "examples": [
+        {
+          "stake": 0.6,
+          "cost": 0.6,
+          "mode": {},
+          "win": 0.3,
+          "free": 0
+        },
+        {
+          "stake": 0.6,
+          "cost": 6,
+          "mode": {
+            "ind": 3
+          },
+          "win": 4.5,
+          "free": 0
+        },
+        {
+          "stake": 0.6,
+          "cost": 60,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 1
+          },
+          "win": 54.9,
+          "free": 10
+        },
+        {
+          "stake": 25,
+          "cost": 25,
+          "mode": {},
+          "win": 0,
+          "free": 0
+        },
+        {
+          "stake": 25,
+          "cost": 250,
+          "mode": {
+            "ind": 3
+          },
+          "win": 0,
+          "free": 0
+        },
+        {
+          "stake": 25,
+          "cost": 2500,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 1
+          },
+          "win": 2675,
+          "free": 10
+        },
+        {
+          "stake": 50,
+          "cost": 50,
+          "mode": {},
+          "win": 25,
+          "free": 0
+        },
+        {
+          "stake": 50,
+          "cost": 500,
+          "mode": {
+            "ind": 3
+          },
+          "win": 1625,
+          "free": 0
+        },
+        {
+          "stake": 50,
+          "cost": 5000,
+          "mode": {
+            "buy": 1,
+            "purchaseType": 1
+          },
+          "win": 1400,
+          "free": 10
+        }
+      ]
+    }
+  ]
+}

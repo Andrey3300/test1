@@ -1,0 +1,146 @@
+TAP version 13
+# [offline-bridge] spin failed: 503
+# (node:53407) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Sugar reported regression: old bridge rejects native c2.50 before debit; old helper rejects super cost25000
+ok 1 - Sugar reported regression: old bridge rejects native c2.50 before debit; old helper rejects super cost25000
+  ---
+  duration_ms: 66.114964
+  type: 'test'
+  ...
+# Subtest: Native ladders: preserve all legacy sc and all 10 effective levels; do not accept arbitrary fractions or out-of-range stakes
+ok 2 - Native ladders: preserve all legacy sc and all 10 effective levels; do not accept arbitrary fractions or out-of-range stakes
+  ---
+  duration_ms: 1.818172
+  type: 'test'
+  ...
+# Subtest: Sugar/Sweet actual bridge: all effective coins complete normal, buy100 and buy500; price/stake separated
+ok 3 - Sugar/Sweet actual bridge: all effective coins complete normal, buy100 and buy500; price/stake separated
+  ---
+  duration_ms: 5875.420306
+  type: 'test'
+  ...
+# Subtest: Exact Sugar user amounts: balance25375.43, base50, super25000 completes and next normal spin works
+ok 4 - Exact Sugar user amounts: balance25375.43, base50, super25000 completes and next normal spin works
+  ---
+  duration_ms: 41.337681
+  type: 'test'
+  ...
+# Subtest: Splash, Bonanza and Fallen: intermediate native coins no longer blocked by raw-sc-only bridge/server validation
+ok 5 - Splash, Bonanza and Fallen: intermediate native coins no longer blocked by raw-sc-only bridge/server validation
+  ---
+  duration_ms: 2045.578363
+  type: 'test'
+  ...
+# Subtest: Zeus effective native ladder accepted for both sides/all four purchases; native .6 replaces obsolete invalid-stake expectation
+ok 6 - Zeus effective native ladder accepted for both sides/all four purchases; native .6 replaces obsolete invalid-stake expectation
+  ---
+  duration_ms: 3.178742
+  type: 'test'
+  ...
+# Subtest: Visible error panel for failed native request: no fake result, auto-debit retry or HTML injection; reload requires user click
+ok 7 - Visible error panel for failed native request: no fake result, auto-debit retry or HTML injection; reload requires user click
+  ---
+  duration_ms: 6.622185
+  type: 'test'
+  ...
+# Subtest: Validation-only patch: all model/evaluator/data files remain byte-identical to pre-fix commit
+ok 8 - Validation-only patch: all model/evaluator/data files remain byte-identical to pre-fix commit
+  ---
+  duration_ms: 2.599455
+  type: 'test'
+  ...
+# [offline-bridge] spin failed: 503
+# Subtest: Zeus native extraction: all fifteen lines, paytable and nineteen reel sets match the bundled client
+ok 9 - Zeus native extraction: all fifteen lines, paytable and nineteen reel sets match the bundled client
+  ---
+  duration_ms: 7.258122
+  type: 'test'
+  ...
+# Subtest: Zeus four purchases preserve stake, validate profile/type/range, and disallow ante
+ok 10 - Zeus four purchases preserve stake, validate profile/type/range, and disallow ante
+  ---
+  duration_ms: 1.100961
+  type: 'test'
+  ...
+# Subtest: Zeus native line awards: ten distinct symbols, three/four/five left-adjacent cells, highest win only
+ok 11 - Zeus native line awards: ten distinct symbols, three/four/five left-adjacent cells, highest win only
+  ---
+  duration_ms: 3.888075
+  type: 'test'
+  ...
+# Subtest: Zeus expanding wilds: base needs a possible win; FS collects even losing reels; sticky multipliers add
+ok 12 - Zeus expanding wilds: base needs a possible win; FS collects even losing reels; sticky multipliers add
+  ---
+  duration_ms: 1.181188
+  type: 'test'
+  ...
+# Subtest: Zeus FS rules: exactly ten, no retrigger/scatters; special buys guarantee an expanded reel on first FS
+ok 13 - Zeus FS rules: exactly ten, no retrigger/scatters; special buys guarantee an expanded reel on first FS
+  ---
+  duration_ms: 117.102915
+  type: 'test'
+  ...
+# Subtest: Zeus cap: shared 15000x cycle budget, partial final line explicit, remaining FS forfeited
+ok 14 - Zeus cap: shared 15000x cycle budget, partial final line explicit, remaining FS forfeited
+  ---
+  duration_ms: 48.411793
+  type: 'test'
+  ...
+# Subtest: Zeus bridge: actual server rounds, one debit, equal wallet/display, no recorded scaling, all native stakes
+ok 15 - Zeus bridge: actual server rounds, one debit, equal wallet/display, no recorded scaling, all native stakes
+  ---
+  duration_ms: 1604.928761
+  type: 'test'
+  ...
+# Subtest: Zeus full/light preserve results and RNG in both normal profiles and all four purchases
+ok 16 - Zeus full/light preserve results and RNG in both normal profiles and all four purchases
+  ---
+  duration_ms: 490.93615
+  type: 'test'
+  ...
+# Subtest: Zeus native parser reads emitted expanding/sticky wilds and line multiplier metadata
+ok 17 - Zeus native parser reads emitted expanding/sticky wilds and line multiplier metadata
+  ---
+  duration_ms: 22.844081
+  type: 'test'
+  ...
+# Subtest: Zeus all native stakes: linear cent-exact awards and identical grids/RNG, all six modes
+ok 18 - Zeus all native stakes: linear cent-exact awards and identical grids/RNG, all six modes
+  ---
+  duration_ms: 110.846947
+  type: 'test'
+  ...
+# Subtest: Zeus actual native ParseVars consumes all emitted FS frames without protocol mismatches
+ok 19 - Zeus actual native ParseVars consumes all emitted FS frames without protocol mismatches
+  ---
+  duration_ms: 81.767602
+  type: 'test'
+  ...
+# Subtest: Zeus bridge normal zero/nonzero and naturally triggered FS render exact engine grids/lines
+ok 20 - Zeus bridge normal zero/nonzero and naturally triggered FS render exact engine grids/lines
+  ---
+  duration_ms: 51.865916
+  type: 'test'
+  ...
+# Subtest: Zeus sticky lifetime: native reel manager holds old expanded FS reels until the final frame
+ok 21 - Zeus sticky lifetime: native reel manager holds old expanded FS reels until the final frame
+  ---
+  duration_ms: 93.731986
+  type: 'test'
+  ...
+# Subtest: Zeus five WILD award is horizontal per payline, not per vertical column or total count
+ok 22 - Zeus five WILD award is horizontal per payline, not per vertical column or total count
+  ---
+  duration_ms: 0.311041
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10966.706198

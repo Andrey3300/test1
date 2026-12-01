@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import {nativeEffectiveCoins,nativeCoinAllowed,NATIVE_STAKES}from '../lib/native-stakes21.js';
+import {bonus21Options}from '../lib/bonus21.js';
+import {sugarProbe}from '../tools/sugar-probe.mjs';
+import {sweetProbe}from '../tools/sweet-probe.mjs';
+import {splashProbe}from '../tools/splash-probe.mjs';
+import {bonanzaProbe}from '../tools/bonanza-probe.mjs';
+import {fallenProbe}from '../tools/fallen-probe.mjs';
+const sugar='05-sugar-rush-1000',sweet='09-sweet-bonanza-1000';
+
+test('Sugar reported regression: old bridge rejects native c2.50 before debit; old helper rejects super cost25000',async()=>{
+ const old=fs.readFileSync(new URL('../games/05-sugar-rush-1000/offline/sugar-bridge.js',import.meta.url),'utf8').replace('!supportedCoin(coin,data.init.sc)',"!String(data.init.sc).split(',').some(c=>Number(c)===coin)");
+ const p=sugarProbe({source:old,balance:25375.43});await p.call('doInit');await assert.rejects(()=>p.call('doSpin',{c:'2.50',pur:'1'}),/Unsupported local test stake/);
+ assert.equal(p.requests.filter(r=>r.url.includes('/spin')).length,0);assert.equal(p.balance(),25375.43);
+ const sc=JSON.parse(fs.readFileSync(new URL('../games/05-sugar-rush-1000/offline/mock-data.json',import.meta.url))).init.sc.split(',').map(Number);assert.equal(sc.some(c=>Math.abs(c*20-25000/500)<1e-8),false); // old helper's raw-sc-only whitelist
+});
+test('Native ladders: preserve all legacy sc and all 10 effective levels; do not accept arbitrary fractions or out-of-range stakes',()=>{
+ for(const [name,p]of Object.entries(NATIVE_STAKES)){
+  for(const c of p.legacy)assert.equal(nativeCoinAllowed(c,name),true);
+  for(const c of p.denominations)for(let level=1;level<=10;level++)assert.equal(nativeCoinAllowed(c*level,name),true);
+  for(const c of [NaN,Infinity,-1,0,.001,.015,p.max+.01])assert.equal(nativeCoinAllowed(c,name),false);
+ }
+ assert.equal(nativeCoinAllowed(2.5,'twenty'),true);assert.equal(nativeCoinAllowed(1.4,'ten'),true);
+});
+test('Sugar/Sweet actual bridge: all effective coins complete normal, buy100 and buy500; price/stake separated',async()=>{
+ for(const [id,probe]of [[sugar,sugarProbe],[sweet,sweetProbe]])for(const coin of nativeEffectiveCoins('twenty'))for(const pur of [undefined,'0','1']){
+  const factor=pur===undefined?20:pur==='0'?2000:10000,math=bonus21Options(id,coin*factor,pur!==undefined,Number(pur||0));assert.ok(Math.abs(math.stake-coin*20)<1e-8);
+  const p=probe({seed:31});await p.call('doInit');await p.cycle({c:String(coin),...(pur===undefined?{}:{pur})});assert.equal(p.state().pending,null);assert.equal(p.state().balance,p.balance());
+  assert.equal(p.requests.filter(r=>r.url.includes('/spin')).length,1);
+ }
+});
+test('Exact Sugar user amounts: balance25375.43, base50, super25000 completes and next normal spin works',async()=>{
+ const p=sugarProbe({seed:31,balance:25375.43});await p.call('doInit');await p.cycle({c:'2.50',pur:'1'});
+ const request=p.requests.find(r=>r.url.includes('/spin')).body;assert.equal(request.bet,25000);assert.equal(request.purchaseType,1);assert.equal(p.state().lastBet,25000);assert.equal(p.state().balance,p.balance());
+ await p.cycle({c:'2.50'});assert.equal(p.requests.filter(r=>r.url.includes('/spin')).at(-1).body.bet,50);assert.equal(p.state().pending,null);
+ const small=sugarProbe({seed:31});await small.call('doInit');await small.cycle({pur:'1'});assert.equal(small.requests.find(r=>r.url.includes('/spin')).body.bet,1000);
+});
+test('Splash, Bonanza and Fallen: intermediate native coins no longer blocked by raw-sc-only bridge/server validation',async()=>{
+ for(const coin of nativeEffectiveCoins('ten')){
+  for(const [probe,id,pur]of [[splashProbe,'06-big-bass-splash','0'],[bonanzaProbe,'10-big-bass-bonanza',undefined],[fallenProbe,'20-book-of-the-fallen','1']]){
+   const p=probe({seed:31});await p.call('doInit');await p.cycle({c:String(coin),...(pur===undefined?{}:{pur})});assert.equal(p.state().pending,null);assert.equal(p.state().balance,p.balance());p.db?.close();
+   const math=bonus21Options(id,coin*(pur===undefined?10:1000),pur!==undefined,Number(pur||0));assert.ok(Math.abs(math.stake-coin*10)<1e-8);
+  }
+ }
+});
+test('Zeus effective native ladder accepted for both sides/all four purchases; native .6 replaces obsolete invalid-stake expectation',()=>{
+ for(const coin of nativeEffectiveCoins('ten'))for(const [type,factor]of [150,300,75,300].entries()){
+  const profile=type<2?0:1,r=bonus21Options('12-zeus-vs-hades',coin*10*factor,true,type,false,profile);assert.ok(Math.abs(r.stake-coin*10)<1e-8);
+ }
+ assert.equal(bonus21Options('12-zeus-vs-hades',.6,false).stake,.6);
+ assert.throws(()=>bonus21Options('12-zeus-vs-hades',.61,false));
+});
+test('Visible error panel for failed native request: no fake result, auto-debit retry or HTML injection; reload requires user click',async()=>{
+ const p=sugarProbe();await p.call('doInit');let panel,reloaded=0;
+ p.sandbox.document={body:{append:p=>{panel=p}},getElementById:()=>panel,createElement:()=>({style:{},children:[],setAttribute(){},append(...els){this.children.push(...els)},focus(){}})};
+ p.sandbox.location.reload=()=>reloaded++;p.failSpin(true);await assert.rejects(()=>p.call('doSpin'),/server spin failed/);
+ assert.equal(p.state().spins,0);assert.equal(p.balance(),1000000);assert.ok(panel);assert.match(panel.children[1].textContent,/Не повторяйте покупку/);assert.equal(reloaded,0);
+ assert.equal(p.requests.filter(r=>r.url.includes('/spin')).length,1);panel.children.at(-1).onclick();assert.equal(reloaded,1);assert.equal(p.requests.filter(r=>r.url.includes('/spin')).length,1);
+});
+test('Validation-only patch: all model/evaluator/data files remain byte-identical to pre-fix commit',()=>{
+ const manifest=JSON.parse(fs.readFileSync(new URL('../reports/purchase-stakes-fix-2026-11-29/math-before.json',import.meta.url)));
+ for(const [file,hash]of Object.entries(manifest.sha256))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(new URL('../'+file,import.meta.url))).digest('hex'),hash,file);
+});

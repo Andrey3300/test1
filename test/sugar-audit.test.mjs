@@ -101,7 +101,7 @@ test('Actual Sugar bridge sends purchase variant; serializes every grid/cluster/
   }
  }
 });
-test('Actual Sugar bridge full native stake range: normal / buy100 / buy500 completes',async()=>{
+test('Actual Sugar bridge legacy init.sc denominations: normal / buy100 / buy500 completes',async()=>{
  for(const c of fixture.init.sc.split(',').map(Number))for(const extra of [{},{pur:'0'},{pur:'1'}]){
   const p=sugarProbe({seed:1});await p.call('doInit');await p.cycle({c:String(c),...extra});assert.equal(p.state().pending,null);
  }

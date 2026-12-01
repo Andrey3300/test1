@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-29",
+  "baseCommit": "cd9e109",
+  "tests": {
+    "full": 170,
+    "new": 8,
+    "targeted": 22,
+    "skipped": 0
+  },
+  "httpPaidCycles": 922,
+  "unchangedExistingLibFilesExcludingStakeValidation": 34,
+  "mergeDeploy": false,
+  "sha256": {
+    "lib/bonus21.js": "eb95054903953b3e755450eac6fd38ef45b8684f856614cb49968cec59413620",
+    "lib/native-stakes21.js": "37c35f70421339fab778712fd1bfda0fa8f6688819355e8f8c05f6375b3dc345",
+    "test/native-stakes-regression.test.mjs": "4aa249aa790b03afa2638546575f04629db4e63b7df1e0988275a5dec3015fb0",
+    "test/sugar-audit.test.mjs": "ee764ba0cabadf8f7d8c623a7f4e4a3f1738b74dc62bd0e463651bcec832e5ac",
+    "test/zeus-audit.test.mjs": "4aee8b2fb4fd5d74952b7cf3d82bb85c5c913f2b9b4eb0f1814c5b63865dc9e5",
+    "tools/test-purchase-stakes-browser.mjs": "a8dde19871feeab0f3e62f0b3c5baaca74b32d874e6a293d7b0dd07d80820c2d",
+    "tools/test-purchase-stakes-http.mjs": "b1fc77b8a48856fff2886cf72d96eb9cea8e7b91b1d35661151edd6dc6c1380b",
+    "games/05-sugar-rush-1000/offline/sugar-bridge.js": "ff97d0ee207ee35eed906f83996b278d1bf1f8353f2eb02ff6e0fd800e398778",
+    "games/09-sweet-bonanza-1000/offline/sweet-bridge.js": "2756da5af5ed46a67fe9ddd4e131ce61c01882d24bd80056c8c952f811f6085e",
+    "games/06-big-bass-splash/offline/bass-bridge.js": "461265d56ad421768c978170e9bf59f33a8d024a5351df5bca6b1af9155d1b9d",
+    "games/10-big-bass-bonanza/offline/bonanza-bridge.js": "39d3935de0b4e50c09775d68264790570bd11d6a3991c7d20d59197943747912",
+    "games/12-zeus-vs-hades/offline/zeus-bridge.js": "eb8b29727573b87d4a2df7cd394bacf28fe11e46c89d138fb7e80fa694160e51",
+    "games/20-book-of-the-fallen/offline/fallen-bridge.js": "9e1342372afe2bef93a4b3b89c714eaf1217fe9c19b65e769c0012f962369a11",
+    "reports/purchase-stakes-fix-2026-11-29/math-before.json": "02af721f410f65a01e4968eac6b616dbb1915b429315f945abdd8a41ecd5c085",
+    "reports/purchase-stakes-fix-2026-11-29/native-ladders.json": "90e08696d46776881a62032408acbd5585c07aa479c94e43e1f4eb8d79ed0216",
+    "reports/purchase-stakes-fix-2026-11-29/sugar-baseline.json": "1764f19699c660806a28c4642ce614953e3263d5873ab801d7ebbbec670f338e",
+    "reports/purchase-stakes-fix-2026-11-29/http.json": "9abed5cc7fdecdff1d1bd280c5af4571af879578e44e36c781d863aa63c24a06",
+    "reports/purchase-stakes-fix-2026-11-29/sweet-super.json": "765faacd2b2ede25ccd11d0782c76289cb071a3a13a82783e0d9f6fa47c86247",
+    "reports/purchase-stakes-fix-2026-11-29/sugar-super.json": "67373271433df5521c2d9dc5d2dd776cb5cbc945cc001cc7fde1a9def12a7b27",
+    "reports/purchase-stakes-fix-2026-11-29/sugar-declined.json": "267a2cfdafdafd3247b72fc94ebe65b74957fc705b6ddd75d52e601f902b1481",
+    "reports/purchase-stakes-fix-2026-11-29/sugar-lost-response.json": "66b6905f27901da65aded970951ae637b10efb81cc10ea0742c2dde0d7051bf6"
+  }
+}

@@ -31,8 +31,25 @@ const AURUM=(()=>{
  Object.defineProperty(window,'Vars',{configurable:true,enumerable:true,get(){return localEngineVars},set(value){localEngineVars=value;if(value&&typeof value==='object')Object.defineProperty(value,'LocalVisualSession',{configurable:true,get(){return Array.from(new TextEncoder().encode(JSON.stringify({serverHostname:location.hostname,serverSeconds:Math.floor(Date.now()/1000),userAgent:navigator.userAgent})))}})}});
  const START_BALANCE=250000,BASE_COIN=0.20;
  const state={balance:START_BALANCE,normalSpins:0,superSpins:0,purchases:0,rounds:0,superCounts:Array(9).fill(0),replies:0,pending:null,lastBet:0,lastWin:0,events:[],failures:[],blocked:[]};
+ // A native XHR error otherwise leaves the renderer on its loading spinner.
+ // Stop visibly; never synthesize a result, refund, or automatically retry a debit.
+ function showFailure(error){
+  if(typeof document==='undefined'||!document.body||document.getElementById('local-game-request-error'))return;
+  const panel=document.createElement('div');panel.id='local-game-request-error';panel.setAttribute('role','alert');
+  panel.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;box-sizing:border-box;background:rgba(12,10,30,.96);color:white;text-align:center;font:18px/1.5 sans-serif';
+  const title=document.createElement('strong');title.textContent='Не удалось завершить запрос игры';
+  const text=document.createElement('div');text.style.maxWidth='620px';text.textContent='Автоматического повтора покупки нет. Не повторяйте покупку до проверки баланса. Перезагрузка запросит сохранённый сервером баланс и сама по себе новую покупку не сделает.';
+  const detail=document.createElement('small');detail.textContent=String(error?.message||error).slice(0,300);
+  const reload=document.createElement('button');reload.type='button';reload.textContent='Перезагрузить игру и проверить баланс';reload.style.cssText='padding:12px 20px;cursor:pointer;font:inherit';reload.onclick=()=>location.reload();
+  panel.append(title,text,detail,reload);document.body.append(panel);reload.focus();
+ }
  const nativeFetch=window.fetch.bind(window);
  const fixtures=nativeFetch('/offline/mock-data.json').then(r=>{if(!r.ok)throw new Error('Offline examples missing');return r.json()});
+ // CoinManager's effective c includes levels 1..10, not only raw init.sc.
+ function supportedCoin(coin,sc){
+  if(!Number.isFinite(coin)||coin<.01-1e-9||coin>25+1e-9)return false;
+  return String(sc).split(',').some(c=>Math.abs(Number(c)-coin)<1e-9)||[.01,.02,.1,.2,.5,1,2.5].some(c=>Array.from({length:10},(_,i)=>c*(i+1)).some(c=>Math.abs(c-coin)<1e-9));
+ }
  const round=n=>Math.round((n+Number.EPSILON)*100)/100;
  const numeric=value=>{const n=Number(String(value).replace(/,/g,''));if(!Number.isFinite(n))throw new Error('Invalid monetary amount in local example');return n};
  const amount=n=>round(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -46,7 +63,7 @@ const AURUM=(()=>{
   for(const k of ['w','tw','fswin','fsres','fswin_total','fsres_total'])if(k in reply)reply[k]=amount(numeric(reply[k])*scale);
   for(const k of Object.keys(reply))if(/^l\d+$/.test(k)||k==='psym')reply[k]=reply[k].split(';').map(part=>{const fields=part.split('~');if(fields.length>1)fields[1]=amount(numeric(fields[1])*scale);return fields.join('~')}).join(';');
  }
- function validCoin(q,data){let coin=Number(q.get('c')),lines=Number(q.get('l'));let allowed=new Set(data.init.sc.split(',').map(Number));if(!Number.isFinite(coin)||!allowed.has(coin)||lines!==10){const fb=allowed.has(0.2)?0.2:Number([...allowed][0]);console.warn('[fallen-bridge] unsupported stake c='+q.get('c')+' l='+q.get('l')+' → default '+fb);coin=fb}return coin}
+ function validCoin(q,data){let coin=Number(q.get('c')),lines=Number(q.get('l'));let allowed=new Set(data.init.sc.split(',').map(Number));if(!supportedCoin(coin,data.init.sc)||lines!==10){const fb=allowed.has(0.2)?0.2:Number([...allowed][0]);console.warn('[fallen-bridge] unsupported stake c='+q.get('c')+' l='+q.get('l')+' → default '+fb);coin=fb}return coin}
  function setStake(reply,coin){if('c'in reply)reply.c=amount(coin);if('l'in reply)reply.l='10'}
  async function offlineGameService(body){
   const q=new URLSearchParams(requestBody(body)),data=await fixtures,action=q.get('action');let reply;
@@ -149,7 +166,7 @@ async function gameService(body){
  if(serverBusy)throw new Error('Fallen request already in progress');serverBusy=true;
  try{
   const data=await fixtures,action=q.get('action');let reply;
-  const coinCheck=()=>{const coin=Number(q.get('c'));if(Number(q.get('l'))!==10||!String(data.init.sc).split(',').some(c=>Number(c)===coin))throw new Error('Unsupported Fallen stake');return coin;};
+  const coinCheck=()=>{const coin=Number(q.get('c'));if(Number(q.get('l'))!==10||!supportedCoin(coin,data.init.sc))throw new Error('Unsupported Fallen stake');return coin;};
   if(action==='doInit'){
    if(state.pending)throw new Error('Complete current Fallen cycle first');
    const o=await AURUM.start();state.balance=o.balance;reply=copy(data.init);
@@ -184,7 +201,7 @@ async function gameService(body){
   const response={type:'text/plain; charset=utf-8',body:encodeResponse(reply)};
   if(key){recentReplies.set(key,response);if(recentReplies.size>100)recentReplies.delete(recentReplies.keys().next().value);}
   return response;
- }finally{serverBusy=false;}
+ }catch(error){showFailure(error);throw error}finally{serverBusy=false;}
 }
 
  const settings=new Map();
