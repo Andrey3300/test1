@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync}from 'node:sqlite';
-import {WALKING_DATA as D,WALKING_BETS,walkingCycle,walkingSpin,walkingStake}from '../lib/walking21.js';
+import {WALKING_DATA as D,WALKING_DISTRIBUTION as F,walkingPick,WALKING_BETS,walkingCycle,walkingSpin,walkingStake}from '../lib/walking21.js';
 import {walkingSchema,walkingPaid,walkingProgress,walkingCollect,walkingResume}from '../lib/walking-wallet21.js';
 import {engine21Spin,mulberry32}from '../lib/engine21.js';import {bonus21Options}from '../lib/bonus21.js';
 const sum=xs=>xs.reduce((s,x)=>s+x,0);
@@ -19,10 +19,22 @@ test('Walking scales native monetary units only, retains every symbol/update/pay
   }assert.equal(r.totalWin,total/100);
  }
 });
-test('Walking uniform cycle selection has explicit empirical 56.5027% expectation, no target-RTP fitting or legacy feature mixing',()=>{
- for(let i=0;i<D.cycles.length;i++)assert.deepEqual(walkingSpin(()=>(i+.5)/183,2).nativeReplies,D.cycles[i].replies);
+test('Walking calibrated frequency expectation is95% at all26 stakes, historical uniform56.5% is not the active model',()=>{
  const wins=D.cycles.map(c=>walkingCycle(c,2,{light:true}).totalWin);assert.equal(Math.round(sum(wins)*100),20680);assert.ok(Math.abs(sum(wins)/366*100-56.50273224043716)<1e-9);
+ assert.equal(F.targetRtpPct,95);assert.equal(F.kind,'calibrated-empirical-replay');
+ for(const bet of WALKING_BETS){const cents=D.cycles.map(c=>Math.round(walkingCycle(c,bet,{light:true}).totalWin*100));assert.equal(sum(cents.map((w,i)=>w*F.cycleWeights[i]))*100,Math.round(bet*100)*F.totalWeight*95);}
  assert.deepEqual(walkingSpin(mulberry32(4),2,{targetRtp:1}),walkingSpin(mulberry32(4),2,{targetRtp:99}));assert.deepEqual(engine21Spin('13-walking-dead-2',mulberry32(1),2),walkingSpin(mulberry32(1),2));
+});
+test('Walking weighted selector preserves every native cycle and exact integer ticket intervals without payout changes',()=>{
+ let start=0;for(let i=0;i<D.cycles.length;i++){
+  const end=F.cumulativeWeights[i],weight=F.cycleWeights[i];assert.equal(end-start,weight);
+  assert.equal(walkingPick((start+.5)/F.totalWeight),i);assert.equal(walkingPick((end-.5)/F.totalWeight),i);
+  assert.deepEqual(walkingSpin(()=>(start+weight/2)/F.totalWeight,2).nativeReplies,D.cycles[i].replies);start=end;
+ }
+ assert.equal(start,F.totalWeight);assert.equal(walkingPick(0),0);assert.equal(walkingPick(1-Number.EPSILON),182);
+ for(const n of [-1,1,NaN,Infinity])assert.throws(()=>walkingPick(n));
+ // All positive outcomes keep the same relative frequency, as do all losses.
+ const weights={win:new Set(),loss:new Set()};for(let i=0;i<183;i++)weights[D.cycles[i].replies.some(r=>r.winAmount>0)?'win':'loss'].add(F.cycleWeights[i]);assert.equal(weights.win.size,1);assert.equal(weights.loss.size,1);
 });
 test('Walking refuses arbitrary stakes, purchases, ante, client outcomes and forced cycle selection',()=>{
  for(const bet of WALKING_BETS)assert.equal(walkingStake({bet}).bet,bet);

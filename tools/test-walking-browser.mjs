@@ -4,7 +4,8 @@ import fs from 'node:fs';import path from 'node:path';import crypto from 'node:c
 const site=process.env.SITE,dbPath=process.env.TEST_DB,modules=process.env.BROWSER_MODULES,kind=process.env.SCENARIO||'HighMultiplier';assert.ok(site&&new URL(site).hostname==='127.0.0.1'&&dbPath&&fs.realpathSync(dbPath).startsWith('/tmp/')&&modules);assert.ok(['HighMultiplier','CoinsWave0'].includes(kind));
 const {default:c}=await import(pathToFileURL(path.join(modules,'@sparticuz/chromium/build/index.js'))),{chromium}=await import(pathToFileURL(path.join(modules,'playwright-core/index.mjs')));
 const username='wb_'+Date.now().toString(36),auth=await(await fetch(site+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password:'isolated-walking-test'})})).json();assert.ok(auth.token);
-const db=new DatabaseSync(dbPath),u=db.prepare('SELECT * FROM users WHERE username=?').get(username),folder='reports/walking-dead-2-mechanics-test/';
+const db=new DatabaseSync(dbPath),u=db.prepare('SELECT * FROM users WHERE username=?').get(username),folder=(process.env.REPORT_DIR||'reports/walking-dead-2-frequency-fix')+'/';
+db.exec('PRAGMA busy_timeout=10000');
 function expected(n){const seed=crypto.createHmac('sha256',u.server_seed).update(`walking-v1:${u.client_seed}:${n}`).digest('hex');return walkingSpin(fairRng(seed,'walking-v1',0),5);}
 let nonce=1;while(expected(nonce).nativeReplies[0].gameData.nextRound!==kind)nonce++;db.prepare('UPDATE sim_accounts SET tokens=1000000,nonce=? WHERE user_id=?').run(nonce-1,u.id);
 const b=await chromium.launch({executablePath:await c.executablePath(),args:c.args,headless:true}),report={scenario:kind,note:'Real native client + real isolated wallet. Prescanned model nonce for feature coverage, not odds test.',errors:[],states:[],calls:[]};
