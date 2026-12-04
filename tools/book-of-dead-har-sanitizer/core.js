@@ -14,14 +14,36 @@ const BookHarSanitizer=(()=>{
  }
  function unwrap(text){
   if(typeof text!=='string'||text.length>MAX_BODY)return null;
-  // Native text: d=packetNumber CRLF session CRLF commands; response d=records.
-  // Also accept HAR's form-encoded d field, but never ambiguous duplicate fields.
-  if(text.startsWith('d=')&&!/[\r\n]/.test(text)){
+  text=text.trimStart();
+  // Some gateways wrap the same packet in JSON or URL-encoded form data.
+  // Read only fixed wrapper keys. Never return or export arbitrary JSON fields.
+  if(text.startsWith('{')){
+   let obj;try{obj=JSON.parse(text);}catch{return null;}
+   const values=['d','data'].filter(k=>Object.hasOwn(obj,k)).map(k=>obj[k]);
+   if(values.length!==1||typeof values[0]!=='string')return null;
+   text=values[0];if(!text.startsWith('d='))text='d='+text;
+  }
+  if(!/[\r\n]/.test(text)){
    const p=new URLSearchParams(text);if(p.getAll('d').length!==1)return null;
    text='d='+p.get('d');
   }
   if(!text.startsWith('d='))return null;
   return text.slice(2).split(/\r\n|\n|\r/);
+ }
+ function requestText(request){
+  const post=request?.postData;
+  if(typeof post?.text==='string')return post.text;
+  if(Array.isArray(post?.params)){const p=post.params.filter(p=>p?.name==='d');if(p.length===1&&typeof p[0].value==='string')return 'd='+p[0].value;}
+  return '';
+ }
+ function shape(text){
+  if(typeof text!=='string'||!text.trim())return 'empty';
+  const s=text.trimStart();
+  if(s.startsWith('d=')||s.startsWith('d%3D'))return 'packetLike';
+  if(s.startsWith('{')||s.startsWith('['))return 'jsonLike';
+  if(s.startsWith('<'))return 'markupLike';
+  if(/^[A-Za-z0-9_.%-]+=/.test(s))return 'formLike';
+  return 'other';
  }
  function command(line){
   const t=line.trim().split(/\s+/),op=t.shift();
@@ -68,17 +90,33 @@ const BookHarSanitizer=(()=>{
  function extract(har){
   if(!Array.isArray(har?.log?.entries))throw Error('Это не HAR: не найден массив log.entries.');
   if(har.log.entries.length>100000)throw Error('В HAR больше 100 000 записей. Разделите запись на части.');
-  const stats={totalEntries:har.log.entries.length,endpointEntries:0,exportedEntries:0,commandPackets:0,paidSpinCommands:0,initCommands:0,bonusStartCommands:0,progressCommands:0,collectCommands:0,spinFrames:0,packetsWithGrids:0,missingResponses:0,unreadableResponses:0,rejectedRequests:0,rejectedRecords:0,unknownRecords:0,privateRecordsRemoved:0,handshakePacketsRemoved:0};
+  const stats={totalEntries:har.log.entries.length,endpointEntries:0,exportedEntries:0,commandPackets:0,paidSpinCommands:0,initCommands:0,bonusStartCommands:0,progressCommands:0,collectCommands:0,spinFrames:0,packetsWithGrids:0,missingResponses:0,unreadableResponses:0,rejectedRequests:0,rejectedRecords:0,unknownRecords:0,privateRecordsRemoved:0,handshakePacketsRemoved:0,signatureMatchedEntries:0,signatureMatchedOtherEndpoint:0,responsePacketCandidates:0};
+  const diagnostic={httpEntries:0,postEntries:0,requestBodies:0,responseBodies:0,responseDecodeFailures:0,webSocketMessages:0,requestShapes:{empty:0,packetLike:0,jsonLike:0,markupLike:0,formLike:0,other:0},responseShapes:{empty:0,packetLike:0,jsonLike:0,markupLike:0,formLike:0,other:0}};
   const entries=[],unknown=new Set();
   for(const e of har.log.entries){
    let url;try{url=new URL(e?.request?.url);}catch{continue;}
-   if(!['http:','https:'].includes(url.protocol)||!/\/flyp\/?$/i.test(url.pathname))continue;
-   stats.endpointEntries++;
-   let text=e.request.postData?.text;
-   if(typeof text!=='string'&&Array.isArray(e.request.postData?.params)){const p=e.request.postData.params.filter(p=>p?.name==='d');if(p.length===1&&typeof p[0].value==='string')text='d='+p[0].value;}
-   const requestLines=unwrap(text);
-   // Drop envelope packet number and the entire session line, not just a token match.
-   if(!requestLines||requestLines.length<3||!int(requestLines[0].trim())){stats.rejectedRequests++;continue;}
+   if(Array.isArray(e._webSocketMessages))diagnostic.webSocketMessages+=e._webSocketMessages.length;
+   if(!['http:','https:'].includes(url.protocol))continue;
+   diagnostic.httpEntries++;
+   if(e.request?.method==='POST')diagnostic.postEntries++;
+   const text=requestText(e.request);
+   if(text)diagnostic.requestBodies++;
+   diagnostic.requestShapes[shape(text)]++;
+   let reply='',decodeFailed=false;
+   try{reply=body(e.response?.content);}catch{decodeFailed=true;diagnostic.responseDecodeFailures++;}
+   if(reply)diagnostic.responseBodies++;
+   diagnostic.responseShapes[shape(reply)]++;
+   const requestLines=unwrap(text),lines=unwrap(reply);
+   const envelope=!!(requestLines&&requestLines.length>=3&&int(requestLines[0].trim()));
+   const signature=envelope&&requestLines.slice(2).some(line=>command(line));
+   const knownEndpoint=/\/flyp\/?$/i.test(url.pathname);
+   // Gateways may rename flyp. Detect its envelope + validated game command,
+   // never by exporting URLs or guessing that any JSON is a game response.
+   if(lines&&lines.some(line=>{const temp={rejectedRecords:0,privateRecordsRemoved:0,unknownRecords:0};const r=record(line,temp,new Set());return r?.code===1;}))stats.responsePacketCandidates++;
+   if(signature){stats.signatureMatchedEntries++;if(!knownEndpoint)stats.signatureMatchedOtherEndpoint++;}
+   if(!knownEndpoint&&!signature)continue;
+   if(knownEndpoint)stats.endpointEntries++;
+   if(!envelope){stats.rejectedRequests++;continue;}
    const rawCommands=requestLines.slice(2).filter(s=>s.trim());
    const commands=[];
    for(const line of rawCommands){
@@ -87,9 +125,9 @@ const BookHarSanitizer=(()=>{
    }
    // Authentication-only exchanges must not contribute response identity or noise.
    if(!commands.length)continue;
-   let reply='';try{reply=body(e.response?.content);}catch{stats.unreadableResponses++;}
+   if(decodeFailed)stats.unreadableResponses++;
    if(!reply)stats.missingResponses++;
-   const lines=unwrap(reply),records=[];
+   const records=[];
    if(reply&&!lines)stats.unreadableResponses++;
    if(lines)for(const line of lines){if(!line.trim())continue;const r=record(line,stats,unknown);if(r)records.push(r);}
    const row={sequence:entries.length+1,commands,records};
@@ -100,7 +138,7 @@ const BookHarSanitizer=(()=>{
    const frames=records.filter(r=>r.code===1).length;stats.spinFrames+=frames;if(frames)stats.packetsWithGrids++;
   }
   stats.exportedEntries=entries.length;
-  const output={format:'playngo-book-of-dead-extract/v1',game:{selectedProfile:'book-of-dead',selectionSource:'user-selected; not auto-detected or domain-filtered'},policy:'Validated numeric game commands/records only. No source URLs, headers, cookies, sessions, packet IDs, balances, identity, timestamps, source filenames or raw bodies. Duplicates and order preserved. Manual review required.',stats,unknownRecordCodes:[...unknown].sort((a,b)=>a-b),entries};
+  const output={format:'playngo-book-of-dead-extract/v1',cleanerVersion:'2026-11-29-endpoint-discovery-2',game:{selectedProfile:'book-of-dead',selectionSource:'user-selected; not auto-detected or domain-filtered'},policy:'Validated numeric game commands/records only. No source URLs, headers, cookies, sessions, packet IDs, balances, identity, timestamps, source filenames or raw bodies. Duplicates and order preserved. Manual review required.',stats,diagnostic,unknownRecordCodes:[...unknown].sort((a,b)=>a-b),entries};
   return {output,serialized:JSON.stringify(output,null,2)};
  }
  return Object.freeze({extract,MAX_BYTES});

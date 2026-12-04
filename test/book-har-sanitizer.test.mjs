@@ -10,7 +10,7 @@ const extract=entries=>ctx.api.extract({log:{entries}});
 test('Book standalone HTML embeds exact reviewed core; no external assets, network, storage or HTML interpolation',()=>{
  assert.equal(html.match(/<script id="sanitizer-core">\n([\s\S]*?)\n<\/script>/)[1],core);
  for(const pattern of [/\bfetch\s*\(/,/XMLHttpRequest/,/\bWebSocket\s*\(/,/localStorage\./,/sessionStorage\./,/\.innerHTML\s*=/,/\beval\s*\(/,/new Function/,/<(?:script|link|img|iframe)[^>]+(?:src|href)=/i])assert.ok(!pattern.test(html),String(pattern));
- assert.match(html,/connect-src 'none'/);assert.match(html,/form-action 'none'/);assert.match(html,/base-uri 'none'/);assert.match(html,/a.download='book-of-dead-sanitized.json'/);
+ assert.match(html,/connect-src 'none'/);assert.match(html,/form-action 'none'/);assert.match(html,/base-uri 'none'/);assert.ok(html.includes("a.download=$('filename').textContent"));
 });
 test('Book native samples retain every non-private numeric record in order, including all ten FS in one response',()=>{
  const responses=[samples.init,...samples.losses,...samples.wins,samples.bonusTrigger,samples.bonusAll],x=extract(responses.map((s,i)=>bookEntry(s,i===0?'104':i===responses.length-1?'2 6':'1 5 10 2')));
@@ -31,9 +31,9 @@ test('Book keeps duplicates, request batches, collect, bonus progress and numeri
  assert.equal(x.output.entries.length,2);assert.equal(x.output.entries[1].sequence,2);assert.equal(x.output.entries[0].commands.map(c=>c.code).join(','),'7,4,0');
  assert.equal(x.output.entries[0].records[0].args.join(','),'2,1,10');assert.equal(x.output.stats.progressCommands,2);assert.equal(x.output.stats.collectCommands,2);
 });
-test('Book accepts only exact flyp endpoint; handshake-only exchanges and identity are not exported',()=>{
+test('Book finds validated packets at renamed endpoints; handshake-only exchanges and identity are not exported',()=>{
  const x=extract([bookEntry(undefined,'103 "HANDSHAKE_SECRET"'),bookEntry(undefined,'101 "LOGIN_SECRET"'),bookEntry(undefined,undefined,{url:'https://site.invalid/login'}),bookEntry(undefined,undefined,{url:'https://site.invalid/flypEvil'}),bookEntry()]);
- assert.equal(x.output.entries.length,1);assert.equal(x.output.stats.handshakePacketsRemoved,2);assert.ok(!x.serialized.includes('SECRET'));
+ assert.equal(x.output.entries.length,3);assert.equal(x.output.stats.signatureMatchedOtherEndpoint,2);assert.equal(x.output.stats.handshakePacketsRemoved,2);assert.ok(!x.serialized.includes('SECRET'));
 });
 test('Book rejects unsafe and malformed known records, unvalidated strings, oversized or opaque numbers',()=>{
  const x=extract([bookEntry('d=1 5 10 2 9\n3 1 999999999999999999999 0 0 1\n2 2 0 0 SECRET\n57 "<custom><RTP Value=\\"96\\" /><token>SECRET</token></custom>"\n54 2 1\n109 SECRET\n3 1 0 0 0 1\n','1 5 10 2\n7 SESSION_SECRET\n1 5 10 2 0\n999 12345')]);
@@ -52,4 +52,24 @@ test('Book missing/invalid bodies warn and do not fall back to raw data',()=>{
 });
 test('Book longer than preview limit retains full output and repeated grids',()=>{
  const e=bookEntry(samples.bonusAll,'2 6'),x=extract(Array.from({length:200},()=>e));assert.ok(x.serialized.length>240000);assert.equal(JSON.parse(x.serialized).entries.length,200);assert.equal(x.output.stats.spinFrames,2000);
+});
+
+test('No flyp path does not discard genuine protocol; unrelated JSON stays diagnostic-only',()=>{
+ const real=bookEntry(samples.bonusAll,'2 6',{url:'https://gateway.invalid/casino/PlayServer?opaque=SECRET_PATH'});
+ const json=bookEntry('{"balance":123456789,"token":"SECRET_JSON","grid":[1,2,3]}','invalid',{url:'https://site.invalid/track'});json.request.postData.text='{"user":"SECRET_USER"}';
+ const x=extract([real,json]);assert.equal(x.output.stats.endpointEntries,0);assert.equal(x.output.stats.signatureMatchedOtherEndpoint,1);assert.equal(x.output.stats.spinFrames,10);assert.equal(x.output.entries.length,1);assert.equal(x.output.diagnostic.requestShapes.jsonLike,1);assert.equal(x.output.diagnostic.responseShapes.jsonLike,1);assert.ok(!x.serialized.includes('SECRET'));assert.ok(!x.serialized.includes('123456789'));assert.ok(!x.serialized.includes('gateway.invalid'));
+});
+test('Unknown transport produces useful value-free diagnostic for71 entries without leaking names/paths',()=>{
+ const e=bookEntry('{"SECRET_DYNAMIC_KEY":"SECRET_RESPONSE"}','',{url:'https://site.invalid/SECRET_PATH?token=SECRET_TOKEN'});e.request.postData.text='{"SECRET_REQUEST":"SECRET_VALUE"}';e.request.method='POST';
+ const x=extract(Array.from({length:71},()=>e));assert.equal(x.output.stats.endpointEntries,0);assert.equal(x.output.entries.length,0);assert.equal(x.output.diagnostic.postEntries,71);assert.equal(x.output.diagnostic.responseShapes.jsonLike,71);assert.equal(x.output.diagnostic.requestBodies,71);assert.ok(!x.serialized.includes('SECRET'));assert.ok(!x.serialized.includes('site.invalid'));assert.ok(x.serialized.includes('cleanerVersion'));
+});
+test('Renamed endpoint supports single fixed JSON wrapper or reordered form d, but not ambiguous wrappers',()=>{
+ const e=bookEntry(undefined,undefined,{url:'https://gateway.invalid/packet'});
+ e.request.postData.text=JSON.stringify({d:'5\r\nSESSION_SECRET\r\n1 5 10 2\r\n',token:'SECRET'});e.response.content.text=JSON.stringify({data:samples.losses[0],token:'SECRET'});
+ let x=extract([e]);assert.equal(x.output.stats.spinFrames,1);assert.ok(!x.serialized.includes('SECRET'));
+ e.request.postData.text='token=SECRET&'+new URLSearchParams({d:'5\nSESSION_SECRET\n1 5 10 2\n'});x=extract([e]);assert.equal(x.output.stats.spinFrames,1);
+ e.request.postData.text=JSON.stringify({d:'5\nSESSION_SECRET\n1 5 10 2\n',data:'SECRET'});assert.equal(extract([e]).output.entries.length,0);
+});
+test('WebSocket diagnostics count frames only, without their content or URL',()=>{
+ const e={request:{url:'wss://site.invalid/SECRET_PATH'},_webSocketMessages:[{data:'SECRET_ONE'},{data:'SECRET_TWO'}]};const x=extract([e]);assert.equal(x.output.diagnostic.webSocketMessages,2);assert.ok(!x.serialized.includes('SECRET'));assert.equal(x.output.entries.length,0);
 });
