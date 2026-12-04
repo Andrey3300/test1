@@ -1,0 +1,20 @@
+{
+  "note": "Fixed observational approximation. No RTP fitting, no provider-RNG or exact-RTP claim. Simulation uses uniform selected symbols and explicit base book-mask prior for FS retriggers.",
+  "spins": 1000000,
+  "seed": 20261129,
+  "stake": 1,
+  "returnPercent": 131.287,
+  "standardErrorPercentagePoints": 2.061945563115211,
+  "approx95PercentInterval": [
+    127.24558669629418,
+    135.32841330370582
+  ],
+  "baseReturnPercent": 59.40805,
+  "freeReturnPercent": 71.87895,
+  "bonuses": 7033,
+  "freeSpins": 75250,
+  "retriggeredCycles": 442,
+  "hitPercent": 29.3614,
+  "maxCycleWinX": 2327.5,
+  "cappedCycles": 0
+}

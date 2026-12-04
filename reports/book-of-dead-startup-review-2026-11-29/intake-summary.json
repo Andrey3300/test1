@@ -1,0 +1,75 @@
+{
+  "note": "Only derived sanitized-data counts. No raw HAR or user identities. Recorded commands are not deduplicated. No probability inference or game math changes.",
+  "captures": [
+    {
+      "sha256": "3f186dd7f5d9cfb8d07ad7eb990e4bfce950b9427bfc414a9517f7b338801855",
+      "totalEntries": 615,
+      "recordedPaidSpinCommands": 300,
+      "paidCommandsWithExactlyOneGrid": 300,
+      "bonusPackets": [
+        {
+          "frames": 10,
+          "finalRemainingFS": 0,
+          "finalSpinEndFlag": 0
+        },
+        {
+          "frames": 10,
+          "finalRemainingFS": 0,
+          "finalSpinEndFlag": 1
+        },
+        {
+          "frames": 10,
+          "finalRemainingFS": 0,
+          "finalSpinEndFlag": 1
+        }
+      ],
+      "spinFrames": 330,
+      "missingResponses": 0,
+      "rejectedRecords": 4,
+      "unknownRecords": 107,
+      "unknownRecordCodes": [
+        5
+      ],
+      "initCommands": 0
+    },
+    {
+      "sha256": "9af18f199bc1f975c37929c43e0732cc42c9638a604be1f42667d481e083079b",
+      "totalEntries": 912,
+      "recordedPaidSpinCommands": 400,
+      "paidCommandsWithExactlyOneGrid": 400,
+      "bonusPackets": [
+        {
+          "frames": 10,
+          "finalRemainingFS": 0,
+          "finalSpinEndFlag": 0
+        },
+        {
+          "frames": 10,
+          "finalRemainingFS": 0,
+          "finalSpinEndFlag": 1
+        },
+        {
+          "frames": 10,
+          "finalRemainingFS": 0,
+          "finalSpinEndFlag": 1
+        }
+      ],
+      "spinFrames": 430,
+      "missingResponses": 2,
+      "rejectedRecords": 5,
+      "unknownRecords": 139,
+      "unknownRecordCodes": [
+        5
+      ],
+      "initCommands": 0
+    }
+  ],
+  "overlap": {
+    "smallerExportedEntries": 456,
+    "largerExportedEntries": 590,
+    "exactIdenticalPrefixEntries": 456,
+    "smallerIsCompletePrefix": true,
+    "doNotAddPaidCountsAsIndependent": true
+  },
+  "conclusion": "Latest capture contains400 recorded paid commands, all400 with one grid, and3 bonus packets of10FS. Each bonus has progress acknowledgements0..10 and a subsequent paid spin; collect responses are not fully represented by v2. The earlier300-paid export is an exact prefix, not another independent300. Reprocess existing source locally using v3 instead of replaying spins."
+}
