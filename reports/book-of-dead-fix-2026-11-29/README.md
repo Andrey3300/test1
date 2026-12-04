@@ -1,3 +1,5 @@
+> Historical v1 report. The pooled-symbol generator described below was corrected in [identity-preserving v2](../book-of-dead-symbol-fix/README.md). Its131.287% result is not the current model result.
+
 # Book of Dead: native rules + approximate server math
 
 ## Status

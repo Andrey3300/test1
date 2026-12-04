@@ -1,0 +1,20 @@
+{
+  "note": "Fixed observational approximation. No RTP fitting, no provider-RNG or exact-RTP claim. Identity-preserving v2: uniform selection affects expansion only; same estimated screen distribution in base/FS. No pooled selected-symbol overlay.",
+  "spins": 1000000,
+  "seed": 20261131,
+  "stake": 1,
+  "returnPercent": 92.36145,
+  "standardErrorPercentagePoints": 0.7755315219274062,
+  "approx95PercentInterval": [
+    90.84140821702228,
+    93.88149178297772
+  ],
+  "baseReturnPercent": 59.59025,
+  "freeReturnPercent": 32.7712,
+  "bonuses": 7148,
+  "freeSpins": 77180,
+  "retriggeredCycles": 516,
+  "hitPercent": 29.3029,
+  "maxCycleWinX": 1126.5,
+  "cappedCycles": 0
+}

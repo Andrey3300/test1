@@ -1,0 +1,49 @@
+{
+  "model": "identity-preserving-v2",
+  "unitTests": {
+    "passed": 207,
+    "failed": 0,
+    "bookTests": 11
+  },
+  "runs": [
+    {
+      "seed": 20261129,
+      "spins": 1000000,
+      "returnPercent": 92.3792
+    },
+    {
+      "seed": 20261130,
+      "spins": 1000000,
+      "returnPercent": 92.66704999999999
+    },
+    {
+      "seed": 20261131,
+      "spins": 1000000,
+      "returnPercent": 92.36145
+    }
+  ],
+  "combinedCycles": 3000000,
+  "combinedReturnPercent": 92.46923333333332,
+  "combinedStandardErrorPercentagePoints": 0.45937813134956484,
+  "rough95PercentInterval": [
+    91.56885219588817,
+    93.36961447077847
+  ],
+  "rtpFitting": false,
+  "nativeBrowser": {
+    "passed": true,
+    "naturalBonus": true,
+    "expansion": true,
+    "collect": true,
+    "nextBaseSpin": true,
+    "reloadNoDoubleCredit": true,
+    "errors": 0
+  },
+  "http": {
+    "passed": true,
+    "nativeStakes": 4,
+    "invalidInputsRejected": 12
+  },
+  "paytableAndFrequencyDataChanged": false,
+  "limits": "Estimated symbol frequencies and identical base/FS screen law are assumptions, not recovered provider math. No4/5-book generation. Not96.21%, not production gambling math."
+}
