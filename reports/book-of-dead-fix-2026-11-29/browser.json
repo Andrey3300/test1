@@ -1,0 +1,542 @@
+{
+  "note": "Real HTTP/native client. Test advances isolated nonce to a natural trigger with expansion; not an odds sample.",
+  "errors": [],
+  "states": [
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": false,
+        "frames": 10
+      },
+      "events": [
+        "init",
+        "spin:1:bonus"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "spin:1:bonus",
+        "bonus-ready:10"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-ready:10",
+        "bonus-frame:0"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-ready:10",
+        "bonus-frame:0"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-ready:10",
+        "bonus-frame:0"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-ready:10",
+        "bonus-frame:0"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-ready:10",
+        "bonus-frame:0"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-ready:10",
+        "bonus-frame:0"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-ready:10",
+        "bonus-frame:0"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-ready:10",
+        "bonus-frame:0"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-ready:10",
+        "bonus-frame:0"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:0",
+        "bonus-frame:1"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:0",
+        "bonus-frame:1"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:0",
+        "bonus-frame:1"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:0",
+        "bonus-frame:1"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:1",
+        "bonus-frame:2"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:2",
+        "bonus-frame:3"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:2",
+        "bonus-frame:3"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:2",
+        "bonus-frame:3"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:2",
+        "bonus-frame:3"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:4",
+        "bonus-frame:5"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:5",
+        "bonus-frame:6"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:5",
+        "bonus-frame:6"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:5",
+        "bonus-frame:6"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:5",
+        "bonus-frame:6"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:5",
+        "bonus-frame:6"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:6",
+        "bonus-frame:7"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:6",
+        "bonus-frame:7"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:6",
+        "bonus-frame:7"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:7",
+        "bonus-frame:8"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:7",
+        "bonus-frame:8"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:7",
+        "bonus-frame:8"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:7",
+        "bonus-frame:8"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:9",
+        "bonus-frame:10"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:9",
+        "bonus-frame:10"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:9",
+        "bonus-frame:10"
+      ]
+    },
+    {
+      "pending": {
+        "kind": "bonus",
+        "ready": true,
+        "frames": 10
+      },
+      "events": [
+        "bonus-frame:9",
+        "bonus-frame:10"
+      ]
+    },
+    {
+      "pending": null,
+      "events": [
+        "bonus-frame:10",
+        "collect:2325"
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "path": "/api/sync/start",
+      "body": {}
+    },
+    {
+      "path": "/api/sync/spin",
+      "body": {
+        "game": "11-book-of-dead",
+        "bet": 1,
+        "coin": 5,
+        "lines": 10,
+        "denom": 2,
+        "requestId": "book_71d45a39479b42d3a0649bc63838a16b"
+      }
+    },
+    {
+      "path": "/api/sync/book/progress",
+      "body": {
+        "id": 18,
+        "step": 0
+      }
+    },
+    {
+      "path": "/api/sync/book/progress",
+      "body": {
+        "id": 18,
+        "step": 1
+      }
+    },
+    {
+      "path": "/api/sync/book/progress",
+      "body": {
+        "id": 18,
+        "step": 2
+      }
+    },
+    {
+      "path": "/api/sync/book/progress",
+      "body": {
+        "id": 18,
+        "step": 3
+      }
+    },
+    {
+      "path": "/api/sync/book/progress",
+      "body": {
+        "id": 18,
+        "step": 4
+      }
+    },
+    {
+      "path": "/api/sync/book/progress",
+      "body": {
+        "id": 18,
+        "step": 5
+      }
+    },
+    {
+      "path": "/api/sync/book/progress",
+      "body": {
+        "id": 18,
+        "step": 6
+      }
+    },
+    {
+      "path": "/api/sync/book/progress",
+      "body": {
+        "id": 18,
+        "step": 7
+      }
+    },
+    {
+      "path": "/api/sync/book/progress",
+      "body": {
+        "id": 18,
+        "step": 8
+      }
+    },
+    {
+      "path": "/api/sync/book/progress",
+      "body": {
+        "id": 18,
+        "step": 9
+      }
+    },
+    {
+      "path": "/api/sync/book/progress",
+      "body": {
+        "id": 18,
+        "step": 10
+      }
+    },
+    {
+      "path": "/api/sync/book/collect",
+      "body": {
+        "id": 18
+      }
+    },
+    {
+      "path": "/api/sync/spin",
+      "body": {
+        "game": "11-book-of-dead",
+        "bet": 1,
+        "coin": 5,
+        "lines": 10,
+        "denom": 2,
+        "requestId": "book_157ac101365f44c098ddb0d82ae00fc7"
+      }
+    },
+    {
+      "path": "/api/sync/start",
+      "body": {}
+    }
+  ],
+  "collected": true,
+  "nextBaseSpin": true,
+  "reloadNoDoubleCredit": true,
+  "fsPlayed": 10,
+  "expansionRounds": 3,
+  "win": 46.5,
+  "selected": 0
+}

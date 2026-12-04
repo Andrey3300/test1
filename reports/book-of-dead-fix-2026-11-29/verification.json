@@ -1,0 +1,37 @@
+{
+  "unitTests": {
+    "pass": 205,
+    "fail": 0,
+    "bookTests": 9
+  },
+  "captureAudit": "597 line evaluations /281 wins,9 expansion awards,597 subtotals,0 mismatches",
+  "http": {
+    "passed": true,
+    "nativeStakes": 4,
+    "rejectedInputs": 12,
+    "duplicateSafe": true
+  },
+  "nativeChromium": {
+    "passed": true,
+    "naturalBonus": true,
+    "expansion": true,
+    "collect": true,
+    "nextBaseSpin": true,
+    "reloadNoDoubleCredit": true,
+    "errors": 0
+  },
+  "simulation": {
+    "cycles": 1000000,
+    "seed": 20261129,
+    "returnPercent": 131.287,
+    "rtpFitting": false
+  },
+  "caveats": [
+    "Overpaying experimental approximation, not96.21%",
+    "Uniform selection and pooled masks are assumptions",
+    "Unobserved4/5-book masks not generated",
+    "Gamble disabled, no purchase",
+    "Reload closes credited cycle; no unfinished-FS visual replay",
+    "Not deployed or user-accepted"
+  ]
+}
