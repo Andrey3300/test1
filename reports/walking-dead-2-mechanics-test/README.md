@@ -1,5 +1,7 @@
 # Walking Dead2: first server-authoritative mechanics test
 
+> Historical v1 mechanics report. Its uniform56.50% distribution was superseded after explicit user request for at least94%. Current fixed cycle weights target95%, without changing recorded payouts/grids. See `../walking-dead-2-frequency-fix/README.md`. Recovery/protocol tests below remain historical evidence, not new provider odds.
+
 ## Scope and limitation (not a completed math reconstruction)
 
 User asked to proceed with game fixes for testing after cleaner v2. This removes the previous bridge's closest-win scene matching and arbitrary payout fitting to the generic engine result. A separate server model uniformly resamples **complete observed cycles**, not independent grids or bonus steps. It is explicitly **empirical replay**, not a native paytable evaluator, fresh provider reel generator, recovered odds, production math or game acceptance.

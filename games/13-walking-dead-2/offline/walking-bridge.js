@@ -1,4 +1,4 @@
-/* Server-authoritative Walking mechanics test. Complete observed cycles only;
+/* Server-authoritative Walking mechanics test. Calibrated observed cycles only;
  * not provider RNG or recovered theoretical RTP. No payout fitting or top-up. */
 const WALKING_SYNC=(()=>{
  const nf=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game='13-walking-dead-2';
@@ -13,7 +13,7 @@ const WALKING_SYNC=(()=>{
  'use strict';
  const copy=x=>JSON.parse(JSON.stringify(x)),state={balance:0,spins:0,bonuses:0,pending:null,events:[],failures:[],blocked:[],sent:[],lastBet:0,lastWin:0,lastTotalWin:0};
  const nf=window.fetch.bind(window),fixtures=nf('/offline/walking-examples.json').then(r=>{if(!r.ok)throw Error('Missing local startup');return r.json()});
- const mark=()=>{const p=document.createElement('div');p.textContent='Тест механик · записанные циклы · RTP не восстановлен';p.style.cssText='position:fixed;z-index:2147483646;top:20px;left:0;padding:3px 6px;background:#161616d9;color:#ffd66b;font:11px sans-serif;pointer-events:none';document.body.append(p);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark,{once:true});else mark();
+ const mark=()=>{const p=document.createElement('div');p.textContent='Калибровка95% · записанные циклы · не математика Playtech';p.style.cssText='position:fixed;z-index:2147483646;top:20px;left:0;padding:3px 6px;background:#161616d9;color:#ffd66b;font:11px sans-serif;pointer-events:none';document.body.append(p);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark,{once:true});else mark();
 
  const balance=()=>({_type:'com.pt.casino.platform.balance.BalanceNotification',balance:[{amount:state.balance,_type:'com.pt.casino.platform.balance.MonetaryBalanceData'}]});
  function showFailure(){if(document.getElementById('walking-sync-error'))return;const p=document.createElement('div');p.id='walking-sync-error';p.setAttribute('role','alert');p.style.cssText='position:fixed;z-index:2147483647;inset:20% 8%;padding:24px;background:#181818;color:white;border:2px solid #b74932;font:18px sans-serif';p.textContent='Тест Walking остановлен. Проверьте баланс тестовых жетонов или перезагрузите игру из каталога. Подменный исход не создан. Уже рассчитанный цикл оплачен сервером и не будет зачислен повторно.';document.body.append(p);}
@@ -104,5 +104,5 @@ const WALKING_SYNC=(()=>{
  function localizeElement(proto,fallback){const d=Object.getOwnPropertyDescriptor(proto,'src');if(!d?.get||!d?.set)return;Object.defineProperty(proto,'src',{...d,set(value){try{const u=new URL(String(value),location.href);if(external(u)){state.blocked.push(u.origin+u.pathname);value=fallback}}catch(_){}d.set.call(this,value)}})}
  localizeElement(HTMLScriptElement.prototype,'/offline/noop.js');localizeElement(HTMLIFrameElement.prototype,'/offline/blank.html');localizeElement(HTMLImageElement.prototype,'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==');
  try{navigator.sendBeacon=()=>true}catch(_){}
- window.__walkingLab=Object.freeze({getState:()=>copy(state),note:'Server-authoritative complete observed cycles; empirical replay, NOT provider RNG/RTP. Full cycle credited once; reload skips remaining animation.'});
+ window.__walkingLab=Object.freeze({getState:()=>copy(state),note:'Server-authoritative weighted observed cycles; calibrated95% replay, NOT provider RNG/RTP. Full cycle credited once; reload skips remaining animation.'});
 })();

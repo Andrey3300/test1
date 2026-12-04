@@ -1,0 +1,10 @@
+{
+  "version": "walking-calibrated-cycles-v2",
+  "kind": "calibrated-empirical-replay",
+  "targetRtpPct": 95,
+  "sourceSha256": "1e56b2523f79a30058b7f3a169c691fa93c18d36e36aa463c22f327856e6a9d5",
+  "cycleCount": 183,
+  "positiveCycleWeight": 2508,
+  "zeroCycleWeight": 1099,
+  "note": "User-requested frequency calibration of complete recorded cycles. Payouts/grids unchanged. Not recovered Playtech probabilities, reels, volatility or provider RTP."
+}
