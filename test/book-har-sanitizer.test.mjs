@@ -73,3 +73,25 @@ test('Renamed endpoint supports single fixed JSON wrapper or reordered form d, b
 test('WebSocket diagnostics count frames only, without their content or URL',()=>{
  const e={request:{url:'wss://site.invalid/SECRET_PATH'},_webSocketMessages:[{data:'SECRET_ONE'},{data:'SECRET_TWO'}]};const x=extract([e]);assert.equal(x.output.diagnostic.webSocketMessages,2);assert.ok(!x.serialized.includes('SECRET'));assert.equal(x.output.entries.length,0);
 });
+
+test('Startup104 parameters are redacted, not silently rejected at a renamed endpoint',()=>{
+ const e=bookEntry(samples.init,'104 310 "SECRET_TICKET" "SECRET_USER"',{url:'https://gateway.invalid/PlayServer'});
+ const x=extract([e]);assert.equal(x.output.stats.initCommands,1);assert.equal(x.output.stats.initResponses,1);assert.equal(x.output.entries[0].commands[0].parametersRemoved,true);assert.equal(x.output.entries[0].commands[0].args.length,0);assert.ok(!x.serialized.includes('SECRET'));assert.ok(!x.serialized.includes('310'));
+});
+test('Init records returned in authentication reply survive without exporting credentials or inventing init request',()=>{
+ const e=bookEntry('d=103 "SECRET_SESSION"\n101 1 "SECRET_ID"\n'+samples.init.slice(2),'101 "SECRET_AUTH"',{url:'https://gateway.invalid/PlayServer'});
+ const x=extract([e]);assert.equal(x.output.entries.length,1);assert.equal(x.output.stats.initCommands,0);assert.equal(x.output.stats.initResponses,1);assert.equal(x.output.stats.startupPacketsRecovered,1);assert.equal(x.output.stats.handshakePacketsRemoved,1);assert.equal(x.output.entries[0].commands.length,0);assert.ok(x.output.entries[0].records.some(r=>r.code===104));assert.ok(!x.serialized.includes('SECRET'));
+});
+test('Unknown/rejected records expose only bounded numeric code/count shapes; body gaps distinguish spin from keepalive',()=>{
+ const x=extract([bookEntry('d=5 "SECRET_ID" 12345678\n6 0 0\n3 SECRET_UNSUPPORTED\n','4 0'),bookEntry('','0'),bookEntry('','1 5 10 2'),bookEntry('d=52 999999 0 0\n','0')]);
+ assert.equal(x.output.stats.missingResponses,2);assert.equal(x.output.stats.missingSpinResponses,1);assert.equal(x.output.stats.missingOtherResponses,1);assert.equal(x.output.stats.rejectedRecords,2);assert.ok(!x.serialized.includes('SECRET'));assert.ok(!x.serialized.includes('12345678'));assert.ok(!x.serialized.includes('999999'));
+ const shapes=x.output.diagnostic.omittedResponseRecordShapes;assert.equal(shapes.find(r=>r.code===5).argumentCount,2);assert.equal(shapes.find(r=>r.code===5).numericArgumentCount,1);assert.equal(x.output.entries[1].responseBodyMissing,true);assert.equal(x.output.entries[3].responseBodyMissing,undefined);assert.equal(x.output.entries[3].responseNoExportableRecords,true);
+});
+
+test('Collect opcode6 without arguments is a valid no-payload event; extra unknown arguments remain rejected',()=>{
+ const x=extract([bookEntry('d=6\n6 0\n6 0 0\n','4 0')]);assert.equal(x.output.entries[0].records.length,2);assert.equal(x.output.entries[0].records[0].code,6);assert.equal(x.output.entries[0].records[0].args.length,0);assert.equal(x.output.stats.rejectedRecords,1);
+});
+
+test('Validated denominations54 plus setup60 in auth response count as startup even without opcode104',()=>{
+ const e=bookEntry('d=54 2 1 2 1\n60 96 0 0 1\n103 "SECRET_SESSION"\n','101 "SECRET_AUTH"',{url:'https://gateway.invalid/PlayServer'});const x=extract([e]);assert.equal(x.output.stats.initResponses,1);assert.equal(x.output.stats.initCommands,0);assert.equal(x.output.stats.startupPacketsRecovered,1);assert.ok(!x.serialized.includes('SECRET'));
+});

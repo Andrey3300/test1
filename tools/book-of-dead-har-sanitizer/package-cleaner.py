@@ -10,7 +10,7 @@ start = html.index('<script id="sanitizer-core">') + len('<script id="sanitizer-
 end = html.index('</script>', start)
 html = html[:start] + '\n' + (folder / 'core.js').read_text() + '\n' + html[end:]
 (folder / 'index.html').write_text(html)
-output = root / 'downloads/book-of-dead-har-cleaner-v2.zip'
+output = root / 'downloads/book-of-dead-har-cleaner-v3.zip'
 output.parent.mkdir(exist_ok=True)
 contents = {
     'book-of-dead-har-cleaner/index.html': html.encode(),

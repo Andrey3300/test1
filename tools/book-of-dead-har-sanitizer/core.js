@@ -47,8 +47,12 @@ const BookHarSanitizer=(()=>{
  }
  function command(line){
   const t=line.trim().split(/\s+/),op=t.shift();
-  if(!/^\d{1,3}$/.test(op)||!t.every(number))return null;
-  const code=Number(op),a=t.map(Number);
+  if(!/^\d{1,3}$/.test(op))return null;
+  const code=Number(op);
+  // Startup parameters may include IDs/tickets. Keep the opcode only, never values.
+  if(code===104)return {code,args:[],...(t.length?{parametersRemoved:true}:{})};
+  if(!t.every(number))return null;
+  const a=t.map(Number);
   if(code===1&&[3,4].includes(a.length)&&t.every(s=>int(s,1000000))&&a[0]>=1&&a[0]<=5&&a[1]>=1&&a[1]<=10&&a[2]>=1&&a[2]<=1000000&&(a.length===3||a[3]===1))return {code,args:a};
   if(code===104&&a.length===0)return {code,args:a};
   if(code===0&&a.length===0)return {code,args:a};
@@ -82,17 +86,28 @@ const BookHarSanitizer=(()=>{
   else if(code===4||code===7){ok=a.length>=1&&a.length<=16&&a.every(v=>v>=0);}
   else if(code===54){ok=a.length>=3&&int(t[0],200)&&a.length===a[0]+2&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=1000000);}
   else if(code===60){ok=a.length===4&&a[0]>=0&&a[0]<=100&&a.slice(1).every(v=>v>=0&&v<=1000);}
-  else if(code===6||code===83||code===104){ok=a.length===1&&int(t[0],1000);}
+  else if(code===104){ok=a.length===0||(a.length===1&&int(t[0],1000));}
+  else if(code===6){ok=a.length===0||(a.length===1&&int(t[0],1000));}
+  else if(code===83){ok=a.length===1&&int(t[0],1000);}
   else if(code===109){ok=a.length===0;}
   if(!ok){stats.rejectedRecords++;return null;}
   return {code,args:a};
  }
+ // Diagnostics use only numeric opcodes and type/count descriptors, never tokens.
+ function addShape(map,line){
+  const t=line.trim().split(/\s+/),m=/^\d{1,3}$/.test(t[0])?Number(t.shift()):null;
+  if(m===null)return;
+  const count=Math.min(t.length,513),numeric=Math.min(t.filter(number).length,513);
+  const key=[m,count,numeric].join(':');
+  if(map.has(key))map.get(key).occurrences++;
+  else if(map.size<200)map.set(key,{code:m,argumentCount:count,numericArgumentCount:numeric,occurrences:1});
+ }
  function extract(har){
   if(!Array.isArray(har?.log?.entries))throw Error('Это не HAR: не найден массив log.entries.');
   if(har.log.entries.length>100000)throw Error('В HAR больше 100 000 записей. Разделите запись на части.');
-  const stats={totalEntries:har.log.entries.length,endpointEntries:0,exportedEntries:0,commandPackets:0,paidSpinCommands:0,initCommands:0,bonusStartCommands:0,progressCommands:0,collectCommands:0,spinFrames:0,packetsWithGrids:0,missingResponses:0,unreadableResponses:0,rejectedRequests:0,rejectedRecords:0,unknownRecords:0,privateRecordsRemoved:0,handshakePacketsRemoved:0,signatureMatchedEntries:0,signatureMatchedOtherEndpoint:0,responsePacketCandidates:0};
+  const stats={totalEntries:har.log.entries.length,endpointEntries:0,exportedEntries:0,commandPackets:0,paidSpinCommands:0,initCommands:0,bonusStartCommands:0,progressCommands:0,collectCommands:0,spinFrames:0,packetsWithGrids:0,missingResponses:0,unreadableResponses:0,rejectedRequests:0,rejectedRecords:0,unknownRecords:0,privateRecordsRemoved:0,handshakePacketsRemoved:0,signatureMatchedEntries:0,signatureMatchedOtherEndpoint:0,responsePacketCandidates:0,initResponses:0,startupPacketsRecovered:0,missingSpinResponses:0,missingBonusResponses:0,missingOtherResponses:0};
   const diagnostic={httpEntries:0,postEntries:0,requestBodies:0,responseBodies:0,responseDecodeFailures:0,webSocketMessages:0,requestShapes:{empty:0,packetLike:0,jsonLike:0,markupLike:0,formLike:0,other:0},responseShapes:{empty:0,packetLike:0,jsonLike:0,markupLike:0,formLike:0,other:0}};
-  const entries=[],unknown=new Set();
+  const entries=[],unknown=new Set(),requestShapes=new Map(),omittedResponseShapes=new Map();
   for(const e of har.log.entries){
    let url;try{url=new URL(e?.request?.url);}catch{continue;}
    if(Array.isArray(e._webSocketMessages))diagnostic.webSocketMessages+=e._webSocketMessages.length;
@@ -108,13 +123,17 @@ const BookHarSanitizer=(()=>{
    diagnostic.responseShapes[shape(reply)]++;
    const requestLines=unwrap(text),lines=unwrap(reply);
    const envelope=!!(requestLines&&requestLines.length>=3&&int(requestLines[0].trim()));
+   if(envelope)for(const line of requestLines.slice(2))if(line.trim())addShape(requestShapes,line);
    const signature=envelope&&requestLines.slice(2).some(line=>command(line));
+   const previewStats={rejectedRecords:0,privateRecordsRemoved:0,unknownRecords:0};
+   const preview=lines?lines.filter(line=>line.trim()).map(line=>record(line,previewStats,new Set())).filter(Boolean):[];
+   const startupResponse=(preview.some(r=>r.code===104)&&preview.some(r=>[54,60].includes(r.code)))||(preview.some(r=>r.code===54)&&preview.some(r=>r.code===60));
    const knownEndpoint=/\/flyp\/?$/i.test(url.pathname);
    // Gateways may rename flyp. Detect its envelope + validated game command,
    // never by exporting URLs or guessing that any JSON is a game response.
-   if(lines&&lines.some(line=>{const temp={rejectedRecords:0,privateRecordsRemoved:0,unknownRecords:0};const r=record(line,temp,new Set());return r?.code===1;}))stats.responsePacketCandidates++;
+   if(preview.some(r=>r.code===1))stats.responsePacketCandidates++;
    if(signature){stats.signatureMatchedEntries++;if(!knownEndpoint)stats.signatureMatchedOtherEndpoint++;}
-   if(!knownEndpoint&&!signature)continue;
+   if(!knownEndpoint&&!signature&&!(envelope&&startupResponse))continue;
    if(knownEndpoint)stats.endpointEntries++;
    if(!envelope){stats.rejectedRequests++;continue;}
    const rawCommands=requestLines.slice(2).filter(s=>s.trim());
@@ -124,21 +143,27 @@ const BookHarSanitizer=(()=>{
     const c=command(line);if(c)commands.push(c);else stats.rejectedRequests++;
    }
    // Authentication-only exchanges must not contribute response identity or noise.
-   if(!commands.length)continue;
+   if(!commands.length&&!startupResponse)continue;
+   if(startupResponse&&!commands.some(c=>c.code===104))stats.startupPacketsRecovered++;
    if(decodeFailed)stats.unreadableResponses++;
-   if(!reply)stats.missingResponses++;
+   if(!reply){stats.missingResponses++;if(commands.some(c=>c.code===1))stats.missingSpinResponses++;else if(commands.some(c=>[2,7].includes(c.code)))stats.missingBonusResponses++;else stats.missingOtherResponses++;}
    const records=[];
    if(reply&&!lines)stats.unreadableResponses++;
-   if(lines)for(const line of lines){if(!line.trim())continue;const r=record(line,stats,unknown);if(r)records.push(r);}
+   if(lines)for(const line of lines){if(!line.trim())continue;const r=record(line,stats,unknown);if(r)records.push(r);else if(!hidden.has(Number(/^\s*(\d{1,3})(?:\s|$)/.exec(line)?.[1])))addShape(omittedResponseShapes,line);}
    const row={sequence:entries.length+1,commands,records};
    const status=e.response?.status;if(Number.isInteger(status)&&status>=100&&status<=599)row.httpStatus=status;
+   if(!reply)row.responseBodyMissing=true;
+   if(reply&&!records.length)row.responseNoExportableRecords=true;
    if(!records.length)row.responseUnavailable=true;
+   if(records.some(r=>[104,54,60].includes(r.code)))stats.initResponses++;
    entries.push(row);stats.commandPackets++;
    for(const c of commands){if(c.code===1)stats.paidSpinCommands++;if(c.code===104)stats.initCommands++;if(c.code===2)stats.bonusStartCommands++;if(c.code===7)stats.progressCommands++;if(c.code===4&&c.args[0]===0)stats.collectCommands++;}
    const frames=records.filter(r=>r.code===1).length;stats.spinFrames+=frames;if(frames)stats.packetsWithGrids++;
   }
   stats.exportedEntries=entries.length;
-  const output={format:'playngo-book-of-dead-extract/v1',cleanerVersion:'2026-11-29-endpoint-discovery-2',game:{selectedProfile:'book-of-dead',selectionSource:'user-selected; not auto-detected or domain-filtered'},policy:'Validated numeric game commands/records only. No source URLs, headers, cookies, sessions, packet IDs, balances, identity, timestamps, source filenames or raw bodies. Duplicates and order preserved. Manual review required.',stats,diagnostic,unknownRecordCodes:[...unknown].sort((a,b)=>a-b),entries};
+  diagnostic.requestCommandShapes=[...requestShapes.values()];
+  diagnostic.omittedResponseRecordShapes=[...omittedResponseShapes.values()];
+  const output={format:'playngo-book-of-dead-extract/v1',cleanerVersion:'2026-11-29-startup-diagnostics-3',game:{selectedProfile:'book-of-dead',selectionSource:'user-selected; not auto-detected or domain-filtered'},policy:'Validated numeric game commands/records only. No source URLs, headers, cookies, sessions, packet IDs, balances, identity, timestamps, source filenames or raw bodies. Duplicates and order preserved. Manual review required.',stats,diagnostic,unknownRecordCodes:[...unknown].sort((a,b)=>a-b),entries};
   return {output,serialized:JSON.stringify(output,null,2)};
  }
  return Object.freeze({extract,MAX_BYTES});

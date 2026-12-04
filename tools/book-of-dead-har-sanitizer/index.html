@@ -14,14 +14,14 @@
 <main>
 <div class="badge">OFFLINE · БЕЗ ЗАГРУЗКИ НА СЕРВЕР</div>
 <h1>Book of Dead: очистка HAR</h1>
-<p class="sub">Отдельный очиститель Book of Dead / Play’n GO, протокол flyp. Версия 2 — поиск пакетов по структуре, не только по адресу. Работает локально без интернета, установки и отправки HAR на сервер. Не для Book of the Fallen.</p>
+<p class="sub">Отдельный очиститель Book of Dead / Play’n GO, протокол flyp. Версия 3 — начальные ответы и безопасная диагностика пропущенных записей. Работает локально без интернета, установки и отправки HAR на сервер. Не для Book of the Fallen.</p>
 <div class="notice"><strong>Не отправляйте сырой HAR.</strong> Здесь используется белый список полей, а не простая замена слова «token». Даже очищенный JSON может содержать ставки и выигрыши. Перед отправкой просмотрите результат: автоматическая очистка не даёт абсолютной гарантии отсутствия персональных данных.</div>
 <section>
 <h2>1. Выберите HAR Book of Dead</h2>
 <p><strong>В этой версии нет покупки бонуса.</strong> Нужна непрерывная серия примерно 1000 платных спинов со всеми естественными бонусами. Не форсируйте покупки или бонусы через консоль.</p>
 <details open><summary>Как записать серию</summary><ol>
 <li><strong>Сначала 2–3 тестовых спина.</strong> Откройте DevTools → Network до загрузки оригинального демо, включите Preserve log, перезагрузите игру и запишите несколько вращений. Экспортируйте HAR с содержимым ответов / with content.</li>
-<li>Откройте тестовый HAR здесь: должны найтись flyp-пакеты, init (104), оплаченные команды spin (1) и ответы с сетками. Не должно быть пропущенных/нечитаемых ответов или отброшенных игровых записей. Сначала отправьте очищенный тестовый JSON для проверки, если есть предупреждения. Сырой HAR не отправляйте.</li>
+<li>Откройте тестовый HAR здесь: должны найтись flyp-пакеты, начальные ответы/настройки (104/54/60), команды spin (1) и ответы с сетками. Не должно быть пропущенных/нечитаемых ответов или отброшенных игровых записей. Сначала отправьте очищенный тестовый JSON для проверки, если есть предупреждения. Сырой HAR не отправляйте.</li>
 <li>После проверки запишите около 1000 <strong>платных</strong> спинов. Одна ставка, одни число линий и номинал на всю серию; желательно все 10 линий. FS не входят в эти 1000. Не используйте удвоение/риск-игру, чтобы не смешивать статистику.</li>
 <li>Сохраните все естественные бонусы, выбор/показ расширяющегося символа, расширения, ретриггеры, завершение и сбор выплаты. Доиграйте последний бонус и сделайте следующий обычный спин. Не удаляйте проигрыши и повторяющиеся ответы.</li>
 <li>Записывайте одну игру за раз. Не фильтруйте только по домену страницы: flyp может идти с домена iframe провайдера. Если HAR больше 128 МБ, разделите сбор на части, по возможности на границе законченного раунда.</li>
@@ -96,8 +96,12 @@ const BookHarSanitizer=(()=>{
  }
  function command(line){
   const t=line.trim().split(/\s+/),op=t.shift();
-  if(!/^\d{1,3}$/.test(op)||!t.every(number))return null;
-  const code=Number(op),a=t.map(Number);
+  if(!/^\d{1,3}$/.test(op))return null;
+  const code=Number(op);
+  // Startup parameters may include IDs/tickets. Keep the opcode only, never values.
+  if(code===104)return {code,args:[],...(t.length?{parametersRemoved:true}:{})};
+  if(!t.every(number))return null;
+  const a=t.map(Number);
   if(code===1&&[3,4].includes(a.length)&&t.every(s=>int(s,1000000))&&a[0]>=1&&a[0]<=5&&a[1]>=1&&a[1]<=10&&a[2]>=1&&a[2]<=1000000&&(a.length===3||a[3]===1))return {code,args:a};
   if(code===104&&a.length===0)return {code,args:a};
   if(code===0&&a.length===0)return {code,args:a};
@@ -131,17 +135,28 @@ const BookHarSanitizer=(()=>{
   else if(code===4||code===7){ok=a.length>=1&&a.length<=16&&a.every(v=>v>=0);}
   else if(code===54){ok=a.length>=3&&int(t[0],200)&&a.length===a[0]+2&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=1000000);}
   else if(code===60){ok=a.length===4&&a[0]>=0&&a[0]<=100&&a.slice(1).every(v=>v>=0&&v<=1000);}
-  else if(code===6||code===83||code===104){ok=a.length===1&&int(t[0],1000);}
+  else if(code===104){ok=a.length===0||(a.length===1&&int(t[0],1000));}
+  else if(code===6){ok=a.length===0||(a.length===1&&int(t[0],1000));}
+  else if(code===83){ok=a.length===1&&int(t[0],1000);}
   else if(code===109){ok=a.length===0;}
   if(!ok){stats.rejectedRecords++;return null;}
   return {code,args:a};
  }
+ // Diagnostics use only numeric opcodes and type/count descriptors, never tokens.
+ function addShape(map,line){
+  const t=line.trim().split(/\s+/),m=/^\d{1,3}$/.test(t[0])?Number(t.shift()):null;
+  if(m===null)return;
+  const count=Math.min(t.length,513),numeric=Math.min(t.filter(number).length,513);
+  const key=[m,count,numeric].join(':');
+  if(map.has(key))map.get(key).occurrences++;
+  else if(map.size<200)map.set(key,{code:m,argumentCount:count,numericArgumentCount:numeric,occurrences:1});
+ }
  function extract(har){
   if(!Array.isArray(har?.log?.entries))throw Error('Это не HAR: не найден массив log.entries.');
   if(har.log.entries.length>100000)throw Error('В HAR больше 100 000 записей. Разделите запись на части.');
-  const stats={totalEntries:har.log.entries.length,endpointEntries:0,exportedEntries:0,commandPackets:0,paidSpinCommands:0,initCommands:0,bonusStartCommands:0,progressCommands:0,collectCommands:0,spinFrames:0,packetsWithGrids:0,missingResponses:0,unreadableResponses:0,rejectedRequests:0,rejectedRecords:0,unknownRecords:0,privateRecordsRemoved:0,handshakePacketsRemoved:0,signatureMatchedEntries:0,signatureMatchedOtherEndpoint:0,responsePacketCandidates:0};
+  const stats={totalEntries:har.log.entries.length,endpointEntries:0,exportedEntries:0,commandPackets:0,paidSpinCommands:0,initCommands:0,bonusStartCommands:0,progressCommands:0,collectCommands:0,spinFrames:0,packetsWithGrids:0,missingResponses:0,unreadableResponses:0,rejectedRequests:0,rejectedRecords:0,unknownRecords:0,privateRecordsRemoved:0,handshakePacketsRemoved:0,signatureMatchedEntries:0,signatureMatchedOtherEndpoint:0,responsePacketCandidates:0,initResponses:0,startupPacketsRecovered:0,missingSpinResponses:0,missingBonusResponses:0,missingOtherResponses:0};
   const diagnostic={httpEntries:0,postEntries:0,requestBodies:0,responseBodies:0,responseDecodeFailures:0,webSocketMessages:0,requestShapes:{empty:0,packetLike:0,jsonLike:0,markupLike:0,formLike:0,other:0},responseShapes:{empty:0,packetLike:0,jsonLike:0,markupLike:0,formLike:0,other:0}};
-  const entries=[],unknown=new Set();
+  const entries=[],unknown=new Set(),requestShapes=new Map(),omittedResponseShapes=new Map();
   for(const e of har.log.entries){
    let url;try{url=new URL(e?.request?.url);}catch{continue;}
    if(Array.isArray(e._webSocketMessages))diagnostic.webSocketMessages+=e._webSocketMessages.length;
@@ -157,13 +172,17 @@ const BookHarSanitizer=(()=>{
    diagnostic.responseShapes[shape(reply)]++;
    const requestLines=unwrap(text),lines=unwrap(reply);
    const envelope=!!(requestLines&&requestLines.length>=3&&int(requestLines[0].trim()));
+   if(envelope)for(const line of requestLines.slice(2))if(line.trim())addShape(requestShapes,line);
    const signature=envelope&&requestLines.slice(2).some(line=>command(line));
+   const previewStats={rejectedRecords:0,privateRecordsRemoved:0,unknownRecords:0};
+   const preview=lines?lines.filter(line=>line.trim()).map(line=>record(line,previewStats,new Set())).filter(Boolean):[];
+   const startupResponse=(preview.some(r=>r.code===104)&&preview.some(r=>[54,60].includes(r.code)))||(preview.some(r=>r.code===54)&&preview.some(r=>r.code===60));
    const knownEndpoint=/\/flyp\/?$/i.test(url.pathname);
    // Gateways may rename flyp. Detect its envelope + validated game command,
    // never by exporting URLs or guessing that any JSON is a game response.
-   if(lines&&lines.some(line=>{const temp={rejectedRecords:0,privateRecordsRemoved:0,unknownRecords:0};const r=record(line,temp,new Set());return r?.code===1;}))stats.responsePacketCandidates++;
+   if(preview.some(r=>r.code===1))stats.responsePacketCandidates++;
    if(signature){stats.signatureMatchedEntries++;if(!knownEndpoint)stats.signatureMatchedOtherEndpoint++;}
-   if(!knownEndpoint&&!signature)continue;
+   if(!knownEndpoint&&!signature&&!(envelope&&startupResponse))continue;
    if(knownEndpoint)stats.endpointEntries++;
    if(!envelope){stats.rejectedRequests++;continue;}
    const rawCommands=requestLines.slice(2).filter(s=>s.trim());
@@ -173,21 +192,27 @@ const BookHarSanitizer=(()=>{
     const c=command(line);if(c)commands.push(c);else stats.rejectedRequests++;
    }
    // Authentication-only exchanges must not contribute response identity or noise.
-   if(!commands.length)continue;
+   if(!commands.length&&!startupResponse)continue;
+   if(startupResponse&&!commands.some(c=>c.code===104))stats.startupPacketsRecovered++;
    if(decodeFailed)stats.unreadableResponses++;
-   if(!reply)stats.missingResponses++;
+   if(!reply){stats.missingResponses++;if(commands.some(c=>c.code===1))stats.missingSpinResponses++;else if(commands.some(c=>[2,7].includes(c.code)))stats.missingBonusResponses++;else stats.missingOtherResponses++;}
    const records=[];
    if(reply&&!lines)stats.unreadableResponses++;
-   if(lines)for(const line of lines){if(!line.trim())continue;const r=record(line,stats,unknown);if(r)records.push(r);}
+   if(lines)for(const line of lines){if(!line.trim())continue;const r=record(line,stats,unknown);if(r)records.push(r);else if(!hidden.has(Number(/^\s*(\d{1,3})(?:\s|$)/.exec(line)?.[1])))addShape(omittedResponseShapes,line);}
    const row={sequence:entries.length+1,commands,records};
    const status=e.response?.status;if(Number.isInteger(status)&&status>=100&&status<=599)row.httpStatus=status;
+   if(!reply)row.responseBodyMissing=true;
+   if(reply&&!records.length)row.responseNoExportableRecords=true;
    if(!records.length)row.responseUnavailable=true;
+   if(records.some(r=>[104,54,60].includes(r.code)))stats.initResponses++;
    entries.push(row);stats.commandPackets++;
    for(const c of commands){if(c.code===1)stats.paidSpinCommands++;if(c.code===104)stats.initCommands++;if(c.code===2)stats.bonusStartCommands++;if(c.code===7)stats.progressCommands++;if(c.code===4&&c.args[0]===0)stats.collectCommands++;}
    const frames=records.filter(r=>r.code===1).length;stats.spinFrames+=frames;if(frames)stats.packetsWithGrids++;
   }
   stats.exportedEntries=entries.length;
-  const output={format:'playngo-book-of-dead-extract/v1',cleanerVersion:'2026-11-29-endpoint-discovery-2',game:{selectedProfile:'book-of-dead',selectionSource:'user-selected; not auto-detected or domain-filtered'},policy:'Validated numeric game commands/records only. No source URLs, headers, cookies, sessions, packet IDs, balances, identity, timestamps, source filenames or raw bodies. Duplicates and order preserved. Manual review required.',stats,diagnostic,unknownRecordCodes:[...unknown].sort((a,b)=>a-b),entries};
+  diagnostic.requestCommandShapes=[...requestShapes.values()];
+  diagnostic.omittedResponseRecordShapes=[...omittedResponseShapes.values()];
+  const output={format:'playngo-book-of-dead-extract/v1',cleanerVersion:'2026-11-29-startup-diagnostics-3',game:{selectedProfile:'book-of-dead',selectionSource:'user-selected; not auto-detected or domain-filtered'},policy:'Validated numeric game commands/records only. No source URLs, headers, cookies, sessions, packet IDs, balances, identity, timestamps, source filenames or raw bodies. Duplicates and order preserved. Manual review required.',stats,diagnostic,unknownRecordCodes:[...unknown].sort((a,b)=>a-b),entries};
   return {output,serialized:JSON.stringify(output,null,2)};
  }
  return Object.freeze({extract,MAX_BYTES});
@@ -210,20 +235,20 @@ const BookHarSanitizer=(()=>{
    const result=BookHarSanitizer.extract(har);if(ticket!==revision)return;
    serialized=result.serialized;const s=result.output.stats;
    $('stats').replaceChildren(stat(s.totalEntries,'записей в HAR'),stat(s.exportedEntries,'flyp-пакетов'),stat(s.paidSpinCommands,'команд платного спина'),stat(s.spinFrames,'сеток (включая FS)'),stat(s.missingResponses,'пропущенных ответов'));
-   $('summary').textContent='Book of Dead: init (104) '+s.initCommands+', старт бонуса (2 6) '+s.bonusStartCommands+', прогресс (7) '+s.progressCommands+', сбор (4 0) '+s.collectCommands+'. Команда spin (1) — запрос платного вращения; дубли/повторы запросов сохранены, поэтому это не гарантия числа уникальных завершённых спинов. В одном ответе бонуса могут быть сразу все FS. Порядок сеток и одинаковые ответы сохранены без дедупликации.';
+   $('summary').textContent='Book of Dead: команды init (104) '+s.initCommands+', пакеты начальных ответов (104/54/60) '+s.initResponses+', старт бонуса (2 6) '+s.bonusStartCommands+', прогресс (7) '+s.progressCommands+', сбор (4 0) '+s.collectCommands+'. Пакеты, распознанные на другом адресе: '+s.signatureMatchedOtherEndpoint+' (поддержано, адрес не сохраняется). Команда spin (1) — запрос платного вращения; дубли/повторы запросов сохранены, поэтому это не гарантия числа уникальных завершённых спинов. В одном ответе бонуса могут быть сразу все FS. Порядок сеток и одинаковые ответы сохранены без дедупликации.';
    $('unknown').textContent=JSON.stringify(result.output.unknownRecordCodes);
    $('preview').textContent=serialized.slice(0,240000);
    $('previewNote').textContent=serialized.length>240000?'Предпросмотр сокращён до 240 000 символов; скачиваемый JSON полный. Проверьте полный файл перед отправкой.':'Предпросмотр полный. Проверьте результат перед отправкой.';
    const warnings=[];
-   if(!s.initCommands)warnings.push('Нет команды init (104). Начните запись до загрузки игры.');
+   if(!s.initCommands&&!s.initResponses)warnings.push('Инициализация 104/54/60 не распознана. Это НЕ доказывает, что запись начата поздно: начальный пакет мог иметь другую форму. Не перезаписывайте серию. Скачайте очищенный/диагностический JSON из этой версии и пришлите для проверки; сырые HAR не отправляйте.');
    if(!s.exportedEntries)warnings.push('Поддерживаемых игровых пакетов нет. Скачайте диагностический JSON: в нём только безопасные счётчики, без URL, имён полей или значений из HAR. Пришлите его для проверки протокола. Пока не начинайте большую серию.');
-   if(s.signatureMatchedOtherEndpoint)warnings.push('Пакеты найдены по структуре на другом адресе сервера: '+s.signatureMatchedOtherEndpoint+'. Это поддержано, адрес не сохраняется.');
+
    if(result.output.diagnostic.webSocketMessages)warnings.push('В HAR найдены сообщения WebSocket; их содержимое не экспортируется. Возможно, версия использует другой транспорт.');
    if(!s.spinFrames)warnings.push('Нет сеток. Такой файл пока не годится для анализа спинов.');
-   if(s.missingResponses)warnings.push('Нет тел ответов: '+s.missingResponses+'. Нужен экспорт HAR with content.');
+   if(s.missingResponses)warnings.push('Нет доступных тел ответов: '+s.missingResponses+' (spin: '+s.missingSpinResponses+', бонус/прогресс: '+s.missingBonusResponses+', прочие/keepalive/collect: '+s.missingOtherResponses+'). Пустой ответ не всегда означает потерянный спин. Если исходный HAR сохранён, попробуйте повторный экспорт with content без новой игры.');
    if(s.unreadableResponses)warnings.push('Не разобрано ответов: '+s.unreadableResponses+'.');
    if(s.rejectedRequests)warnings.push('Пропущено неподдержанных/небезопасных команд: '+s.rejectedRequests+'. Нужна проверка короткого теста.');
-   if(s.rejectedRecords||s.unknownRecords)warnings.push('Отброшено неподдержанных игровых записей: '+(s.rejectedRecords+s.unknownRecords)+'. Поддержку нужно проверить на коротком тесте; сырой HAR не отправляйте.');
+   if(s.rejectedRecords||s.unknownRecords)warnings.push('Не экспортировано записей ответа: '+(s.rejectedRecords+s.unknownRecords)+' (неизвестные коды: '+(result.output.unknownRecordCodes.join(', ')||'нет')+', неподдержанная структура: '+s.rejectedRecords+'). Это НЕ число потерянных спинов. Диагностика содержит только коды, типы/число аргументов, без исходных значений. Переобработайте сохранённый HAR вместо повторного сбора.');
    if(!s.bonusStartCommands)warnings.push('Старт бонуса не найден. На коротком тесте это нормально; 1000 спинов не гарантируют достаточно бонусных сцен.');
    $('warnings').textContent=warnings.join(' ');$('warnings').hidden=!warnings.length;
    $('confirmed').disabled=false;$('result').hidden=false;
