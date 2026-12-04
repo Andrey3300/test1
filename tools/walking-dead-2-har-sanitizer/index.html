@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'"><title>The Walking Dead 2 · локальный очиститель</title>
+<style>
+:root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;background:#0b1215;color:#e8efeb}*{box-sizing:border-box}body{margin:0}main{max-width:1000px;margin:auto;padding:36px 20px}h1{font-size:clamp(28px,5vw,44px);line-height:1.15}h2{font-size:23px}section{background:#142022;padding:24px;border:1px solid #344643;border-radius:14px;margin:24px 0}p,li{overflow-wrap:anywhere}.badge{font:12px monospace;letter-spacing:2px;color:#b8d57c}.muted,small{color:#aebeba}.notice{border-left:4px solid #d8b665;padding:16px;background:#302a1c}.drop{padding:28px;border:2px dashed #758b70;border-radius:12px;margin-top:20px}input[type=file]{max-width:100%;margin-top:12px}button{font:inherit;border:0;border-radius:8px;padding:11px 18px;cursor:pointer;background:#b8d57c;color:#182315;margin:8px 8px 8px 0}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e6c677;outline-offset:4px}.secondary{background:#344843;color:#fff}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:440px;overflow:auto;background:#080e10;padding:16px;font:12px/1.6 monospace;border:1px solid #344643;border-radius:8px}.stats{display:flex;flex-wrap:wrap;gap:12px}.stat{border:1px solid #344643;border-radius:8px;padding:14px;flex:1;min-width:130px}.stat strong{display:block;font-size:28px;color:#b8d57c}.stat span{font-size:13px}details{margin:16px 0}summary{cursor:pointer}code{overflow-wrap:anywhere}label.check{display:block;margin:16px 0}[hidden]{display:none!important}footer{color:#aebeba;font-size:13px}
+</style></head><body><main>
+<div class="badge">LOCAL ONLY · PLAYTECH / RYOTA · NO UPLOAD</div>
+<h1>The Walking Dead 2<br>Очистка игровой записи</h1>
+<p class="muted">Страница работает локально: не отправляет HAR на сервер, не меняет исходный файл, не сохраняет данные в браузере. Можно скачать HTML и открыть без интернета.</p>
+<div class="notice"><strong>Сначала только2–3 тестовых вращения.</strong> Игра использует WebSocket / Socket.IO. Обычный HAR часто <strong>не содержит WebSocket-сообщений</strong>, даже «with content». Большую серию не записывайте, пока в очищенном тесте нет ответов с сетками. Нулевой счётчик не означает, что вы начали запись поздно.</div>
+<section><h2>1. Проверить и очистить HAR</h2><p>DevTools → Network до загрузки игры, Preserve log → экспорт HAR с содержимым. Поддерживаются игровые JSON/Socket.IO1.x в HTTP и WebSocket-кадры, если экспортёр включил <code>_webSocketMessages</code>. Handshake без кадров не заменяет запись спинов.</p>
+<div class="drop" id="drop"><label for="file"><strong>Перетащите HAR сюда или выберите файл</strong></label><br><input id="file" type="file" accept=".har,.json,application/json"><br><small>До128 МБ. Только одна игра в каждом файле.</small></div><p id="status" role="status" aria-live="polite">Файл ещё не выбран.</p><button id="clear" class="secondary">Очистить всё</button></section>
+<section><h2>2. Если в HAR нет WebSocket-кадров</h2><p>В ZIP есть <code>recorder.js</code> — читаемый локальный рекордер, который сразу сохраняет <strong>только очищенные</strong> игровые сообщения. Он не играет, не меняет ставки, не запрашивает токены и сам не делает сетевых запросов.</p>
+<ol><li>Откройте игру. В DevTools → Console выберите контекст <strong>iframe самой игры</strong>, не внешнего каталога.</li><li>Скачайте и прочитайте <code>recorder.js</code>. Выполните его содержимое в выбранном игровом контексте, например как DevTools Snippet. Не отключайте защиту браузера от вставки непроверенного кода; если он запрещает вставку, используйте редактируемый Snippet и проверьте код.</li><li>Не перезагружайте игру после запуска рекордера. Он подхватывает существующий сокет при следующей штатной отправке; сообщения до установки, включая init, не восстанавливает.</li><li>Сделайте2–3 вращения. Команда <code>__walkingRecorder.status()</code> должна показать <code>spinRequests &gt; 0</code> и <code>repliesWithGrids &gt; 0</code>. Для короткого теста: <code>__walkingRecorder.download()</code>. Пришлите этот JSON для проверки до большой серии.</li><li>После серии: <code>__walkingRecorder.stop()</code> скачает <code>walking-dead-2-sanitized.json</code> и отключит перехват. Это уже очищенный JSON, повторно превращать его в HAR не нужно. После перезагрузки или смены игрового iframe рекордер нужно установить заново.</li></ol>
+<button id="recorder">Скачать recorder.js</button><small>Не запускайте случайные скрипты из чата/сайтов и не передавайте никому доступ к DevTools. Код этого рекордера включён в HTML/ZIP для проверки.</small></section>
+<section id="result" hidden><h2>3. Проверьте результат</h2><div id="stats" class="stats"></div><p id="summary"></p><div class="notice" id="warnings" hidden></div><details><summary>Что удаляется</summary><p>Не экспортируются URL, домены, пути, заголовки, cookies, даты, IP, баланс, токены, window/session/correlation ID и неизвестные значения. Связь запросов/ответов заменяется локальными номерами. UUID режимов/цен заменяются локальными ref-номерами, сохраняя их связь, но не исходные значения. Сохраняются разрешённые сетки, трансформации, ставки, выплаты, стеки режимов, счётчики и признаки бонуса.</p><p>Неизвестные поля/значения не копируются; это может удалить ещё не поддержанную механику. Типы сообщений общие для игр Playtech: название здесь — метка пользователя, не автоматическая идентификация игры. Не записывайте несколько игр одновременно. Автоматическая очистка не даёт абсолютной гарантии конфиденциальности: проверьте JSON сами.</p></details>
+<details open><summary>Предпросмотр очищенного JSON</summary><pre id="preview"></pre><small id="previewNote"></small></details><label class="check"><input type="checkbox" id="confirmed">Я просмотрел(а) результат и согласен(на) сохранить игровые ставки и выигрыши.</label><button id="download" disabled>Скачать очищенный JSON</button></section>
+<section><h2>Как записывать основную серию</h2><p>Записывайте оригинальную демоверсию провайдера, не наш локальный визуальный клиент с примерами.</p><ul><li>Сначала пришлите короткий очищенный тест. Если с сетками всё в порядке — примерно1000 обычных платных спинов, сериями максимум по100, включая все естественные бонусы. FS и дополнительные действия не считайте отдельными платными спинами.</li><li>Сохраняйте одну ставку и все последовательные исходы, включая проигрыши/одинаковые ответы. Доиграйте последний бонус и сделайте следующий обычный спин.</li><li>Нужны все шаги Walking Wilds, Sticky Wilds, Multiplier, Super Stacked и Coin Bonus, если выпадут; не удаляйте переходы между режимами.</li><li>Если в вашей версии есть видимая покупка/особый платный режим, запишите отдельно и укажите обычную ставку, цену и название. Не форсируйте скрытые покупки через консоль.</li><li>1000 спинов — материал для разбора правил и событий, не определение теоретического RTP. Отправляйте только очищенный JSON, <strong>не сырой HAR</strong>.</li></ul></section>
+<footer>Сетевые подключения страницы запрещены CSP: connect-src 'none'. Сетевое открытие самого HTML допустимо, но выбранный файл не загружается на сервер. «Очистить всё» очищает интерфейс, но не гарантирует стирания памяти браузера. Используйте доверенный браузер без недоверенных расширений.</footer>
+</main>
+<script id="sanitizer-core">
+'use strict';
+// Strict structural allowlist. No raw URL/header/session/correlation passthrough.
+const WalkingHarSanitizer=(()=>{
+ const MAX_BYTES=128*1024*1024,MAX_BODY=4*1024*1024,MAX_ITEMS=200000,MAX_NODES=1500000;
+ const types=new Set(['InitGameSession','InitGameSessionResponse','GetClientState','GetClientStateResponse','com.pt.gpas.config.GetGameConfigurationRequest','com.pt.gpas.config.GetGameConfigurationResponse','com.pt.casino.platform.game.GameCommand','com.pt.casino.platform.game.GameCommandResponse','ryota:InitializeResponse','ryota:BrokenGameResponse','ryota:GameResponse']);
+ const nums=new Set(('ID betCost stake stakeAmount winAmount totalWinAmount featureWinAmount gameWinAmount playWinAmount payoutWinAmount playIndex remainingPlayCount newPlayCount multiplier symbol reelIndex positionOnReel winLineIndex numberOfSymbols playCount customData cost defaultBaseCostMultiplier defaultCoinSize helpFileMaxBet helpFileMinBet minBet maxBet maxWin maxWinProbability1inX maxWinSimSize maxWinTotalBetMultiplier rtpMaxPct rtpMinPct startingPlays winline real minSpinDuration').split(' '));
+ const bools=new Set(('brokenGame hasJackpots isWinCapped isLastPlayMode isNextPlayMode isJackpotWon gameRoundClosed sticky replaceSticky jackpotExcluded featuresUnlocked confirmation enabled lossLimitEnabled minimumSpinsByDefault stopOnJackpotWin untilFeatureEnabled winLimitEnabled realityCheckEnabled sessionTimerEnabled skipWinLineTogglingEnabled spaceBarEnabled spinStopButtonEnabled turboModeEnabled').split(' '));
+ const containers=new Set(('gameCommand gameData restore playResponses titleState sharedState stakeCostParameters requestParameters parameters currentTitleState currentCycleState currentSharedState playStack lastPlayInModeData slotsData previousTransforms actions transforms symbolUpdates payouts payoutData payoutFreePlayResultsData context winningSymbols data content game baseCostMultipliers coinSizes costConfiguration engine features limits regulation autoplay options').split(' '));
+ const rounds=new Set(('BaseGame BET_END_STATE_IDENTIFIER CoinsWave0 CoinsWave1 CoinsWave2 CoinsWave3 HighMultiplier MovingWilds StikyWilds SuperStack HighMultiplierShift1Wave1 HighMultiplierShift2Wave1 HighMultiplierShift2Wave2 HighMultiplierShift3Wave2 HighMultiplierShift3Wave3 MovingWildsWave1 MovingWildsWave2 MovingWildsWave3 MovingWildsWave4 MovingWildsWave5 PickReelsShift PickReelsShiftHigh PickReelsShiftHigh1 PickReelsShiftHigh2 PickReelsShiftWave1 PickShiftSuperStack PickShiftSuperStack1 PickShiftSuperStack2 PickShiftSuperStack3 PickShiftSuperStack4 ShiftReel1Wave1 ShiftReel1Wave2 ShiftReel3Wave1 SuperStackShift1Wave1 SuperStackShift1Wave3 SuperStackShift1Wave4 SuperStackShift2Wave1 SuperStackShift2Wave2 SuperStackShift2Wave5 SuperStackShift3Wave1').split(' '));
+ const enums=Object.assign(Object.create(null),{_type:types,round:rounds,nextRound:rounds,ref:new Set('spin payout AbstractSymbol AbstractSymbolReplacements AddStack AwardCoins FreeSpinsTrigger LeftSide LockNonBlankSymbols MoveStack MovedSymbols RightSide Transform'.split(' ')),betType:new Set(['default','freespin']),featureType:new Set(['default']),modeType:new Set(['SLOTS']),payoutType:new Set(['CASH']),symbolPayoutType:new Set(['WinLine','TriggeredPayout']),symbolWinReadMode:new Set(['LEFT_TO_RIGHT']),evalPayout:new Set(['LEFT_TO_RIGHT']),discountable:new Set(['false','true']),name:new Set(['Normal','AllFeaturesUnlocked','Coin Bonus','Multiplier','Sticky Wilds','Super Stacked','Walking Wilds']),currency:new Set(['USD','EUR','GBP','UAH','CAD','AUD','RUB','PLN']),version:new Set(['1.0.47'])});
+ const privateFields=/token|session|balance|windowId|correlationId|password|secret|cookie|auth|user|player|email|phone|address|^t$|^timestamp$|^scope$|^extraBalances$/i;
+ const refFields=new Set(['uuid','startingMode','stakeCostUuid']);
+ const finite=v=>(typeof v==='number'||typeof v==='string'&&/^-?\d{1,13}(?:\.\d{1,8})?$/.test(v))&&Number.isFinite(Number(v))&&Math.abs(Number(v))<=1e12;
+ function create(){
+  let nodes=0,seq=0;const refs=new Map(),requests=new Map(),pendingGame=new Set(),entries=[];
+  const stats={messages:0,requests:0,responses:0,spinRequests:0,featureStepRequests:0,otherGameCommands:0,repliesWithGrids:0,initMessages:0,unmatchedGameResponses:0,privateFieldsRemoved:0,unknownFieldsRemoved:0,rejectedValues:0,ignoredMessages:0,malformedMessages:0};
+  function clean(v,key,depth=0){
+   if(++nodes>MAX_NODES||depth>32)throw Error('Лимит структуры. Разделите запись на меньшие файлы.');
+   if(refFields.has(key)){
+    if(typeof v!=='string'||!v||v.length>200){stats.rejectedValues++;return undefined;}
+    if(!refs.has(v))refs.set(v,'ref-'+(refs.size+1));return refs.get(v);
+   }
+   if(nums.has(key)){if(finite(v))return typeof v==='string'?v:Number(v);stats.rejectedValues++;return undefined;}
+   if(bools.has(key)){if(typeof v==='boolean')return v;stats.rejectedValues++;return undefined;}
+   if(enums[key]){if(typeof v==='string'&&enums[key].has(v))return v;stats.rejectedValues++;return undefined;}
+   if(v===null)return null;
+   if(Array.isArray(v)){
+    if(v.length>20000)throw Error('Лимит массива. Разделите запись.');
+    const numericVector=['baseCostMultipliers','coinSizes','options'].includes(key);
+    return v.flatMap(x=>{if(numericVector){if(finite(x))return [x];stats.rejectedValues++;return [];}
+     if(x===null||typeof x==='object'){const z=clean(x,'',depth+1);return z===undefined?[]:[z];}stats.rejectedValues++;return [];});
+   }
+   if(v&&typeof v==='object'){
+    const out={};for(const [k,x]of Object.entries(v)){
+     if(privateFields.test(k)){stats.privateFieldsRemoved++;continue;}
+     if(!containers.has(k)&&!nums.has(k)&&!bools.has(k)&&!enums[k]&&!refFields.has(k)){stats.unknownFieldsRemoved++;continue;}
+     const z=clean(x,k,depth+1);if(z!==undefined)out[k]=z;
+    }return out;
+   }
+   stats.rejectedValues++;return undefined;
+  }
+  function hasGrid(x){if(!x||typeof x!=='object')return false;if(Array.isArray(x.symbolUpdates)&&x.symbolUpdates.some(v=>v&&Number.isInteger(v.symbol)&&Number.isInteger(v.reelIndex)&&Number.isInteger(v.positionOnReel)))return true;return Object.values(x).some(v=>Array.isArray(v)?v.some(hasGrid):v&&typeof v==='object'&&hasGrid(v));}
+  function envelope(raw,direction,scope='http'){
+   if(!raw||typeof raw!=='object'||Array.isArray(raw))return;
+   const data=types.has(raw._type)?raw:raw.data;if(!data||typeof data!=='object'||Array.isArray(data))return;
+   if(!types.has(data._type)){stats.ignoredMessages++;return;}
+   if(entries.length>=MAX_ITEMS)throw Error('Лимит сообщений. Разделите запись.');
+   const safe=clean(data,''),request=direction==='send';
+   const row={sequence:++seq,direction:request?'request':'response',data:safe};
+   // Correlation is resolved privately. Only fresh local ordinals leave memory.
+   const correlation=raw.correlationId;
+   const key=(typeof correlation==='string'||typeof correlation==='number')&&String(correlation).length<=200?scope+'|'+correlation:null;
+   if(request){stats.requests++;if(key){const q=requests.get(key)||[];q.push(row.sequence);requests.set(key,q);}}
+   else{stats.responses++;const q=key&&requests.get(key);if(q?.length){row.replyTo=q.shift();pendingGame.delete(row.replyTo);}else if(data._type==='com.pt.casino.platform.game.GameCommand'||data._type==='ryota:GameResponse')stats.unmatchedGameResponses++;}
+   if(data._type==='InitGameSession'||data._type==='InitGameSessionResponse'||data._type==='GetClientStateResponse'||data._type==='com.pt.gpas.config.GetGameConfigurationResponse')stats.initMessages++;
+   if(request&&data._type==='com.pt.casino.platform.game.GameCommand'){
+    pendingGame.add(row.sequence);const id=Number(safe.gameData?.ID);if(id===40021)stats.spinRequests++;else if(id===48775)stats.featureStepRequests++;else stats.otherGameCommands++;
+   }
+   if(!request&&hasGrid(safe))stats.repliesWithGrids++;
+   entries.push(row);stats.messages++;
+  }
+  function message(text,direction,scope,wrapperDepth=0){
+   if(wrapperDepth>16){stats.malformedMessages++;return;}
+   if(typeof text!=='string'||!text.trim())return;
+   if(text.length>MAX_BODY)throw Error('Лимит тела сообщения. Разделите запись.');
+   text=text.trim();
+   if(wrapperDepth<2&&text.startsWith('d=')){
+    const form=new URLSearchParams(text);if(form.getAll('d').length!==1){stats.malformedMessages++;return;}
+    return message(form.get('d'),direction,scope,wrapperDepth+1);
+   }
+   if(wrapperDepth<2&&text.startsWith('"')){let decoded;try{decoded=JSON.parse(text);}catch{stats.malformedMessages++;return;}if(typeof decoded==='string')return message(decoded,direction,scope,wrapperDepth+1);return;}
+   if(text.startsWith('\ufffd')){
+    let pos=0;while(pos<text.length){if(text[pos++]!=='\ufffd'){stats.malformedMessages++;return;}const end=text.indexOf('\ufffd',pos);if(end<0||!/^\d{1,8}$/.test(text.slice(pos,end))){stats.malformedMessages++;return;}const n=Number(text.slice(pos,end));pos=end+1;if(n<=0||pos+n>text.length){stats.malformedMessages++;return;}message(text.slice(pos,pos+n),direction,scope,wrapperDepth+1);pos+=n;}return;
+   }
+   if(text.startsWith('3:::'))text=text.slice(4);
+   else if(!text.startsWith('{')){if(!/^[012678]:/.test(text))stats.ignoredMessages++;return;}
+   let raw;try{raw=JSON.parse(text);}catch{stats.malformedMessages++;return;}
+   envelope(raw,direction,scope);
+  }
+  function result(extra={}){
+   const warnings=[];
+   if(pendingGame.size)warnings.push('Есть запросы игры без сопоставленного ответа в доступных сообщениях. Проверьте короткий тест до большой серии.');
+   if(!stats.repliesWithGrids)warnings.push('Нет ответов с сетками. Не начинайте большую серию: обычный HAR часто не содержит WebSocket-кадров. Используйте локальный recorder.js из ZIP.');
+   if(!stats.initMessages)warnings.push('Инициализация не найдена в доступных данных. Это не доказывает поздний старт записи: HAR мог не сохранить сообщения.');
+   if(stats.unmatchedGameResponses)warnings.push('Есть игровые ответы без сопоставленного запроса; проверьте полноту записи.');
+   if(stats.unknownFieldsRemoved||stats.rejectedValues||stats.otherGameCommands||stats.malformedMessages)warnings.push('Есть неподдержанные поля, значения или команды. Они не скопированы произвольно; сначала пришлите короткий очищенный тест для проверки.');
+   const output={format:'playtech-walking-dead-2-extract/v1',version:'walking-cleaner-1',game:'The Walking Dead 2',source:extra.source||'har',...(extra.ordering?{ordering:extra.ordering}:{}),stats:{...stats,unansweredGameRequests:pendingGame.size,...extra.stats},entries,warnings};
+   return {output,serialized:JSON.stringify(output,null,2)};
+  }
+  return {message,result};
+ }
+ function readContent(c){if(!c||typeof c.text!=='string')return '';if(c.text.length>MAX_BODY)throw Error('Лимит тела ответа.');if(!c.encoding)return c.text;if(c.encoding!=='base64')return '';return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(c.text),x=>x.charCodeAt(0)));}
+ function extract(har){
+  if(!har?.log||!Array.isArray(har.log.entries))throw Error('Это не HAR: отсутствует log.entries.');
+  if(har.log.entries.length>MAX_ITEMS)throw Error('Слишком много HAR-записей.');
+  const collector=create(),events=[];let order=0,wsEntries=0,wsFrames=0,httpBodies=0,missingBodies=0;
+  for(let i=0;i<har.log.entries.length;i++){
+   const e=har.log.entries[i],frames=e._webSocketMessages||e.webSocketMessages;
+   if(Array.isArray(frames)){
+    wsEntries++;for(const f of frames){if(events.length>=MAX_ITEMS)throw Error('Лимит кадров.');if(!['send','receive','sent','received'].includes(f.type))continue;wsFrames++;events.push({text:f.data,direction:['send','sent'].includes(f.type)?'send':'receive',scope:'ws-'+i,time:Number.isFinite(f.time)?f.time:null,order:order++});}
+   }else{
+    let text=e.request?.postData?.text;
+    if(typeof text!=='string'&&Array.isArray(e.request?.postData?.params)){const d=e.request.postData.params.filter(p=>p?.name==='d');if(d.length===1&&typeof d[0].value==='string')text='d='+encodeURIComponent(d[0].value);}
+    if(typeof text==='string'&&text.length<=MAX_BODY){httpBodies++;events.push({text,direction:'send',scope:'http',time:Number.isFinite(Date.parse(e.startedDateTime))?Date.parse(e.startedDateTime)/1000:null,order:order++});}
+    let response='';try{response=readContent(e.response?.content);}catch{}
+    if(response){httpBodies++;events.push({text:response,direction:'receive',scope:'http',time:Number.isFinite(Date.parse(e.startedDateTime))&&Number.isFinite(e.time)?Date.parse(e.startedDateTime)/1000+e.time/1000:null,order:order++});}else missingBodies++;
+   }
+  }
+  // Use timestamps internally only when all available body/frame events have
+  // them. Otherwise preserve HAR entry/frame order; never invent timestamps.
+  const chronological=events.every(e=>e.time!==null);
+  if(chronological)events.sort((a,b)=>a.time-b.time||a.order-b.order);
+  for(const e of events)collector.message(e.text,e.direction,e.scope);
+  return collector.result({ordering:chronological?'timestamp-merged':'har-entry-order',stats:{harEntries:har.log.entries.length,wsEntries,wsFrames,httpBodies,unavailableBodies:missingBodies}});
+ }
+ return Object.freeze({MAX_BYTES,create,extract});
+})();
+
+</script>
+<script id="recorder-source" type="text/plain">
+/* Readable local-only recorder for a user-started Walking Dead 2 session.
+ * Run in the GAME frame after loading, before the first test spin. It does not
+ * reload, authenticate, change stakes, spin, force bonuses or send requests.
+ * Existing sockets are observed when their next native send occurs. Startup
+ * messages before installation cannot be recovered. No raw messages are stored.
+ */
+(()=>{
+ 'use strict';
+ if(window.__walkingRecorder?.active){console.info('Walking recorder already active.');return;}
+ 'use strict';
+// Strict structural allowlist. No raw URL/header/session/correlation passthrough.
+const WalkingHarSanitizer=(()=>{
+ const MAX_BYTES=128*1024*1024,MAX_BODY=4*1024*1024,MAX_ITEMS=200000,MAX_NODES=1500000;
+ const types=new Set(['InitGameSession','InitGameSessionResponse','GetClientState','GetClientStateResponse','com.pt.gpas.config.GetGameConfigurationRequest','com.pt.gpas.config.GetGameConfigurationResponse','com.pt.casino.platform.game.GameCommand','com.pt.casino.platform.game.GameCommandResponse','ryota:InitializeResponse','ryota:BrokenGameResponse','ryota:GameResponse']);
+ const nums=new Set(('ID betCost stake stakeAmount winAmount totalWinAmount featureWinAmount gameWinAmount playWinAmount payoutWinAmount playIndex remainingPlayCount newPlayCount multiplier symbol reelIndex positionOnReel winLineIndex numberOfSymbols playCount customData cost defaultBaseCostMultiplier defaultCoinSize helpFileMaxBet helpFileMinBet minBet maxBet maxWin maxWinProbability1inX maxWinSimSize maxWinTotalBetMultiplier rtpMaxPct rtpMinPct startingPlays winline real minSpinDuration').split(' '));
+ const bools=new Set(('brokenGame hasJackpots isWinCapped isLastPlayMode isNextPlayMode isJackpotWon gameRoundClosed sticky replaceSticky jackpotExcluded featuresUnlocked confirmation enabled lossLimitEnabled minimumSpinsByDefault stopOnJackpotWin untilFeatureEnabled winLimitEnabled realityCheckEnabled sessionTimerEnabled skipWinLineTogglingEnabled spaceBarEnabled spinStopButtonEnabled turboModeEnabled').split(' '));
+ const containers=new Set(('gameCommand gameData restore playResponses titleState sharedState stakeCostParameters requestParameters parameters currentTitleState currentCycleState currentSharedState playStack lastPlayInModeData slotsData previousTransforms actions transforms symbolUpdates payouts payoutData payoutFreePlayResultsData context winningSymbols data content game baseCostMultipliers coinSizes costConfiguration engine features limits regulation autoplay options').split(' '));
+ const rounds=new Set(('BaseGame BET_END_STATE_IDENTIFIER CoinsWave0 CoinsWave1 CoinsWave2 CoinsWave3 HighMultiplier MovingWilds StikyWilds SuperStack HighMultiplierShift1Wave1 HighMultiplierShift2Wave1 HighMultiplierShift2Wave2 HighMultiplierShift3Wave2 HighMultiplierShift3Wave3 MovingWildsWave1 MovingWildsWave2 MovingWildsWave3 MovingWildsWave4 MovingWildsWave5 PickReelsShift PickReelsShiftHigh PickReelsShiftHigh1 PickReelsShiftHigh2 PickReelsShiftWave1 PickShiftSuperStack PickShiftSuperStack1 PickShiftSuperStack2 PickShiftSuperStack3 PickShiftSuperStack4 ShiftReel1Wave1 ShiftReel1Wave2 ShiftReel3Wave1 SuperStackShift1Wave1 SuperStackShift1Wave3 SuperStackShift1Wave4 SuperStackShift2Wave1 SuperStackShift2Wave2 SuperStackShift2Wave5 SuperStackShift3Wave1').split(' '));
+ const enums=Object.assign(Object.create(null),{_type:types,round:rounds,nextRound:rounds,ref:new Set('spin payout AbstractSymbol AbstractSymbolReplacements AddStack AwardCoins FreeSpinsTrigger LeftSide LockNonBlankSymbols MoveStack MovedSymbols RightSide Transform'.split(' ')),betType:new Set(['default','freespin']),featureType:new Set(['default']),modeType:new Set(['SLOTS']),payoutType:new Set(['CASH']),symbolPayoutType:new Set(['WinLine','TriggeredPayout']),symbolWinReadMode:new Set(['LEFT_TO_RIGHT']),evalPayout:new Set(['LEFT_TO_RIGHT']),discountable:new Set(['false','true']),name:new Set(['Normal','AllFeaturesUnlocked','Coin Bonus','Multiplier','Sticky Wilds','Super Stacked','Walking Wilds']),currency:new Set(['USD','EUR','GBP','UAH','CAD','AUD','RUB','PLN']),version:new Set(['1.0.47'])});
+ const privateFields=/token|session|balance|windowId|correlationId|password|secret|cookie|auth|user|player|email|phone|address|^t$|^timestamp$|^scope$|^extraBalances$/i;
+ const refFields=new Set(['uuid','startingMode','stakeCostUuid']);
+ const finite=v=>(typeof v==='number'||typeof v==='string'&&/^-?\d{1,13}(?:\.\d{1,8})?$/.test(v))&&Number.isFinite(Number(v))&&Math.abs(Number(v))<=1e12;
+ function create(){
+  let nodes=0,seq=0;const refs=new Map(),requests=new Map(),pendingGame=new Set(),entries=[];
+  const stats={messages:0,requests:0,responses:0,spinRequests:0,featureStepRequests:0,otherGameCommands:0,repliesWithGrids:0,initMessages:0,unmatchedGameResponses:0,privateFieldsRemoved:0,unknownFieldsRemoved:0,rejectedValues:0,ignoredMessages:0,malformedMessages:0};
+  function clean(v,key,depth=0){
+   if(++nodes>MAX_NODES||depth>32)throw Error('Лимит структуры. Разделите запись на меньшие файлы.');
+   if(refFields.has(key)){
+    if(typeof v!=='string'||!v||v.length>200){stats.rejectedValues++;return undefined;}
+    if(!refs.has(v))refs.set(v,'ref-'+(refs.size+1));return refs.get(v);
+   }
+   if(nums.has(key)){if(finite(v))return typeof v==='string'?v:Number(v);stats.rejectedValues++;return undefined;}
+   if(bools.has(key)){if(typeof v==='boolean')return v;stats.rejectedValues++;return undefined;}
+   if(enums[key]){if(typeof v==='string'&&enums[key].has(v))return v;stats.rejectedValues++;return undefined;}
+   if(v===null)return null;
+   if(Array.isArray(v)){
+    if(v.length>20000)throw Error('Лимит массива. Разделите запись.');
+    const numericVector=['baseCostMultipliers','coinSizes','options'].includes(key);
+    return v.flatMap(x=>{if(numericVector){if(finite(x))return [x];stats.rejectedValues++;return [];}
+     if(x===null||typeof x==='object'){const z=clean(x,'',depth+1);return z===undefined?[]:[z];}stats.rejectedValues++;return [];});
+   }
+   if(v&&typeof v==='object'){
+    const out={};for(const [k,x]of Object.entries(v)){
+     if(privateFields.test(k)){stats.privateFieldsRemoved++;continue;}
+     if(!containers.has(k)&&!nums.has(k)&&!bools.has(k)&&!enums[k]&&!refFields.has(k)){stats.unknownFieldsRemoved++;continue;}
+     const z=clean(x,k,depth+1);if(z!==undefined)out[k]=z;
+    }return out;
+   }
+   stats.rejectedValues++;return undefined;
+  }
+  function hasGrid(x){if(!x||typeof x!=='object')return false;if(Array.isArray(x.symbolUpdates)&&x.symbolUpdates.some(v=>v&&Number.isInteger(v.symbol)&&Number.isInteger(v.reelIndex)&&Number.isInteger(v.positionOnReel)))return true;return Object.values(x).some(v=>Array.isArray(v)?v.some(hasGrid):v&&typeof v==='object'&&hasGrid(v));}
+  function envelope(raw,direction,scope='http'){
+   if(!raw||typeof raw!=='object'||Array.isArray(raw))return;
+   const data=types.has(raw._type)?raw:raw.data;if(!data||typeof data!=='object'||Array.isArray(data))return;
+   if(!types.has(data._type)){stats.ignoredMessages++;return;}
+   if(entries.length>=MAX_ITEMS)throw Error('Лимит сообщений. Разделите запись.');
+   const safe=clean(data,''),request=direction==='send';
+   const row={sequence:++seq,direction:request?'request':'response',data:safe};
+   // Correlation is resolved privately. Only fresh local ordinals leave memory.
+   const correlation=raw.correlationId;
+   const key=(typeof correlation==='string'||typeof correlation==='number')&&String(correlation).length<=200?scope+'|'+correlation:null;
+   if(request){stats.requests++;if(key){const q=requests.get(key)||[];q.push(row.sequence);requests.set(key,q);}}
+   else{stats.responses++;const q=key&&requests.get(key);if(q?.length){row.replyTo=q.shift();pendingGame.delete(row.replyTo);}else if(data._type==='com.pt.casino.platform.game.GameCommand'||data._type==='ryota:GameResponse')stats.unmatchedGameResponses++;}
+   if(data._type==='InitGameSession'||data._type==='InitGameSessionResponse'||data._type==='GetClientStateResponse'||data._type==='com.pt.gpas.config.GetGameConfigurationResponse')stats.initMessages++;
+   if(request&&data._type==='com.pt.casino.platform.game.GameCommand'){
+    pendingGame.add(row.sequence);const id=Number(safe.gameData?.ID);if(id===40021)stats.spinRequests++;else if(id===48775)stats.featureStepRequests++;else stats.otherGameCommands++;
+   }
+   if(!request&&hasGrid(safe))stats.repliesWithGrids++;
+   entries.push(row);stats.messages++;
+  }
+  function message(text,direction,scope,wrapperDepth=0){
+   if(wrapperDepth>16){stats.malformedMessages++;return;}
+   if(typeof text!=='string'||!text.trim())return;
+   if(text.length>MAX_BODY)throw Error('Лимит тела сообщения. Разделите запись.');
+   text=text.trim();
+   if(wrapperDepth<2&&text.startsWith('d=')){
+    const form=new URLSearchParams(text);if(form.getAll('d').length!==1){stats.malformedMessages++;return;}
+    return message(form.get('d'),direction,scope,wrapperDepth+1);
+   }
+   if(wrapperDepth<2&&text.startsWith('"')){let decoded;try{decoded=JSON.parse(text);}catch{stats.malformedMessages++;return;}if(typeof decoded==='string')return message(decoded,direction,scope,wrapperDepth+1);return;}
+   if(text.startsWith('\ufffd')){
+    let pos=0;while(pos<text.length){if(text[pos++]!=='\ufffd'){stats.malformedMessages++;return;}const end=text.indexOf('\ufffd',pos);if(end<0||!/^\d{1,8}$/.test(text.slice(pos,end))){stats.malformedMessages++;return;}const n=Number(text.slice(pos,end));pos=end+1;if(n<=0||pos+n>text.length){stats.malformedMessages++;return;}message(text.slice(pos,pos+n),direction,scope,wrapperDepth+1);pos+=n;}return;
+   }
+   if(text.startsWith('3:::'))text=text.slice(4);
+   else if(!text.startsWith('{')){if(!/^[012678]:/.test(text))stats.ignoredMessages++;return;}
+   let raw;try{raw=JSON.parse(text);}catch{stats.malformedMessages++;return;}
+   envelope(raw,direction,scope);
+  }
+  function result(extra={}){
+   const warnings=[];
+   if(pendingGame.size)warnings.push('Есть запросы игры без сопоставленного ответа в доступных сообщениях. Проверьте короткий тест до большой серии.');
+   if(!stats.repliesWithGrids)warnings.push('Нет ответов с сетками. Не начинайте большую серию: обычный HAR часто не содержит WebSocket-кадров. Используйте локальный recorder.js из ZIP.');
+   if(!stats.initMessages)warnings.push('Инициализация не найдена в доступных данных. Это не доказывает поздний старт записи: HAR мог не сохранить сообщения.');
+   if(stats.unmatchedGameResponses)warnings.push('Есть игровые ответы без сопоставленного запроса; проверьте полноту записи.');
+   if(stats.unknownFieldsRemoved||stats.rejectedValues||stats.otherGameCommands||stats.malformedMessages)warnings.push('Есть неподдержанные поля, значения или команды. Они не скопированы произвольно; сначала пришлите короткий очищенный тест для проверки.');
+   const output={format:'playtech-walking-dead-2-extract/v1',version:'walking-cleaner-1',game:'The Walking Dead 2',source:extra.source||'har',...(extra.ordering?{ordering:extra.ordering}:{}),stats:{...stats,unansweredGameRequests:pendingGame.size,...extra.stats},entries,warnings};
+   return {output,serialized:JSON.stringify(output,null,2)};
+  }
+  return {message,result};
+ }
+ function readContent(c){if(!c||typeof c.text!=='string')return '';if(c.text.length>MAX_BODY)throw Error('Лимит тела ответа.');if(!c.encoding)return c.text;if(c.encoding!=='base64')return '';return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(c.text),x=>x.charCodeAt(0)));}
+ function extract(har){
+  if(!har?.log||!Array.isArray(har.log.entries))throw Error('Это не HAR: отсутствует log.entries.');
+  if(har.log.entries.length>MAX_ITEMS)throw Error('Слишком много HAR-записей.');
+  const collector=create(),events=[];let order=0,wsEntries=0,wsFrames=0,httpBodies=0,missingBodies=0;
+  for(let i=0;i<har.log.entries.length;i++){
+   const e=har.log.entries[i],frames=e._webSocketMessages||e.webSocketMessages;
+   if(Array.isArray(frames)){
+    wsEntries++;for(const f of frames){if(events.length>=MAX_ITEMS)throw Error('Лимит кадров.');if(!['send','receive','sent','received'].includes(f.type))continue;wsFrames++;events.push({text:f.data,direction:['send','sent'].includes(f.type)?'send':'receive',scope:'ws-'+i,time:Number.isFinite(f.time)?f.time:null,order:order++});}
+   }else{
+    let text=e.request?.postData?.text;
+    if(typeof text!=='string'&&Array.isArray(e.request?.postData?.params)){const d=e.request.postData.params.filter(p=>p?.name==='d');if(d.length===1&&typeof d[0].value==='string')text='d='+encodeURIComponent(d[0].value);}
+    if(typeof text==='string'&&text.length<=MAX_BODY){httpBodies++;events.push({text,direction:'send',scope:'http',time:Number.isFinite(Date.parse(e.startedDateTime))?Date.parse(e.startedDateTime)/1000:null,order:order++});}
+    let response='';try{response=readContent(e.response?.content);}catch{}
+    if(response){httpBodies++;events.push({text:response,direction:'receive',scope:'http',time:Number.isFinite(Date.parse(e.startedDateTime))&&Number.isFinite(e.time)?Date.parse(e.startedDateTime)/1000+e.time/1000:null,order:order++});}else missingBodies++;
+   }
+  }
+  // Use timestamps internally only when all available body/frame events have
+  // them. Otherwise preserve HAR entry/frame order; never invent timestamps.
+  const chronological=events.every(e=>e.time!==null);
+  if(chronological)events.sort((a,b)=>a.time-b.time||a.order-b.order);
+  for(const e of events)collector.message(e.text,e.direction,e.scope);
+  return collector.result({ordering:chronological?'timestamp-merged':'har-entry-order',stats:{harEntries:har.log.entries.length,wsEntries,wsFrames,httpBodies,unavailableBodies:missingBodies}});
+ }
+ return Object.freeze({MAX_BYTES,create,extract});
+})();
+
+ const collector=WalkingHarSanitizer.create(),proto=window.WebSocket?.prototype;
+ if(!proto||typeof proto.send!=='function')throw Error('WebSocket unavailable. Select the game frame.');
+ const original=proto.send,sockets=new Map();let active=true,fault=false;
+ function capture(text,direction,scope){if(!active||fault||typeof text!=='string')return;try{collector.message(text,direction,scope);}catch{fault=true;console.warn('Walking recorder reached a safe limit. Stop and download this part.');}}
+ function wrapped(payload){
+  if(active&&!sockets.has(this)){
+   const scope='live-'+(sockets.size+1),listener=e=>capture(e.data,'receive',scope);
+   sockets.set(this,{scope,listener});this.addEventListener('message',listener);
+  }
+  if(active)capture(payload,'send',sockets.get(this).scope);
+  return original.apply(this,arguments);
+ }
+ proto.send=wrapped;
+ function output(){const r=collector.result({source:'live-local',stats:{recorderLimitReached:fault}});if(fault)r.output.warnings.push('Рекордер остановил обработку по лимиту; продолжение в этом файле отсутствует.');return JSON.stringify(r.output,null,2);}
+ function download(){
+  const url=URL.createObjectURL(new Blob([output()],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='walking-dead-2-sanitized.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ function stop(){if(active){active=false;if(proto.send===wrapped)proto.send=original;for(const [socket,{listener}]of sockets)socket.removeEventListener('message',listener);sockets.clear();}download();console.info('Walking recorder stopped; sanitized JSON downloaded. Review before sharing.');}
+ window.__walkingRecorder=Object.freeze({get active(){return active;},status:()=>({...collector.result({source:'live-local'}).output.stats,recorderLimitReached:fault}),download,stop});
+ console.info('Walking recorder active locally. Do2–3 test spins, then __walkingRecorder.status(). Export: __walkingRecorder.download(). Finish: __walkingRecorder.stop(). No startup before installation is recovered.');
+})();
+
+</script>
+<script>
+'use strict';
+(()=>{const $=id=>document.getElementById(id);let result=null,generation=0;const LIMIT=240000;
+function reset(){generation++;result=null;$('file').value='';$('result').hidden=true;$('confirmed').checked=false;$('download').disabled=true;$('preview').textContent='';$('previewNote').textContent='';$('stats').replaceChildren();$('warnings').textContent='';$('status').textContent='Файл ещё не выбран.';}
+function save(text,name,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function load(file){reset();const current=generation;if(!file)return;if(file.size>WalkingHarSanitizer.MAX_BYTES){$('status').textContent='Файл больше128 МБ. Разделите запись.';return;}$('status').textContent='Локальная обработка…';let raw;try{raw=JSON.parse(await file.text());}catch{if(current===generation)$('status').textContent='Неверный JSON HAR.';return;}if(current!==generation)return;try{result=WalkingHarSanitizer.extract(raw);}catch{$('status').textContent='Не удалось обработать HAR: неподдержанная структура или превышен безопасный лимит. Не отправляйте сырой файл.';return;}
+const s=result.output.stats;for(const [value,label]of [[s.spinRequests,'Запросы вращений40021'],[s.featureStepRequests,'Шаги бонуса48775'],[s.repliesWithGrids,'Ответы с сетками'],[s.wsFrames,'WebSocket-кадры']]){const box=document.createElement('div');box.className='stat';const strong=document.createElement('strong'),span=document.createElement('span');strong.textContent=value;span.textContent=label;box.append(strong,span);$('stats').append(box);}
+$('summary').textContent='The Walking Dead2: сообщений '+s.messages+'. Неизвестных полей удалено: '+s.unknownFieldsRemoved+'. Запрос40021 может включать особый платный режим: это не гарантированное число обычных спинов.';$('warnings').hidden=!result.output.warnings.length;$('warnings').textContent=result.output.warnings.join('\n');$('preview').textContent=result.serialized.slice(0,LIMIT);$('previewNote').textContent=result.serialized.length>LIMIT?'Предпросмотр сокращён. Скачиваемый JSON содержит ВСЕ сообщения.':'Предпросмотр полный.';$('download').textContent=s.repliesWithGrids?'Скачать очищенный JSON':'Скачать диагностический JSON';$('result').hidden=false;$('status').textContent=s.repliesWithGrids?'Очищено локально. Просмотрите результат.':'Сеток нет. Большую серию пока не записывайте; проверьте recorder.js.';}
+$('file').addEventListener('change',e=>load(e.target.files[0]));$('clear').addEventListener('click',reset);$('confirmed').addEventListener('change',()=>{$('download').disabled=!result||!$('confirmed').checked;});$('download').addEventListener('click',()=>{if(result&&$('confirmed').checked)save(result.serialized,result.output.stats.repliesWithGrids?'walking-dead-2-sanitized.json':'walking-dead-2-diagnostic.json','application/json');});$('recorder').addEventListener('click',()=>save($('recorder-source').textContent.slice(1,-1),'recorder.js','text/javascript'));
+$('drop').addEventListener('dragover',e=>e.preventDefault());$('drop').addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length===1)load(e.dataTransfer.files[0]);else $('status').textContent='Выберите один HAR.';});})();
+</script></body></html>

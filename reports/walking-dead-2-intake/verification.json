@@ -1,0 +1,19 @@
+{
+  "scope": "capture-preparation-only",
+  "tests": {
+    "passed": 220,
+    "failed": 0,
+    "walkingTests": 13
+  },
+  "fixtureRepliesPreserved": 68,
+  "bonusScenariosCovered": 5,
+  "offlineBrowser": "passed;0network/0JSerrors;150grid replies;full2762150-character export",
+  "zipSha256": "006fcd6d7bb3cda413ed0d437df454099fd66ab10c75a0aebed2f5c1255de8ed",
+  "zipContents": [
+    "index.html",
+    "recorder.js",
+    "README.txt"
+  ],
+  "mathOrBridgeChanges": false,
+  "userPreflightStillRequired": true
+}
