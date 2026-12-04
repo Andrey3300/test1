@@ -1,0 +1,21 @@
+{
+  "cases": [
+    {
+      "bet": 0.05,
+      "win": 1.13,
+      "steps": 4
+    },
+    {
+      "bet": 2,
+      "win": 22.8,
+      "steps": 10
+    },
+    {
+      "bet": 500,
+      "win": 11300,
+      "steps": 4
+    }
+  ],
+  "rejects": 12,
+  "passed": true
+}

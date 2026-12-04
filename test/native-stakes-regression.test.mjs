@@ -60,12 +60,14 @@ test('Visible error panel for failed native request: no fake result, auto-debit 
  assert.equal(p.state().spins,0);assert.equal(p.balance(),1000000);assert.ok(panel);assert.match(panel.children[1].textContent,/Не повторяйте покупку/);assert.equal(reloaded,0);
  assert.equal(p.requests.filter(r=>r.url.includes('/spin')).length,1);panel.children.at(-1).onclick();assert.equal(reloaded,1);assert.equal(p.requests.filter(r=>r.url.includes('/spin')).length,1);
 });
-test('Historical stake fix: protected math unchanged except authorized Book integration',()=>{
+test('Historical stake fix: protected math unchanged except authorized Book/Walking integrations',()=>{
  const manifest=JSON.parse(fs.readFileSync(new URL('../reports/purchase-stakes-fix-2026-11-29/math-before.json',import.meta.url)));
  for(const [file,hash]of Object.entries(manifest.sha256)){
   let bytes=fs.readFileSync(new URL('../'+file,import.meta.url));
   if(file==='lib/games21.js'){const text=bytes.toString(),start=text.lastIndexOf('  {',text.indexOf("id: '11-book-of-dead'")),end=text.indexOf('  {',text.indexOf("id: '11-book-of-dead'")+5);bytes=Buffer.from(text.slice(0,start)+fs.readFileSync(new URL('../reports/book-of-dead-fix-2026-11-29/metadata-before.txt',import.meta.url),'utf8')+text.slice(end));}
+  if(file==='lib/games21.js'){const text=bytes.toString(),start=text.lastIndexOf('  {',text.indexOf("id: '13-walking-dead-2'")),end=text.indexOf('  {',text.indexOf("id: '13-walking-dead-2'")+5);bytes=Buffer.from((text.slice(0,start)+fs.readFileSync(new URL('../reports/walking-dead-2-mechanics-test/metadata-before.txt',import.meta.url),'utf8')+text.slice(end)).replace("  if(g.id==='13-walking-dead-2')return '5x3 ·25 линий ·тест записанных циклов ·RTP модели не восстановлен';\n",''));}
   if(file==='lib/engine21.js')bytes=Buffer.from(bytes.toString().replace("import { bookSpin } from './book21.js';\n",'').replace("  if (id==='11-book-of-dead') return bookSpin(rng,bet,opts);\n",''));
+  if(file==='lib/engine21.js')bytes=Buffer.from(bytes.toString().replace("import { walkingSpin } from './walking21.js';\n",'').replace("  if (id==='13-walking-dead-2') return walkingSpin(rng,bet,opts);\n",''));
   if(file==='lib/protocol21.js')bytes=Buffer.from(bytes.toString().replace("    ...(r.book?{book:r.book}:{}),\n",''));
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),hash,file);
  }

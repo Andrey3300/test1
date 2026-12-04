@@ -1,100 +1,63 @@
-/* AURUM sync: кошелёк сайта через /api/sync (демо-привязка баланса к игре). */
-const AURUM_MULT=100;
-const AURUM=(()=>{const AURUM_FETCH=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game=q.get('__game')||cfg.game||'';
-if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,FAIL=null,LIVE=false;
-const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
-const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
-const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
-async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
-async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
-async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
-return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
-async spin(bet){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet)},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
-async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
-/* The Walking Dead 2 — local visual test. Captured, fixed examples only.
-   This is not Playtech's server, RNG, game mathematics, RTP or real money. */
+/* Server-authoritative Walking mechanics test. Complete observed cycles only;
+ * not provider RNG or recovered theoretical RTP. No payout fitting or top-up. */
+const WALKING_SYNC=(()=>{
+ const nf=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game='13-walking-dead-2';
+ if(!token||!site)return null;let pendingRequest=null;
+ async function call(path,body){const r=await nf(site+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error('Walking sync '+r.status);return r.json();}
+ async function retry(path,body){try{return await call(path,body);}catch(e){if(!/sync 4\d\d/.test(e.message))return call(path,body);throw e;}}
+ return {start:()=>retry('/api/sync/start?game='+game),
+  async spin(bet){if(!pendingRequest)pendingRequest={game,bet:bet/100,requestId:'walking_'+crypto.randomUUID().replaceAll('-','')};const j=await retry('/api/sync/spin',pendingRequest);pendingRequest=null;return j;},
+  step:(id,step)=>retry('/api/sync/walking/step',{id,step}),finish:id=>retry('/api/sync/walking/finish',{id})};
+})();
 (() => {
  'use strict';
- const START=25000000, SAMPLE_BET=500, copy=x=>JSON.parse(JSON.stringify(x));
- const state={balance:START,spins:0,bonuses:0,pending:null,events:[],failures:[],blocked:[],sent:[],lastBet:0,lastWin:0,lastTotalWin:0};
- const nf=window.fetch.bind(window);
- const fixtures=nf('/offline/walking-examples.json').then(r=>{if(!r.ok)throw Error('Missing local examples');return r.json()});
- const cents=n=>{if(!Number.isSafeInteger(n)||n<0)throw Error('Invalid local amount');return n};
- const amountKeys=new Set(['stake','stakeAmount','betCost','winAmount','totalWinAmount','featureWinAmount','gameWinAmount','playWinAmount','payoutWinAmount']);
- function scaled(v,ratio){
-  if(Array.isArray(v))return v.map(x=>scaled(x,ratio));
-  if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,amountKeys.has(k)&&typeof x==='number'?Math.round(x*ratio):scaled(x,ratio)]));
-  return v;
- }
+ const copy=x=>JSON.parse(JSON.stringify(x)),state={balance:0,spins:0,bonuses:0,pending:null,events:[],failures:[],blocked:[],sent:[],lastBet:0,lastWin:0,lastTotalWin:0};
+ const nf=window.fetch.bind(window),fixtures=nf('/offline/walking-examples.json').then(r=>{if(!r.ok)throw Error('Missing local startup');return r.json()});
+ const mark=()=>{const p=document.createElement('div');p.textContent='Тест механик · записанные циклы · RTP не восстановлен';p.style.cssText='position:fixed;z-index:2147483646;top:20px;left:0;padding:3px 6px;background:#161616d9;color:#ffd66b;font:11px sans-serif;pointer-events:none';document.body.append(p);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark,{once:true});else mark();
+
  const balance=()=>({_type:'com.pt.casino.platform.balance.BalanceNotification',balance:[{amount:state.balance,_type:'com.pt.casino.platform.balance.MonetaryBalanceData'}]});
- const allowed=new Set([1,2,3,4,5,6,8,10,15,20,25,30,40,50,80,100,150,200,500,1000,1500,2000,3000,5000,7000,10000].map(x=>x*5));
- async function chooseBase(data,bet){
-  const n=++state.spins;state.lastBet=bet;state.lastWin=0;state.lastTotalWin=0;
-  if(state.balance<bet){state.balance=(AURUM?await AURUM.topup(START):null)??START;state.events.push('balance-reset')}
-  state.balance=cents(state.balance-bet);
-  if(AURUM){const _b=await AURUM.spin(bet);if(_b!=null)state.balance=_b;}
-  const o=AURUM?AURUM.outcome():null;
-  if((o?!!o.fs:Math.random()<1/150)&&data.bonuses.length){
-   const bonus=data.bonuses[state.bonuses++%data.bonuses.length];
-   if(!Array.isArray(bonus.steps)||bonus.steps.length<2)throw Error('Invalid local bonus sample');
-   let k=AURUM?AURUM.k():1;
-   if(o&&o.win>0){const rawSum=bonus.steps.reduce((s,x)=>s+Number(x.winAmount||0),0);if(rawSum>0)k=o.win/(rawSum*bet/SAMPLE_BET);}
-   state.pending={scenario:bonus.name,phase:1,bet,k};state.events.push(`bonus-start:${n}:${bonus.name}`);
-   scaleOverride=null;
-   return {raw:bonus.steps[0],scenario:bonus.name};
-  }
-  if(o){
-   if(o.win>0&&data.wins.length){
-    let bi=0,bd=Infinity;
-    data.wins.forEach((w,i)=>{const rw=Number(w.winAmount||0)*(bet/SAMPLE_BET);if(!(rw>0))return;const d=Math.abs(Math.log(o.win/rw));if(d<bd){bd=d;bi=i}});
-    const rawW=Number(data.wins[bi].winAmount||0)*(bet/SAMPLE_BET);
-    scaleOverride=rawW>0?o.win/rawW:null;
-    state.events.push(`spin:${n}:winSrv`);return {raw:data.wins[bi],scenario:'win'};
-   }
-   scaleOverride=null;
-   state.events.push(`spin:${n}:loss`);return {raw:data.losses[(n-1)%data.losses.length],scenario:'loss'};
-  }
-  scaleOverride=null;
-  const winIndex=(r=>r<.12?0:r<.24?1:r<.34?2:r<.44?3:undefined)(Math.random());
-  if(winIndex!==undefined){state.events.push(`spin:${n}:win${winIndex+1}`);return {raw:data.wins[winIndex%data.wins.length],scenario:'win'}}
-  state.events.push(`spin:${n}:loss`);return {raw:data.losses[(n-1)%data.losses.length],scenario:'loss'};
- }
- let scaleOverride=null;
- async function materialize(raw,bet){
-  const f=(state.pending&&state.pending.k!=null)?state.pending.k:(scaleOverride!=null?scaleOverride:(AURUM?AURUM.k():1));
-  const result=scaled(copy(raw),bet/SAMPLE_BET*f);result.windowId='offline-session';
-  if(!state.pending)scaleOverride=null;
-  if(!Number.isSafeInteger(result.winAmount)||result.winAmount<0)throw Error('Invalid local payout');
-  state.balance=cents(state.balance+result.winAmount);
-  if(AURUM&&result.winAmount>0){const _s=await AURUM.settle(result.winAmount);if(_s!=null)state.balance=_s;}state.lastWin=result.winAmount;state.lastTotalWin=result.gameData.totalWinAmount;
-  return result;
+ function showFailure(){if(document.getElementById('walking-sync-error'))return;const p=document.createElement('div');p.id='walking-sync-error';p.setAttribute('role','alert');p.style.cssText='position:fixed;z-index:2147483647;inset:20% 8%;padding:24px;background:#181818;color:white;border:2px solid #b74932;font:18px sans-serif';p.textContent='Тест Walking остановлен. Проверьте баланс тестовых жетонов или перезагрузите игру из каталога. Подменный исход не создан. Уже рассчитанный цикл оплачен сервером и не будет зачислен повторно.';document.body.append(p);}
+ function nativeReply(raw,data){
+  const result=copy(raw),g=result.gameData,template=data.losses[0].gameData;
+  // Cleaner replaces identifiers and excludes non-reviewed strings. Restore only
+  // local protocol constants, never user/source identifiers or missing outcomes.
+  result.windowId='offline-session';g.personalBalance=0;
+  g.stakeCostParameters.startingMode=template.stakeCostParameters.startingMode;g.stakeCostUuid=template.stakeCostUuid;
+  for(const p of g.playStack)p.modeType='SLOTS';return result;
  }
  async function handle(socket,request){
   const data=await fixtures,d=request.data||{},type=d._type,id=request.correlationId||'local';state.sent.push({type,id:d.gameData?.ID??null});
   if(type==='InitGameSession'){
    if(d.real!==0&&d.real!=='0')throw Error('Only practice mode is supported');
-   Object.assign(state,{balance:START,spins:0,bonuses:0,pending:null,events:['init'],lastBet:0,lastWin:0,lastTotalWin:0});
-   if(AURUM){const _b=await AURUM.start();if(_b!=null)state.balance=_b;}
+   if(!WALKING_SYNC)throw Error('Launch Walking from the catalog with a test-token session');
+   let j=await WALKING_SYNC.start();
+   // Full cycle is already credited. Reload releases the visual lock, never
+   // charges or credits again. Continuation animation is not restored on reload.
+   if(j.resume){j=await WALKING_SYNC.finish(j.resume.id);state.events.push('recovered-settled-cycle');}
+   state.balance=Math.round(j.balance*100);state.pending=null;state.events.push('init');
    socket.reply(id,copy(data.init));
   }else if(type==='GetClientState'){
    socket.reply(id,copy(data.state));socket.notify(balance());
-  }else if(type==='com.pt.gpas.config.GetGameConfigurationRequest')socket.reply(id,copy(data.config));
-  else if(type==='com.pt.gpas.stat.Stat'||type==='com.pt.casino.platform.game.CloseGameWindowRequest')return;
+  }else if(type==='com.pt.gpas.config.GetGameConfigurationRequest'){
+   const c=copy(data.config);for(const row of c.data||[]){const g=row.content?.game;if(g)g.costConfiguration=g.costConfiguration.filter(x=>x.name==='Normal');}
+   socket.reply(id,c);
+  }else if(type==='com.pt.gpas.stat.Stat'||type==='com.pt.casino.platform.game.CloseGameWindowRequest')return;
   else if(type==='com.pt.casino.platform.game.GameCommand'){
-   const command=d.gameData?.ID;let item,bet;
+   const command=d.gameData?.ID;let raw;
    if(command===40021&&!state.pending){
-    bet=Number(d.betCost);if(!Number.isSafeInteger(bet)||!allowed.has(bet))throw Error('Unsupported local stake: '+d.betCost);
-    if(d.gameData?.parameters!==null&&d.gameData?.parameters!==undefined)throw Error('Unsupported feature purchase or stake parameters');
-    item=(await chooseBase(data,bet)).raw;
+    if(d.gameData?.parameters!=null||d.betType&&d.betType!=='default'||d.featureType&&d.featureType!=='default')throw Error('Unsupported Walking mode');
+    const bet=Number(d.betCost),j=await WALKING_SYNC.spin(bet);if(!j.result?.nativeReplies?.length)throw Error('Missing authoritative Walking cycle');
+    state.balance=Math.round(j.balance*100);state.lastBet=bet;state.spins++;raw=j.result.nativeReplies[0];
+    state.pending=j.pending?{id:j.id,step:0,steps:j.result.nativeReplies.length-1}:null;
+    if(state.pending){state.bonuses++;state.events.push('bonus-start:'+raw.gameData.nextRound);}
+    state.events.push('spin:'+state.spins);
    }else if(command===48775&&state.pending){
-    const p=state.pending,bonus=data.bonuses.find(x=>x.name===p.scenario);item=bonus?.steps[p.phase];
-    if(!item)throw Error('Unexpected end of local bonus');bet=p.bet;
-    state.events.push(`bonus-step:${p.scenario}:${p.phase}`);p.phase++;
-    if(item.gameRoundClosed){state.events.push(`bonus-end:${p.scenario}`);state.pending=null}
-   }else throw Error('Unexpected local command: '+command);
-   const reply=await materialize(item,bet);socket.reply(id,reply);socket.notify(balance());
+    const p=state.pending,j=await WALKING_SYNC.step(p.id,p.step+1);raw=j.result.nativeReplies[p.step+1];if(!raw)throw Error('Missing Walking bonus step');
+    state.balance=Math.round(j.balance*100);p.step++;state.events.push('bonus-step:'+p.step);
+    if(raw.gameRoundClosed){state.events.push('bonus-end');state.pending=null;}
+   }else throw Error('Unexpected Walking command: '+command);
+   const reply=nativeReply(raw,data);state.lastWin=reply.winAmount;state.lastTotalWin=reply.gameData.totalWinAmount;
+   socket.reply(id,reply);socket.notify(balance());
   }else throw Error('Unsupported practice command: '+String(type));
  }
  class PracticeWebSocket extends EventTarget{
@@ -110,7 +73,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   send(payload){if(this.readyState!==1)throw new DOMException('Socket not open','InvalidStateError');const str=String(payload);
    if(str==='2::'||str==='1::')return;
    if(!str.startsWith('3:::')){state.failures.push('Unknown socket packet');return}
-   this.queue=this.queue.then(()=>handle(this,JSON.parse(str.slice(4)))).catch(e=>{state.failures.push(String(e?.message||e));console.error('[offline practice]',e);this.emit('error',new Event('error'))});
+   this.queue=this.queue.then(()=>handle(this,JSON.parse(str.slice(4)))).catch(e=>{state.failures.push(String(e?.message||e));showFailure();console.error('[Walking test]',e);this.emit('error',new Event('error'))});
   }
   close(code=1000,reason=''){if(this.readyState>=2)return;this.readyState=3;clearInterval(this.heartbeat);this.emit('close',new CloseEvent('close',{code,reason,wasClean:true}))}
  }
@@ -141,9 +104,5 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
  function localizeElement(proto,fallback){const d=Object.getOwnPropertyDescriptor(proto,'src');if(!d?.get||!d?.set)return;Object.defineProperty(proto,'src',{...d,set(value){try{const u=new URL(String(value),location.href);if(external(u)){state.blocked.push(u.origin+u.pathname);value=fallback}}catch(_){}d.set.call(this,value)}})}
  localizeElement(HTMLScriptElement.prototype,'/offline/noop.js');localizeElement(HTMLIFrameElement.prototype,'/offline/blank.html');localizeElement(HTMLImageElement.prototype,'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==');
  try{navigator.sendBeacon=()=>true}catch(_){}
- window.__walkingLab=Object.freeze({
-  getState:()=>({balance:state.balance,spins:state.spins,bonuses:state.bonuses,pending:state.pending?{...state.pending}:null,lastBet:state.lastBet,lastWin:state.lastWin,lastTotalWin:state.lastTotalWin,events:state.events.slice(),failures:state.failures.slice(),blocked:state.blocked.slice(),sent:state.sent.slice()}),
-  prepareForTest:async (count,bonusIndex=0)=>{const d=await fixtures;if(state.pending||!Number.isSafeInteger(count)||count<0||count>19||state.spins+count>=20||!Number.isSafeInteger(bonusIndex)||bonusIndex<0||bonusIndex>=d.bonuses.length)throw Error('Invalid test preparation');for(let i=0;i<count;i++){const t=(await chooseBase(d,500)).raw;if(!t.gameRoundClosed)throw Error('Unexpected feature in preparation');await materialize(t,500)}state.bonuses=bonusIndex;return state.spins},
-  note:'Fixed local examples; fictional balance; not provider RNG or math.'
- });
+ window.__walkingLab=Object.freeze({getState:()=>copy(state),note:'Server-authoritative complete observed cycles; empirical replay, NOT provider RNG/RTP. Full cycle credited once; reload skips remaining animation.'});
 })();
