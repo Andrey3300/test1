@@ -5,7 +5,7 @@ const site=process.env.SITE,dbPath=process.env.TEST_DB,modules=process.env.BROWS
 assert.ok(site&&new URL(site).hostname==='127.0.0.1'&&dbPath&&fs.realpathSync(dbPath).startsWith('/tmp/')&&modules);
 const {default:c}=await import(pathToFileURL(path.join(modules,'@sparticuz/chromium/build/index.js'))),{chromium}=await import(pathToFileURL(path.join(modules,'playwright-core/index.mjs')));
 const username='bb_'+Date.now().toString(36),j=await(await fetch(site+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password:'isolated-book-test'})})).json();assert.ok(j.token);
-const db=new DatabaseSync(dbPath),u=db.prepare('SELECT * FROM users WHERE username=?').get(username),folder='reports/book-of-dead-fix-2026-11-29/';
+const db=new DatabaseSync(dbPath),u=db.prepare('SELECT * FROM users WHERE username=?').get(username),folder=(process.env.REPORT_DIR||'reports/book-of-dead-fix-2026-11-29')+'/';
 function expected(n){const seed=crypto.createHmac('sha256',u.server_seed).update(`book-v1:${u.client_seed}:${n}`).digest('hex');return bookSpin(fairRng(seed,'book-v1',0),1);}
 let nonce=1;while(true){const r=expected(nonce);if(r.fs&&r.rounds.some(r=>r.featurePay>0))break;nonce++;}
 db.prepare('UPDATE sim_accounts SET nonce=?,tokens=? WHERE user_id=?').run(nonce-1,1000000,u.id);

@@ -65,3 +65,29 @@ test('Book legacy sample-payout scaling and fixed diamond Gamble are gone; autop
  const c=JSON.parse(fs.readFileSync('games/11-book-of-dead/offline/configuration.json'));assert.equal(c.neverGamble,true);assert.equal(Math.max(...c.autoSpins.split(',').map(Number)),100);
 });
 test('Other games protected code/data unchanged during Book implementation',()=>{const hashes=JSON.parse(fs.readFileSync('reports/book-of-dead-fix-2026-11-29/protected-before.json'));for(const [p,h]of Object.entries(hashes))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'),h,p);});
+
+test('Book regression: selected symbol cannot promote pooled low-symbol positions into Rich/Pharaoh',()=>{
+ // Paired RNG streams: selecting ANY expander changes evaluation, not the grid,
+ // ordinary line wins or scatter draw. This fails the former pooled-mask path.
+ for(let seed=1;seed<=200;seed++){
+  const base=bookRound(mulberry32(seed),1);
+  for(let selected=0;selected<9;selected++){
+   const free=bookRound(mulberry32(seed),1,{free:true,selected});
+   assert.deepEqual(free.grid,base.grid,`seed${seed}/selected${selected}`);
+   assert.deepEqual(free.wins,base.wins);assert.deepEqual(free.scatter,base.scatter);
+   const cols=free.grid.flatMap((col,c)=>col.includes(String(selected))?[c]:[]);
+   const units=D.paytable[selected][5-cols.length]||0;
+   assert.deepEqual(free.book.expansionReels,units?cols:[]);
+   assert.equal(free.featurePay,Math.min(units,5000-base.win));
+  }
+ }
+});
+test('Book correction keeps the former base generator and input frequency tables unchanged',()=>{
+ const weighted=(rng,items)=>{let n=rng()*items.reduce((s,x)=>s+x[1],0);for(const [v,w]of items){n-=w;if(n<0)return v;}return items.at(-1)[0];};
+ for(let seed=1;seed<=100;seed++){
+  const rng=mulberry32(seed),flat=Array.from({length:15},(_,p)=>weighted(rng,D.estimate.regularCounts[Math.floor(p/3)].map((w,s)=>[s,w]))),mask=weighted(rng,D.estimate.baseBookMasks);
+  for(let i=0;i<15;i++)if(mask&(1<<i))flat[i]=9;
+  assert.deepEqual(bookRound(mulberry32(seed),1).grid.flat().map(Number),flat);
+ }
+ assert.equal(crypto.createHash('sha256').update(fs.readFileSync('lib/book-data21.json')).digest('hex'),'b6307346198ac80be29d15a1cbdd0f1b951bf60a67cb8f10bb4f663b4e859be7');
+});
