@@ -1,6 +1,7 @@
+import {deflateSync} from 'node:zlib';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 const dir='tools/walking-dead-2-har-sanitizer/',core=fs.readFileSync(dir+'core.js','utf8'),html=fs.readFileSync(dir+'index.html','utf8'),recorder=fs.readFileSync(dir+'recorder.js','utf8'),fixture=JSON.parse(fs.readFileSync('games/13-walking-dead-2/offline/walking-examples.json'));
-function api(){const ctx={TextDecoder,Uint8Array,atob,URLSearchParams};vm.createContext(ctx);vm.runInContext(core+';this.api=WalkingHarSanitizer;',ctx);return ctx.api;}
+function api(){const ctx={TextDecoder,Uint8Array,atob,URLSearchParams,Blob,DecompressionStream};vm.createContext(ctx);vm.runInContext(core+';this.api=WalkingHarSanitizer;',ctx);return ctx.api;}
 const wire=(data,id='CORRELATION_SECRET')=>'3:::'+JSON.stringify({data,correlationId:id,t:1234567890});
 const request=(id=40021)=>({_type:'com.pt.casino.platform.game.GameCommand',gameData:{ID:id,parameters:null},betCost:500,windowId:'WINDOW_SECRET'});
 function har(frames){return {log:{entries:[{request:{url:'wss://PRIVATE_HOST/socket.io/1/websocket/TOKEN_SECRET',headers:[{name:'Authorization',value:'AUTH_SECRET'}],cookies:[{name:'session',value:'COOKIE_SECRET'}]},response:{status:101},_webSocketMessages:frames}]}};}
@@ -56,16 +57,16 @@ test('Walking does not truncate full JSON to the240k preview limit',()=>{
 });
 function recorderBox(){
  const logs=[],files=[],native=[];class Socket extends EventTarget{send(...args){native.push({self:this,args});return 42;}reply(s){this.dispatchEvent(new MessageEvent('message',{data:s}));}}
- const original=Socket.prototype.send;const ctx={console:{info:s=>logs.push(s),warn:s=>logs.push(s)},WebSocket:Socket,TextDecoder,Uint8Array,atob,Blob,URLSearchParams,URL:{createObjectURL:b=>{files.push(b);return 'blob:local';},revokeObjectURL(){}},setTimeout:fn=>fn(),document:{body:{append(){}},createElement:()=>({click(){},remove(){}})}};ctx.window=ctx;vm.createContext(ctx);vm.runInContext(recorder,ctx);return {ctx,Socket,original,files,native,logs};
+ const original=Socket.prototype.send;const ctx={console:{info:s=>logs.push(s),warn:s=>logs.push(s)},WebSocket:Socket,TextDecoder,Uint8Array,atob,Blob,DecompressionStream,URLSearchParams,URL:{createObjectURL:b=>{files.push(b);return 'blob:local';},revokeObjectURL(){}},setTimeout:fn=>fn(),document:{body:{append(){}},createElement:()=>({click(){},remove(){}})}};ctx.window=ctx;vm.createContext(ctx);vm.runInContext(recorder,ctx);return {ctx,Socket,original,files,native,logs};
 }
 test('Walking live recorder observes an already-open socket, forwards sends exactly once, exports only safe JSON and stops cleanly',async()=>{
  const r=recorderBox(),socket=new r.Socket();const payload=wire(request());assert.equal(socket.send(payload,'secondArg'),42);socket.reply(wire(fixture.wins[0]));assert.equal(r.native.length,1);assert.equal(r.native[0].self,socket);assert.deepEqual(r.native[0].args,[payload,'secondArg']);
- assert.equal(r.ctx.__walkingRecorder.status().repliesWithGrids,1);r.ctx.__walkingRecorder.download();const out=JSON.parse(await r.files[0].text());assert.equal(out.source,'live-local');assert.equal(out.stats.unansweredGameRequests,0);assert.ok(!JSON.stringify(out).includes('SECRET'));assert.equal(out.entries[1].replyTo,1);
- vm.runInContext(recorder,r.ctx);assert.equal(socket.send(wire(request(48775))),42);socket.reply(wire(fixture.losses[0]));assert.equal(r.ctx.__walkingRecorder.status().messages,4);
- r.ctx.__walkingRecorder.stop();assert.equal(r.Socket.prototype.send,r.original);assert.equal(r.ctx.__walkingRecorder.active,false);socket.send(payload);socket.reply(wire(fixture.losses[0]));assert.equal(r.ctx.__walkingRecorder.status().messages,4);assert.ok(!r.logs.join(' ').includes('SECRET'));
+ await r.ctx.__walkingRecorder.flush();assert.equal(r.ctx.__walkingRecorder.status().repliesWithGrids,1);await r.ctx.__walkingRecorder.download();const out=JSON.parse(await r.files[0].text());assert.equal(out.source,'live-local');assert.equal(out.stats.unansweredGameRequests,0);assert.ok(!JSON.stringify(out).includes('SECRET'));assert.equal(out.entries[1].replyTo,1);
+ vm.runInContext(recorder,r.ctx);assert.equal(socket.send(wire(request(48775))),42);socket.reply(wire(fixture.losses[0]));await r.ctx.__walkingRecorder.flush();assert.equal(r.ctx.__walkingRecorder.status().messages,4);
+ await r.ctx.__walkingRecorder.stop();assert.equal(r.Socket.prototype.send,r.original);assert.equal(r.ctx.__walkingRecorder.active,false);socket.send(payload);socket.reply(wire(fixture.losses[0]));await r.ctx.__walkingRecorder.flush();assert.equal(r.ctx.__walkingRecorder.status().messages,4);assert.ok(!r.logs.join(' ').includes('SECRET'));
 });
-test('Walking recorder handles reconnect, ignores pre-install replies and never claims recovered startup',()=>{
- const r=recorderBox(),a=new r.Socket(),b=new r.Socket();a.reply(wire(fixture.init));a.send(wire(request()));a.reply(wire(fixture.losses[0]));b.send(wire(request()));b.reply(wire(fixture.losses[0]));assert.equal(r.ctx.__walkingRecorder.status().initMessages,0);assert.equal(r.ctx.__walkingRecorder.status().repliesWithGrids,2);assert.equal(r.ctx.__walkingRecorder.status().unansweredGameRequests,0);r.ctx.__walkingRecorder.stop();
+test('Walking recorder handles reconnect, ignores pre-install replies and never claims recovered startup',async()=>{
+ const r=recorderBox(),a=new r.Socket(),b=new r.Socket();a.reply(wire(fixture.init));a.send(wire(request()));a.reply(wire(fixture.losses[0]));b.send(wire(request()));b.reply(wire(fixture.losses[0]));await r.ctx.__walkingRecorder.flush();assert.equal(r.ctx.__walkingRecorder.status().initMessages,0);assert.equal(r.ctx.__walkingRecorder.status().repliesWithGrids,2);assert.equal(r.ctx.__walkingRecorder.status().unansweredGameRequests,0);await r.ctx.__walkingRecorder.stop();
 });
 
 test('Walking Socket.IO form/JSON-string wrappers retain payload, not surrounding auth parameters',()=>{
@@ -77,4 +78,51 @@ test('Walking Socket.IO form/JSON-string wrappers retain payload, not surroundin
 test('Walking accepts bare typed HTTP replies and HAR d-params; unavailable body counted once',()=>{
  const out=api().extract({log:{entries:[{request:{postData:{params:[{name:'d',value:wire(request())},{name:'token',value:'PARAM_SECRET'}]}},response:{content:{text:JSON.stringify(fixture.losses[0])}}},{response:{content:{encoding:'base64',text:'INVALID!'}}}]}});
  assert.equal(out.output.stats.repliesWithGrids,1);assert.equal(out.output.stats.spinRequests,1);assert.equal(out.output.stats.unavailableBodies,1);assert.ok(!out.serialized.includes('SECRET'));
+});
+
+const packed=data=>({_type:'gpas:packed:zlib',payload:deflateSync(Buffer.from(JSON.stringify(data))).toString('base64')});
+const packGame=reply=>({...reply,gameData:packed(reply.gameData)});
+test('Walking v2 inflates all68 zlib replies before allowlisting, preserves complete slots/payouts and reply order',async()=>{
+ const samples=[...fixture.losses,...fixture.wins,...fixture.bonuses.flatMap(b=>b.steps)],frames=[];
+ samples.forEach((r,i)=>{frames.push(frame(request(i<10?40021:48775),'send','z-'+i),frame(packGame(r),'receive','z-'+i));});
+ const out=(await api().extractAsync(har(frames))).output;
+ assert.equal(out.stats.packedMessages,68);assert.equal(out.stats.unpackedMessages,68);assert.equal(out.stats.packedFailures,0);assert.equal(out.stats.emptyGameDataReplies,0);assert.equal(out.stats.repliesWithGrids,68);assert.equal(out.stats.unansweredGameRequests,0);
+ const replies=out.entries.filter(e=>e.direction==='response');replies.forEach((r,i)=>{assert.equal(r.replyTo,2*i+1);assert.deepEqual(plain(slots(r.data)),slots(samples[i]));assert.deepEqual(plain(payouts(r.data)),payouts(samples[i]));assert.equal(r.data.gameData.totalWinAmount,samples[i].gameData.totalWinAmount);});
+ assert.ok(!JSON.stringify(out).includes('"payload"'));assert.ok(!JSON.stringify(out).includes('CORRELATION_SECRET'));
+});
+test('Walking v2 uses the same privacy filter after inflation, including packed arrays/restore and private subtree exclusion',async()=>{
+ const reply=structuredClone(fixture.wins[0]);Object.assign(reply.gameData,{personalBalance:9876543210,token:'PACKED_SECRET',windowId:'PACKED_SECRET',unexpected:{stake:9876543210}});
+ const state=structuredClone(fixture.state);state.gameCommand.gameData.restore.playResponses=[packed(reply.gameData)];
+ const batch={...reply,gameData:packed([reply.gameData,reply.gameData])};
+ const x=await api().extractAsync(har([frame(packGame(reply)),frame(state),frame(batch),frame({...reply,personalBalance:packed(reply.gameData)})]));
+ assert.equal(x.output.stats.unpackedMessages,3);assert.equal(x.output.stats.packedMessages,3);assert.equal(x.output.stats.packedFailures,0);assert.equal(x.output.stats.repliesWithGrids,4);assert.equal(x.output.entries[2].data.gameData.length,2);
+ for(const secret of ['PACKED_SECRET','9876543210','payload','gpas:packed:zlib'])assert.ok(!x.serialized.includes(secret),secret);
+});
+test('Walking v2 handles compressed HTTP/base64/polling/form in the same async path',async()=>{
+ const s=wire(packGame(fixture.losses[0])),poll='\ufffd'+s.length+'\ufffd'+s;
+ const out=await api().extractAsync({log:{entries:[{request:{postData:{text:new URLSearchParams({d:JSON.stringify(wire(request()))}).toString()}},response:{content:{encoding:'base64',text:Buffer.from(poll).toString('base64')}}}]}});
+ assert.equal(out.output.stats.unpackedMessages,1);assert.equal(out.output.stats.repliesWithGrids,1);assert.equal(out.output.stats.unansweredGameRequests,0);
+});
+test('Walking v2 never silently treats corrupt/oversized/unknown compressed content as complete grids',async()=>{
+ const invalid=[{_type:'gpas:packed:zlib',payload:'RAW_SECRET'},packed('NOT_AN_OBJECT_SECRET'),{_type:'gpas:packed:zlib',payload:deflateSync(Buffer.from('not-json PRIVATE_SECRET')).toString('base64')},{_type:'gpas:packed:zlib',payload:deflateSync(Buffer.from(' '.repeat(4*1024*1024+1))).toString('base64')}];
+ const x=await api().extractAsync(har(invalid.map(gameData=>frame({...fixture.losses[0],gameData}))));
+ assert.equal(x.output.stats.packedFailures,4);assert.equal(x.output.stats.emptyGameDataReplies,4);assert.equal(x.output.stats.repliesWithGrids,0);assert.match(x.output.warnings.join(' '),/пустой игровой частью/);assert.match(x.output.warnings.join(' '),/Не удалось распаковать/);assert.ok(!x.serialized.includes('SECRET'));assert.ok(!x.serialized.includes('"payload"'));
+});
+test('Walking v2 sync/missing-DecompressionStream paths diagnose loss rather than emitting hidden payload',async()=>{
+ const input=har([frame(packGame(fixture.losses[0]))]);const sync=api().extract(input);assert.equal(sync.output.stats.emptyGameDataReplies,1);assert.equal(sync.output.stats.packedFailures,1);
+ const ctx={TextDecoder,Uint8Array,atob,URLSearchParams,Blob};vm.createContext(ctx);vm.runInContext(core+';this.api=WalkingHarSanitizer;',ctx);const out=await ctx.api.extractAsync(input);assert.equal(out.output.stats.packedFailures,1);assert.equal(out.output.stats.emptyGameDataReplies,1);assert.ok(!out.serialized.includes('"payload"'));
+ const empty=api().extract(har([frame({...fixture.losses[0],gameData:{}})]));assert.equal(empty.output.stats.emptyGameDataReplies,1);
+});
+test('Walking v2 preserves bounded ShiftReel/bonus mode variants, rejects arbitrary round prose or identifiers',()=>{
+ const samples=['ShiftReel3Wave2','ShiftReel2Wave12','HighMultiplierShift1Wave3','SuperStackShift5Wave9','MovingWildsWave8','PickReelsShiftHigh3','PickShiftSuperStack8','TOKEN_SECRET','ShiftReel1Wave1SECRET','ShiftReel1Wave1234567890'];
+ const x=api().extract(har(samples.map(round=>frame({...fixture.losses[0],gameData:{...fixture.losses[0].gameData,playStack:[{round}]}}))));
+ for(let i=0;i<7;i++)assert.equal(x.output.entries[i].data.gameData.playStack[0].round,samples[i]);
+ for(let i=7;i<samples.length;i++)assert.ok(!x.output.entries[i].data.gameData.playStack[0].round);assert.ok(!x.serialized.includes('SECRET'));
+});
+test('Walking v2 recorder stop waits for queued zlib decoding but never delays native sends',async()=>{
+ const r=recorderBox(),socket=new r.Socket();
+ for(let i=0;i<8;i++){assert.equal(socket.send(wire(request(),'live-'+i)),42);socket.reply(wire(packGame(fixture.wins[0]),'live-'+i));}
+ assert.equal(r.native.length,8);assert.equal(r.ctx.__walkingRecorder.status().pendingMessages,16);
+ const done=r.ctx.__walkingRecorder.stop();assert.equal(r.Socket.prototype.send,r.original);assert.equal(r.ctx.__walkingRecorder.active,false);await done;
+ const out=JSON.parse(await r.files[0].text());assert.equal(out.stats.unpackedMessages,8);assert.equal(out.stats.packedFailures,0);assert.equal(out.stats.emptyGameDataReplies,0);assert.equal(out.stats.repliesWithGrids,8);assert.equal(out.stats.unansweredGameRequests,0);assert.equal(r.ctx.__walkingRecorder.status().pendingMessages,0);assert.ok(!JSON.stringify(out).includes('SECRET'));assert.ok(!JSON.stringify(out).includes('"payload"'));
 });

@@ -1,0 +1,27 @@
+{
+  "checks": [
+    "downloaded recorder exactly matches reviewed script",
+    "local upload, all messages, >240k full download, gated confirmation, no filename/credentials",
+    "11 mixed zlib messages recovered before filtering, private inflated fields removed, counters zero-empty/zero-failure",
+    "zero-frame HAR cannot masquerade as useful capture; recorder alternative explicit",
+    "corrupt compression is a visible empty-game-data warning, never hidden in a normal-grid count",
+    "old sanitized JSON cannot masquerade as original HAR or claim recovery of removed payload",
+    "invalid JSON never echoes raw fragments; reset clears stale result",
+    "390px layout has no horizontal overflow",
+    "recorder observes already-open socket in browser, forwards once, exports safe JSON and restores send"
+  ],
+  "network": [],
+  "errors": [],
+  "export": {
+    "characters": 2762263,
+    "messages": 300,
+    "repliesWithGrids": 150
+  },
+  "compression": {
+    "packed": 11,
+    "recovered": 11,
+    "gridReplies": 150,
+    "empty": 0
+  },
+  "passed": true
+}

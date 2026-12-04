@@ -14,7 +14,7 @@ for marker, text in [('sanitizer-core', core), ('recorder-source', recorder)]:
     assert '</script' not in text.lower()
     html = html[:start] + '\n' + text + '\n' + html[end:]
 (folder / 'index.html').write_text(html)
-output = root / 'downloads/walking-dead-2-har-cleaner.zip'
+output = root / 'downloads/walking-dead-2-har-cleaner-v2.zip'
 contents = {'index.html': html.encode(), 'recorder.js': recorder.encode(), 'README.txt': (folder / 'README.md').read_bytes()}
 with ZipFile(output, 'w', compression=ZIP_DEFLATED) as archive:
     for name, data in contents.items():
