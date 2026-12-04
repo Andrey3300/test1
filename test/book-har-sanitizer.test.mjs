@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const dir=new URL('../tools/book-of-dead-har-sanitizer/',import.meta.url),html=fs.readFileSync(new URL('index.html',dir),'utf8'),core=fs.readFileSync(new URL('core.js',dir),'utf8');
+const ctx={URL,URLSearchParams,TextDecoder,Uint8Array,atob};vm.createContext(ctx);vm.runInContext(core+';this.api=BookHarSanitizer;',ctx);
+const samples=JSON.parse(fs.readFileSync(new URL('../games/11-book-of-dead/offline/samples.json',import.meta.url)));
+export function bookEntry(response=samples.losses[0],commands='1 5 10 2',options={}){return {startedDateTime:'2026-01-01T00:00:00Z',serverIPAddress:'192.0.2.11',request:{url:options.url||'https://provider.invalid/casino/PlayServer/flyp?token=URL_SECRET',headers:[{name:'Authorization',value:'Bearer HEADER_SECRET'}],cookies:[{name:'session',value:'COOKIE_SECRET'}],postData:{text:'d=123456\r\nSESSION_SECRET\r\n'+commands+'\r\n\r\n'}},response:{status:200,headers:[{name:'Set-Cookie',value:'RESPONSE_SECRET'}],content:{text:response}}};}
+const extract=entries=>ctx.api.extract({log:{entries}});
+test('Book standalone HTML embeds exact reviewed core; no external assets, network, storage or HTML interpolation',()=>{
+ assert.equal(html.match(/<script id="sanitizer-core">\n([\s\S]*?)\n<\/script>/)[1],core);
+ for(const pattern of [/\bfetch\s*\(/,/XMLHttpRequest/,/\bWebSocket\s*\(/,/localStorage\./,/sessionStorage\./,/\.innerHTML\s*=/,/\beval\s*\(/,/new Function/,/<(?:script|link|img|iframe)[^>]+(?:src|href)=/i])assert.ok(!pattern.test(html),String(pattern));
+ assert.match(html,/connect-src 'none'/);assert.match(html,/form-action 'none'/);assert.match(html,/base-uri 'none'/);assert.match(html,/a.download='book-of-dead-sanitized.json'/);
+});
+test('Book native samples retain every non-private numeric record in order, including all ten FS in one response',()=>{
+ const responses=[samples.init,...samples.losses,...samples.wins,samples.bonusTrigger,samples.bonusAll],x=extract(responses.map((s,i)=>bookEntry(s,i===0?'104':i===responses.length-1?'2 6':'1 5 10 2')));
+ assert.equal(x.output.entries.length,responses.length);assert.equal(x.output.stats.rejectedRecords,0);assert.equal(x.output.stats.unknownRecords,0);assert.equal(x.output.stats.spinFrames,24);
+ responses.forEach((s,i)=>{const expected=s.replace(/^d=/,'').split(/\r?\n/).filter(l=>l&& !/^(52|91|57)\b/.test(l)).map(l=>l.trim().split(/\s+/).map(Number));
+ const actual=x.output.entries[i].records.filter(r=>r.code!==57).map(r=>[r.code,...r.args]);assert.equal(JSON.stringify(actual),JSON.stringify(expected));});
+ assert.equal(x.output.entries[0].records.find(r=>r.code===57).rtp,96);
+ assert.equal(x.output.entries.at(-1).records.filter(r=>r.code===1).length,10);
+ assert.ok(x.output.entries.at(-1).records.some(r=>r.code===2&&r.args[0]===2));
+});
+test('Book strips session, packet IDs, balance, identity/time, cookies and unknown text/numeric records',()=>{
+ const e=bookEntry(samples.losses[0]+'52 987654321 0 0\n101 1 "USER_SECRET"\n103 "AUTH_SECRET"\n127 "TIME_SECRET"\n91 1 "PLAYER_SECRET"\n999 876543210\n999 "UNKNOWN_SECRET"\n');
+ const x=extract([e]);for(const secret of ['SECRET','provider.invalid','192.0.2.11','2026-01-01','987654321','876543210','123456','Authorization','startedDateTime','serverIPAddress'])assert.ok(!x.serialized.includes(secret),secret);
+ assert.equal(x.output.unknownRecordCodes.join(','),'999');assert.equal(x.output.stats.unknownRecords,2);assert.equal(x.output.entries[0].commands[0].code,1);
+});
+test('Book keeps duplicates, request batches, collect, bonus progress and numeric retrigger records, never deduplicates',()=>{
+ const e=bookEntry('d=2 2 1 10\n3 0 250 500 19 1\n','7 1\n4 0\n0');const x=extract([e,e]);
+ assert.equal(x.output.entries.length,2);assert.equal(x.output.entries[1].sequence,2);assert.equal(x.output.entries[0].commands.map(c=>c.code).join(','),'7,4,0');
+ assert.equal(x.output.entries[0].records[0].args.join(','),'2,1,10');assert.equal(x.output.stats.progressCommands,2);assert.equal(x.output.stats.collectCommands,2);
+});
+test('Book accepts only exact flyp endpoint; handshake-only exchanges and identity are not exported',()=>{
+ const x=extract([bookEntry(undefined,'103 "HANDSHAKE_SECRET"'),bookEntry(undefined,'101 "LOGIN_SECRET"'),bookEntry(undefined,undefined,{url:'https://site.invalid/login'}),bookEntry(undefined,undefined,{url:'https://site.invalid/flypEvil'}),bookEntry()]);
+ assert.equal(x.output.entries.length,1);assert.equal(x.output.stats.handshakePacketsRemoved,2);assert.ok(!x.serialized.includes('SECRET'));
+});
+test('Book rejects unsafe and malformed known records, unvalidated strings, oversized or opaque numbers',()=>{
+ const x=extract([bookEntry('d=1 5 10 2 9\n3 1 999999999999999999999 0 0 1\n2 2 0 0 SECRET\n57 "<custom><RTP Value=\\"96\\" /><token>SECRET</token></custom>"\n54 2 1\n109 SECRET\n3 1 0 0 0 1\n','1 5 10 2\n7 SESSION_SECRET\n1 5 10 2 0\n999 12345')]);
+ assert.equal(x.output.entries[0].records.length,1);assert.equal(x.output.stats.rejectedRequests,3);assert.equal(x.output.stats.rejectedRecords,6);assert.ok(!x.serialized.includes('SECRET'));
+});
+test('Book handles base64 UTF8 replies, form-encoded packets and HAR form params without exporting envelopes',()=>{
+ const e=bookEntry();e.response.content={text:Buffer.from(samples.bonusAll).toString('base64'),encoding:'base64'};e.request.postData.text=new URLSearchParams({d:'77\r\nFORM_SESSION_SECRET\r\n2 6\r\n'}).toString();
+ const a=extract([e]);assert.equal(a.output.stats.spinFrames,10);assert.ok(!a.serialized.includes('SECRET'));
+ e.request.postData={params:[{name:'d',value:'88\nPARAM_SESSION_SECRET\n1 5 10 2\n'},{name:'token',value:'PARAM_TOKEN_SECRET'}]};assert.equal(extract([e]).output.stats.paidSpinCommands,1);
+ e.request.postData={text:'d=3&d=SECRET'};assert.equal(extract([e]).output.entries.length,0);
+});
+test('Book missing/invalid bodies warn and do not fall back to raw data',()=>{
+ const entries=[bookEntry(''),bookEntry('RAW_SECRET'),bookEntry('d=<html>SECRET</html>')];entries.push(bookEntry('%%%SECRET'));entries[3].response.content.encoding='base64';entries.push(bookEntry('SECRET'));entries[4].response.content.encoding='gzip';
+ const x=extract(entries);assert.equal(x.output.entries.length,5);assert.ok(x.output.entries.every(r=>r.responseUnavailable));assert.ok(x.output.stats.missingResponses>=3);assert.ok(x.output.stats.unreadableResponses>=3);assert.ok(!x.serialized.includes('SECRET'));
+ assert.throws(()=>ctx.api.extract({foo:1}),/log.entries/);
+});
+test('Book longer than preview limit retains full output and repeated grids',()=>{
+ const e=bookEntry(samples.bonusAll,'2 6'),x=extract(Array.from({length:200},()=>e));assert.ok(x.serialized.length>240000);assert.equal(JSON.parse(x.serialized).entries.length,200);assert.equal(x.output.stats.spinFrames,2000);
+});

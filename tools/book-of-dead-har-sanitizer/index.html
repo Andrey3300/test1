@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Book of Dead · очистка HAR локально</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1220;--panel:#151e30;--line:#2b3850;--text:#edf2fa;--muted:#aebbd0;--accent:#82e8c0;--warn:#ffd58a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:44px 22px}h1{font-size:clamp(27px,5vw,40px);line-height:1.2;margin:12px 0 16px}h2{font-size:20px;margin:0 0 14px}p{margin:12px 0}.badge{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.09em}.sub,small{color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:20px}.drop{border:2px dashed #587390;background:#101a2a;text-align:center;padding:30px 18px;border-radius:12px;transition:.15s}.drop.over{border-color:var(--accent);background:#173330}input[type=file]{max-width:100%;font:inherit;margin-top:12px}select{font:inherit;background:var(--bg);color:var(--text);padding:8px;border:1px solid var(--line);border-radius:8px}input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-align:middle;margin-right:9px}label{cursor:pointer}button{font:inherit;font-weight:650;border:1px solid var(--line);border-radius:9px;background:#26354c;color:var(--text);padding:11px 18px;cursor:pointer}button.primary{background:var(--accent);color:#0e2920;border-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:4px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.notice{color:var(--warn);background:#30291d;border:1px solid #5e5036;padding:14px 18px;border-radius:10px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:18px}.stat{padding:14px;border:1px solid var(--line);border-radius:10px}.stat strong{display:block;font-size:28px;color:var(--accent)}.stat span{font-size:13px;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;padding:18px;background:#090f1b;border-radius:10px;border:1px solid var(--line);font:12px/1.6 ui-monospace,monospace}ul{padding-left:22px}.status{min-height:28px;margin-top:16px;overflow-wrap:anywhere}details{margin-top:16px}summary{cursor:pointer;color:var(--accent)}[hidden]{display:none!important}.check{display:block;margin-top:14px}footer{font-size:13px;color:var(--muted);margin-top:24px}code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<div class="badge">OFFLINE · БЕЗ ЗАГРУЗКИ НА СЕРВЕР</div>
+<h1>Book of Dead: очистка HAR</h1>
+<p class="sub">Отдельный очиститель Book of Dead / Play’n GO, протокол flyp. Работает локально без интернета, установки и отправки HAR на сервер. Не для Book of the Fallen.</p>
+<div class="notice"><strong>Не отправляйте сырой HAR.</strong> Здесь используется белый список полей, а не простая замена слова «token». Даже очищенный JSON может содержать ставки и выигрыши. Перед отправкой просмотрите результат: автоматическая очистка не даёт абсолютной гарантии отсутствия персональных данных.</div>
+<section>
+<h2>1. Выберите HAR Book of Dead</h2>
+<p><strong>В этой версии нет покупки бонуса.</strong> Нужна непрерывная серия примерно 1000 платных спинов со всеми естественными бонусами. Не форсируйте покупки или бонусы через консоль.</p>
+<details open><summary>Как записать серию</summary><ol>
+<li><strong>Сначала 2–3 тестовых спина.</strong> Откройте DevTools → Network до загрузки оригинального демо, включите Preserve log, перезагрузите игру и запишите несколько вращений. Экспортируйте HAR с содержимым ответов / with content.</li>
+<li>Откройте тестовый HAR здесь: должны найтись flyp-пакеты, init (104), оплаченные команды spin (1) и ответы с сетками. Не должно быть пропущенных/нечитаемых ответов или отброшенных игровых записей. Сначала отправьте очищенный тестовый JSON для проверки, если есть предупреждения. Сырой HAR не отправляйте.</li>
+<li>После проверки запишите около 1000 <strong>платных</strong> спинов. Одна ставка, одни число линий и номинал на всю серию; желательно все 10 линий. FS не входят в эти 1000. Не используйте удвоение/риск-игру, чтобы не смешивать статистику.</li>
+<li>Сохраните все естественные бонусы, выбор/показ расширяющегося символа, расширения, ретриггеры, завершение и сбор выплаты. Доиграйте последний бонус и сделайте следующий обычный спин. Не удаляйте проигрыши и повторяющиеся ответы.</li>
+<li>Записывайте одну игру за раз. Не фильтруйте только по домену страницы: flyp может идти с домена iframe провайдера. Если HAR больше 128 МБ, разделите сбор на части, по возможности на границе законченного раунда.</li>
+<li>Просмотрите очищенный JSON, подтвердите и скачайте полный файл. Предпросмотр сокращается после 240 000 символов — не копируйте его вместо скачивания.</li>
+</ol><p>1000 спинов — стартовая выборка для структуры/правил и наблюдений, не измерение теоретического RTP. Если бонусов окажется мало, отдельно решим, какие сцены ещё нужны; заранее дополнительную тысячу не требуем.</p></details>
+<div class="drop" id="drop"><strong>Перетащите сюда один файл .har</strong><br><span class="sub">или выберите файл с диска · до 128 МБ</span><br><input id="file" type="file" accept=".har,.json,application/json" aria-label="Выбрать HAR"></div>
+<p><small>Обрабатываются только запросы с точным последним сегментом <code>flyp</code>. Пакетный номер и строка сессии удаляются целиком. Экспортируются только проверенные числовые команды и игровые записи; логин, баланс, время и неизвестные записи не копируются. Метка игры задана вами, не определяется автоматически.</small></p>
+<div class="status" id="status" role="status" aria-live="polite">Файл ещё не выбран.</div>
+<div class="actions"><button id="clear" type="button">Очистить всё</button></div>
+</section>
+<section id="result" hidden>
+<h2>2. Проверьте результат</h2>
+<div class="stats" id="stats"></div>
+<p id="summary"></p>
+<div class="notice" id="warnings" hidden></div>
+<details><summary>Что удаляется и что остаётся</summary><ul><li>Удаляются URL, заголовки, cookies, IP, даты, имя файла, сессия и пакетный номер, идентификация игрока, баланс (52) и строки авторизации.</li><li>Сохраняются числовые команды ставки/спина/бонуса/прогресса/сбора и разрешённые игровые записи: исходные сетки, линейные выплаты, расширения, накопленные выплаты и оставшиеся FS. RTP из известной строки конфигурации сохраняется только как число.</li><li>Неизвестные коды и неподдержанные структуры отбрасываются с предупреждением — их сырые значения не попадают в JSON. По тестовой записи может потребоваться расширить поддержку.</li><li>Нет библиотек, сетевых запросов, исполнения HAR или сохранения в браузере. Автоматическая очистка не заменяет ручную проверку.</li></ul></details>
+<details><summary>Отброшенные неизвестные коды записей (без значений)</summary><pre id="unknown"></pre></details>
+<details open><summary>Предпросмотр очищенного JSON</summary><pre id="preview"></pre><small id="previewNote"></small></details>
+<label class="check"><input type="checkbox" id="confirmed">Я просмотрел(а) очищенный JSON и согласен(на) сохранить игровые ставки и выигрыши.</label>
+<div class="actions"><button id="download" class="primary" disabled type="button">Скачать очищенный JSON</button></div>
+<p><small>Скачивается новый <code><span id="filename">book-of-dead-sanitized.json</span></code>, а не исходный HAR. Скачать файл можно только после просмотра и подтверждения.</small></p>
+</section>
+<footer>Проверить локальность можно, отключив интернет перед открытием. Политика CSP дополнительно запрещает сетевые подключения этой страницы. «Очистить всё» убирает данные из интерфейса и освобождает ссылки на них; это не гарантированное стирание памяти браузера. Не используйте страницу в браузере с недоверенными расширениями.</footer>
+</main>
+<script id="sanitizer-core">
+'use strict';
+// Numeric Play'n GO flyp packets only. No network, persistence or raw pass-through.
+const BookHarSanitizer=(()=>{
+ const MAX_BYTES=128*1024*1024,MAX_BODY=4*1024*1024;
+ const hidden=new Set([52,91,101,103,127]); // balance, identity, authentication, time
+ const int=(s,max=1000000000)=>/^\d{1,10}$/.test(s)&&Number.isSafeInteger(Number(s))&&Number(s)<=max;
+ const number=s=>/^-?\d{1,10}(?:\.\d{1,8})?$/.test(s)&&Number.isFinite(Number(s))&&Math.abs(Number(s))<=1000000000;
+ function body(content){
+  if(!content||typeof content.text!=='string')return '';
+  if(content.text.length>MAX_BODY)throw Error('body limit');
+  if(!content.encoding)return content.text;
+  if(content.encoding!=='base64')throw Error('encoding');
+  return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(content.text),c=>c.charCodeAt(0)));
+ }
+ function unwrap(text){
+  if(typeof text!=='string'||text.length>MAX_BODY)return null;
+  // Native text: d=packetNumber CRLF session CRLF commands; response d=records.
+  // Also accept HAR's form-encoded d field, but never ambiguous duplicate fields.
+  if(text.startsWith('d=')&&!/[\r\n]/.test(text)){
+   const p=new URLSearchParams(text);if(p.getAll('d').length!==1)return null;
+   text='d='+p.get('d');
+  }
+  if(!text.startsWith('d='))return null;
+  return text.slice(2).split(/\r\n|\n|\r/);
+ }
+ function command(line){
+  const t=line.trim().split(/\s+/),op=t.shift();
+  if(!/^\d{1,3}$/.test(op)||!t.every(number))return null;
+  const code=Number(op),a=t.map(Number);
+  if(code===1&&[3,4].includes(a.length)&&t.every(s=>int(s,1000000))&&a[0]>=1&&a[0]<=5&&a[1]>=1&&a[1]<=10&&a[2]>=1&&a[2]<=1000000&&(a.length===3||a[3]===1))return {code,args:a};
+  if(code===104&&a.length===0)return {code,args:a};
+  if(code===0&&a.length===0)return {code,args:a};
+  if(code===2&&a.length===1&&a[0]===6)return {code,args:a};
+  if(code===7&&a.length===1&&int(t[0],10000))return {code,args:a};
+  if(code===4&&a.length===1&&int(t[0],7))return {code,args:a};
+  return null;
+ }
+ function record(line,stats,unknown){
+  const m=/^(\d{1,3})(?:\s|$)/.exec(line.trim());
+  if(!m){stats.rejectedRecords++;return null;}
+  const code=Number(m[1]);
+  if(hidden.has(code)){stats.privateRecordsRemoved++;return null;}
+  // Preserve declared RTP only from the exact known custom XML, not arbitrary XML.
+  if(code===57){
+   try{const xml=JSON.parse(line.trim().slice(2).trim());const r=/^<custom>\s*<RTP Value="(\d{1,3}(?:\.\d{1,8})?)"\s*\/>\s*<\/custom>$/.exec(xml);if(r&&Number(r[1])<=100)return {code,rtp:Number(r[1])};}catch{}
+   stats.rejectedRecords++;return null;
+  }
+  if(![1,2,3,4,6,7,54,60,83,104,109].includes(code)){unknown.add(code);stats.unknownRecords++;return null;}
+  const t=line.trim().split(/\s+/).slice(1);
+  if(t.length>512||!t.every(number)){stats.rejectedRecords++;return null;}
+  const a=t.map(Number);let ok=false;
+  if(code===1){
+   // Header coin/lines/denomination +15 symbols +mode +winning-line count,
+   // followed by five fields per line win, then ten adjacent reel symbols.
+   const n=a[19];ok=a.length>=30&&a[0]>=1&&a[0]<=5&&a[1]>=1&&a[1]<=10&&a[2]>0&&a[2]<=1000000&&Number.isInteger(n)&&n>=0&&n<=100&&a.length===30+5*n;
+   if(ok){const small=[...a.slice(3,19),...a.slice(20+5*n)];ok=small.every(v=>Number.isInteger(v)&&v>=0&&v<=1000);}
+   if(ok)for(let i=0;i<n;i++){const w=a.slice(20+5*i,25+5*i);if(!w.slice(0,4).every(v=>Number.isInteger(v)&&v>=0&&v<=1000)||w[4]<0)ok=false;}
+  }else if(code===2){ok=a.length>=1&&a.length<=32&&t.slice(0,Math.min(2,t.length)).every(s=>int(s,1000));}
+  else if(code===3){ok=a.length===5&&[0,1].includes(a[0])&&a.slice(1).every(v=>v>=0);}
+  else if(code===4||code===7){ok=a.length>=1&&a.length<=16&&a.every(v=>v>=0);}
+  else if(code===54){ok=a.length>=3&&int(t[0],200)&&a.length===a[0]+2&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=1000000);}
+  else if(code===60){ok=a.length===4&&a[0]>=0&&a[0]<=100&&a.slice(1).every(v=>v>=0&&v<=1000);}
+  else if(code===6||code===83||code===104){ok=a.length===1&&int(t[0],1000);}
+  else if(code===109){ok=a.length===0;}
+  if(!ok){stats.rejectedRecords++;return null;}
+  return {code,args:a};
+ }
+ function extract(har){
+  if(!Array.isArray(har?.log?.entries))throw Error('Это не HAR: не найден массив log.entries.');
+  if(har.log.entries.length>100000)throw Error('В HAR больше 100 000 записей. Разделите запись на части.');
+  const stats={totalEntries:har.log.entries.length,endpointEntries:0,exportedEntries:0,commandPackets:0,paidSpinCommands:0,initCommands:0,bonusStartCommands:0,progressCommands:0,collectCommands:0,spinFrames:0,packetsWithGrids:0,missingResponses:0,unreadableResponses:0,rejectedRequests:0,rejectedRecords:0,unknownRecords:0,privateRecordsRemoved:0,handshakePacketsRemoved:0};
+  const entries=[],unknown=new Set();
+  for(const e of har.log.entries){
+   let url;try{url=new URL(e?.request?.url);}catch{continue;}
+   if(!['http:','https:'].includes(url.protocol)||!/\/flyp\/?$/i.test(url.pathname))continue;
+   stats.endpointEntries++;
+   let text=e.request.postData?.text;
+   if(typeof text!=='string'&&Array.isArray(e.request.postData?.params)){const p=e.request.postData.params.filter(p=>p?.name==='d');if(p.length===1&&typeof p[0].value==='string')text='d='+p[0].value;}
+   const requestLines=unwrap(text);
+   // Drop envelope packet number and the entire session line, not just a token match.
+   if(!requestLines||requestLines.length<3||!int(requestLines[0].trim())){stats.rejectedRequests++;continue;}
+   const rawCommands=requestLines.slice(2).filter(s=>s.trim());
+   const commands=[];
+   for(const line of rawCommands){
+    if(/^\s*(?:101|103)(?:\s|$)/.test(line)){stats.handshakePacketsRemoved++;continue;}
+    const c=command(line);if(c)commands.push(c);else stats.rejectedRequests++;
+   }
+   // Authentication-only exchanges must not contribute response identity or noise.
+   if(!commands.length)continue;
+   let reply='';try{reply=body(e.response?.content);}catch{stats.unreadableResponses++;}
+   if(!reply)stats.missingResponses++;
+   const lines=unwrap(reply),records=[];
+   if(reply&&!lines)stats.unreadableResponses++;
+   if(lines)for(const line of lines){if(!line.trim())continue;const r=record(line,stats,unknown);if(r)records.push(r);}
+   const row={sequence:entries.length+1,commands,records};
+   const status=e.response?.status;if(Number.isInteger(status)&&status>=100&&status<=599)row.httpStatus=status;
+   if(!records.length)row.responseUnavailable=true;
+   entries.push(row);stats.commandPackets++;
+   for(const c of commands){if(c.code===1)stats.paidSpinCommands++;if(c.code===104)stats.initCommands++;if(c.code===2)stats.bonusStartCommands++;if(c.code===7)stats.progressCommands++;if(c.code===4&&c.args[0]===0)stats.collectCommands++;}
+   const frames=records.filter(r=>r.code===1).length;stats.spinFrames+=frames;if(frames)stats.packetsWithGrids++;
+  }
+  stats.exportedEntries=entries.length;
+  const output={format:'playngo-book-of-dead-extract/v1',game:{selectedProfile:'book-of-dead',selectionSource:'user-selected; not auto-detected or domain-filtered'},policy:'Validated numeric game commands/records only. No source URLs, headers, cookies, sessions, packet IDs, balances, identity, timestamps, source filenames or raw bodies. Duplicates and order preserved. Manual review required.',stats,unknownRecordCodes:[...unknown].sort((a,b)=>a-b),entries};
+  return {output,serialized:JSON.stringify(output,null,2)};
+ }
+ return Object.freeze({extract,MAX_BYTES});
+})();
+
+</script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),file=$('file'),drop=$('drop');
+ let serialized='',revision=0,objectUrl=null;
+ function reset(){revision++;serialized='';if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}file.value='';$('result').hidden=true;$('preview').textContent='';$('unknown').textContent='';$('stats').replaceChildren();$('summary').textContent='';$('warnings').textContent='';$('confirmed').checked=false;$('download').disabled=true;$('status').textContent='Данные очищены. Выберите HAR Book of Dead.';}
+ function stat(value,label){const cell=document.createElement('div');cell.className='stat';const n=document.createElement('strong'),l=document.createElement('span');n.textContent=value;l.textContent=label;cell.append(n,l);return cell;}
+ async function load(selected){
+  reset();const ticket=revision;if(!selected)return;
+  if(selected.size>BookHarSanitizer.MAX_BYTES){$('status').textContent='Файл больше 128 МБ. Нужна более короткая запись HAR одной игры.';return;}
+  $('status').textContent='Читаю и очищаю локально…';
+  try{
+   const text=await selected.text();if(ticket!==revision)return;
+   let har;try{har=JSON.parse(text);}catch{throw Error('Неверный JSON HAR.');}
+   const result=BookHarSanitizer.extract(har);if(ticket!==revision)return;
+   serialized=result.serialized;const s=result.output.stats;
+   $('stats').replaceChildren(stat(s.totalEntries,'записей в HAR'),stat(s.exportedEntries,'flyp-пакетов'),stat(s.paidSpinCommands,'команд платного спина'),stat(s.spinFrames,'сеток (включая FS)'),stat(s.missingResponses,'пропущенных ответов'));
+   $('summary').textContent='Book of Dead: init (104) '+s.initCommands+', старт бонуса (2 6) '+s.bonusStartCommands+', прогресс (7) '+s.progressCommands+', сбор (4 0) '+s.collectCommands+'. Команда spin (1) — запрос платного вращения; дубли/повторы запросов сохранены, поэтому это не гарантия числа уникальных завершённых спинов. В одном ответе бонуса могут быть сразу все FS. Порядок сеток и одинаковые ответы сохранены без дедупликации.';
+   $('unknown').textContent=JSON.stringify(result.output.unknownRecordCodes);
+   $('preview').textContent=serialized.slice(0,240000);
+   $('previewNote').textContent=serialized.length>240000?'Предпросмотр сокращён до 240 000 символов; скачиваемый JSON полный. Проверьте полный файл перед отправкой.':'Предпросмотр полный. Проверьте результат перед отправкой.';
+   const warnings=[];
+   if(!s.initCommands)warnings.push('Нет команды init (104). Начните запись до загрузки игры.');
+   if(!s.exportedEntries)warnings.push('Поддерживаемых flyp-пакетов нет. Возможно, версия использует другой протокол. Не начинайте большую серию, пока короткий тест не проверен.');
+   if(!s.spinFrames)warnings.push('Нет сеток. Такой файл пока не годится для анализа спинов.');
+   if(s.missingResponses)warnings.push('Нет тел ответов: '+s.missingResponses+'. Нужен экспорт HAR with content.');
+   if(s.unreadableResponses)warnings.push('Не разобрано ответов: '+s.unreadableResponses+'.');
+   if(s.rejectedRequests)warnings.push('Пропущено неподдержанных/небезопасных команд: '+s.rejectedRequests+'. Нужна проверка короткого теста.');
+   if(s.rejectedRecords||s.unknownRecords)warnings.push('Отброшено неподдержанных игровых записей: '+(s.rejectedRecords+s.unknownRecords)+'. Поддержку нужно проверить на коротком тесте; сырой HAR не отправляйте.');
+   if(!s.bonusStartCommands)warnings.push('Старт бонуса не найден. На коротком тесте это нормально; 1000 спинов не гарантируют достаточно бонусных сцен.');
+   $('warnings').textContent=warnings.join(' ');$('warnings').hidden=!warnings.length;
+   $('confirmed').disabled=!s.exportedEntries||!s.spinFrames;$('result').hidden=false;
+   $('status').textContent=s.spinFrames?'Готово. Данные никуда не отправлялись. Проверьте JSON и предупреждения.':'Сетки не найдены. Нужен короткий тест с ответами, не большая серия.';
+  }catch(error){
+   if(ticket!==revision)return;serialized='';$('download').disabled=true;$('result').hidden=true;
+   const safe=['Это не HAR: не найден массив log.entries.','В HAR больше 100 000 записей. Разделите запись на части.','Неверный JSON HAR.'];
+   $('status').textContent=safe.includes(error?.message)?error.message:'Не удалось безопасно обработать HAR. Ничего не экспортировано.';
+  }finally{if(ticket===revision)file.value='';}
+ }
+ file.addEventListener('change',()=>load(file.files[0]));
+ for(const event of ['dragenter','dragover'])drop.addEventListener(event,e=>{e.preventDefault();drop.classList.add('over');});
+ for(const event of ['dragleave','drop'])drop.addEventListener(event,e=>{e.preventDefault();drop.classList.remove('over');});
+ drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length!==1){reset();$('status').textContent='Выберите один HAR.';return;}load(e.dataTransfer.files[0]);});
+ window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+ $('clear').addEventListener('click',reset);
+ $('confirmed').addEventListener('change',()=>{$('download').disabled=!$('confirmed').checked||!serialized||$('confirmed').disabled;});
+ $('download').addEventListener('click',()=>{
+  if(!serialized||!$('confirmed').checked||$('confirmed').disabled)return;
+  if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(new Blob([serialized],{type:'application/json;charset=utf-8'}));
+  const a=document.createElement('a');a.href=objectUrl;a.download='book-of-dead-sanitized.json';document.body.append(a);a.click();a.remove();
+  const created=objectUrl;setTimeout(()=>{URL.revokeObjectURL(created);if(objectUrl===created)objectUrl=null;},30000);
+ });
+})();
+</script>
+</body>
+</html>

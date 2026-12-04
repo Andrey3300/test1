@@ -1,0 +1,17 @@
+{
+  "network": [],
+  "errors": [],
+  "checks": [
+    "local file upload, all FS records, full export beyond240k preview, gated download, fixed safe filename and no credentials",
+    "clear removes preview and disables stale download",
+    "missing response warns and cannot download a misleading gridless file",
+    "JSON parse errors never echo source fragments",
+    "390px page without horizontal overflow"
+  ],
+  "export": {
+    "entries": 203,
+    "frames": 2001,
+    "characters": 1911720
+  },
+  "passed": true
+}
