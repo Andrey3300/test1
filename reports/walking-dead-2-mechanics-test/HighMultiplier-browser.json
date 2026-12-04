@@ -1,0 +1,2105 @@
+{
+  "scenario": "HighMultiplier",
+  "note": "Real native client + real isolated wallet. Prescanned model nonce for feature coverage, not odds test.",
+  "errors": [],
+  "states": [
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 0,
+        "steps": 10
+      },
+      "events": [
+        "bonus-start:HighMultiplier",
+        "spin:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 1,
+        "steps": 10
+      },
+      "events": [
+        "spin:1",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 2,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 3,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:2",
+        "bonus-step:3"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 3,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:2",
+        "bonus-step:3"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 3,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:2",
+        "bonus-step:3"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 4,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:3",
+        "bonus-step:4"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 4,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:3",
+        "bonus-step:4"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 4,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:3",
+        "bonus-step:4"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 4,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:3",
+        "bonus-step:4"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 4,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:3",
+        "bonus-step:4"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 5,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 6,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:5",
+        "bonus-step:6"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 6,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:5",
+        "bonus-step:6"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 6,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:5",
+        "bonus-step:6"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 6,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:5",
+        "bonus-step:6"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 6,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:5",
+        "bonus-step:6"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 6,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:5",
+        "bonus-step:6"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 7,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:6",
+        "bonus-step:7"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 7,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:6",
+        "bonus-step:7"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 7,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:6",
+        "bonus-step:7"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 7,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:6",
+        "bonus-step:7"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 7,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:6",
+        "bonus-step:7"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": {
+        "id": 8,
+        "step": 8,
+        "steps": 10
+      },
+      "events": [
+        "bonus-step:7",
+        "bonus-step:8"
+      ]
+    },
+    {
+      "pending": null,
+      "events": [
+        "bonus-step:10",
+        "bonus-end"
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "path": "/api/sync/start",
+      "body": {}
+    },
+    {
+      "path": "/api/sync/spin",
+      "body": {
+        "game": "13-walking-dead-2",
+        "bet": 5,
+        "requestId": "walking_f1113b4e56304b3dbdf057b67fee9867"
+      }
+    },
+    {
+      "path": "/api/sync/walking/step",
+      "body": {
+        "id": 8,
+        "step": 1
+      }
+    },
+    {
+      "path": "/api/sync/walking/step",
+      "body": {
+        "id": 8,
+        "step": 2
+      }
+    },
+    {
+      "path": "/api/sync/walking/step",
+      "body": {
+        "id": 8,
+        "step": 3
+      }
+    },
+    {
+      "path": "/api/sync/walking/step",
+      "body": {
+        "id": 8,
+        "step": 4
+      }
+    },
+    {
+      "path": "/api/sync/walking/step",
+      "body": {
+        "id": 8,
+        "step": 5
+      }
+    },
+    {
+      "path": "/api/sync/walking/step",
+      "body": {
+        "id": 8,
+        "step": 6
+      }
+    },
+    {
+      "path": "/api/sync/walking/step",
+      "body": {
+        "id": 8,
+        "step": 7
+      }
+    },
+    {
+      "path": "/api/sync/walking/step",
+      "body": {
+        "id": 8,
+        "step": 8
+      }
+    },
+    {
+      "path": "/api/sync/walking/step",
+      "body": {
+        "id": 8,
+        "step": 9
+      }
+    },
+    {
+      "path": "/api/sync/walking/step",
+      "body": {
+        "id": 8,
+        "step": 10
+      }
+    },
+    {
+      "path": "/api/sync/spin",
+      "body": {
+        "game": "13-walking-dead-2",
+        "bet": 5,
+        "requestId": "walking_956678ed508344a091a925180df4ad05"
+      }
+    },
+    {
+      "path": "/api/sync/start",
+      "body": {}
+    }
+  ],
+  "completed": true,
+  "nextPaidSpin": true,
+  "reloadNoCredit": true,
+  "passed": true
+}

@@ -1,0 +1,10 @@
+{
+  "source": "Aggregate review of already-sanitized v1 upload only, not original HAR; no actual payload recovery claimed.",
+  "requests": 200,
+  "responses": 200,
+  "spinRequests": 183,
+  "featureStepRequests": 14,
+  "visibleGridReplies": 186,
+  "emptyGameDataReplies": 11,
+  "awaitingOriginalHarReprocessing": true
+}

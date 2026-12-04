@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "downloaded recorder exactly matches reviewed script",
+    "local upload, all messages, >240k full download, gated confirmation, no filename/credentials",
+    "zero-frame HAR cannot masquerade as useful capture; recorder alternative explicit",
+    "invalid JSON never echoes raw fragments; reset clears stale result",
+    "390px layout has no horizontal overflow",
+    "recorder observes already-open socket in browser, forwards once, exports safe JSON and restores send"
+  ],
+  "network": [],
+  "errors": [],
+  "export": {
+    "characters": 2762150,
+    "messages": 300,
+    "repliesWithGrids": 150
+  },
+  "passed": true
+}
