@@ -1,0 +1,9 @@
+  {
+    id: '02-hot-hot-fruit', name: 'Hot Hot Fruit', provider: 'Habanero',
+    engine: 'lines', grid: '5x3', lines: 15, payBasis: 'line',
+    syms: [L('Семёрка', [10, 50, 200]), L('Колокол', [5, 20, 100]), L('Арбуз', [4, 15, 60]), L('Слива', [3, 10, 40]), L('Апельсин', [2, 8, 30]), L('Лимон', [2, 5, 20])],
+    scatter: { n: 'Логотип Hot Hot', pay: [2, 8, 50], basis: 'bet' },
+    fs: '3 скаттера = 8 фриспинов: в базе и в FS случайные символы дублируются рамками «hot hot».',
+    specials: 'Рамка hot hot превращает позицию в 2–4 одинаковых символа для подсчёта линий.',
+    rtpPub: 96.74, vol: 'Высокая', maxWinX: 10000, source: 'web-approx',
+  },

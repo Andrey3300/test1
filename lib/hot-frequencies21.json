@@ -1,0 +1,10 @@
+{
+  "version": "hot-calibrated-cycles-v1",
+  "kind": "calibrated-empirical-replay",
+  "targetRtpPct": 95,
+  "sourceSha256": "44c9741f737baab617e55ed9603e381bb55ffd76e8069ebc30aebee7c34d0af6",
+  "cycleCount": 500,
+  "positiveCycleWeight": 6099,
+  "zeroCycleWeight": 2519,
+  "note": "User-requested frequency calibration of complete recorded cycles. Payouts/grids unchanged. Not recovered Habanero probabilities, reels, volatility or provider RTP."
+}
