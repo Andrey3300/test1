@@ -1,0 +1,81 @@
+{
+  "model": "crown-calibrated-scenes-v1",
+  "kind": "calibrated-empirical-replay",
+  "bet": 0.3,
+  "expectedPct": 96.37,
+  "sourceSha256": "bcac200e9c28941a3a0e570042bcc81a45bf4b55d85749eb81a0bfaedefed787",
+  "method": "Cached exact whole-cycle payouts; same nested HMAC/nonce path and exported weighted selector as native wallet. First1000 draws/run cross-checked with actual crownSpin. No SQLite/browser/bankroll limit. 3m checkpoint is a prefix of5m, not additional spins.",
+  "runs": [
+    {
+      "seed": "crown-return-audit-fixed-seed-1",
+      "checkpoints": [
+        {
+          "paidCycles": 3000000,
+          "stakeCents": 90000000,
+          "winCents": 86693460,
+          "returnPct": 96.32606666666666,
+          "bonusCycles": 0,
+          "bonusContinuations": 0
+        },
+        {
+          "paidCycles": 5000000,
+          "stakeCents": 150000000,
+          "winCents": 144574080,
+          "returnPct": 96.38272,
+          "bonusCycles": 0,
+          "bonusContinuations": 0
+        }
+      ]
+    },
+    {
+      "seed": "crown-return-audit-fixed-seed-2",
+      "checkpoints": [
+        {
+          "paidCycles": 3000000,
+          "stakeCents": 90000000,
+          "winCents": 86526270,
+          "returnPct": 96.1403,
+          "bonusCycles": 0,
+          "bonusContinuations": 0
+        },
+        {
+          "paidCycles": 5000000,
+          "stakeCents": 150000000,
+          "winCents": 144518250,
+          "returnPct": 96.3455,
+          "bonusCycles": 0,
+          "bonusContinuations": 0
+        }
+      ]
+    },
+    {
+      "seed": "crown-return-audit-fixed-seed-3",
+      "checkpoints": [
+        {
+          "paidCycles": 3000000,
+          "stakeCents": 90000000,
+          "winCents": 86625990,
+          "returnPct": 96.2511,
+          "bonusCycles": 0,
+          "bonusContinuations": 0
+        },
+        {
+          "paidCycles": 5000000,
+          "stakeCents": 150000000,
+          "winCents": 144528570,
+          "returnPct": 96.35238,
+          "bonusCycles": 0,
+          "bonusContinuations": 0
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "paidCycles": 15000000,
+    "stakeCents": 450000000,
+    "winCents": 433620900,
+    "returnPct": 96.3602
+  },
+  "verifiedActualModelDraws": 3000,
+  "elapsedSeconds": 64.489
+}

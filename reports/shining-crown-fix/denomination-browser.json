@@ -1,0 +1,14 @@
+{
+  "errors": [],
+  "cases": [
+    {
+      "denominationUnits": 1,
+      "bet": 0.3
+    },
+    {
+      "denominationUnits": 1000,
+      "bet": 300
+    }
+  ],
+  "passed": true
+}

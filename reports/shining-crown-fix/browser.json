@@ -1,0 +1,48 @@
+{
+  "errors": [],
+  "external": [],
+  "failed": [],
+  "scenarios": [
+    {
+      "label": "loss",
+      "bet": 30,
+      "win": 0,
+      "index": 774,
+      "balanceUnits": 997000
+    },
+    {
+      "label": "expand",
+      "bet": 30,
+      "win": 90,
+      "index": 435,
+      "balanceUnits": 1003000
+    },
+    {
+      "label": "scatter",
+      "bet": 30,
+      "win": 180,
+      "index": 178,
+      "balanceUnits": 1018000
+    },
+    {
+      "label": "double-expand",
+      "bet": 30,
+      "win": 540,
+      "index": 387,
+      "balanceUnits": 1069000
+    },
+    {
+      "label": "max38",
+      "bet": 30,
+      "win": 1140,
+      "index": 661,
+      "balanceUnits": 1180000
+    }
+  ],
+  "method": "Isolated DB/user only: select server seed to reach observed scenes via real HMAC wallet. Real native renderer, no clock/RAF patches, no forced-result API.",
+  "reload": {
+    "sameBalance": true,
+    "noDebit": true
+  },
+  "passed": true
+}

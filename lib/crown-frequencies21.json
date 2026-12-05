@@ -1,0 +1,10 @@
+{
+  "version": "crown-calibrated-scenes-v1",
+  "kind": "calibrated-empirical-replay",
+  "targetRtpPct": 96.37,
+  "sourceSha256": "bcac200e9c28941a3a0e570042bcc81a45bf4b55d85749eb81a0bfaedefed787",
+  "cycleCount": 809,
+  "positiveCycleWeight": 6485701,
+  "zeroCycleWeight": 5849368,
+  "note": "User-requested96.37% expectation by frequencies of whole recorded scenes. Payouts/symbols unchanged apart from stake denomination. Not recovered Amusnet math; no unseen jackpot/gamble/tail. Model max38x."
+}
