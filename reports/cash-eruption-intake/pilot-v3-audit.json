@@ -1,0 +1,51 @@
+{
+  "sourceSha256": "672ee64ad4f0ea661df9507b018d9521c386a89d3a190182cae7ad0d437e71b8",
+  "cleanerVersion": "cash-eruption-cleaner-3",
+  "counts": {
+    "init": 1,
+    "paytable": 1,
+    "gameReplies": 27,
+    "pairedHttpPlayReplies": 27,
+    "unpairedGameReplies": 0,
+    "unansweredRequests": 0,
+    "baseStageStarts": 17,
+    "cashBonusStageReplies": 10,
+    "freeSpinStageReplies": 0,
+    "postBonusBaseReplies": 2
+  },
+  "stakeUnits": [
+    120
+  ],
+  "denominationFromPaytable": 0.01,
+  "autoSpinEnabledInPaytable": false,
+  "closedBonuses": [
+    {
+      "triggerSequence": 32,
+      "stage": "CashEruptionBonus",
+      "followingReplies": 10,
+      "stakeUnits": 120,
+      "endSequence": 52,
+      "payoutUnits": 3000,
+      "multiple": 25
+    }
+  ],
+  "openBonusAtEnd": null,
+  "missingSymbolCoordinates": 0,
+  "missingPopulationTexts": {},
+  "lastTransition": {
+    "sequence": 56,
+    "stage": "BaseGame",
+    "nextStage": "BaseGame",
+    "payoutUnits": 0
+  },
+  "reportedLosses": {
+    "unknownFields": 10,
+    "rejectedValues": 0
+  },
+  "limits": [
+    "Counts are stage starts/messages, not an RTP estimate.",
+    "A return-stage response is not evidence of a following normal spin.",
+    "Removed values cannot be recovered from this cleaned JSON; reprocess the same original HAR.",
+    "Native prize subtotals and jackpots may overlap. Do not sum them as separate credits."
+  ]
+}

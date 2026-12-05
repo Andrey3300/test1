@@ -74,3 +74,16 @@ test('v3 dynamic grammars do not permit raw strings or out-of-context encoded va
  g.PopulationOutcome=texts.map(([name,text])=>({'@name':name,Entry:{'@name':'r3',Cell:{'@name':'L0C37R0','#text':text,UnexpectedPrivateKey:'SECRET'}}}));
  const out=core.extract(har([entry(r)]));assert.equal(out.output.stats.rejectedValues,4);assert.equal(out.output.diagnostics.unknownFieldParents.Cell,5);assert.ok(!out.serialized.includes('SECRET'));assert.ok(!out.serialized.includes('UnexpectedPrivateKey'));
 });
+test('native Cash bonus sends empty picker selection; omitted input wrapper does not drop outcomes',()=>{
+ const native=fs.readFileSync('games/21-cash-eruption/studios/belgrade/games/CashEruption/general-pfCommunicator-standard-1.6.79/pf-communicator-api3/pfCommunicatorApi3.js','utf8');
+ const controller=fs.readFileSync('games/21-cash-eruption/studios/belgrade/games/CashEruption/games-cashEruption-standard-1.0.35/game-controller/gameController.js','utf8');
+ const start=native.indexOf('pfCommunicatorApi.PickerInput = function(names)');const end=native.indexOf('\npfCommunicatorApi.PickerInput.__name__',start);assert.ok(start>=0&&end>start);
+ const picker=vm.runInNewContext('const pfCommunicatorApi={};'+native.slice(start,end)+';new pfCommunicatorApi.PickerInput([])');assert.equal(JSON.stringify(picker),'{"Pick":[]}');
+ assert.match(controller,/publishPickerSelect = function\(\) \{\s*this\.slotModelPort\.getStages\(\)\.getPickerBonusStage\(\)\.getPickerBonusSelectedArray\(\)\.publish\(\[\]\);/);
+ const q=structuredClone(req);q.gamePayload.GameLogicRequest.PickerInput=JSON.parse(JSON.stringify(picker));
+ const withPicker=core.extract(har([entry(fixture.cash[0][1],q)]));const without=core.extract(har([entry(fixture.cash[0][1])]));
+ assert.equal(withPicker.output.stats.unknownFieldsRemoved,1);assert.equal(withPicker.output.diagnostics.unknownFieldParents.PickerInput,1);assert.equal(withPicker.output.stats.rejectedValues,0);
+ assert.equal(JSON.stringify(withPicker.output.entries[1].data),JSON.stringify(without.output.entries[1].data));
+ // Demonstrates the local client/cleaner behavior; it does not recover or prove
+ // the exact stripped values of the uploaded request payloads.
+});
