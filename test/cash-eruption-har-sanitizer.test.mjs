@@ -48,7 +48,7 @@ test('v2 retains all 15 cell coordinates and bounded native trigger/prize varian
  g.SymbolListOutcome=[{'@name':'CashEruption.Reels.SymbolList',Symbol:Array.from({length:15},(_,i)=>({'@cellName':`L0C${Math.floor(i/3)}R${i%3}`,'@name':'s01','@transforms':'s02','@moveFrom':''}))}];
  g.TriggerOutcome=[{'@name':'CashEruption.TreasureTriggerMini',Trigger:{'@name':'2 MINI'}},{'@name':'CashEruption.TreasureTriggerBet',Trigger:{'@name':'2 MINI BET 6'}},{'@name':'CashEruptionRemaining',Trigger:{'@name':'8Spin3Bet6'}}];
  g.PrizeOutcome=[{'@name':'CashEruption.TreasurePrize',Prize:{'@name':'2 MINI','@payName':'2 MINI BET 6','@totalPay':'1200'}}];
- const out=core.extract(har([entry(r)]));assert.equal(out.output.version,'cash-eruption-cleaner-2');assert.equal(out.output.stats.rejectedValues,0);
+ const out=core.extract(har([entry(r)]));assert.equal(out.output.version,'cash-eruption-cleaner-3');assert.equal(out.output.stats.rejectedValues,0);
  const z=out.output.entries[1].data;
  for(const k of ['SymbolListOutcome','TriggerOutcome','PrizeOutcome'])assert.equal(JSON.stringify(z[k]),JSON.stringify(g[k]));
 });
@@ -57,4 +57,20 @@ test('new variant handling stays bounded and diagnostics expose only allowlisted
  g.SymbolListOutcome=[{'@name':'CashEruption.Reels.SymbolList',Symbol:[{'@cellName':'L0C5R0','@name':'SECRET@example.test','@transforms':'SECRET'}]}];
  g.TriggerOutcome=[{'@name':'CashEruptionRemaining',Trigger:{'@name':'8Spin4Bet6'}}];g.PrizeOutcome=[{'@name':'CashEruption.TreasurePrize',Prize:{'@name':'16 MINI','@payName':'2 MINI BET 123456'}}];g.UnknownSecretName='SECRET';
  const out=core.extract(har([entry(r)]));assert.ok(out.output.stats.rejectedValues>=6);assert.equal(out.output.diagnostics.rejectedKnownFields['@cellName'],1);assert.ok(!out.serialized.includes('SECRET'));assert.ok(!out.serialized.includes('UnknownSecretName'));assert.ok(!out.serialized.includes('L0C5R0'));
+});
+test('v3 preserves dynamic NextSchema through Entry/Cell wrappers and all declared symbols',()=>{
+ const r=structuredClone(fixture.losses[0]);const g=r.RGSResponse.GameLogicResponse;
+ const pop=(name,text)=>({'@name':name,'@stage':'BaseGame',Entry:{'@name':'r3','@stripIndex':'0',Cell:{'@name':'L0C37R0','@stripIndex':'0','@usid':'0','#text':text}}});
+ const schema='abcd00112233445566778899abcd00';assert.equal(schema.length,30);
+ g.PopulationOutcome=[pop('BaseGame.NextSchema',schema),pop('FreeSpin.NextSchema','da'),pop('CashEruptionLoop.PositionsNew','600,120'),pop('CashEruptionLoop.PositionsNew1','100,20')];
+ const declared=fixture.paytable.RGSResponse.PaytableResponse.PrizeInfo[0].Prize.flatMap(p=>p.Symbol.map(z=>z['@id']));
+ for(const symbol of new Set(declared))g.PopulationOutcome.push(pop('BaseGame.Reels',symbol));
+ g.PrizeOutcome=[{'@name':'CashEruption.AwardedCells',Prize:{'@name':'Scatter','@payName':'1 v01'}}];
+ const out=core.extract(har([entry(r)]));assert.equal(out.output.stats.rejectedValues,0);assert.equal(JSON.stringify(out.output.entries[1].data.PopulationOutcome),JSON.stringify(g.PopulationOutcome));assert.equal(out.output.entries[1].data.PrizeOutcome[0].Prize['@payName'],'1 v01');
+});
+test('v3 dynamic grammars do not permit raw strings or out-of-context encoded values',()=>{
+ const r=structuredClone(fixture.losses[0]);const g=r.RGSResponse.GameLogicResponse;
+ const texts=[['BaseGame.NextSchema','abcd00112233445566778899abcd00'],['BaseGame.NextSchema','SECRET@example.test'],['CashEruptionLoop.PositionsNew','120,SECRET'],['BaseGame.Reels','600,120'],['CashEruptionLoop.PositionsNew','1,'.repeat(15)+'1']];
+ g.PopulationOutcome=texts.map(([name,text])=>({'@name':name,Entry:{'@name':'r3',Cell:{'@name':'L0C37R0','#text':text,UnexpectedPrivateKey:'SECRET'}}}));
+ const out=core.extract(har([entry(r)]));assert.equal(out.output.stats.rejectedValues,4);assert.equal(out.output.diagnostics.unknownFieldParents.Cell,5);assert.ok(!out.serialized.includes('SECRET'));assert.ok(!out.serialized.includes('UnexpectedPrivateKey'));
 });

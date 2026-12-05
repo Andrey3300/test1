@@ -7,7 +7,8 @@ const raw=fs.readFileSync(path);assert.ok(raw.length<=128*1024*1024);
 const d=JSON.parse(raw);assert.equal(d.format,'igt-cash-eruption-intake/v1');assert.ok(Array.isArray(d.entries));
 const arr=v=>Array.isArray(v)?v:v==null?[]:[v];
 const requests=new Map(),transitions=[],stakes=new Set();
-let init=0,paytable=0,game=0,pairs=0,base=0,bonus=0,free=0,open=null,unpaired=0,missingSymbolCoordinates=0;
+let init=0,paytable=0,game=0,pairs=0,base=0,bonus=0,free=0,open=null,unpaired=0,missingSymbolCoordinates=0,postBonusBaseReplies=0;
+const missingPopulationTexts={};
 let autoSpin=null,denomination=null;const closedBonuses=[];
 for(const e of d.entries){
  const g=e.data;
@@ -20,9 +21,13 @@ for(const e of d.entries){
  const b=Number(g.PatternSliderInput?.BetPerPattern)*Number(g.PatternSliderInput?.PatternsBet);assert.ok(Number.isFinite(b)&&b>0);stakes.add(b);
  const payout=Number(o.Payout);assert.ok(Number.isFinite(payout)&&payout>=0);
  const state={sequence:e.sequence,stage:o.Stage,nextStage:o.NextStage,payoutUnits:payout};transitions.push(state);
- if(o.Stage==='BaseGame')base++;else if(o.Stage==='CashEruptionBonus')bonus++;else free++;
+ if(o.Stage==='BaseGame'){base++;if(closedBonuses.length)postBonusBaseReplies++;}else if(o.Stage==='CashEruptionBonus')bonus++;else free++;
  if(o.Stage==='BaseGame'&&o.NextStage!=='BaseGame'){assert.equal(open,null);open={triggerSequence:e.sequence,stage:o.NextStage,followingReplies:0,stakeUnits:b};}
  else if(open){open.followingReplies++;if(o.NextStage==='BaseGame'){closedBonuses.push({...open,endSequence:e.sequence,payoutUnits:payout,multiple:payout/open.stakeUnits});open=null;}}
+ for(const p of arr(g.PopulationOutcome)){
+  if(!['BaseGame.Reels','BaseGame.AdditionalReels','BaseGame.NextSchema','FreeSpin.NextSchema','CashEruptionLoop.PositionsNew','CashEruptionLoop.PositionsNew1'].includes(p['@name']))continue;
+  for(const r of arr(p.Entry))for(const c of arr(r.Cell))if(typeof c['#text']!=='string')missingPopulationTexts[p['@name']]=(missingPopulationTexts[p['@name']]||0)+1;
+ }
  for(const p of arr(g.SymbolListOutcome))for(const s of arr(p.Symbol))if(!s['@cellName'])missingSymbolCoordinates++;
 }
-console.log(JSON.stringify({sourceSha256:crypto.createHash('sha256').update(raw).digest('hex'),cleanerVersion:d.version,counts:{init,paytable,gameReplies:game,pairedHttpPlayReplies:pairs,unpairedGameReplies:unpaired,unansweredRequests:requests.size,baseStageStarts:base,cashBonusStageReplies:bonus,freeSpinStageReplies:free},stakeUnits:[...stakes],denominationFromPaytable:denomination,autoSpinEnabledInPaytable:autoSpin,closedBonuses,openBonusAtEnd:open,missingSymbolCoordinates,lastTransition:transitions.at(-1),reportedLosses:{unknownFields:d.stats?.unknownFieldsRemoved,rejectedValues:d.stats?.rejectedValues},limits:['Counts are stage starts/messages, not an RTP estimate.','A return-stage response is not evidence of a following normal spin.','Removed v1 values cannot be recovered from this cleaned JSON; reprocess the same original HAR.','Native prize subtotals and jackpots may overlap. Do not sum them as separate credits.']},null,2));
+console.log(JSON.stringify({sourceSha256:crypto.createHash('sha256').update(raw).digest('hex'),cleanerVersion:d.version,counts:{init,paytable,gameReplies:game,pairedHttpPlayReplies:pairs,unpairedGameReplies:unpaired,unansweredRequests:requests.size,baseStageStarts:base,cashBonusStageReplies:bonus,freeSpinStageReplies:free,postBonusBaseReplies},stakeUnits:[...stakes],denominationFromPaytable:denomination,autoSpinEnabledInPaytable:autoSpin,closedBonuses,openBonusAtEnd:open,missingSymbolCoordinates,missingPopulationTexts,lastTransition:transitions.at(-1),reportedLosses:{unknownFields:d.stats?.unknownFieldsRemoved,rejectedValues:d.stats?.rejectedValues},limits:['Counts are stage starts/messages, not an RTP estimate.','A return-stage response is not evidence of a following normal spin.','Removed values cannot be recovered from this cleaned JSON; reprocess the same original HAR.','Native prize subtotals and jackpots may overlap. Do not sum them as separate credits.']},null,2));

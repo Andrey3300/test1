@@ -28,9 +28,12 @@ bets=[int(p['@name'].removeprefix('JackpotBet')) for p in fixture['paytable']['R
 coords={f'L0C{c}R{r}' for c in range(5) for r in range(3)}
 rules['@cellName']['strings'].update(coords)
 rules['@name']['strings'].update(coords)
+# Paytable declares symbols not necessarily seen in the retained gameplay fixtures.
+symbols=sorted(rules['@symbolID']['strings'] | rules['@id']['strings'])
+rules['#text']['strings'].update(symbols)
 for count in range(1,16):
  rules['@name']['strings'].add(f'{count} Cells')
- for symbol in [f's0{i}' for i in range(1,10)]+[f'w0{i}' for i in range(1,6)]+['b01','MINI','MINOR','MAJOR']:
+ for symbol in symbols+['MINI','MINOR','MAJOR']:
   for key in ['@name','@payName']:rules[key]['strings'].add(f'{count} {symbol}')
  for jackpot in ['MINI','MINOR','MAJOR']:
   for bet in bets:
