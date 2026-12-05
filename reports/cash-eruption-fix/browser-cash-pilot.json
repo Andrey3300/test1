@@ -1,0 +1,35 @@
+{
+  "errors": [],
+  "external": [],
+  "failed": [],
+  "httpErrors": [],
+  "scenarios": [
+    {
+      "label": "cash-pilot",
+      "index": 38,
+      "bet": 1.2,
+      "win": 30,
+      "balanceUnits": 1002880,
+      "nativeReplies": 11
+    },
+    {
+      "label": "post-cash-base",
+      "index": 37,
+      "bet": 1.2,
+      "win": 0,
+      "balanceUnits": 1002760,
+      "nativeReplies": 1
+    }
+  ],
+  "method": "Real native renderer/clock; isolated user and HMAC-selected server seed only, no force-result API or client frame injection.",
+  "pendingReload": {
+    "sameCycle": true,
+    "noDebit": true,
+    "replayFromTrigger": true
+  },
+  "reload": {
+    "sameBalance": true,
+    "noDebit": true
+  },
+  "passed": true
+}

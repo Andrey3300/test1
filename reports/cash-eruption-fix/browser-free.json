@@ -1,0 +1,22 @@
+{
+  "errors": [],
+  "external": [],
+  "failed": [],
+  "httpErrors": [],
+  "scenarios": [
+    {
+      "label": "free",
+      "index": 23,
+      "bet": 1.2,
+      "win": 21.9,
+      "balanceUnits": 1002070,
+      "nativeReplies": 7
+    }
+  ],
+  "method": "Real native renderer/clock; isolated user and HMAC-selected server seed only, no force-result API or client frame injection.",
+  "reload": {
+    "sameBalance": true,
+    "noDebit": true
+  },
+  "passed": true
+}
