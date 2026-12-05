@@ -21,6 +21,22 @@ def walk(v):
   for x in v:walk(x)
 for key in ['init','paytable','losses','wins','cash','free']:walk(fixture[key])
 for key in ['GameLogicRequest','GameLogicResponse','ActionInput','PatternSliderInput','PickerInput','WagerInput']:rules.setdefault(key,{'container':True,'number':False,'boolean':False,'null':False,'strings':set()})
+# Reviewed bounded game vocabulary, not just the subset observed in fixtures.
+# 5 columns x 3 rows, max 15 occupied cells; native named triggers combine
+# occupancy, up to 3 missed respins and the declared BetPerPattern choices.
+bets=[int(p['@name'].removeprefix('JackpotBet')) for p in fixture['paytable']['RGSResponse']['PaytableResponse']['PrizeInfo'] if p['@name'].startswith('JackpotBet')]
+coords={f'L0C{c}R{r}' for c in range(5) for r in range(3)}
+rules['@cellName']['strings'].update(coords)
+rules['@name']['strings'].update(coords)
+for count in range(1,16):
+ rules['@name']['strings'].add(f'{count} Cells')
+ for symbol in [f's0{i}' for i in range(1,10)]+[f'w0{i}' for i in range(1,6)]+['b01','MINI','MINOR','MAJOR']:
+  for key in ['@name','@payName']:rules[key]['strings'].add(f'{count} {symbol}')
+ for jackpot in ['MINI','MINOR','MAJOR']:
+  for bet in bets:
+   for key in ['@name','@payName']:rules[key]['strings'].add(f'{count} {jackpot} BET {bet}')
+ for missed in range(1,4):
+  for bet in bets:rules['@name']['strings'].add(f'{count}Spin{missed}Bet{bet}')
 for r in rules.values():r['strings']=sorted(r['strings'])
 p=folder/'core.js';s=p.read_text();a=s.index('/* SCHEMA_BEGIN */');b=s.index('/* SCHEMA_END */')+len('/* SCHEMA_END */');s=s[:a]+'/* SCHEMA_BEGIN */\n const RULES='+json.dumps(rules,ensure_ascii=False,separators=(',',':'))+';\n /* SCHEMA_END */'+s[b:];p.write_text(s)
 print(len(rules),'reviewed field rules')

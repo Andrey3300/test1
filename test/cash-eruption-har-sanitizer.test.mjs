@@ -43,3 +43,18 @@ test('refs preserve equality not original ID, invalid input and body limits',()=
  const r=core.extract(har([entry(),entry()]));assert.equal(r.output.entries[0].data.TransactionId,'transaction-1');assert.equal(r.output.entries[2].data.TransactionId,'transaction-1');assert.throws(()=>core.extract(r.output));
  const e=entry();e.response.content.text='x'.repeat(4*1024*1024+1);const d=core.extract(har([e]));assert.equal(d.diagnostic,true);assert.equal(d.output.stats.oversizedBodies,1);
 });
+test('v2 retains all 15 cell coordinates and bounded native trigger/prize variants',()=>{
+ const r=structuredClone(fixture.cash[0][1]);const g=r.RGSResponse.GameLogicResponse;
+ g.SymbolListOutcome=[{'@name':'CashEruption.Reels.SymbolList',Symbol:Array.from({length:15},(_,i)=>({'@cellName':`L0C${Math.floor(i/3)}R${i%3}`,'@name':'s01','@transforms':'s02','@moveFrom':''}))}];
+ g.TriggerOutcome=[{'@name':'CashEruption.TreasureTriggerMini',Trigger:{'@name':'2 MINI'}},{'@name':'CashEruption.TreasureTriggerBet',Trigger:{'@name':'2 MINI BET 6'}},{'@name':'CashEruptionRemaining',Trigger:{'@name':'8Spin3Bet6'}}];
+ g.PrizeOutcome=[{'@name':'CashEruption.TreasurePrize',Prize:{'@name':'2 MINI','@payName':'2 MINI BET 6','@totalPay':'1200'}}];
+ const out=core.extract(har([entry(r)]));assert.equal(out.output.version,'cash-eruption-cleaner-2');assert.equal(out.output.stats.rejectedValues,0);
+ const z=out.output.entries[1].data;
+ for(const k of ['SymbolListOutcome','TriggerOutcome','PrizeOutcome'])assert.equal(JSON.stringify(z[k]),JSON.stringify(g[k]));
+});
+test('new variant handling stays bounded and diagnostics expose only allowlisted field names',()=>{
+ const r=structuredClone(fixture.cash[0][1]);const g=r.RGSResponse.GameLogicResponse;
+ g.SymbolListOutcome=[{'@name':'CashEruption.Reels.SymbolList',Symbol:[{'@cellName':'L0C5R0','@name':'SECRET@example.test','@transforms':'SECRET'}]}];
+ g.TriggerOutcome=[{'@name':'CashEruptionRemaining',Trigger:{'@name':'8Spin4Bet6'}}];g.PrizeOutcome=[{'@name':'CashEruption.TreasurePrize',Prize:{'@name':'16 MINI','@payName':'2 MINI BET 123456'}}];g.UnknownSecretName='SECRET';
+ const out=core.extract(har([entry(r)]));assert.ok(out.output.stats.rejectedValues>=6);assert.equal(out.output.diagnostics.rejectedKnownFields['@cellName'],1);assert.ok(!out.serialized.includes('SECRET'));assert.ok(!out.serialized.includes('UnknownSecretName'));assert.ok(!out.serialized.includes('L0C5R0'));
+});
