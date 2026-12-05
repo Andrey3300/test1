@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "file upload: init,150 bet requests and150 complete grids/expansions; gated full download beyond240k; no filename/credentials",
+    "unrecognized HAR is diagnostic only, zero grids visibly blocks large-series advice",
+    "v2 unrecognized protocol stays diagnostic, safe shape/command-code/handshake hints included without raw URL/key/value",
+    "old sanitized JSON rejected; parse error never echoes fragments; stale export cleared",
+    "size limit and reset-during-read generation guard prevent stale file recovery",
+    "390px responsive layout without horizontal overflow"
+  ],
+  "network": [],
+  "errors": [],
+  "export": {
+    "messages": 302,
+    "gridReplies": 150,
+    "expansionReplies": 150,
+    "characters": 325196
+  },
+  "passed": true
+}
