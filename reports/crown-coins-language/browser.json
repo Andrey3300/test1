@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "state": {
+    "urlLanguage": "en",
+    "preferred": "en",
+    "current": "en",
+    "navigator": "ru-RU"
+  },
+  "locales": [
+    "/games-wgl/endorphina2/CrownCoins/resources/localeen.lzm"
+  ],
+  "errors": [],
+  "note": "Standalone visual client only; no new mathematical model or wallet verification."
+}
