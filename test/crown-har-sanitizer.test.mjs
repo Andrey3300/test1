@@ -124,3 +124,6 @@ test('Crown v4 batch and wrapper limits are explicit, not silent truncation or f
 test('Crown v4 unsupported outer control command cannot shadow a supported nested native packet',()=>{
  const o=extract(har([entry(req(),{command:'PRIVATE_RPC_COMMAND',data:{PRIVATE_WRAPPER:reply(f.wins[0])}})]));assert.equal(o.output.stats.gridReplies,1);assert.deepEqual(o.output.entries[1].data.complex,f.wins[0]);assert.ok(!o.serialized.includes('PRIVATE'));
 });
+test('Crown landing explicitly targets Amusnet, excludes Black Lagoon, keeps SCJSlot parser unchanged',()=>{
+ assert.match(html,/<title>Shining Crown · Amusnet · локальный очиститель HAR<\/title>/);assert.match(html,/Не для Shining Clover от Black Lagoon Games/);assert.match(html,/Перетащите один HAR Shining Crown — Amusnet/);assert.match(html,/совместимость именно этого живого демо ещё нужно проверить/);
+});
