@@ -15,3 +15,14 @@ Audit caveat: the historical provider-assets manifest currently has six pre-exis
 mismatches (core-engine.js, jquery.min.js, mobile-detect.min.js, platform.2.js,
 utils.js, main.css). All six are unchanged by this implementation; see the report.
 Do not interpret the historical byte-identical statement as a current all-files PASS.
+
+Correction v2 (own Treasury generation; user-authorized, no rare captures required):
+lib/coins-treasury-rules21.js and lib/coins-treasury21.js generate new event sequences.
+Native English help supplies Gold1/2/5/10/15/25/50/150/1000, Royal collection and
+three-attempt-reset rules. Event probabilities/profiles are our own, not recovered
+Endorphina math. Two Royals each collecting1000+150+50+25+15+10 reach2500x.
+The bound is structural, not a claim about the original cap algorithm, and no paid
+amount is clipped/rescaled. Two recorded feature paths remain. Details/tests/native
+screenshots: reports/crown-coins-rules/README.md. Earlier max55 report is historical.
+No bundled native provider asset was modified by this correction; the existing six
+checksum discrepancies remain as documented in the previous report.
