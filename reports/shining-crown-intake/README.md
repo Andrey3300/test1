@@ -1,5 +1,7 @@
 # Shining Crown / Clover / Clower — local HAR intake v1
 
+**Superseded for current use by v2:** `../shining-crown-intake-v2/README.md`, ZIP `downloads/shining-crown-har-cleaner-v2.zip`. Below is the historical v1 delivery report.
+
 2026-11-29. User asked for the next game's cleaner while testing Hot. **Capture tooling only; Shining Crown game math/bridge/wallet not changed.** Hot and Walking remain under user testing, not accepted automatically. PR26 (Hot) is confirmed merged; this is a new follow-up on the current session branch.
 
 ## Identity and privacy

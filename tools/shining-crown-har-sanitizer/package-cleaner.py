@@ -12,11 +12,11 @@ end = html.index('</script>', start)
 html = html[:start] + '\n' + core + '\n' + html[end:]
 (folder / 'index.html').write_text(html)
 contents = {'index.html': html.encode(), 'README.txt': (folder / 'README.md').read_bytes()}
-output = root / 'downloads/shining-crown-har-cleaner.zip'
+output = root / 'downloads/shining-crown-har-cleaner-v2.zip'
 output.parent.mkdir(exist_ok=True)
 with ZipFile(output, 'w', compression=ZIP_DEFLATED) as archive:
     for name, data in contents.items():
-        info = ZipInfo('shining-crown-har-cleaner/' + name, date_time=(2026, 11, 29, 0, 0, 0))
+        info = ZipInfo('shining-crown-har-cleaner-v2/' + name, date_time=(2026, 11, 29, 0, 0, 0))
         info.compress_type = ZIP_DEFLATED
         info.external_attr = 0o100644 << 16
         archive.writestr(info, data)
@@ -24,5 +24,5 @@ with ZipFile(output) as archive:
     assert archive.testzip() is None
     assert len(archive.namelist()) == 2
     for name, data in contents.items():
-        assert archive.read('shining-crown-har-cleaner/' + name) == data
+        assert archive.read('shining-crown-har-cleaner-v2/' + name) == data
 print(output.relative_to(root))
