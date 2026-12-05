@@ -1,0 +1,99 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Shining Clover · локальный разбор HAR</title>
+<style>body{margin:0;background:#101c19;color:#e5eee9;font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:32px 20px}h1{line-height:1.2;color:#b9edbe}section{background:#1c3028;padding:22px;border:1px solid #446653;border-radius:14px;margin:20px 0}button{background:#c1e695;color:#122016;border:0;padding:12px 18px;border-radius:8px;font:inherit;cursor:pointer;margin:8px 8px 0 0}button:disabled{opacity:.4;cursor:default}input[type=file]{max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:#0d1713;padding:16px}label{display:block;margin:16px 0}small{color:#bfd0c6}[hidden]{display:none!important}</style>
+<main><small>BLACK LAGOON GAMES · CLOVER INTAKE 1</small><h1>Shining Clover: локальный разбор HAR</h1>
+<p>Отдельно от Shining Crown / Amusnet (игра №16). Исходный HAR остаётся на вашем компьютере. Никаких отправок, новых вращений или загрузки на сервер.</p>
+<section><strong>Это структурный разбор, ещё не парсер игровых циклов.</strong><p>Сохраняет только <code>method: spin/collect</code>, числовые символы, известные поля выигрыша и номинала. Неизвестные имена заменяются локальными метками, неизвестные значения — типами. Токены, баланс, идентификаторы и приватные поддеревья удаляются.</p><p>Формат основан на признаках вашей диагностики; на исходном HAR ещё не проверен. Число ответов не означает число полных оплаченных циклов. RTP не вычисляется.</p></section>
+<section><p>Откройте уже сохранённый оригинальный HAR (до 128 МиБ), а не старый диагностический JSON.</p><input id="file" type="file" accept=".har,.json,application/json"><button id="clear" type="button">Сбросить</button><p id="status" role="status">Файл не выбран.</p></section>
+<section id="result" hidden><h2>Безопасный структурный отчёт</h2><p id="summary"></p><p>Ниже сокращённый просмотр (до 16 000 символов). В скачиваемом JSON — полный отчёт. Он не содержит исходные имена неизвестных полей и неизвестные строковые значения.</p><pre id="preview"></pre><label><input id="confirmed" type="checkbox"> Я просмотрел(а) отчёт и хочу сохранить очищенный JSON.</label><button id="download" type="button" disabled>Скачать clover-intake.json</button></section></main>
+<script id="intake-core">
+'use strict';
+// Black Lagoon method/spin/collect schema intake. NOT an outcome or RTP parser.
+const CloverHarIntake=(()=>{
+ const MAX_BYTES=128*1024*1024,MAX_BODY=4*1024*1024;
+ const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+ const privateKey=/token|session|balance|player|user|account|email|cookie|header|pass|secret|auth|signature|nonce|timestamp|currency|language|url|host|origin|address|trace|transaction|requestid|roundid|gameid|^ip$|id$|^time$|^date$/i;
+ // Only names already observed by the diagnostic may expose numeric values.
+ const amounts=new Set(['totalwinamount','winamount','denomination']);
+ const known=new Set(['method','symbols',...amounts]);
+ function extract(har){
+  if(!object(har)||!object(har.log)||!Array.isArray(har.log.entries))throw Error('Нужен исходный HAR с log.entries.');
+  if(har.log.entries.length>200000)throw Error('Слишком много записей HAR.');
+  const stats={harEntries:har.log.entries.length,entriesInspected:0,exchanges:0,spinRequests:0,spinResponses:0,collectRequests:0,collectResponses:0,sameMethodHttpExchanges:0,missingOrDifferentMethod:0,symbolArrays:0,amountValues:0,privateSubtreesOmitted:0,unknownLeavesOmitted:0,invalidKnownValues:0,unavailableBodies:0,oversizedBodies:0,malformedBodies:0,unsupportedMethods:0,structureLimits:0};
+  const aliases=new Map(),exchanges=[];let nodes=0,bytes=0;
+  function alias(k){if(!aliases.has(k)){if(aliases.size>=2000){stats.structureLimits++;return 'fieldOverflow';}aliases.set(k,'field'+(aliases.size+1));}return aliases.get(k);}
+  function clean(v,key='',depth=0){
+   if(++nodes>1500000)throw Error('Лимит структуры. Экспорт не создан.');
+   if(depth>16){stats.structureLimits++;return {type:'depthLimit'};}
+   if(key==='method')return v==='spin'||v==='collect'?v:{type:typeof v};
+   if(amounts.has(key)){
+    if(typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1e9){stats.amountValues++;return v;}
+    stats.invalidKnownValues++;return {type:'rejectedAmount'};
+   }
+   if(key==='symbols'){
+    if(Array.isArray(v)&&v.length>0&&v.length<=500&&v.every(n=>Number.isInteger(n)&&n>=0&&n<=255)){stats.symbolArrays++;return v.slice();}
+    stats.invalidKnownValues++;return {type:'rejectedSymbols'};
+   }
+   if(Array.isArray(v)){
+    if(v.length>500){stats.structureLimits++;return {type:'array',length:v.length,truncated:true};}
+    return {type:'array',length:v.length,items:v.map(x=>clean(x,'',depth+1))};
+   }
+   if(object(v)){
+    const fields={};let count=0;
+    for(const [k,x]of Object.entries(v)){
+     if(++count>200){stats.structureLimits++;break;}
+     if(privateKey.test(k)){stats.privateSubtreesOmitted++;continue;}
+     // Case-sensitive names prevent ambiguous alias collisions or spoofed keys.
+     fields[known.has(k)?k:alias(k)]=clean(x,known.has(k)?k:'',depth+1);
+    }
+    return {type:'object',fields};
+   }
+   stats.unknownLeavesOmitted++;return {type:v===null?'null':typeof v};
+  }
+  function decode(container){
+   const text=container?.text;if(typeof text!=='string'||!text.length){stats.unavailableBodies++;return null;}
+   if(text.length>MAX_BODY){stats.oversizedBodies++;return null;}
+   bytes+=text.length;if(bytes>MAX_BYTES)throw Error('Лимит объёма тел. Экспорт не создан.');
+   try{
+    if(container.encoding&&container.encoding!=='base64'){stats.malformedBodies++;return null;}
+    const raw=container.encoding==='base64'?new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(text),c=>c.charCodeAt(0))):text;
+    const v=JSON.parse(raw);
+    if(!object(v)||!['spin','collect'].includes(v.method)){stats.unsupportedMethods++;return null;}
+    return v;
+   }catch{stats.malformedBodies++;return null;}
+  }
+  for(const e of har.log.entries){
+   stats.entriesInspected++;
+   // The observed protocol has a top-level method in JSON HTTP bodies.
+   // No guessing from URL/query/headers, nested strings or SCJSlot commands.
+   const req=decode(e?.request?.postData),res=decode(e?.response?.content);
+   if(!req&&!res)continue;
+   if(exchanges.length>=10000)throw Error('Лимит обменов. Экспорт не создан.');
+   const item={exchange:exchanges.length+1,link:'same-har-http-entry'};
+   if(req){stats[req.method+'Requests']++;item.request=clean(req);}
+   if(res){stats[res.method+'Responses']++;item.response=clean(res);}
+   if(req&&res&&req.method===res.method)stats.sameMethodHttpExchanges++;else stats.missingOrDifferentMethod++;
+   exchanges.push(item);
+  }
+  stats.exchanges=exchanges.length;
+  return {format:'black-lagoon-clover-intake',version:'clover-intake-1',target:'Shining Clover / Black Lagoon Games (user-selected)',status:'schema-intake-not-outcome-parser',notes:[
+   'Only top-level JSON method spin/collect; both HTTP directions kept independently. Same HAR entry is not proof of a complete paid cycle.',
+   'Unknown field names use local aliases, unknown primitive values are types only. No alias dictionary or original names exported.',
+   'Only numeric totalwinamount/winamount/denomination and bounded integer symbols arrays retain values. Units, scene layout and payout meaning are not inferred.',
+   'No SCJSlot, RTP calculation, round reconstruction or game replacement. This report cannot prove capture completeness.'
+  ],stats,exchanges};
+ }
+ return {extract,MAX_BYTES};
+})();
+if(typeof module!=='undefined')module.exports=CloverHarIntake;
+
+</script>
+<script>
+const $=id=>document.getElementById(id);let generation=0,output=null;
+function reset(){generation++;output=null;$('file').value='';$('result').hidden=true;$('preview').textContent='';$('summary').textContent='';$('confirmed').checked=false;$('download').disabled=true;$('status').textContent='Файл не выбран.';}
+async function load(file){reset();const current=generation;if(!file)return;$('status').textContent='Обработка локально…';if(file.size>CloverHarIntake.MAX_BYTES){$('status').textContent='Файл больше 128 МиБ.';return;}
+try{const text=await file.text();if(current!==generation)return;let har;try{har=JSON.parse(text);}catch{throw Error('Неверный JSON HAR.');}const report=CloverHarIntake.extract(har);output=JSON.stringify(report,null,2);if(output.length>32*1024*1024)throw Error('Отчёт превышает 32 МиБ. Экспорт не создан.');$('preview').textContent=output.slice(0,16000);const s=report.stats;$('summary').textContent=`Проверено записей: ${s.entriesInspected} из ${s.harEntries}. Spin: запросов ${s.spinRequests}, ответов ${s.spinResponses}. Collect: запросов ${s.collectRequests}, ответов ${s.collectResponses}. Массивов symbols: ${s.symbolArrays}. Ограничений структуры: ${s.structureLimits}. Это не счётчик полных циклов.`;$('status').textContent=s.exchanges?'Структурный отчёт готов. Совместимость исходов ещё не подтверждена.':'Spin/collect не найдены. Новые вращения не нужны; сохраните исходный HAR.';$('result').hidden=false;}
+catch(e){output=null;$('status').textContent=e instanceof SyntaxError?'Неверный JSON HAR.':e.message;}}
+$('file').addEventListener('change',e=>load(e.target.files[0]));$('clear').addEventListener('click',reset);$('confirmed').addEventListener('change',()=>{$('download').disabled=!output||!$('confirmed').checked;});$('download').addEventListener('click',()=>{if(!output||!$('confirmed').checked)return;const url=URL.createObjectURL(new Blob([output],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='clover-intake.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+</script></html>

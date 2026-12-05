@@ -1,0 +1,17 @@
+{
+  "synthetic": true,
+  "network": [],
+  "errors": [],
+  "checks": [
+    "synthetic 500 HTTP entries; exact symbols/amounts; unknown stake/identity omitted; full download vs abbreviated preview; consent gate",
+    "reset, invalid JSON without fragment echoes, previous report rejection, oversize and reset-during-read",
+    "zero-match warning, mobile390px no horizontal overflow"
+  ],
+  "export": {
+    "characters": 659739,
+    "spinRequests": 500,
+    "spinResponses": 500,
+    "symbolArrays": 500
+  },
+  "passed": true
+}
