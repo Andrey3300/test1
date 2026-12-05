@@ -45,3 +45,13 @@ test('risk player_choice is kept as numeric action, arbitrary names/START_FEATUR
 test('UI is standalone, CSP blocks network, core byte matches source, uses safe text preview',()=>{
  const html=fs.readFileSync(folder+'index.html','utf8');assert.ok(html.includes(src.trim()));assert.ok(html.includes("connect-src 'none'"));assert.ok(html.includes("$('summary').textContent='';"));assert.ok(!html.includes('s.playRequests'));assert.ok(!html.includes('Cash Eruption'));assert.ok(!/<script[^>]+src=/i.test(html));assert.ok(!/fetch\(|XMLHttpRequest|localStorage|innerHTML|eval\(/.test(html));assert.ok(html.includes('textContent=result.serialized.slice(0,240000)'));
 });
+test('native frontend number requestId and string responseId pair without cross-connection guessing',()=>{
+ const r=extract(ws([frame('send',packet('START_GAME',bet,17)),frame('receive',packet('START_GAME',native,'17'))]));assert.equal(r.diagnostic,false);assert.equal(r.output.stats.unmatchedResponses,0);assert.equal(r.output.stats.unansweredRequests,0);assert.equal(r.output.entries[0].requestRef,r.output.entries[1].requestRef);assert.equal(r.output.entries[1].replyTo,1);
+ const leading=extract(ws([frame('send',packet('START_GAME',bet,17)),frame('receive',packet('START_GAME',native,'017'))]));assert.equal(leading.diagnostic,true);
+});
+test('unknown-value diagnostics disclose types, not unknown names or values; WS parse issues separate from HTTP',()=>{
+ const h=ws(pair('START_GAME',bet,{...native,CANARY_UNKNOWN:null,data:{...F.bonus,betting_param:{...bet,CANARY_FIELD:null}}},1));h.log.entries.push({response:{content:{text:'{"CANARY_INVALID"'}}});const r=extract(h);assert.equal(r.output.diagnostics.unknownFieldValueTypes.root.null,1);assert.equal(r.output.diagnostics.unknownFieldValueTypes.betting_param.null,1);assert.equal(r.output.diagnostics.bodyIssues.http.malformedBodies,1);assert.deepEqual(r.output.diagnostics.bodyIssues.websocket,{});assert.ok(!r.serialized.includes('CANARY'));
+});
+test('requestId canonicalization follows reviewed native queue string key',()=>{
+ const native=fs.readFileSync('games/19-crown-coins/games-wgl/endorphina2/CrownCoins/wgl-frontend/main.bundle.js','utf8');assert.ok(native.includes('registerMethodInvocation(t,i){this.Wq.set(t.toString(),i)}'));assert.ok(native.includes('getMethodInvocation(t){return this.Wq.get(t.toString())}'));
+});

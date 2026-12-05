@@ -2,11 +2,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Crown Coins · Endorphina · очистка HAR</title>
 <style>body{margin:0;background:#15101e;color:#f0e8f5;font:16px/1.6 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:32px 20px}h1{line-height:1.2;color:#ffcf87}h2{font-size:21px}section{background:#261b31;padding:22px;border:1px solid #68516f;border-radius:14px;margin:20px 0}.badge,small{color:#d5b9d9}button{background:#ffd18a;color:#251421;border:0;padding:12px 18px;border-radius:8px;font:inherit;cursor:pointer;margin:8px 8px 0 0}button:disabled{opacity:.4;cursor:default}input[type=file]{max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:440px;overflow:auto;background:#110d17;padding:16px}label{display:block;margin:16px 0}[hidden]{display:none!important}.notice{border-color:#b48b49}#status{overflow-wrap:anywhere}</style>
-<main><div class="badge">CROWN COINS · ENDORPHINA · CLEANER 1 · ОФЛАЙН</div><h1>Crown Coins: локальный очиститель HAR</h1><p>Игра №19. Не Shining Crown / Amusnet. Исходный HAR не изменяется и никуда не отправляется. Без сети, загрузки библиотек и сохранения в хранилище.</p>
-<section class="notice"><h2>Сначала короткий пилот</h2><ol><li>На оригинальном демо откройте F12 → Network, включите Preserve log и All, уберите текстовый фильтр. Если запись ещё не начата, откройте Network до загрузки игры.</li><li>Сделайте 2–3 обычных спина. Не очищайте Network и не закрывайте DevTools до экспорта. Если уже играете — сохраните текущий журнал, не прерывайте начатый бонус ради очистителя.</li><li>Экспортируйте HAR с содержимым, обработайте здесь и пришлите только очищенный JSON. Санитарный экспорт браузера подходит, включать секреты не нужно.</li></ol><p><strong>Важно: игра использует WebSocket.</strong> Не каждый браузер сохраняет WS-сообщения в HAR. Если ниже ноль START_GAME/сеток — сохраните исходник и пришлите диагностический JSON, не записывайте большую серию вслепую. Живой формат ещё нужно проверить.</p></section>
+<main><div class="badge">CROWN COINS · ENDORPHINA · CLEANER 2 · ОФЛАЙН</div><h1>Crown Coins: локальный очиститель HAR</h1><p>Игра №19. Не Shining Crown / Amusnet. Исходный HAR не изменяется и никуда не отправляется. Без сети, загрузки библиотек и сохранения в хранилище.</p>
+<section class="notice"><p><strong>Если уже записали HAR:</strong> повторно обработайте тот же исходный файл версией 2. Заново играть и ловить бонус не нужно. Старый очищенный JSON не содержит исходных requestId и удалённых полей.</p><h2>Сначала короткий пилот</h2><ol><li>На оригинальном демо откройте F12 → Network, включите Preserve log и All, уберите текстовый фильтр. Если запись ещё не начата, откройте Network до загрузки игры.</li><li>Сделайте 2–3 обычных спина. Не очищайте Network и не закрывайте DevTools до экспорта. Если уже играете — сохраните текущий журнал, не прерывайте начатый бонус ради очистителя.</li><li>Экспортируйте HAR с содержимым, обработайте здесь и пришлите только очищенный JSON. Санитарный экспорт браузера подходит, включать секреты не нужно.</li></ol><p><strong>Важно: игра использует WebSocket.</strong> Не каждый браузер сохраняет WS-сообщения в HAR. Если ниже ноль START_GAME/сеток — сохраните исходник и пришлите диагностический JSON, не записывайте большую серию вслепую. В первом пилоте спины и бонус сохранились. Версия 2 исправляет сопоставление числовых и строковых requestId; полноту нового экспорта всё равно нужно проверить.</p></section>
 <section><h2>После проверки пилота</h2><p>Одна ставка и номинал, все проигрыши и выигрыши; при естественном Royal Treasury — запуск, все шаги до конца, сбор и следующий обычный спин. Не форсируйте бонус консолью. Риск-игру специально записывать не нужно. Если автоспина нет — не ищите его и не делайте большую ручную серию до проверки.</p><p>Исходные HAR оставляйте у себя. Промежуточные экспорты задолго до 128 МиБ; накопительные журналы могут перекрываться, их нельзя складывать как независимые серии.</p></section>
 <section><h2>1. Выберите исходный HAR</h2><input id="file" type="file" accept=".har,.json,application/json" aria-label="Выбрать HAR Crown Coins"><button id="clear" type="button">Сбросить</button><p id="status" role="status">Файл не выбран. Лимит 128 МиБ.</p><p><small>Распознаются JSON MethodInvocation в HTTP и сохранённые текстовые _webSocketMessages, включая HAR base64. Бинарные/зашифрованные данные и отсутствующие кадры не восстанавливаются. Не передавайте сырой HAR, в том числе переименованный или в ZIP.</small></p></section>
-<section id="result" hidden><h2>2. Проверьте результат</h2><p id="summary"></p><p id="warnings"></p><details><summary>Что сохраняется и удаляется</summary><p>Сохраняются разрешённые ставки, сетки, выплаты, состояния Heap/Collector/Rabbits, действия и счётчики бонуса, paytable/help. Баланс, токены, сессии, URL, заголовки, cookies, traceId, round и неизвестные поля не экспортируются. RequestId заменены локальными метками, пары только при совпадении method/id внутри одного соединения. Произвольные строки запрещены. Проверяйте пропуски и превью: абсолютная анонимизация не гарантируется.</p></details><pre id="preview"></pre><small id="previewNote"></small><label><input id="confirmed" type="checkbox"> Я просмотрел(а) результат и хочу сохранить очищенный JSON.</label><button id="download" type="button" disabled>Скачать JSON</button></section></main>
+<section id="result" hidden><h2>2. Проверьте результат</h2><p id="summary"></p><p id="warnings"></p><details><summary>Что сохраняется и удаляется</summary><p>Сохраняются разрешённые ставки, сетки, выплаты, состояния Heap/Collector/Rabbits, действия и счётчики бонуса, paytable/help. Баланс, токены, сессии, URL, заголовки, cookies, traceId, round и неизвестные поля не экспортируются. RequestId заменены локальными метками (число 1 и строка «1» совпадают, как в оригинальном клиенте), пары только при совпадении method/id внутри одного соединения. Произвольные строки запрещены. Проверяйте пропуски и превью: абсолютная анонимизация не гарантируется.</p></details><pre id="preview"></pre><small id="previewNote"></small><label><input id="confirmed" type="checkbox"> Я просмотрел(а) результат и хочу сохранить очищенный JSON.</label><button id="download" type="button" disabled>Скачать JSON</button></section></main>
 <script id="sanitizer-core">
 'use strict';
 // Endorphina MethodInvocation JSON. No networking, execution, or inferred outcomes.
@@ -23,7 +23,7 @@ const CrownCoinsHarSanitizer=(()=>{
  function extract(har){
   if(!object(har)||!object(har.log)||!Array.isArray(har.log.entries)||har.log.entries.length>200000)throw Error('Invalid HAR or entry limit.');
   const stats={harEntries:har.log.entries.length,entriesInspected:0,messages:0,requests:0,responses:0,startRequests:0,gameReplies:0,repliesWithGrids:0,initReplies:0,paytableReplies:0,bonusReplies:0,terminalReplies:0,webSocketFrames:0,missingHttpReplies:0,unmatchedResponses:0,unansweredRequests:0,duplicateRequestIds:0,privateFieldsRemoved:0,unknownFieldsRemoved:0,rejectedValues:0,unrecognizedBodies:0,unavailableBodies:0,malformedBodies:0,oversizedBodies:0,unsupportedEncodings:0};
-  const diagnostics={bodyKinds:{},unknownFieldParents:{},rejectedKnownFields:{},note:'Only fixed categories and reviewed field names. No raw values, unknown names, URLs or identifiers.'},entries=[],refs=new Map(),pending=new Map();let nodes=0,bytes=0;
+  const diagnostics={bodyKinds:{},unknownFieldParents:{},unknownFieldValueTypes:{},bodyIssues:{http:{},websocket:{}},rejectedKnownFields:{},note:'Only fixed categories and reviewed field names. No raw values, unknown names, URLs or identifiers.'},entries=[],refs=new Map(),pending=new Map();let nodes=0,bytes=0;
   function reject(k){stats.rejectedValues++;if(Object.hasOwn(RULES,k))diagnostics.rejectedKnownFields[k]=(diagnostics.rejectedKnownFields[k]||0)+1;}
   function clean(v,k='',depth=0,parent='root'){
    if(++nodes>6000000||depth>32)throw Error('Structure limit.');const rule=k?RULES[k]:null;
@@ -31,7 +31,7 @@ const CrownCoinsHarSanitizer=(()=>{
    if(Array.isArray(v)){if(rule&&!rule.container){reject(k);return undefined;}if(v.length>20000)throw Error('Array limit.');return v.map(x=>{const z=clean(x,'',depth+1,k||parent);return z===undefined?null:z;});}
    if(object(v)){if(rule&&!rule.container){reject(k);return undefined;}const out={};for(const [key,x]of Object.entries(v)){
     if(privateKey(key)){stats.privateFieldsRemoved++;continue;}
-    if(!Object.hasOwn(RULES,key)){stats.unknownFieldsRemoved++;const p=Object.hasOwn(RULES,k)?k:Object.hasOwn(RULES,parent)?parent:'root';diagnostics.unknownFieldParents[p]=(diagnostics.unknownFieldParents[p]||0)+1;continue;}
+    if(!Object.hasOwn(RULES,key)){stats.unknownFieldsRemoved++;const p=Object.hasOwn(RULES,k)?k:Object.hasOwn(RULES,parent)?parent:'root';diagnostics.unknownFieldParents[p]=(diagnostics.unknownFieldParents[p]||0)+1;const type=x===null?'null':Array.isArray(x)?'array':typeof x;const counts=diagnostics.unknownFieldValueTypes[p]??={};counts[type]=(counts[type]||0)+1;continue;}
     const z=clean(x,key,depth+1,k||parent);if(z!==undefined)out[key]=z;
    }return out;}
    if(!rule){if(numeric(v)||typeof v==='boolean'||typeof v==='string'&&RULES[parent]?.arrayStrings?.includes(v))return v;reject(k);return undefined;}
@@ -46,6 +46,7 @@ const CrownCoinsHarSanitizer=(()=>{
     let v=JSON.parse(text);for(let i=0;i<3&&typeof v==='string';i++)v=JSON.parse(v);diagnostics.bodyKinds.json=(diagnostics.bodyKinds.json||0)+1;return v;
    }catch{stats.malformedBodies++;return null;}
   }
+  function readBody(text,encoding,transport='http'){const keys=['unrecognizedBodies','unavailableBodies','malformedBodies','oversizedBodies','unsupportedEncodings'],before=keys.map(k=>stats[k]);const value=decode(text,encoding);keys.forEach((k,i)=>{const n=stats[k]-before[i];if(n)diagnostics.bodyIssues[transport][k]=(diagnostics.bodyIssues[transport][k]||0)+n;});return value;}
   function packet(v,depth=0){if(depth>6)return null;if(typeof v==='string'){try{return packet(JSON.parse(v),depth+1);}catch{return null;}}if(!object(v))return null;
    if(methods.has(v.method)&&Object.hasOwn(v,'payload'))return v;
    for(const k of ['data','result','response'])if(Object.hasOwn(v,k)){const p=packet(v[k],depth+1);if(p)return p;}
@@ -53,7 +54,8 @@ const CrownCoinsHarSanitizer=(()=>{
   }
   const hasGrid=v=>{if(!v||typeof v!=='object')return false;if(Array.isArray(v.drum)&&v.drum.length>=3&&v.drum.length<=5&&v.drum.every(a=>Array.isArray(a)&&a.length>=3&&a.length<=5&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=100)))return true;return Object.values(v).some(x=>x&&typeof x==='object'&&hasGrid(x));};
   const hasBonus=v=>!!v&&typeof v==='object'&&(v.feature_id==='RABBITS_WIN'||Object.values(v).some(x=>x&&typeof x==='object'&&hasBonus(x)));
-  function reference(id,scope){if(!['string','number'].includes(typeof id)||String(id).length>256)return null;const key=scope+':'+typeof id+':'+id;if(!refs.has(key))refs.set(key,'request-'+(refs.size+1));return refs.get(key);}
+  function reference(id,scope){if(!['string','number'].includes(typeof id)||String(id).length>256)return null;// Native frontend keys its invocation queue by id.toString(): number 1 equals string '1'.
+   if(typeof id==='number'&&!Number.isSafeInteger(id))return null;const key=scope+':'+String(id);if(!refs.has(key))refs.set(key,'request-'+(refs.size+1));return refs.get(key);}
   function message(p,direction,transport,scope,httpReq=null){if(!p)return null;
    let data;
    if(direction==='request'&&p.method==='START_FEATURE'){
@@ -75,22 +77,22 @@ const CrownCoinsHarSanitizer=(()=>{
   }
   for(let i=0;i<har.log.entries.length;i++){
    const e=har.log.entries[i];stats.entriesInspected++;const scope='http-'+i,post=e?.request?.postData,c=e?.response?.content;let req=null,rep=null;
-   if(post)req=message(packet(decode(post.text,post.encoding)),'request','http',scope);
-   if(c&&!/^(?:image|audio|video|font)\/|javascript|text\/css|application\/wasm/i.test(c.mimeType||''))rep=message(packet(decode(c.text,c.encoding)),'response','http',scope,req);
+   if(post)req=message(packet(readBody(post.text,post.encoding)),'request','http',scope);
+   if(c&&!/^(?:image|audio|video|font)\/|javascript|text\/css|application\/wasm/i.test(c.mimeType||''))rep=message(packet(readBody(c.text,c.encoding)),'response','http',scope,req);
    if(req&&!rep)stats.missingHttpReplies++;
-   if(Array.isArray(e?._webSocketMessages)){if(e._webSocketMessages.length>200000)throw Error('Frame limit.');for(const f of e._webSocketMessages){stats.webSocketFrames++;if((f.opcode===undefined||f.opcode===1)&&['send','receive'].includes(f.type))message(packet(decode(f.data,undefined)),f.type==='send'?'request':'response','websocket','ws-'+i);else stats.unrecognizedBodies++;}}
+   if(Array.isArray(e?._webSocketMessages)){if(e._webSocketMessages.length>200000)throw Error('Frame limit.');for(const f of e._webSocketMessages){stats.webSocketFrames++;if((f.opcode===undefined||f.opcode===1)&&['send','receive'].includes(f.type))message(packet(readBody(f.data,undefined,'websocket')),f.type==='send'?'request':'response','websocket','ws-'+i);else stats.unrecognizedBodies++;}}
   }
   stats.unansweredRequests=pending.size;
   const matchedStart=entries.some(r=>r.direction==='response'&&r.method==='START_GAME'&&r.replyTo&&hasGrid(r.data));
   const diagnostic=!matchedStart,warnings=[
-   'Crown Coins / Endorphina: allowlist по локальным native-примерам; живой пользовательский пилот ещё не проверен. Это не оригинальная математика и не измерение RTP.',
+   'Crown Coins / Endorphina: в первом пилоте сохранены 56 запросов/ответов START_GAME и завершённый Royal Treasury. Версия 2 исправляет number/string requestId по правилу native frontend. Новый экспорт всё равно требует проверки пар/пропусков. Это не оригинальная математика и не измерение RTP.',
    'Счётчики — сообщения/шаги, не независимые оплаченные циклы. Порядок: записи HAR, затем сохранённые WS-кадры внутри каждой записи; глобальный порядок разных соединений не восстанавливается.',
    'Исходный HAR сохранить у себя. Передавать только очищенный JSON; не переименовывать/архивировать сырой HAR для обхода запрета. Проверить превью: абсолютная анонимизация не гарантируется.',
    'Клиент использует WebSocket. Если HAR не содержит _webSocketMessages, восстановить спины из URL/скриншотов невозможно. Не накручивайте большую серию до проверки короткого пилота.'
   ];
   if(diagnostic)warnings.push('Нет парного START_GAME с распознанной сеткой. Только диагностика; сохраните оригинал, новые спины пока не нужны.');
   if(stats.rejectedValues||stats.unknownFieldsRemoved||stats.unansweredRequests||stats.unmatchedResponses||stats.oversizedBodies||stats.malformedBodies)warnings.push('Есть пропуски/неподдержанные значения/непарные сообщения. Полнота не подтверждена. Неизвестные значения не копируются.');
-  const output={format:'endorphina-crown-coins-intake/v1',version:'crown-coins-cleaner-1',game:'Crown Coins / Endorphina (target label, not identity verification)',source:'har',stats,diagnostics,entries,warnings};
+  const output={format:'endorphina-crown-coins-intake/v1',version:'crown-coins-cleaner-2',game:'Crown Coins / Endorphina (target label, not identity verification)',source:'har',stats,diagnostics,entries,warnings};
   return {output,serialized:JSON.stringify(output,null,2),diagnostic};
  }
  return Object.freeze({MAX_BYTES,extract});

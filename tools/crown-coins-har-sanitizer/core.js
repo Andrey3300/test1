@@ -13,7 +13,7 @@ const CrownCoinsHarSanitizer=(()=>{
  function extract(har){
   if(!object(har)||!object(har.log)||!Array.isArray(har.log.entries)||har.log.entries.length>200000)throw Error('Invalid HAR or entry limit.');
   const stats={harEntries:har.log.entries.length,entriesInspected:0,messages:0,requests:0,responses:0,startRequests:0,gameReplies:0,repliesWithGrids:0,initReplies:0,paytableReplies:0,bonusReplies:0,terminalReplies:0,webSocketFrames:0,missingHttpReplies:0,unmatchedResponses:0,unansweredRequests:0,duplicateRequestIds:0,privateFieldsRemoved:0,unknownFieldsRemoved:0,rejectedValues:0,unrecognizedBodies:0,unavailableBodies:0,malformedBodies:0,oversizedBodies:0,unsupportedEncodings:0};
-  const diagnostics={bodyKinds:{},unknownFieldParents:{},rejectedKnownFields:{},note:'Only fixed categories and reviewed field names. No raw values, unknown names, URLs or identifiers.'},entries=[],refs=new Map(),pending=new Map();let nodes=0,bytes=0;
+  const diagnostics={bodyKinds:{},unknownFieldParents:{},unknownFieldValueTypes:{},bodyIssues:{http:{},websocket:{}},rejectedKnownFields:{},note:'Only fixed categories and reviewed field names. No raw values, unknown names, URLs or identifiers.'},entries=[],refs=new Map(),pending=new Map();let nodes=0,bytes=0;
   function reject(k){stats.rejectedValues++;if(Object.hasOwn(RULES,k))diagnostics.rejectedKnownFields[k]=(diagnostics.rejectedKnownFields[k]||0)+1;}
   function clean(v,k='',depth=0,parent='root'){
    if(++nodes>6000000||depth>32)throw Error('Structure limit.');const rule=k?RULES[k]:null;
@@ -21,7 +21,7 @@ const CrownCoinsHarSanitizer=(()=>{
    if(Array.isArray(v)){if(rule&&!rule.container){reject(k);return undefined;}if(v.length>20000)throw Error('Array limit.');return v.map(x=>{const z=clean(x,'',depth+1,k||parent);return z===undefined?null:z;});}
    if(object(v)){if(rule&&!rule.container){reject(k);return undefined;}const out={};for(const [key,x]of Object.entries(v)){
     if(privateKey(key)){stats.privateFieldsRemoved++;continue;}
-    if(!Object.hasOwn(RULES,key)){stats.unknownFieldsRemoved++;const p=Object.hasOwn(RULES,k)?k:Object.hasOwn(RULES,parent)?parent:'root';diagnostics.unknownFieldParents[p]=(diagnostics.unknownFieldParents[p]||0)+1;continue;}
+    if(!Object.hasOwn(RULES,key)){stats.unknownFieldsRemoved++;const p=Object.hasOwn(RULES,k)?k:Object.hasOwn(RULES,parent)?parent:'root';diagnostics.unknownFieldParents[p]=(diagnostics.unknownFieldParents[p]||0)+1;const type=x===null?'null':Array.isArray(x)?'array':typeof x;const counts=diagnostics.unknownFieldValueTypes[p]??={};counts[type]=(counts[type]||0)+1;continue;}
     const z=clean(x,key,depth+1,k||parent);if(z!==undefined)out[key]=z;
    }return out;}
    if(!rule){if(numeric(v)||typeof v==='boolean'||typeof v==='string'&&RULES[parent]?.arrayStrings?.includes(v))return v;reject(k);return undefined;}
@@ -36,6 +36,7 @@ const CrownCoinsHarSanitizer=(()=>{
     let v=JSON.parse(text);for(let i=0;i<3&&typeof v==='string';i++)v=JSON.parse(v);diagnostics.bodyKinds.json=(diagnostics.bodyKinds.json||0)+1;return v;
    }catch{stats.malformedBodies++;return null;}
   }
+  function readBody(text,encoding,transport='http'){const keys=['unrecognizedBodies','unavailableBodies','malformedBodies','oversizedBodies','unsupportedEncodings'],before=keys.map(k=>stats[k]);const value=decode(text,encoding);keys.forEach((k,i)=>{const n=stats[k]-before[i];if(n)diagnostics.bodyIssues[transport][k]=(diagnostics.bodyIssues[transport][k]||0)+n;});return value;}
   function packet(v,depth=0){if(depth>6)return null;if(typeof v==='string'){try{return packet(JSON.parse(v),depth+1);}catch{return null;}}if(!object(v))return null;
    if(methods.has(v.method)&&Object.hasOwn(v,'payload'))return v;
    for(const k of ['data','result','response'])if(Object.hasOwn(v,k)){const p=packet(v[k],depth+1);if(p)return p;}
@@ -43,7 +44,8 @@ const CrownCoinsHarSanitizer=(()=>{
   }
   const hasGrid=v=>{if(!v||typeof v!=='object')return false;if(Array.isArray(v.drum)&&v.drum.length>=3&&v.drum.length<=5&&v.drum.every(a=>Array.isArray(a)&&a.length>=3&&a.length<=5&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=100)))return true;return Object.values(v).some(x=>x&&typeof x==='object'&&hasGrid(x));};
   const hasBonus=v=>!!v&&typeof v==='object'&&(v.feature_id==='RABBITS_WIN'||Object.values(v).some(x=>x&&typeof x==='object'&&hasBonus(x)));
-  function reference(id,scope){if(!['string','number'].includes(typeof id)||String(id).length>256)return null;const key=scope+':'+typeof id+':'+id;if(!refs.has(key))refs.set(key,'request-'+(refs.size+1));return refs.get(key);}
+  function reference(id,scope){if(!['string','number'].includes(typeof id)||String(id).length>256)return null;// Native frontend keys its invocation queue by id.toString(): number 1 equals string '1'.
+   if(typeof id==='number'&&!Number.isSafeInteger(id))return null;const key=scope+':'+String(id);if(!refs.has(key))refs.set(key,'request-'+(refs.size+1));return refs.get(key);}
   function message(p,direction,transport,scope,httpReq=null){if(!p)return null;
    let data;
    if(direction==='request'&&p.method==='START_FEATURE'){
@@ -65,22 +67,22 @@ const CrownCoinsHarSanitizer=(()=>{
   }
   for(let i=0;i<har.log.entries.length;i++){
    const e=har.log.entries[i];stats.entriesInspected++;const scope='http-'+i,post=e?.request?.postData,c=e?.response?.content;let req=null,rep=null;
-   if(post)req=message(packet(decode(post.text,post.encoding)),'request','http',scope);
-   if(c&&!/^(?:image|audio|video|font)\/|javascript|text\/css|application\/wasm/i.test(c.mimeType||''))rep=message(packet(decode(c.text,c.encoding)),'response','http',scope,req);
+   if(post)req=message(packet(readBody(post.text,post.encoding)),'request','http',scope);
+   if(c&&!/^(?:image|audio|video|font)\/|javascript|text\/css|application\/wasm/i.test(c.mimeType||''))rep=message(packet(readBody(c.text,c.encoding)),'response','http',scope,req);
    if(req&&!rep)stats.missingHttpReplies++;
-   if(Array.isArray(e?._webSocketMessages)){if(e._webSocketMessages.length>200000)throw Error('Frame limit.');for(const f of e._webSocketMessages){stats.webSocketFrames++;if((f.opcode===undefined||f.opcode===1)&&['send','receive'].includes(f.type))message(packet(decode(f.data,undefined)),f.type==='send'?'request':'response','websocket','ws-'+i);else stats.unrecognizedBodies++;}}
+   if(Array.isArray(e?._webSocketMessages)){if(e._webSocketMessages.length>200000)throw Error('Frame limit.');for(const f of e._webSocketMessages){stats.webSocketFrames++;if((f.opcode===undefined||f.opcode===1)&&['send','receive'].includes(f.type))message(packet(readBody(f.data,undefined,'websocket')),f.type==='send'?'request':'response','websocket','ws-'+i);else stats.unrecognizedBodies++;}}
   }
   stats.unansweredRequests=pending.size;
   const matchedStart=entries.some(r=>r.direction==='response'&&r.method==='START_GAME'&&r.replyTo&&hasGrid(r.data));
   const diagnostic=!matchedStart,warnings=[
-   'Crown Coins / Endorphina: allowlist по локальным native-примерам; живой пользовательский пилот ещё не проверен. Это не оригинальная математика и не измерение RTP.',
+   'Crown Coins / Endorphina: в первом пилоте сохранены 56 запросов/ответов START_GAME и завершённый Royal Treasury. Версия 2 исправляет number/string requestId по правилу native frontend. Новый экспорт всё равно требует проверки пар/пропусков. Это не оригинальная математика и не измерение RTP.',
    'Счётчики — сообщения/шаги, не независимые оплаченные циклы. Порядок: записи HAR, затем сохранённые WS-кадры внутри каждой записи; глобальный порядок разных соединений не восстанавливается.',
    'Исходный HAR сохранить у себя. Передавать только очищенный JSON; не переименовывать/архивировать сырой HAR для обхода запрета. Проверить превью: абсолютная анонимизация не гарантируется.',
    'Клиент использует WebSocket. Если HAR не содержит _webSocketMessages, восстановить спины из URL/скриншотов невозможно. Не накручивайте большую серию до проверки короткого пилота.'
   ];
   if(diagnostic)warnings.push('Нет парного START_GAME с распознанной сеткой. Только диагностика; сохраните оригинал, новые спины пока не нужны.');
   if(stats.rejectedValues||stats.unknownFieldsRemoved||stats.unansweredRequests||stats.unmatchedResponses||stats.oversizedBodies||stats.malformedBodies)warnings.push('Есть пропуски/неподдержанные значения/непарные сообщения. Полнота не подтверждена. Неизвестные значения не копируются.');
-  const output={format:'endorphina-crown-coins-intake/v1',version:'crown-coins-cleaner-1',game:'Crown Coins / Endorphina (target label, not identity verification)',source:'har',stats,diagnostics,entries,warnings};
+  const output={format:'endorphina-crown-coins-intake/v1',version:'crown-coins-cleaner-2',game:'Crown Coins / Endorphina (target label, not identity verification)',source:'har',stats,diagnostics,entries,warnings};
   return {output,serialized:JSON.stringify(output,null,2),diagnostic};
  }
  return Object.freeze({MAX_BYTES,extract});
