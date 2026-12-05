@@ -1,0 +1,216 @@
+{
+  "stakes": [
+    {
+      "bet": 0.1,
+      "denomination": 1,
+      "win": 0
+    },
+    {
+      "bet": 0.2,
+      "denomination": 1,
+      "win": 0
+    },
+    {
+      "bet": 0.3,
+      "denomination": 1,
+      "win": 0.3
+    },
+    {
+      "bet": 0.5,
+      "denomination": 1,
+      "win": 0
+    },
+    {
+      "bet": 1,
+      "denomination": 1,
+      "win": 0
+    },
+    {
+      "bet": 2,
+      "denomination": 1,
+      "win": 0
+    },
+    {
+      "bet": 1,
+      "denomination": 10,
+      "win": 0
+    },
+    {
+      "bet": 2,
+      "denomination": 10,
+      "win": 24
+    },
+    {
+      "bet": 3,
+      "denomination": 10,
+      "win": 0
+    },
+    {
+      "bet": 5,
+      "denomination": 10,
+      "win": 0
+    },
+    {
+      "bet": 10,
+      "denomination": 10,
+      "win": 0
+    },
+    {
+      "bet": 20,
+      "denomination": 10,
+      "win": 0
+    },
+    {
+      "bet": 2,
+      "denomination": 20,
+      "win": 0
+    },
+    {
+      "bet": 4,
+      "denomination": 20,
+      "win": 0
+    },
+    {
+      "bet": 6,
+      "denomination": 20,
+      "win": 0
+    },
+    {
+      "bet": 10,
+      "denomination": 20,
+      "win": 20
+    },
+    {
+      "bet": 20,
+      "denomination": 20,
+      "win": 0
+    },
+    {
+      "bet": 40,
+      "denomination": 20,
+      "win": 0
+    },
+    {
+      "bet": 5,
+      "denomination": 50,
+      "win": 0
+    },
+    {
+      "bet": 10,
+      "denomination": 50,
+      "win": 0
+    },
+    {
+      "bet": 15,
+      "denomination": 50,
+      "win": 0
+    },
+    {
+      "bet": 25,
+      "denomination": 50,
+      "win": 0
+    },
+    {
+      "bet": 50,
+      "denomination": 50,
+      "win": 0
+    },
+    {
+      "bet": 100,
+      "denomination": 50,
+      "win": 0
+    },
+    {
+      "bet": 10,
+      "denomination": 100,
+      "win": 0
+    },
+    {
+      "bet": 20,
+      "denomination": 100,
+      "win": 0
+    },
+    {
+      "bet": 30,
+      "denomination": 100,
+      "win": 60
+    },
+    {
+      "bet": 50,
+      "denomination": 100,
+      "win": 900
+    },
+    {
+      "bet": 100,
+      "denomination": 100,
+      "win": 0
+    },
+    {
+      "bet": 200,
+      "denomination": 100,
+      "win": 0
+    },
+    {
+      "bet": 50,
+      "denomination": 500,
+      "win": 0
+    },
+    {
+      "bet": 100,
+      "denomination": 500,
+      "win": 0
+    },
+    {
+      "bet": 150,
+      "denomination": 500,
+      "win": 0
+    },
+    {
+      "bet": 250,
+      "denomination": 500,
+      "win": 0
+    },
+    {
+      "bet": 500,
+      "denomination": 500,
+      "win": 500
+    },
+    {
+      "bet": 1000,
+      "denomination": 500,
+      "win": 6000
+    },
+    {
+      "bet": 100,
+      "denomination": 1000,
+      "win": 0
+    },
+    {
+      "bet": 200,
+      "denomination": 1000,
+      "win": 0
+    },
+    {
+      "bet": 300,
+      "denomination": 1000,
+      "win": 0
+    },
+    {
+      "bet": 500,
+      "denomination": 1000,
+      "win": 0
+    },
+    {
+      "bet": 1000,
+      "denomination": 1000,
+      "win": 0
+    },
+    {
+      "bet": 2000,
+      "denomination": 1000,
+      "win": 4000
+    }
+  ],
+  "rejections": 12,
+  "passed": true
+}

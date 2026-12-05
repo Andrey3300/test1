@@ -109,7 +109,7 @@ const CrownHarSanitizer=(()=>{
  function extract(har){
   if(!object(har)||!object(har.log)||!Array.isArray(har.log.entries))throw Error('Нужен исходный HAR с log.entries.');
   if(har.log.entries.length>MAX_ITEMS)throw Error('Лимит записей HAR.');
-  const stats={harEntries:har.log.entries.length,recognizedEntries:0,messages:0,requests:0,responses:0,httpMessages:0,webSocketFrames:0,webSocketMessages:0,unrecognizedWebSocketFrames:0,initResponses:0,betRequests:0,gridReplies:0,initialGridReplies:0,betRepliesWithoutGrid:0,missingBetResponses:0,orphanHttpBetReplies:0,collectRequests:0,gambleRequests:0,jackpotMessages:0,expansionReplies:0,freeSpinReplies:0,paytableReplies:0,identityLabels:0,otherIdentityLabels:0,privateFieldsRemoved:0,unknownFieldsRemoved:0,rejectedValues:0,unsupportedActions:0,malformedBodies:0,unavailableBodies:0,oversizedBodies:0,ignoredBodies:0,nestedJsonDecoded:0,wrapperDepthLimited:0,batchHttpExchanges:0,batchMessages:0,unclassifiedSceneReplies:0};
+  const stats={harEntries:har.log.entries.length,recognizedEntries:0,messages:0,requests:0,responses:0,httpMessages:0,webSocketFrames:0,webSocketMessages:0,unrecognizedWebSocketFrames:0,initResponses:0,betRequests:0,gridReplies:0,betGridReplies:0,initialGridReplies:0,betRepliesWithoutGrid:0,missingBetResponses:0,orphanHttpBetReplies:0,collectRequests:0,gambleRequests:0,jackpotMessages:0,expansionReplies:0,freeSpinReplies:0,paytableReplies:0,identityLabels:0,otherIdentityLabels:0,privateFieldsRemoved:0,unknownFieldsRemoved:0,rejectedValues:0,unsupportedActions:0,malformedBodies:0,unavailableBodies:0,oversizedBodies:0,ignoredBodies:0,nestedJsonDecoded:0,wrapperDepthLimited:0,batchHttpExchanges:0,batchMessages:0,unclassifiedSceneReplies:0};
   const entries=[],wire=wireInspector();let nodes=0,bytes=0,connections=0;
   function tick(depth){if(++nodes>MAX_NODES||depth>32)throw Error('Лимит структуры. Разделите HAR.');}
   function clean(v,key='',depth=0){
@@ -213,7 +213,7 @@ const CrownHarSanitizer=(()=>{
    if(request){if(cmd==='bet')stats.betRequests++;if(cmd==='collect')stats.collectRequests++;if(cmd==='gamble')stats.gambleRequests++;}
    else{
     if(safe.settings){stats.initResponses++;if(safe.settings.paytableCoef)stats.paytableReplies++;}
-    if(grid(pm.reels)||grid(pm.currentState?.reels)){stats[safe.settings?'initialGridReplies':'gridReplies']++;if(!safe.settings&&cmd===undefined)stats.unclassifiedSceneReplies++;}
+    if(grid(pm.reels)||grid(pm.currentState?.reels)){stats[safe.settings?'initialGridReplies':'gridReplies']++;if(!safe.settings&&cmd==='bet')stats.betGridReplies++;if(!safe.settings&&cmd===undefined)stats.unclassifiedSceneReplies++;}
     else if(cmd==='bet')stats.betRepliesWithoutGrid++;
     if(transport==='http'&&cmd==='bet'&&!replyTo&&!hasRequest)stats.orphanHttpBetReplies++;
     if(Array.isArray(pm.expand)&&pm.expand.length||Array.isArray(pm.specialExpand)&&pm.specialExpand.length)stats.expansionReplies++;
@@ -256,8 +256,8 @@ const CrownHarSanitizer=(()=>{
    'Название Crown / Clover / Clower само по себе не доказывает переименование или одинаковые правила. Идентичность демо проверяется по короткой очищенной записи и экрану игры.',
    'Обычный HAR не сохраняет iframe postMessage и может не содержать WebSocket-кадры. Нулевые сетки не доказывают поздний старт или отсутствие тел в оригинале. Сохраните исходный HAR у себя; сначала проверим диагностику.',
   ];
-  if(!stats.gridReplies)warnings.push('Нет ответов с полной сеткой SCJSlot (25 чисел с окружением или 5 колонок). Это только диагностика. Большую серию пока не записывайте.');
-  if(!stats.gridReplies)warnings.push('v4 ищет разрешённые SCJSlot-пакеты внутри JSON-обёрток и массивов без исполнения содержимого; диагностика: ресурсы отдельно, все записи проверяются даже при лимите подробных маршрутов, без URL и сырых значений. Если прикрепление HAR запрещено, не обходите ограничение — пришлите этот JSON. Повторно обработайте тот же сохранённый исходный HAR, без новых спинов.');
+  if(!stats.betGridReplies)warnings.push('Нет распознанных ответов bet с полной сеткой SCJSlot. Стартовые и неклассифицированные сетки не считаются вращениями. Это только диагностика. Большую серию пока не записывайте.');
+  if(!stats.betGridReplies)warnings.push('v4.1 ищет разрешённые SCJSlot-пакеты внутри JSON-обёрток и массивов без исполнения содержимого; диагностика: ресурсы отдельно, все записи проверяются даже при лимите подробных маршрутов, без URL и сырых значений. Если прикрепление HAR запрещено, не обходите ограничение — пришлите этот JSON. Повторно обработайте тот же сохранённый исходный HAR, без новых спинов.');
   if(stats.batchHttpExchanges)warnings.push('Найдены пакетные HTTP-тела. Сообщения сохранены по порядку внутри тела; exchange — локальная HTTP-группа, не ID раунда. Индивидуальные replyTo для пакетов не выдумываются. Закрытость игровых циклов нужно проверить отдельно.');
   if(stats.unclassifiedSceneReplies)warnings.push('Есть похожие на SCJSlot сетки без распознанной команды/режима. Сохранены только исходные разрешённые поля; режимы и выплаты не придуманы. Это ещё не проверенные платные циклы.');
   if(stats.wrapperDepthLimited)warnings.push('Поиск игровых пакетов достиг глубины16. Часть вложенных данных не прочитана; полнота не подтверждена.');
@@ -269,8 +269,8 @@ const CrownHarSanitizer=(()=>{
   if(stats.oversizedBodies)warnings.push('Тела больше4 МБ пропущены. Полнота не подтверждена.');
   if(wire.result.summary.groupsTruncatedEntries||wire.result.summary.inspectionBudgetExceeded||[...wire.result.groups,wire.result.assets,wire.result.overflow].some(g=>g.shapeLimits))warnings.push('Расширенная диагностика достигла лимита подробных маршрутов, глубины или объёма. Маршруты сверх лимита объединены в overflow и тоже проверяются; признаки структуры могут быть неполными; это не обрезает уже поддержанные игровые кадры. Счётчики лимитов находятся в wireDiagnostics.');
   if(stats.malformedBodies)warnings.push('Есть нечитаемые тела. Сырые фрагменты и тексты ошибок не экспортируются.');
-  const output={format:'shining-crown-intake/v1',version:'crown-cleaner-4',game:'Shining Crown / Clover / Clower (identity unverified)',source:'har',ordering:'har-entry-http-pair-then-stored-websocket-order',stats,wireDiagnostics:wire.result,entries,warnings};
-  return {output,serialized:JSON.stringify(output,null,2),diagnostic:stats.gridReplies===0};
+  const output={format:'shining-crown-intake/v1',version:'crown-cleaner-4.1',game:'Shining Crown / Clover / Clower (identity unverified)',source:'har',ordering:'har-entry-http-pair-then-stored-websocket-order',stats,wireDiagnostics:wire.result,entries,warnings};
+  return {output,serialized:JSON.stringify(output,null,2),diagnostic:stats.betGridReplies===0};
  }
  return Object.freeze({MAX_BYTES,extract});
 })();

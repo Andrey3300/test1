@@ -55,6 +55,7 @@ function bridgeHarness(fetcher){
 }
 test('Hot actual bridge: lost paid/free replies retry same id/step; free requests without stake stay free, no scene fitting or double credit',async()=>{
  const templates=JSON.parse(fs.readFileSync('games/02-hot-hot-fruit/offline/mock-data.json')),r=hotCycle(D.cycles[152],7.5),calls=[];let paidCalls=0,stepCalls=0;
+ templates.init.header.player.gamesymbol='T';templates.win.header.player.gamesymbol='T';
  const s=bridgeHarness(async(url,opts)=>{
   if(url==='/offline/mock-data.json')return Response.json(templates);const body=opts?.body?JSON.parse(opts.body):null;calls.push({url,body});
   if(url.endsWith('/api/sync/start?game=02-hot-hot-fruit'))return Response.json({balance:10000});
@@ -62,7 +63,7 @@ test('Hot actual bridge: lost paid/free replies retry same id/step; free request
   if(url.endsWith('/api/sync/hot/step')){if(++stepCalls===1)throw Error('lost free reply');return Response.json({balance:10255,result:r});}throw Error('Unexpected request '+url);
  });
  const pf=async(action,p)=>JSON.parse(await(await s.fetch('/pf',{method:'POST',body:JSON.stringify({game:{action},portmessage:JSON.stringify(p)})})).text());
- assert.equal((await pf('init',{})).header.player.displaybalance,10000);let o=await pf('game',{gameMode:'base',coinValue:.5,betLevel:1,numLines:15});assert.deepEqual(o.portmessage,r.nativeFrames[0]);assert.equal(o.header.player.displaybalance,10255);
+ const init=await pf('init',{});assert.equal(init.header.player.displaybalance,10000);assert.equal(init.header.player.gamesymbol,'$');let o=await pf('game',{gameMode:'base',coinValue:.5,betLevel:1,numLines:15});assert.deepEqual(o.portmessage,r.nativeFrames[0]);assert.equal(o.header.player.gamesymbol,'$');assert.equal(o.header.player.displaybalance,10255);
  for(let step=1;step<=6;step++){o=await pf('game',{gameMode:'free'});assert.deepEqual(o.portmessage,r.nativeFrames[step]);assert.equal(o.header.player.displaybalance,10255);}
  const paid=calls.filter(c=>c.url.endsWith('/api/sync/spin'));assert.equal(paid.length,2);assert.deepEqual(paid[0].body,paid[1].body);const steps=calls.filter(c=>c.url.endsWith('/api/sync/hot/step'));assert.equal(steps.length,7);assert.deepEqual(steps[0].body,steps[1].body);assert.deepEqual(steps.map(c=>c.body.step),[1,1,2,3,4,5,6]);const state=s.__hotFruitVisualLab.getState();assert.equal(state.spins,1);assert.equal(state.freeSteps,6);assert.equal(state.pending,null);assert.equal(state.lastTotalWin,262.5);assert.deepEqual(Array.from(state.failures),[]);
 });

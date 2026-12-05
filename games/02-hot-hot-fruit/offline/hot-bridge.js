@@ -41,7 +41,7 @@ const HOT_SYNC=(()=>{
    state.lastWin=frame.wincash;state.lastTotalWin=frame.totalwincash;reply=clone(data.win);reply.portmessage=clone(frame);
   }
   // Only local protocol envelope constants and live local balance are restored.
-  reply.header.st=new Date().toISOString();reply.header.player.displaybalance=state.balance;reply.header.player.realbalance=0;reply.grid=typeof req.grid==='string'?req.grid:'offline-test';if(reply.game.dts)reply.game.dts=new Date().toISOString();return reply;
+  reply.header.player.gamesymbol='$';reply.header.st=new Date().toISOString();reply.header.player.displaybalance=state.balance;reply.header.player.realbalance=0;reply.grid=typeof req.grid==='string'?req.grid:'offline-test';if(reply.game.dts)reply.game.dts=new Date().toISOString();return reply;
  }
   const matches = url => { try { return new URL(String(url),location.href).pathname==='/pf'; } catch (_) { return false; } };
   const proto=XMLHttpRequest.prototype, nativeOpen=proto.open, nativeSend=proto.send, nativeAbort=proto.abort;
