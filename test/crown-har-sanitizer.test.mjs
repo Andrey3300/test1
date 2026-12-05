@@ -55,7 +55,7 @@ test('Crown export keeps full1000 pairs beyond preview; no raw filenames/session
 
 test('Crown v2 unknown protocol exposes fixed shapes/code hints, not fabricated results or arbitrary keys/values',()=>{
  const raw={cmd:12,payload:JSON.stringify({reels:Array(25).fill(1),token:'PRIVATE_NESTED',PRIVATE_NESTED_KEY:'PRIVATE'}),PRIVATE_KEY:123456789};const o=extract(har([{request:{method:'POST',url:'https://PRIVATE_HOST/PRIVATE_PATH?token=PRIVATE',postData:{mimeType:'application/json',text:JSON.stringify(raw)}},response:{status:200,content:{mimeType:'application/json',text:JSON.stringify(raw)}}}]));
- assert.equal(o.output.version,'crown-cleaner-4');assert.equal(o.output.stats.messages,0);assert.equal(o.diagnostic,true);const d=o.output.wireDiagnostics,g=d.groups[0];assert.equal(d.summary.entries,1);assert.equal(g.route,1);assert.equal(g.firstHarEntry,1);assert.equal(g.numericCommandCodes['12'],2);assert.equal(g.shapes['$.payload:json.reels:array'],2);assert.equal(g.privateFieldsOmitted,2);assert.ok(!o.serialized.includes('PRIVATE'));assert.ok(!o.serialized.includes('123456789'));assert.equal(g.bodyKinds['request:json-object'],1);assert.equal(g.bodyKinds['response:json-object'],1);
+ assert.equal(o.output.version,'crown-cleaner-4.1');assert.equal(o.output.stats.messages,0);assert.equal(o.diagnostic,true);const d=o.output.wireDiagnostics,g=d.groups[0];assert.equal(d.summary.entries,1);assert.equal(g.route,1);assert.equal(g.firstHarEntry,1);assert.equal(g.numericCommandCodes['12'],2);assert.equal(g.shapes['$.payload:json.reels:array'],2);assert.equal(g.privateFieldsOmitted,2);assert.ok(!o.serialized.includes('PRIVATE'));assert.ok(!o.serialized.includes('123456789'));assert.equal(g.bodyKinds['request:json-object'],1);assert.equal(g.bodyKinds['response:json-object'],1);
 });
 test('Crown v2 groups routes locally without raw URL/paths/query/credentials or numeric identity samples',()=>{
  const inputs=[1,2].map(n=>({request:{url:'https://PRIVATE_HOST/PRIVATE_ROUTE?token=PRIVATE_'+n+'&cmd=spin&data=PRIVATE',method:'GET'},response:{status:200,content:{mimeType:'application/json',text:JSON.stringify({code:123456789,command:'PRIVATE_COMMAND',session:'PRIVATE',email:'PRIVATE',userId:123456789})}}}));inputs.push({request:{url:'https://PRIVATE_OTHER/PRIVATE_ROUTE',method:'POST',postData:{params:[{name:'cmd',value:'13'},{name:'PRIVATE_KEY',value:'PRIVATE'}]}},response:{status:403,content:{mimeType:'text/html',text:'<html>PRIVATE</html>'}}});
@@ -126,4 +126,14 @@ test('Crown v4 unsupported outer control command cannot shadow a supported neste
 });
 test('Crown landing explicitly targets Amusnet, excludes Black Lagoon, keeps SCJSlot parser unchanged',()=>{
  assert.match(html,/<title>Shining Crown · Amusnet · локальный очиститель HAR<\/title>/);assert.match(html,/Не для Shining Clover от Black Lagoon Games/);assert.match(html,/Перетащите один HAR Shining Crown — Amusnet/);assert.match(html,/совместимость именно этого живого демо ещё нужно проверить/);
+});
+test('Crown v4.1: three commandless WS scenes are diagnostic, not recovered spins',()=>{
+ const scene=structuredClone(f.wins[0]);delete scene.gameCommand;
+ const rows=Array.from({length:3},()=>({request:{url:'wss://PRIVATE_HOST/?sessionKey=PRIVATE'},response:{status:101},_webSocketMessages:[{type:'receive',data:JSON.stringify({PRIVATE_WRAPPER:{currentState:scene}})},...Array.from({length:5},()=>({type:'receive',data:'pong'}))]}));
+ const o=extract(har(rows));assert.equal(o.output.stats.gridReplies,3);assert.equal(o.output.stats.unclassifiedSceneReplies,3);assert.equal(o.output.stats.betGridReplies,0);assert.equal(o.output.stats.betRequests,0);assert.equal(o.diagnostic,true);assert.match(o.output.warnings.join(' '),/Стартовые и неклассифицированные/);assert.ok(!o.serialized.includes('PRIVATE'));
+});
+test('Crown v4.1: nested collect overrides outer bet; only real bet grids unlock sanitized status',()=>{
+ const scene=structuredClone(f.wins[0]);const collect={command:'bet',complex:{...scene,gameCommand:'collect'}};
+ const c=extract(har([entry({gameCommand:'collect'},collect)]));assert.equal(c.output.stats.gridReplies,1);assert.equal(c.output.stats.betGridReplies,0);assert.equal(c.diagnostic,true);
+ const b=extract(har([entry(req(),reply(scene)),entry({gameCommand:'collect'},collect)]));assert.equal(b.output.stats.gridReplies,2);assert.equal(b.output.stats.betGridReplies,1);assert.equal(b.diagnostic,false);
 });
