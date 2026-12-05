@@ -1,0 +1,577 @@
+{
+  "stakes": [
+    {
+      "betPerLine": 1,
+      "denomination": 0.01,
+      "bet": 0.05,
+      "win": 0.6
+    },
+    {
+      "betPerLine": 1,
+      "denomination": 0.02,
+      "bet": 0.1,
+      "win": 0.4
+    },
+    {
+      "betPerLine": 1,
+      "denomination": 0.05,
+      "bet": 0.25,
+      "win": 1
+    },
+    {
+      "betPerLine": 1,
+      "denomination": 0.1,
+      "bet": 0.5,
+      "win": 2
+    },
+    {
+      "betPerLine": 1,
+      "denomination": 0.2,
+      "bet": 1,
+      "win": 1
+    },
+    {
+      "betPerLine": 1,
+      "denomination": 0.5,
+      "bet": 2.5,
+      "win": 10
+    },
+    {
+      "betPerLine": 1,
+      "denomination": 1,
+      "bet": 5,
+      "win": 40
+    },
+    {
+      "betPerLine": 2,
+      "denomination": 0.01,
+      "bet": 0.1,
+      "win": 0.1
+    },
+    {
+      "betPerLine": 2,
+      "denomination": 0.02,
+      "bet": 0.2,
+      "win": 0.2
+    },
+    {
+      "betPerLine": 2,
+      "denomination": 0.05,
+      "bet": 0.5,
+      "win": 8
+    },
+    {
+      "betPerLine": 2,
+      "denomination": 0.1,
+      "bet": 1,
+      "win": 4
+    },
+    {
+      "betPerLine": 2,
+      "denomination": 0.2,
+      "bet": 2,
+      "win": 2
+    },
+    {
+      "betPerLine": 2,
+      "denomination": 0.5,
+      "bet": 5,
+      "win": 5
+    },
+    {
+      "betPerLine": 2,
+      "denomination": 1,
+      "bet": 10,
+      "win": 40
+    },
+    {
+      "betPerLine": 3,
+      "denomination": 0.01,
+      "bet": 0.15,
+      "win": 1.8
+    },
+    {
+      "betPerLine": 3,
+      "denomination": 0.02,
+      "bet": 0.3,
+      "win": 4.8
+    },
+    {
+      "betPerLine": 3,
+      "denomination": 0.05,
+      "bet": 0.75,
+      "win": 12
+    },
+    {
+      "betPerLine": 3,
+      "denomination": 0.1,
+      "bet": 1.5,
+      "win": 1.5
+    },
+    {
+      "betPerLine": 3,
+      "denomination": 0.2,
+      "bet": 3,
+      "win": 12
+    },
+    {
+      "betPerLine": 3,
+      "denomination": 0.5,
+      "bet": 7.5,
+      "win": 60
+    },
+    {
+      "betPerLine": 3,
+      "denomination": 1,
+      "bet": 15,
+      "win": 15
+    },
+    {
+      "betPerLine": 4,
+      "denomination": 0.01,
+      "bet": 0.2,
+      "win": 0.8
+    },
+    {
+      "betPerLine": 4,
+      "denomination": 0.02,
+      "bet": 0.4,
+      "win": 3.2
+    },
+    {
+      "betPerLine": 4,
+      "denomination": 0.05,
+      "bet": 1,
+      "win": 1
+    },
+    {
+      "betPerLine": 4,
+      "denomination": 0.1,
+      "bet": 2,
+      "win": 8
+    },
+    {
+      "betPerLine": 4,
+      "denomination": 0.2,
+      "bet": 4,
+      "win": 4
+    },
+    {
+      "betPerLine": 4,
+      "denomination": 0.5,
+      "bet": 10,
+      "win": 10
+    },
+    {
+      "betPerLine": 4,
+      "denomination": 1,
+      "bet": 20,
+      "win": 20
+    },
+    {
+      "betPerLine": 5,
+      "denomination": 0.01,
+      "bet": 0.25,
+      "win": 0.25
+    },
+    {
+      "betPerLine": 5,
+      "denomination": 0.02,
+      "bet": 0.5,
+      "win": 0.5
+    },
+    {
+      "betPerLine": 5,
+      "denomination": 0.05,
+      "bet": 1.25,
+      "win": 1.25
+    },
+    {
+      "betPerLine": 5,
+      "denomination": 0.1,
+      "bet": 2.5,
+      "win": 10
+    },
+    {
+      "betPerLine": 5,
+      "denomination": 0.2,
+      "bet": 5,
+      "win": 80
+    },
+    {
+      "betPerLine": 5,
+      "denomination": 0.5,
+      "bet": 12.5,
+      "win": 12.5
+    },
+    {
+      "betPerLine": 5,
+      "denomination": 1,
+      "bet": 25,
+      "win": 25
+    },
+    {
+      "betPerLine": 10,
+      "denomination": 0.01,
+      "bet": 0.5,
+      "win": 0.5
+    },
+    {
+      "betPerLine": 10,
+      "denomination": 0.02,
+      "bet": 1,
+      "win": 1
+    },
+    {
+      "betPerLine": 10,
+      "denomination": 0.05,
+      "bet": 2.5,
+      "win": 2.5
+    },
+    {
+      "betPerLine": 10,
+      "denomination": 0.1,
+      "bet": 5,
+      "win": 5
+    },
+    {
+      "betPerLine": 10,
+      "denomination": 0.2,
+      "bet": 10,
+      "win": 160
+    },
+    {
+      "betPerLine": 10,
+      "denomination": 0.5,
+      "bet": 25,
+      "win": 100
+    },
+    {
+      "betPerLine": 10,
+      "denomination": 1,
+      "bet": 50,
+      "win": 600
+    },
+    {
+      "betPerLine": 15,
+      "denomination": 0.01,
+      "bet": 0.75,
+      "win": 0.75
+    },
+    {
+      "betPerLine": 15,
+      "denomination": 0.02,
+      "bet": 1.5,
+      "win": 24
+    },
+    {
+      "betPerLine": 15,
+      "denomination": 0.05,
+      "bet": 3.75,
+      "win": 15
+    },
+    {
+      "betPerLine": 15,
+      "denomination": 0.1,
+      "bet": 7.5,
+      "win": 7.5
+    },
+    {
+      "betPerLine": 15,
+      "denomination": 0.2,
+      "bet": 15,
+      "win": 180
+    },
+    {
+      "betPerLine": 15,
+      "denomination": 0.5,
+      "bet": 37.5,
+      "win": 300
+    },
+    {
+      "betPerLine": 15,
+      "denomination": 1,
+      "bet": 75,
+      "win": 75
+    },
+    {
+      "betPerLine": 20,
+      "denomination": 0.01,
+      "bet": 1,
+      "win": 1
+    },
+    {
+      "betPerLine": 20,
+      "denomination": 0.02,
+      "bet": 2,
+      "win": 32
+    },
+    {
+      "betPerLine": 20,
+      "denomination": 0.05,
+      "bet": 5,
+      "win": 60
+    },
+    {
+      "betPerLine": 20,
+      "denomination": 0.1,
+      "bet": 10,
+      "win": 40
+    },
+    {
+      "betPerLine": 20,
+      "denomination": 0.2,
+      "bet": 20,
+      "win": 320
+    },
+    {
+      "betPerLine": 20,
+      "denomination": 0.5,
+      "bet": 50,
+      "win": 50
+    },
+    {
+      "betPerLine": 30,
+      "denomination": 0.01,
+      "bet": 1.5,
+      "win": 1.5
+    },
+    {
+      "betPerLine": 30,
+      "denomination": 0.02,
+      "bet": 3,
+      "win": 3
+    },
+    {
+      "betPerLine": 30,
+      "denomination": 0.05,
+      "bet": 7.5,
+      "win": 30
+    },
+    {
+      "betPerLine": 30,
+      "denomination": 0.1,
+      "bet": 15,
+      "win": 240
+    },
+    {
+      "betPerLine": 30,
+      "denomination": 0.2,
+      "bet": 30,
+      "win": 360
+    },
+    {
+      "betPerLine": 30,
+      "denomination": 0.5,
+      "bet": 75,
+      "win": 75
+    },
+    {
+      "betPerLine": 40,
+      "denomination": 0.01,
+      "bet": 2,
+      "win": 2
+    },
+    {
+      "betPerLine": 40,
+      "denomination": 0.02,
+      "bet": 4,
+      "win": 16
+    },
+    {
+      "betPerLine": 40,
+      "denomination": 0.05,
+      "bet": 10,
+      "win": 10
+    },
+    {
+      "betPerLine": 40,
+      "denomination": 0.1,
+      "bet": 20,
+      "win": 80
+    },
+    {
+      "betPerLine": 40,
+      "denomination": 0.2,
+      "bet": 40,
+      "win": 40
+    },
+    {
+      "betPerLine": 50,
+      "denomination": 0.01,
+      "bet": 2.5,
+      "win": 10
+    },
+    {
+      "betPerLine": 50,
+      "denomination": 0.02,
+      "bet": 5,
+      "win": 20
+    },
+    {
+      "betPerLine": 50,
+      "denomination": 0.05,
+      "bet": 12.5,
+      "win": 100
+    },
+    {
+      "betPerLine": 50,
+      "denomination": 0.1,
+      "bet": 25,
+      "win": 100
+    },
+    {
+      "betPerLine": 50,
+      "denomination": 0.2,
+      "bet": 50,
+      "win": 50
+    },
+    {
+      "betPerLine": 60,
+      "denomination": 0.01,
+      "bet": 3,
+      "win": 3
+    },
+    {
+      "betPerLine": 60,
+      "denomination": 0.02,
+      "bet": 6,
+      "win": 24
+    },
+    {
+      "betPerLine": 60,
+      "denomination": 0.05,
+      "bet": 15,
+      "win": 120
+    },
+    {
+      "betPerLine": 60,
+      "denomination": 0.1,
+      "bet": 30,
+      "win": 120
+    },
+    {
+      "betPerLine": 60,
+      "denomination": 0.2,
+      "bet": 60,
+      "win": 60
+    },
+    {
+      "betPerLine": 70,
+      "denomination": 0.01,
+      "bet": 3.5,
+      "win": 56
+    },
+    {
+      "betPerLine": 70,
+      "denomination": 0.02,
+      "bet": 7,
+      "win": 7
+    },
+    {
+      "betPerLine": 70,
+      "denomination": 0.05,
+      "bet": 17.5,
+      "win": 140
+    },
+    {
+      "betPerLine": 70,
+      "denomination": 0.1,
+      "bet": 35,
+      "win": 35
+    },
+    {
+      "betPerLine": 70,
+      "denomination": 0.2,
+      "bet": 70,
+      "win": 70
+    },
+    {
+      "betPerLine": 80,
+      "denomination": 0.01,
+      "bet": 4,
+      "win": 48
+    },
+    {
+      "betPerLine": 80,
+      "denomination": 0.02,
+      "bet": 8,
+      "win": 32
+    },
+    {
+      "betPerLine": 80,
+      "denomination": 0.05,
+      "bet": 20,
+      "win": 20
+    },
+    {
+      "betPerLine": 80,
+      "denomination": 0.1,
+      "bet": 40,
+      "win": 40
+    },
+    {
+      "betPerLine": 80,
+      "denomination": 0.2,
+      "bet": 80,
+      "win": 80
+    },
+    {
+      "betPerLine": 90,
+      "denomination": 0.01,
+      "bet": 4.5,
+      "win": 18
+    },
+    {
+      "betPerLine": 90,
+      "denomination": 0.02,
+      "bet": 9,
+      "win": 72
+    },
+    {
+      "betPerLine": 90,
+      "denomination": 0.05,
+      "bet": 22.5,
+      "win": 90
+    },
+    {
+      "betPerLine": 90,
+      "denomination": 0.1,
+      "bet": 45,
+      "win": 45
+    },
+    {
+      "betPerLine": 100,
+      "denomination": 0.01,
+      "bet": 5,
+      "win": 20
+    },
+    {
+      "betPerLine": 100,
+      "denomination": 0.02,
+      "bet": 10,
+      "win": 10
+    },
+    {
+      "betPerLine": 100,
+      "denomination": 0.05,
+      "bet": 25,
+      "win": 100
+    },
+    {
+      "betPerLine": 100,
+      "denomination": 0.1,
+      "bet": 50,
+      "win": 50
+    }
+  ],
+  "rejections": 20,
+  "feature": {
+    "closed": true,
+    "paidOnce": true,
+    "reloadResume": true,
+    "stepCredit": false,
+    "idempotent": true
+  },
+  "passed": true
+}

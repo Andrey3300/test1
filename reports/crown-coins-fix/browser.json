@@ -1,0 +1,73 @@
+{
+  "errors": [],
+  "httpErrors": [],
+  "failed": [],
+  "external": [],
+  "scenarios": [
+    {
+      "label": "base-win",
+      "index": 69,
+      "bet": 0.05,
+      "win": 0.8,
+      "nonce": 1,
+      "state": {
+        "ready": true,
+        "failed": false,
+        "spins": 1,
+        "balanceCents": 1000075,
+        "displayCents": 999995,
+        "cycleId": 10,
+        "cursor": 2,
+        "status": "IN_PROGRESS",
+        "feature": "base"
+      }
+    },
+    {
+      "label": "treasury-pilot",
+      "index": 53,
+      "bet": 0.05,
+      "win": 1.3,
+      "nonce": 2,
+      "state": {
+        "ready": true,
+        "failed": false,
+        "spins": 0,
+        "balanceCents": 1000200,
+        "displayCents": 1000070,
+        "cycleId": 11,
+        "cursor": 14,
+        "status": "IN_PROGRESS",
+        "feature": "treasury"
+      }
+    },
+    {
+      "label": "post-bonus-base",
+      "index": 50,
+      "bet": 0.05,
+      "win": 0,
+      "nonce": 3,
+      "state": {
+        "ready": true,
+        "failed": false,
+        "spins": 1,
+        "balanceCents": 1000195,
+        "displayCents": 1000195,
+        "cycleId": null,
+        "cursor": 0,
+        "status": "FINISHED",
+        "feature": null
+      }
+    }
+  ],
+  "pendingReload": {
+    "sameCycle": true,
+    "noDebit": true,
+    "replayedOpening": true
+  },
+  "reload": {
+    "noDebit": true,
+    "sameBalance": true,
+    "pendingCycle": null
+  },
+  "passed": true
+}

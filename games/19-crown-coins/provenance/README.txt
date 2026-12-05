@@ -3,3 +3,15 @@ Listed files are byte-identical to public demo/static resources, including deskt
 One MP3 sound was transcoded locally from its public Ogg Vorbis counterpart because its original MP3 returns 404; it is not in the unchanged-file manifest.
 The original HTML is adapted for local launch, self-only CSP, local fixtures and adapter, and removes an optional CSS background that returns 404 in the public demo. The profile is adapted for available Russian/English and offline controls.
 Fixed de-identified demo examples are adapted locally; they are not the provider RNG, server, RTP or complete game mathematics. No live session, signature or wallet is included.
+
+Current server-backed version:
+Independent finite-cycle frequency model with user-selected target 96.06%; not provider RNG.
+English default. No forced bonus buttons, fitted payouts, gamble or implicit topup.
+Local fixtures plus one accepted sanitized pilot; HAR/envelope/session IDs are not published.
+Reported original max x2500 is also visible on native intro, but model max is x55.
+Original paytable's 98.06% is kept as source evidence, not this model's target.
+See ../../../reports/crown-coins-fix/README.md and ../offline/model-notes.html.
+Audit caveat: the historical provider-assets manifest currently has six pre-existing
+mismatches (core-engine.js, jquery.min.js, mobile-detect.min.js, platform.2.js,
+utils.js, main.css). All six are unchanged by this implementation; see the report.
+Do not interpret the historical byte-identical statement as a current all-files PASS.
