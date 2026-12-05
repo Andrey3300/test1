@@ -6,10 +6,10 @@
 :root{color-scheme:dark;--bg:#0c1220;--panel:#151e30;--line:#2b3850;--text:#edf2fa;--muted:#aebbd0;--accent:#82e8c0;--warn:#ffd58a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:44px 22px}h1{font-size:clamp(27px,5vw,40px);line-height:1.2;margin:12px 0 16px}h2{font-size:20px;margin:0 0 14px}p{margin:12px 0}.badge{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.09em}.sub,small{color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:20px}.drop{border:2px dashed #587390;background:#101a2a;text-align:center;padding:30px 18px;border-radius:12px;transition:.15s}.drop.over{border-color:var(--accent);background:#173330}input[type=file]{max-width:100%;font:inherit;margin-top:12px}select{font:inherit;background:var(--bg);color:var(--text);padding:8px;border:1px solid var(--line);border-radius:8px}input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-align:middle;margin-right:9px}label{cursor:pointer}button{font:inherit;font-weight:650;border:1px solid var(--line);border-radius:9px;background:#26354c;color:var(--text);padding:11px 18px;cursor:pointer}button.primary{background:var(--accent);color:#0e2920;border-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:4px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.notice{color:var(--warn);background:#30291d;border:1px solid #5e5036;padding:14px 18px;border-radius:10px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:18px}.stat{padding:14px;border:1px solid var(--line);border-radius:10px}.stat strong{display:block;font-size:28px;color:var(--accent)}.stat span{font-size:13px;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;padding:18px;background:#090f1b;border-radius:10px;border:1px solid var(--line);font:12px/1.6 ui-monospace,monospace}ul{padding-left:22px}.status{min-height:28px;margin-top:16px;overflow-wrap:anywhere}details{margin-top:16px}summary{cursor:pointer;color:var(--accent)}[hidden]{display:none!important}.check{display:block;margin-top:14px}footer{font-size:13px;color:var(--muted);margin-top:24px}code{overflow-wrap:anywhere}
 </style></head>
 <body><main><div class="badge">SHINING CROWN / CLOVER · ОФЛАЙН · HAR ОСТАЁТСЯ У ВАС</div>
-<h1>Shining Crown: очистка HAR <small>v3</small></h1>
+<h1>Shining Crown: очистка HAR <small>v4</small></h1>
 <p class="sub">Проверка игрового обмена SCJSlot / Amusnet-style. Обозначения «Shining Clover» и «Shining Clower» учтены, но переименование и одинаковая математика <strong>не подтверждены</strong>. Начнём с короткой записи.</p>
 <div class="notice"><strong>Не присылайте сырой HAR, даже из чистого браузера.</strong> Он может содержать токены, cookies и другие данные сессии. Демо-токен не делает весь файл безопасным. Обработка здесь локальная, без отправки на сервер. Просмотрите результат перед отправкой; абсолютная гарантия автоматической очистки невозможна.</div>
-<section class="notice"><h2>Если предыдущий JSON оказался коротким</h2><p>В v1/v2 могли не распознаться игровые данные. <strong>Выберите тот же исходный HAR ещё раз</strong> — v3 отделит картинки/скрипты от диагностики запросов и проверит форматы всех записей, в том числе маршрутов сверх лимита, без URL, токенов и сырых фрагментов. Неизвестные имена в JSON заменяются словом other; сами названия и значения не копируются. Новые спины не нужны.</p><p>Если workspace не принимает .har, не переименовывайте и не архивируйте сырой файл для обхода ограничения. Пришлите только новый <code>shining-crown-diagnostic.json</code>. Старый диагностический JSON не содержит исходного обмена и не заменяет HAR для повторной очистки.</p></section>
+<section class="notice"><h2>Если предыдущий JSON оказался коротким</h2><p>В v1/v2/v3 могли не распознаться игровые данные. <strong>Выберите тот же исходный HAR ещё раз</strong> — v4 ищет разрешённые пакеты внутри JSON-строк, массивов и вложенных обёрток, отдельно сохраняя их порядок, без URL, токенов и сырых фрагментов. Пакеты с неизвестными командами не расшифровываются автоматически. В диагностике неизвестные имена заменяются словом other; сами названия и значения не копируются. Для пакетных тел связи отдельных запросов и ответов не выдумываются. Новые спины не нужны.</p><p>Если workspace не принимает .har, не переименовывайте и не архивируйте сырой файл для обхода ограничения. Пришлите только новый <code>shining-crown-diagnostic.json</code>. Старый диагностический JSON не содержит исходного обмена и не заменяет HAR для повторной очистки.</p></section>
 <section><h2>1. Сначала 2–3 спина</h2><ol>
 <li>Откройте <strong>оригинальное демо</strong>, не нашу локальную игру. DevTools → Network → Preserve log включите до загрузки. Сделайте 2–3 обычных спина, экспортируйте HAR <strong>with content / с содержимым ответов</strong>.</li>
 <li>Выберите HAR ниже. Пришлите только очищенный JSON или диагностический JSON, если сеток нет. Обычный HAR может не включать WebSocket-кадры; iframe postMessage вообще не является сетевым запросом. Нулевой результат не доказывает, что вы записали неправильно.</li>
@@ -24,7 +24,7 @@
 <li>Сохраняются проверенные числовые поля ставки/номинала/линий, reels (в SCJSlot обычно 25 символов вместе с окружением), expand/specialExpand, cells/линейные и scatter-выплаты, удвоения, состояния и безопасные настройки/paytableCoef. Начальная сетка считается отдельно от исходов спинов.</li>
 <li>Удаляются URL, заголовки, cookies, баланс, player/user/сессии/токены, gameNumber, даты, произвольные строки, неизвестные имена полей и значения. Названия допускаются только из короткого списка Crown/Clover/Clower, тип — только SCJSlot; это не подтверждает идентичность игры.</li>
 <li>Порядок и повторы не удаляются. HTTP-пары получают локальный replyTo; WebSocket — локальный номер соединения, без выдуманных пар и глобального временного порядка.</li>
-<li>v3: диагностика содержит только фиксированные типы/форматы/названия известных структур и ограниченные числовые коды команд. Маршруты заменяются локальными номерами; неизвестные имена, URL/пути и значения строк не выводятся. Это признаки формата, не расшифрованные игровые исходы.</li>
+<li>v4: диагностика содержит только фиксированные типы/форматы/названия известных структур и ограниченные числовые коды команд. Маршруты заменяются локальными номерами; неизвестные имена, URL/пути и значения строк не выводятся. Это признаки формата, не расшифрованные игровые исходы.</li>
 <li>Неизвестные данные не копируются «на всякий случай». Диагностика содержит только фиксированные счётчики, не примеры сырых полей. Предпросмотр может быть сокращён; скачивание полное.</li></ul></details>
 <details open><summary>Предпросмотр очищенного JSON</summary><pre id="preview"></pre><small id="previewNote"></small></details>
 <label class="check"><input id="confirmed" type="checkbox">Я просмотрел(а) результат и согласен(на) сохранить очищенный файл.</label>
@@ -65,7 +65,7 @@ const CrownHarSanitizer=(()=>{
   const size=n=>n===0?'empty':n<100?'under100':n<1000?'under1k':n<10000?'under10k':n<100000?'under100k':'100kPlus';
   const sensitive=/token|session|balance|player|user|email|cookie|header|password|secret|auth|timestamp|currency|language|gamenumber|url|host|origin|address|^ip$|id$|^gin$|^time$|^date$/i;
   function shape(v,g,path='$',depth=0){
-   if(++visits>100000||depth>4){g.shapeLimits++;return;}
+   if(++visits>200000||depth>12){g.shapeLimits++;return;}
    add(g.shapes,path+':'+type(v));
    if(Array.isArray(v)){add(g.arraySizes,size(v.length));for(const x of v.slice(0,3))shape(x,g,path+'[]',depth+1);return;}
    if(typeof v==='string'){
@@ -138,12 +138,12 @@ const CrownHarSanitizer=(()=>{
    if(c){summary.responseContentsDiagnosed++;if(isAsset)add(g.bodyKinds,'response:assetSkipped');else inspectText(c.text,c.encoding,g,'response');}
    if(frames){for(const f of frames.slice(0,200000)){if(f?.opcode!==undefined&&f.opcode!==1){add(g.bodyKinds,'websocket:nonText');continue;}inspectText(f?.data,undefined,g,'websocket');}}
   }
-  return {inspect,result:{version:'wire-shapes-2',note:'Bounded format/type hints only, not decoded outcomes. Static assets share one bucket. Overflow routes are still inspected. Unknown non-private names collapse to other; private subtrees are omitted. No raw URLs/paths/unknown names/string samples.',summary,groups,assets,overflow}};
+  return {inspect,result:{version:'wire-shapes-3',note:'Bounded format/type hints only, not decoded outcomes. Static assets share one bucket. Overflow routes are still inspected. Unknown non-private names collapse to other; private subtrees are omitted. No raw URLs/paths/unknown names/string samples.',summary,groups,assets,overflow}};
  }
  function extract(har){
   if(!object(har)||!object(har.log)||!Array.isArray(har.log.entries))throw Error('Нужен исходный HAR с log.entries.');
   if(har.log.entries.length>MAX_ITEMS)throw Error('Лимит записей HAR.');
-  const stats={harEntries:har.log.entries.length,recognizedEntries:0,messages:0,requests:0,responses:0,httpMessages:0,webSocketFrames:0,webSocketMessages:0,unrecognizedWebSocketFrames:0,initResponses:0,betRequests:0,gridReplies:0,initialGridReplies:0,betRepliesWithoutGrid:0,missingBetResponses:0,orphanHttpBetReplies:0,collectRequests:0,gambleRequests:0,jackpotMessages:0,expansionReplies:0,freeSpinReplies:0,paytableReplies:0,identityLabels:0,otherIdentityLabels:0,privateFieldsRemoved:0,unknownFieldsRemoved:0,rejectedValues:0,unsupportedActions:0,malformedBodies:0,unavailableBodies:0,oversizedBodies:0,ignoredBodies:0};
+  const stats={harEntries:har.log.entries.length,recognizedEntries:0,messages:0,requests:0,responses:0,httpMessages:0,webSocketFrames:0,webSocketMessages:0,unrecognizedWebSocketFrames:0,initResponses:0,betRequests:0,gridReplies:0,initialGridReplies:0,betRepliesWithoutGrid:0,missingBetResponses:0,orphanHttpBetReplies:0,collectRequests:0,gambleRequests:0,jackpotMessages:0,expansionReplies:0,freeSpinReplies:0,paytableReplies:0,identityLabels:0,otherIdentityLabels:0,privateFieldsRemoved:0,unknownFieldsRemoved:0,rejectedValues:0,unsupportedActions:0,malformedBodies:0,unavailableBodies:0,oversizedBodies:0,ignoredBodies:0,nestedJsonDecoded:0,wrapperDepthLimited:0,batchHttpExchanges:0,batchMessages:0,unclassifiedSceneReplies:0};
   const entries=[],wire=wireInspector();let nodes=0,bytes=0,connections=0;
   function tick(depth){if(++nodes>MAX_NODES||depth>32)throw Error('Лимит структуры. Разделите HAR.');}
   function clean(v,key='',depth=0){
@@ -185,14 +185,39 @@ const CrownHarSanitizer=(()=>{
     }stats.ignoredBodies++;return null;
    }catch{stats.malformedBodies++;return null;}
   }
-  function unwrap(raw,depth=0){
-   if(depth>6){stats.rejectedValues++;return null;}
-   if(Array.isArray(raw)){if(raw.length===2&&['message','game','EventForGame'].includes(raw[0]))return unwrap(raw[1],depth+1);return null;}
-   if(!object(raw))return null;
-   if(raw.id==='EventForGame')return unwrap(typeof raw.data==='string'?decode(raw.data):raw.data,depth+1);
-   if(typeof raw.command==='string'||typeof raw.event==='string'||typeof raw.gameCommand==='string'||object(raw.settings)&&object(raw.complex))return raw;
-   for(const k of ['data','message','request','response','result'])if(Object.hasOwn(raw,k)){const v=typeof raw[k]==='string'?decode(raw[k]):raw[k],z=unwrap(v,depth+1);if(z)return z;}
-   return null;
+  let discoveryNodes=0;
+  function findPackets(input){
+   const found=[];
+   const frame=o=>{
+    if(!object(o)||!Array.isArray(o.reels)||!Array.isArray(o.lines))return false;
+    if(typeof (o.gameCommand??o.command)==='string')return true;
+    const symbol=n=>finite(n)&&Number.isInteger(Number(n))&&Number(n)>=0&&Number(n)<=255;
+    const r=o.reels,shape=r.length===25&&r.every(symbol)||r.length===5&&r.every(c=>Array.isArray(c)&&[3,5].includes(c.length)&&c.every(symbol));
+    return shape&&Array.isArray(o.scatters)&&Array.isArray(o.expand);
+   };
+   function visit(v,depth=0){
+    if(++discoveryNodes>300000)throw Error('Лимит поиска пакетов. Разделите HAR.');
+    if(depth>16){stats.wrapperDepthLimited++;return;}
+    if(typeof v==='string'){
+     const t=v.trim();if(!/^[{[\"]/.test(t))return;if(v.length>MAX_BODY){stats.oversizedBodies++;return;}
+     try{const decoded=JSON.parse(v);stats.nestedJsonDecoded++;visit(decoded,depth+1);}catch(e){if(e instanceof SyntaxError)stats.malformedBodies++;else throw e;}return;
+    }
+    if(Array.isArray(v)){if(v.length>20000)throw Error('Лимит массива пакетов.');for(const x of v)visit(x,depth+1);return;}
+    if(!object(v))return;
+    // Prefer a native envelope over its own nested scene: one original outcome,
+    // not duplicate parent+child grids. Do not infer commands from wire codes.
+    const action=v.command??v.event??v.gameCommand;
+    const nativeEnvelope=frame(v)||frame(v.complex)||object(v.complex)&&typeof v.complex.gameCommand==='string'||object(v.settings)&&object(v.complex)||typeof v.complex==='string'&&typeof action==='string';
+    if(nativeEnvelope&&(action===undefined||actions.has(action))){found.push(v);if(found.length>256)throw Error('Лимит пакетов в одном теле.');return;}
+    const before=found.length;
+    for(const [k,x]of Object.entries(v)){
+     if(privateKey.test(k)){stats.privateFieldsRemoved++;continue;}
+     if(object(x)||Array.isArray(x)||typeof x==='string'&&/^[{[\"]/.test(x.trim()))visit(x,depth+1);
+    }
+    // Keep simple native requests/control replies and legacy error diagnostics.
+    if(found.length===before&&typeof action==='string'){found.push(v);if(found.length>256)throw Error('Лимит пакетов в одном теле.');}
+   }
+   visit(input);return found;
   }
   function identity(v){const safe={};if(!object(v))return safe;
    for(const [k,x]of Object.entries(v)){
@@ -204,9 +229,8 @@ const CrownHarSanitizer=(()=>{
   }
   const symbol=v=>finite(v)&&Number.isInteger(Number(v))&&Number(v)>=0&&Number(v)<=255;
   const grid=reels=>Array.isArray(reels)&&(reels.length===25&&reels.every(symbol)||reels.length===5&&reels.every(c=>Array.isArray(c)&&c.length>=3&&c.length<=20&&c.every(symbol)));
-  function message(input,direction,transport,replyTo,connection){
-   const raw=unwrap(input);if(!raw){if(input!==null)stats.ignoredBodies++;return null;}
-   const action=raw.command??raw.event??raw.gameCommand??'show';if(!actions.has(action)){stats.unsupportedActions++;return null;}
+  function message(raw,direction,transport,replyTo,connection,meta={},hasRequest=false){
+   const action=raw.command??raw.event??raw.gameCommand;if(action!==undefined&&!actions.has(action)){stats.unsupportedActions++;return null;}
    const safe={};for(const [k,v]of Object.entries(raw)){
     if(k==='iData'){safe.iData=identity(v);continue;}
     if(k==='data'&&['bet','collect','gamble','jackpot'].includes(action)){
@@ -217,15 +241,15 @@ const CrownHarSanitizer=(()=>{
     if(numeric.has(k)||vectors.has(k)||containers.has(k)||enums[k]||booleans.has(k)){const z=clean({[k]:v});if(Object.hasOwn(z,k))safe[k]=z[k];}
     else stats.unknownFieldsRemoved++;
    }
-   const request=direction==='request',row={sequence:entries.length+1,direction,transport,data:safe};if(replyTo)row.replyTo=replyTo;if(connection)row.connection=connection;
+   const request=direction==='request',row={sequence:entries.length+1,direction,transport,...meta,data:safe};if(replyTo)row.replyTo=replyTo;if(connection)row.connection=connection;
    entries.push(row);stats.messages++;stats[request?'requests':'responses']++;stats[transport==='http'?'httpMessages':'webSocketMessages']++;
    const pm=safe.complex||safe,cmd=pm.gameCommand||safe.command||safe.event;
    if(request){if(cmd==='bet')stats.betRequests++;if(cmd==='collect')stats.collectRequests++;if(cmd==='gamble')stats.gambleRequests++;}
    else{
     if(safe.settings){stats.initResponses++;if(safe.settings.paytableCoef)stats.paytableReplies++;}
-    if(grid(pm.reels)||grid(pm.currentState?.reels))stats[safe.settings?'initialGridReplies':'gridReplies']++;
+    if(grid(pm.reels)||grid(pm.currentState?.reels)){stats[safe.settings?'initialGridReplies':'gridReplies']++;if(!safe.settings&&cmd===undefined)stats.unclassifiedSceneReplies++;}
     else if(cmd==='bet')stats.betRepliesWithoutGrid++;
-    if(transport==='http'&&cmd==='bet'&&!replyTo)stats.orphanHttpBetReplies++;
+    if(transport==='http'&&cmd==='bet'&&!replyTo&&!hasRequest)stats.orphanHttpBetReplies++;
     if(Array.isArray(pm.expand)&&pm.expand.length||Array.isArray(pm.specialExpand)&&pm.specialExpand.length)stats.expansionReplies++;
     if(Number(pm.freespins)>0||Number(pm.freeSpins)>0||Number(pm.remainingFreeSpins)>0)stats.freeSpinReplies++;
    }
@@ -234,20 +258,30 @@ const CrownHarSanitizer=(()=>{
   }
   for(const [harIndex,e] of har.log.entries.entries()){
    wire.inspect(e,harIndex);
-   const before=entries.length,post=e?.request?.postData;let req=null;
-   if(post){if(typeof post.text==='string')req=message(decode(post.text,post.encoding),'request','http');else if(Array.isArray(post.params)){
-    const form=new URLSearchParams();for(const p of post.params)if(typeof p?.name==='string'&&typeof p.value==='string')form.append(p.name,p.value);req=message(decode(form.toString()),'request','http');
+   const before=entries.length,post=e?.request?.postData;let requestInput=null;
+   if(post){if(typeof post.text==='string')requestInput=decode(post.text,post.encoding);else if(Array.isArray(post.params)){
+    const form=new URLSearchParams();for(const p of post.params)if(typeof p?.name==='string'&&typeof p.value==='string')form.append(p.name,p.value);requestInput=decode(form.toString());
    }}
+   const requests=requestInput===null?[]:findPackets(requestInput);
    const c=e?.response?.content,binary=c&&/^(?:image\/|audio\/|video\/|font\/|application\/(?:font|x-font))/i.test(c.mimeType||'');
-   if(binary&&!req)stats.ignoredBodies++;
-   const res=c&&(!binary||req)?message(decode(c.text,c.encoding),'response','http',req?.sequence):null;
-   if((req?.data.command??req?.data.event??req?.data.gameCommand)==='bet'&&!res)stats.missingBetResponses++;
+   if(binary&&!requests.length)stats.ignoredBodies++;
+   const responseInput=c&&(!binary||requests.length)?decode(c.text,c.encoding):null,responses=responseInput===null?[]:findPackets(responseInput);
+   if(requestInput!==null&&!requests.length)stats.ignoredBodies++;if(responseInput!==null&&!responses.length)stats.ignoredBodies++;
+   const batch=requests.length>1||responses.length>1,exchange=harIndex+1;let onlyRequest=null,replyCount=0,acceptedRequests=0;
+   if(batch){stats.batchHttpExchanges++;stats.batchMessages+=requests.length+responses.length;}
+   for(const [i,r]of requests.entries()){
+    const row=message(r,'request','http',null,null,batch?{httpBatch:true,exchange,batchIndex:i+1}:{});if(row)acceptedRequests++;if(!batch)onlyRequest=row;
+   }
+   for(const [i,r]of responses.entries())if(message(r,'response','http',batch?null:onlyRequest?.sequence,null,batch?{httpBatch:true,exchange,batchIndex:i+1}:{},acceptedRequests>0))replyCount++;
+   if(!replyCount)for(const r of requests)if((r.command??r.event??r.gameCommand)==='bet')stats.missingBetResponses++;
    if(Array.isArray(e?._webSocketMessages)){
     if(e._webSocketMessages.length>MAX_ITEMS)throw Error('Лимит WebSocket кадров.');const connection=++connections;
-    for(const f of e._webSocketMessages){stats.webSocketFrames++;
-     const direction=f?.type==='send'?'request':f?.type==='receive'?'response':null;
+    for(const [frameIndex,f]of e._webSocketMessages.entries()){
+     stats.webSocketFrames++;const direction=f?.type==='send'?'request':f?.type==='receive'?'response':null;
      if(!direction||f.opcode!==undefined&&f.opcode!==1){stats.unrecognizedWebSocketFrames++;continue;}
-     if(!message(decode(f.data),'request'===direction?'request':'response','websocket',null,connection))stats.unrecognizedWebSocketFrames++;
+     const decoded=decode(f.data),packets=decoded===null?[]:findPackets(decoded);let count=0;
+     for(const [i,r]of packets.entries())if(message(r,direction,'websocket',null,connection,packets.length>1?{frame:frameIndex+1,batchIndex:i+1}:{}))count++;
+     if(!count)stats.unrecognizedWebSocketFrames++;
     }
    }
    if(entries.length>before)stats.recognizedEntries++;
@@ -257,7 +291,10 @@ const CrownHarSanitizer=(()=>{
    'Обычный HAR не сохраняет iframe postMessage и может не содержать WebSocket-кадры. Нулевые сетки не доказывают поздний старт или отсутствие тел в оригинале. Сохраните исходный HAR у себя; сначала проверим диагностику.',
   ];
   if(!stats.gridReplies)warnings.push('Нет ответов с полной сеткой SCJSlot (25 чисел с окружением или 5 колонок). Это только диагностика. Большую серию пока не записывайте.');
-  if(!stats.gridReplies)warnings.push('v3 добавляет безопасные типы тел/форматы/структуры: ресурсы отдельно, все записи проверяются даже при лимите подробных маршрутов, без URL и сырых значений. Если прикрепление HAR запрещено, не обходите ограничение — пришлите этот JSON. Повторно обработайте тот же сохранённый исходный HAR, без новых спинов.');
+  if(!stats.gridReplies)warnings.push('v4 ищет разрешённые SCJSlot-пакеты внутри JSON-обёрток и массивов без исполнения содержимого; диагностика: ресурсы отдельно, все записи проверяются даже при лимите подробных маршрутов, без URL и сырых значений. Если прикрепление HAR запрещено, не обходите ограничение — пришлите этот JSON. Повторно обработайте тот же сохранённый исходный HAR, без новых спинов.');
+  if(stats.batchHttpExchanges)warnings.push('Найдены пакетные HTTP-тела. Сообщения сохранены по порядку внутри тела; exchange — локальная HTTP-группа, не ID раунда. Индивидуальные replyTo для пакетов не выдумываются. Закрытость игровых циклов нужно проверить отдельно.');
+  if(stats.unclassifiedSceneReplies)warnings.push('Есть похожие на SCJSlot сетки без распознанной команды/режима. Сохранены только исходные разрешённые поля; режимы и выплаты не придуманы. Это ещё не проверенные платные циклы.');
+  if(stats.wrapperDepthLimited)warnings.push('Поиск игровых пакетов достиг глубины16. Часть вложенных данных не прочитана; полнота не подтверждена.');
   if(!stats.initResponses)warnings.push('Не найден ответ с settings/init. Это не доказательство позднего старта; сначала переобработайте сохранённый оригинал.');
   if(stats.missingBetResponses||stats.betRepliesWithoutGrid||stats.orphanHttpBetReplies)warnings.push('Есть запросы bet без распознанного ответа, ответы bet без сетки или без HTTP-пары. Полнота не подтверждена.');
   if(stats.webSocketMessages)warnings.push('WebSocket сообщения сохранены в порядке кадров внутри соединения; HTTP и разные соединения не сведены в глобальный временной порядок. Пары WebSocket-запросов/ответов не выдумываются.');
@@ -266,7 +303,7 @@ const CrownHarSanitizer=(()=>{
   if(stats.oversizedBodies)warnings.push('Тела больше4 МБ пропущены. Полнота не подтверждена.');
   if(wire.result.summary.groupsTruncatedEntries||wire.result.summary.inspectionBudgetExceeded||[...wire.result.groups,wire.result.assets,wire.result.overflow].some(g=>g.shapeLimits))warnings.push('Расширенная диагностика достигла лимита подробных маршрутов, глубины или объёма. Маршруты сверх лимита объединены в overflow и тоже проверяются; признаки структуры могут быть неполными; это не обрезает уже поддержанные игровые кадры. Счётчики лимитов находятся в wireDiagnostics.');
   if(stats.malformedBodies)warnings.push('Есть нечитаемые тела. Сырые фрагменты и тексты ошибок не экспортируются.');
-  const output={format:'shining-crown-intake/v1',version:'crown-cleaner-3',game:'Shining Crown / Clover / Clower (identity unverified)',source:'har',ordering:'har-entry-http-pair-then-stored-websocket-order',stats,wireDiagnostics:wire.result,entries,warnings};
+  const output={format:'shining-crown-intake/v1',version:'crown-cleaner-4',game:'Shining Crown / Clover / Clower (identity unverified)',source:'har',ordering:'har-entry-http-pair-then-stored-websocket-order',stats,wireDiagnostics:wire.result,entries,warnings};
   return {output,serialized:JSON.stringify(output,null,2),diagnostic:stats.gridReplies===0};
  }
  return Object.freeze({MAX_BYTES,extract});
@@ -282,11 +319,11 @@ try{raw=JSON.parse(await file.text());}catch{if(current===generation)$('status')
 try{result=CrownHarSanitizer.extract(raw);}catch{$('status').textContent='Не удалось обработать HAR. Нужен исходный HAR с log.entries в пределах лимитов, не старый очищенный JSON. Содержимое файла не выводится.';return;}
 if(current!==generation)return;const s=result.output.stats;
 for(const [label,key]of [['Запросы bet (не всегда paid)','betRequests'],['Исходы с сетками','gridReplies'],['Ответы settings/init','initResponses'],['Начальные сетки','initialGridReplies'],['Таблицы выплат','paytableReplies'],['Расширения','expansionReplies'],['Сообщения WebSocket','webSocketMessages'],['Bet без ответа HTTP','missingBetResponses']]){const d=document.createElement('div'),n=document.createElement('strong'),t=document.createElement('span');d.className='stat';n.textContent=s[key];t.textContent=label;d.append(n,t);$('stats').append(d);}
-$('summary').textContent='Версия 3. Сообщений '+s.messages+'. Неизвестных полей удалено: '+s.unknownFieldsRemoved+'. Неподдержанных значений: '+s.rejectedValues+'. Метка bet не доказывает платный режим; кол-во spin-исходов и начальных сеток показано отдельно.';
+$('summary').textContent='Версия 4. Сообщений '+s.messages+'. Неизвестных полей удалено: '+s.unknownFieldsRemoved+'. Неподдержанных значений: '+s.rejectedValues+'. Метка bet не доказывает платный режим; кол-во spin-исходов и начальных сеток показано отдельно.';
 const w=result.output.wireDiagnostics;const wireInfo=w?' Проверено маршрутов: '+w.groups.length+'. WebSocket-handshake: '+w.summary.webSocketHandshakeEntries+'. Записей с сохранёнными WS-кадрами: '+w.summary.entriesWithStoredFrames+'. Проверено записей: '+w.summary.entriesDiagnosed+' из '+w.summary.entries+'. Запросов с телом: '+w.summary.requestBodiesDiagnosed+' из '+w.summary.requestBodyContainers+'. Форматы/структуры доступны в wireDiagnostics.':'';
 $('summary').textContent+=wireInfo;
 $('warnings').textContent=result.output.warnings.join(' ');$('warnings').hidden=!result.output.warnings.length;$('preview').textContent=result.serialized.slice(0,240000);$('previewNote').textContent=result.serialized.length>240000?'Предпросмотр сокращён. Скачиваемый JSON полный.':'Предпросмотр полный.';
-$('filename').textContent=result.diagnostic?'shining-crown-diagnostic.json':'shining-crown-sanitized.json';$('download').textContent=result.diagnostic?'Скачать диагностический JSON':'Скачать очищенный JSON';$('status').textContent=result.diagnostic?'Игровые сетки не найдены. Диагностика v3 готова; новых спинов пока не нужно.':'Готово локально. Просмотрите предупреждения и очищенный файл.';$('result').hidden=false;
+$('filename').textContent=result.diagnostic?'shining-crown-diagnostic.json':'shining-crown-sanitized.json';$('download').textContent=result.diagnostic?'Скачать диагностический JSON':'Скачать очищенный JSON';$('status').textContent=result.diagnostic?'Игровые сетки не найдены. Диагностика v4 готова; новых спинов пока не нужно.':'Готово локально. Просмотрите предупреждения и очищенный файл.';$('result').hidden=false;
 }
 $('file').addEventListener('change',e=>load(e.target.files[0]));$('clear').addEventListener('click',reset);$('confirmed').addEventListener('change',()=>{$('download').disabled=!result||!$('confirmed').checked;});
 $('download').addEventListener('click',()=>{if(!result||!$('confirmed').checked)return;const url=URL.createObjectURL(new Blob([result.serialized],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=$('filename').textContent;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});

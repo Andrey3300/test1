@@ -55,7 +55,7 @@ test('Crown export keeps full1000 pairs beyond preview; no raw filenames/session
 
 test('Crown v2 unknown protocol exposes fixed shapes/code hints, not fabricated results or arbitrary keys/values',()=>{
  const raw={cmd:12,payload:JSON.stringify({reels:Array(25).fill(1),token:'PRIVATE_NESTED',PRIVATE_NESTED_KEY:'PRIVATE'}),PRIVATE_KEY:123456789};const o=extract(har([{request:{method:'POST',url:'https://PRIVATE_HOST/PRIVATE_PATH?token=PRIVATE',postData:{mimeType:'application/json',text:JSON.stringify(raw)}},response:{status:200,content:{mimeType:'application/json',text:JSON.stringify(raw)}}}]));
- assert.equal(o.output.version,'crown-cleaner-3');assert.equal(o.output.stats.messages,0);assert.equal(o.diagnostic,true);const d=o.output.wireDiagnostics,g=d.groups[0];assert.equal(d.summary.entries,1);assert.equal(g.route,1);assert.equal(g.firstHarEntry,1);assert.equal(g.numericCommandCodes['12'],2);assert.equal(g.shapes['$.payload:json.reels:array'],2);assert.equal(g.privateFieldsOmitted,2);assert.ok(!o.serialized.includes('PRIVATE'));assert.ok(!o.serialized.includes('123456789'));assert.equal(g.bodyKinds['request:json-object'],1);assert.equal(g.bodyKinds['response:json-object'],1);
+ assert.equal(o.output.version,'crown-cleaner-4');assert.equal(o.output.stats.messages,0);assert.equal(o.diagnostic,true);const d=o.output.wireDiagnostics,g=d.groups[0];assert.equal(d.summary.entries,1);assert.equal(g.route,1);assert.equal(g.firstHarEntry,1);assert.equal(g.numericCommandCodes['12'],2);assert.equal(g.shapes['$.payload:json.reels:array'],2);assert.equal(g.privateFieldsOmitted,2);assert.ok(!o.serialized.includes('PRIVATE'));assert.ok(!o.serialized.includes('123456789'));assert.equal(g.bodyKinds['request:json-object'],1);assert.equal(g.bodyKinds['response:json-object'],1);
 });
 test('Crown v2 groups routes locally without raw URL/paths/query/credentials or numeric identity samples',()=>{
  const inputs=[1,2].map(n=>({request:{url:'https://PRIVATE_HOST/PRIVATE_ROUTE?token=PRIVATE_'+n+'&cmd=spin&data=PRIVATE',method:'GET'},response:{status:200,content:{mimeType:'application/json',text:JSON.stringify({code:123456789,command:'PRIVATE_COMMAND',session:'PRIVATE',email:'PRIVATE',userId:123456789})}}}));inputs.push({request:{url:'https://PRIVATE_OTHER/PRIVATE_ROUTE',method:'POST',postData:{params:[{name:'cmd',value:'13'},{name:'PRIVATE_KEY',value:'PRIVATE'}]}},response:{status:403,content:{mimeType:'text/html',text:'<html>PRIVATE</html>'}}});
@@ -70,7 +70,7 @@ test('Crown v2 classifies fixed MIME/body formats and never echoes unknown MIME,
  const o=extract(har(bodies.map(([mimeType,text,encoding])=>({response:{content:{mimeType,text,encoding}}})))),g=o.output.wireDiagnostics.groups[0];for(const name of ['html','xmlOrMarkup','pipeText','lengthPrefixedText','hexLikeText','otherText','unreadableJson','json-object','unsupportedEncoding','unreadableBase64'])assert.ok(g.bodyKinds['response:'+name],name);assert.equal(g.numericCommandCodes['15'],1);assert.ok(!o.serialized.includes('PRIVATE'));
 });
 test('Crown v2 bounded local groups and shapes explicitly count truncation without retaining arbitrary nested names',()=>{
- const nested={data:{payload:{result:{response:{data:{cmd:99,PRIVATE_KEY:'PRIVATE'}}}}}};
+ let nested={cmd:99,PRIVATE_KEY:'PRIVATE'};for(let i=0;i<20;i++)nested={data:nested};
  const inputs=Array.from({length:80},(_,i)=>({request:{url:'https://PRIVATE/'+i,method:'PRIVATE_METHOD'},response:{status:0,content:{mimeType:'application/json',text:JSON.stringify(nested)}}}));
  const o=extract(har(inputs)),d=o.output.wireDiagnostics;assert.equal(d.groups.length,64);assert.equal(d.summary.entries,80);assert.equal(d.summary.groupsTruncatedEntries,16);assert.ok(d.groups[0].shapeLimits>0);assert.ok(!o.serialized.includes('PRIVATE'));assert.equal(d.groups[0].methods.other,1);
 });
@@ -94,4 +94,33 @@ test('Crown v3 unknown JSON wrapper names collapse to other while private subtre
 test('Crown v3 ambiguous binary/fetch, POST script MIME and command query retain diagnostic priority',()=>{
  const body=JSON.stringify({cmd:33,payload:{reels:Array(25).fill(1)}}),inputs=[{_resourceType:'fetch',request:{method:'GET',url:'https://PRIVATE/1'},response:{content:{mimeType:'application/octet-stream',text:body}}},{request:{method:'POST',url:'https://PRIVATE/2',postData:{text:body}},response:{content:{mimeType:'text/javascript',text:body}}},{request:{method:'GET',url:'https://PRIVATE/3?cmd=spin'},response:{content:{mimeType:'image/png',text:body}}}];
  const o=extract(har(inputs)),d=o.output.wireDiagnostics;assert.equal(d.summary.assetEntries,0);assert.equal(d.groups.length,3);for(const g of d.groups)assert.equal(g.bodyKinds['response:json-object'],1);assert.ok(!o.serialized.includes('PRIVATE'));
+});
+
+test('Crown v4 nested JSON-in-array HTTP batches retain all native messages/repeats and never guess per-spin pairing',()=>{
+ const pack=values=>({PRIVATE_BATCH:values.map(v=>({PRIVATE_PAYLOAD:JSON.stringify({data:{PRIVATE_PUBLIC_WRAPPER:v},signature:'PRIVATE_SIGNATURE'}),token:'PRIVATE_TOKEN'}))});
+ const e=entry(pack([req(),req()]),pack([reply(f.wins[0]),reply(f.wins[0])]));const o=extract(har([e])),d=o.output;
+ assert.equal(d.stats.betRequests,2);assert.equal(d.stats.gridReplies,2);assert.equal(d.stats.batchHttpExchanges,1);assert.equal(d.stats.batchMessages,4);assert.ok(d.stats.nestedJsonDecoded>=4);assert.deepEqual(d.entries.map(r=>r.direction),['request','request','response','response']);assert.deepEqual(d.entries.map(r=>r.batchIndex),[1,2,1,2]);
+ for(const row of d.entries){assert.equal(row.exchange,1);assert.equal(row.httpBatch,true);assert.equal(row.replyTo,undefined);}assert.deepEqual(d.entries[2].data.complex,f.wins[0]);assert.deepEqual(d.entries[3].data.complex,f.wins[0]);assert.match(d.warnings.join(' '),/пакетные HTTP/);assert.ok(!o.serialized.includes('PRIVATE'));
+});
+test('Crown v4 a single deep wrapped native packet keeps HTTP pairing and parent totals, without duplicate child scenes',()=>{
+ const wrap=value=>({PRIVATE_OUTER:[{PRIVATE_INNER:JSON.stringify({data:{PRIVATE_THIRD:{message:JSON.stringify(value)}}})}]});
+ const o=extract(har([entry(wrap(req()),wrap(reply(f.wins[0])))]));assert.equal(o.output.entries.length,2);assert.equal(o.output.stats.gridReplies,1);assert.equal(o.output.stats.batchHttpExchanges,0);assert.equal(o.output.entries[1].replyTo,1);assert.equal(o.output.entries[1].data.winAmount,3000);assert.deepEqual(o.output.entries[1].data.complex,f.wins[0]);assert.ok(!o.serialized.includes('PRIVATE'));
+});
+test('Crown v4 refuses private subtree discovery and never exports signed envelope metadata or arbitrary wrapper names',()=>{
+ const source={player:reply(f.wins[0]),auth:{data:reply(f.wins[0])},session:{payload:JSON.stringify(reply(f.wins[0]))},PRIVATE_PUBLIC:{payload:JSON.stringify(reply(f.wins[0])),signature:'PRIVATE_SIGNATURE',PRIVATE_OPAQUE:'A'.repeat(128)}};
+ const o=extract(har([entry(req(),source)]));assert.equal(o.output.stats.gridReplies,1);assert.equal(o.output.entries.length,2);assert.ok(!o.serialized.includes('PRIVATE'));assert.ok(!o.serialized.includes('A'.repeat(128)));assert.ok(o.output.stats.privateFieldsRemoved>=3);assert.deepEqual(o.output.entries[1].data.complex,f.wins[0]);
+});
+test('Crown v4 unknown wire codes and incomplete grids stay diagnostic, while full unclassified scene gets no invented command',()=>{
+ const incomplete={PRIVATE_OUTER:[{PRIVATE_PAYLOAD:JSON.stringify({data:{cmd:111,reels:Array(25).fill(1)}})}]};assert.equal(extract(har([entry(null,incomplete)])).diagnostic,true);
+ const scene=structuredClone(f.wins[0]);delete scene.gameCommand;const o=extract(har([entry(null,{PRIVATE_OUTER:[{PRIVATE_PAYLOAD:JSON.stringify(scene)}]})]));assert.equal(o.output.stats.gridReplies,1);assert.equal(o.output.stats.unclassifiedSceneReplies,1);assert.deepEqual(o.output.entries[0].data,scene);assert.equal(o.output.entries[0].data.command,undefined);assert.equal(o.output.stats.betRequests,0);assert.match(o.output.warnings.join(' '),/без распознанной команды/);
+ const strips={reels:Array.from({length:5},()=>Array(20).fill(1)),lines:[],scatters:[],expand:[]};assert.equal(extract(har([entry(null,strips)])).output.stats.gridReplies,0);assert.ok(!o.serialized.includes('PRIVATE'));
+});
+test('Crown v4 diagnostic follows JSON payload past old depth4 but never returns unknown key names or string samples',()=>{
+ const raw={PRIVATE_ARRAY:[{PRIVATE_JSON:JSON.stringify({data:{PRIVATE_WRAPPER:{payload:{cmd:112,reels:Array(25).fill(1),token:'PRIVATE_TOKEN'}}}})}]};const o=extract(har([entry(null,raw)])),g=o.output.wireDiagnostics.groups[0];assert.equal(o.output.stats.gridReplies,0);assert.equal(g.numericCommandCodes['112'],1);assert.ok(Object.keys(g.shapes).some(k=>k.endsWith('.reels:array')));assert.ok(!o.serialized.includes('PRIVATE'));
+});
+test('Crown v4 batch and wrapper limits are explicit, not silent truncation or fabricated results',()=>{
+ let deeply=reply(f.wins[0]);for(let i=0;i<20;i++)deeply={payload:deeply};const o=extract(har([entry(null,deeply)]));assert.equal(o.output.stats.gridReplies,0);assert.ok(o.output.stats.wrapperDepthLimited>0);assert.match(o.output.warnings.join(' '),/глубины16/);assert.throws(()=>extract(har([entry(Array.from({length:257},req),null)])),/Лимит пакетов/);
+});
+test('Crown v4 unsupported outer control command cannot shadow a supported nested native packet',()=>{
+ const o=extract(har([entry(req(),{command:'PRIVATE_RPC_COMMAND',data:{PRIVATE_WRAPPER:reply(f.wins[0])}})]));assert.equal(o.output.stats.gridReplies,1);assert.deepEqual(o.output.entries[1].data.complex,f.wins[0]);assert.ok(!o.serialized.includes('PRIVATE'));
 });

@@ -1,5 +1,7 @@
 # Shining Crown cleaner v3 — keep late request diagnostics after static assets
 
+**Next follow-up: v4** `../shining-crown-intake-v4/README.md`, ZIP `downloads/shining-crown-har-cleaner-v4.zip`. v3 coverage was confirmed by the next user diagnostic, but it still yielded no native outcomes; bounded JSON-in-JSON batch discovery follows in v4.
+
 2026-11-29. Follow-up to merged PR28. **Capture-tooling fix only**, no game/client math/wallet/server/database changes. Hot and Walking still under user testing. User's “now complete” refers to the larger JSON; it is still a diagnostic, not a recovered outcome pool.
 
 ## Actual supplied evidence

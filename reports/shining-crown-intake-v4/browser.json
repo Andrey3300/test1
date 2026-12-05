@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "file upload: init,150 bet requests and150 complete grids/expansions; gated full download beyond240k; no filename/credentials",
+    "unrecognized HAR is diagnostic only, zero grids visibly blocks large-series advice",
+    "v3 unrecognized protocol stays diagnostic, safe shape/command-code/handshake hints included without raw URL/key/value",
+    "v3 asset-crowding regression:102assets+5latePOST, all107 entries and5bodies diagnosed, no fake outcomes/no credential canaries",
+    "v4 deep JSON-in-array batches recover both native scenes and requests, preserve duplicates, remove signed wrapper names/values and avoid guessed per-round pairing",
+    "old sanitized JSON rejected; parse error never echoes fragments; stale export cleared",
+    "size limit and reset-during-read generation guard prevent stale file recovery",
+    "390px responsive layout without horizontal overflow"
+  ],
+  "network": [],
+  "errors": [],
+  "export": {
+    "messages": 302,
+    "gridReplies": 150,
+    "expansionReplies": 150,
+    "characters": 327490
+  },
+  "passed": true
+}
