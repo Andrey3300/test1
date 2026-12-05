@@ -24,6 +24,7 @@ import { BOOK,bookSchema,bookResume,bookPaid,bookCollect,bookProgress } from './
 import { WALKING,walkingSchema,walkingResume,walkingPaid,walkingCollect,walkingProgress } from './lib/walking-wallet21.js';
 import { HOT,hotSchema,hotResume,hotPaid,hotCollect,hotProgress } from './lib/hot-wallet21.js';
 import { CROWN,crownSchema,crownResume,crownPaid,crownCollect } from './lib/crown-wallet21.js';
+import { ERUPTION,eruptionSchema,eruptionResume,eruptionPaid,eruptionCollect,eruptionProgress } from './lib/eruption-wallet21.js';
 import { tokenWalletSchema, addTestTokens, testTokenHistory, TOKEN_TOPUP_LIMITS } from './lib/token-wallet21.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -45,6 +46,7 @@ bookSchema(db);
 walkingSchema(db);
 hotSchema(db);
 crownSchema(db);
+eruptionSchema(db);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8',
@@ -294,7 +296,7 @@ async function handleApi(req, res, url) {
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
       if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
       const account = simAccount(u.id);
-      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false, ...(game.id===FALLEN?{resume:fallenResume(db,u.id)}:game.id===BOOK?{resume:bookResume(db,u.id)}:game.id===WALKING?{resume:walkingResume(db,u.id)}:game.id===HOT?{resume:hotResume(db,u.id)}:game.id===CROWN?{resume:crownResume(db,u.id)}:{}) });
+      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false, ...(game.id===FALLEN?{resume:fallenResume(db,u.id)}:game.id===BOOK?{resume:bookResume(db,u.id)}:game.id===WALKING?{resume:walkingResume(db,u.id)}:game.id===HOT?{resume:hotResume(db,u.id)}:game.id===CROWN?{resume:crownResume(db,u.id)}:game.id===ERUPTION?{resume:eruptionResume(db,u.id)}:{}) });
     }
     if (p === '/api/sync/topup' && method === 'POST') {
       if (!guardActive(u, res)) return;
@@ -303,6 +305,11 @@ async function handleApi(req, res, url) {
       db.prepare('UPDATE sim_accounts SET tokens = 10000 WHERE user_id = ?').run(u.id);
       const account = simAccount(u.id);
       return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce });
+    }
+    if (['/api/sync/eruption/finish','/api/sync/eruption/step'].includes(p) && method==='POST') {
+      if (!guardActive(u,res)) return;
+      try { return json(res,200,p.endsWith('finish')?eruptionCollect(db,u.id,body):eruptionProgress(db,u.id,body)); }
+      catch(err){if(!err.status)console.error('Cash Eruption cycle failed',err);return json(res,err.status||500,{error:'eruption_cycle',message:err.status?err.message:'Cash Eruption cycle failed'});}
     }
     if (p==='/api/sync/crown/collect' && method==='POST') {
       if (!guardActive(u,res)) return;
@@ -337,6 +344,11 @@ async function handleApi(req, res, url) {
       if (!game) return json(res, 404, { error:'game', message:'Игра не найдена.' });
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
       if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
+      if (game.id===ERUPTION) {
+        simAccount(u.id);
+        try { return json(res,200,eruptionPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`eruption-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
+        catch(err){if(!err.status)console.error('Cash Eruption paid failed',err);return json(res,err.status||500,{error:'eruption_spin',message:err.status?err.message:'Cash Eruption spin failed'});}
+      }
       if (game.id===CROWN) {
         simAccount(u.id);
         try { return json(res,200,crownPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`crown-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
@@ -472,6 +484,11 @@ async function handleApi(req, res, url) {
     if (!game) return json(res, 404, { error:'game', message:'Игра не найдена.' });
     const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
     if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
+    if (game.id===ERUPTION) {
+      simAccount(u.id);
+      try { return json(res,200,eruptionPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`eruption-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
+      catch(err){if(!err.status)console.error('Cash Eruption paid failed',err);return json(res,err.status||500,{error:'eruption_spin',message:err.status?err.message:'Cash Eruption spin failed'});}
+    }
     if (!(bet >= 0.1) || bet > 1000) return json(res, 400, { error:'bad bet', message:'Ставка должна быть от 0,1 до 1000 жетонов.' });
     const account = simAccount(u.id);
     if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Не хватает жетонов. Сбрось баланс в кабинете.' });
