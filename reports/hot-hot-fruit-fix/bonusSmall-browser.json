@@ -1,0 +1,721 @@
+{
+  "scenario": "bonusSmall",
+  "note": "Real native renderer + isolated wallet. Prescanned nonce for coverage, not an odds test.",
+  "errors": [],
+  "states": [
+    {
+      "pending": {
+        "id": 10,
+        "step": 0,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "spin:1",
+        "bonus-start"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 0,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "spin:1",
+        "bonus-start"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 0,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "spin:1",
+        "bonus-start"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 0,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "spin:1",
+        "bonus-start"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 0,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "spin:1",
+        "bonus-start"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 1,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "bonus-start",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 1,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "bonus-start",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 1,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "bonus-start",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 1,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "bonus-start",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 1,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "bonus-start",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 1,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "bonus-start",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 1,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "bonus-start",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 1,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "bonus-start",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 1,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "bonus-start",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 1,
+        "steps": 6
+      },
+      "lastWin": 0,
+      "lastTotalWin": 0,
+      "events": [
+        "bonus-start",
+        "bonus-step:1"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 2,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 5,
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 2,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 5,
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 2,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 5,
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 2,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 5,
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 2,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 5,
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 2,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 5,
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 2,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 5,
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 2,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 5,
+      "events": [
+        "bonus-step:1",
+        "bonus-step:2"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 3,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 10,
+      "events": [
+        "bonus-step:2",
+        "bonus-step:3"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 3,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 10,
+      "events": [
+        "bonus-step:2",
+        "bonus-step:3"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 3,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 10,
+      "events": [
+        "bonus-step:2",
+        "bonus-step:3"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 3,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 10,
+      "events": [
+        "bonus-step:2",
+        "bonus-step:3"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 3,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 10,
+      "events": [
+        "bonus-step:2",
+        "bonus-step:3"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 3,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 10,
+      "events": [
+        "bonus-step:2",
+        "bonus-step:3"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 3,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 10,
+      "events": [
+        "bonus-step:2",
+        "bonus-step:3"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 3,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 10,
+      "events": [
+        "bonus-step:2",
+        "bonus-step:3"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 4,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 15,
+      "events": [
+        "bonus-step:3",
+        "bonus-step:4"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 4,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 15,
+      "events": [
+        "bonus-step:3",
+        "bonus-step:4"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 4,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 15,
+      "events": [
+        "bonus-step:3",
+        "bonus-step:4"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 4,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 15,
+      "events": [
+        "bonus-step:3",
+        "bonus-step:4"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 4,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 15,
+      "events": [
+        "bonus-step:3",
+        "bonus-step:4"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 4,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 15,
+      "events": [
+        "bonus-step:3",
+        "bonus-step:4"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 4,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 15,
+      "events": [
+        "bonus-step:3",
+        "bonus-step:4"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 4,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 15,
+      "events": [
+        "bonus-step:3",
+        "bonus-step:4"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 5,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 20,
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 5,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 20,
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 5,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 20,
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 5,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 20,
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 5,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 20,
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 5,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 20,
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 5,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 20,
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 5,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 20,
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": {
+        "id": 10,
+        "step": 5,
+        "steps": 6
+      },
+      "lastWin": 5,
+      "lastTotalWin": 20,
+      "events": [
+        "bonus-step:4",
+        "bonus-step:5"
+      ]
+    },
+    {
+      "pending": null,
+      "lastWin": 5,
+      "lastTotalWin": 25,
+      "events": [
+        "bonus-step:6",
+        "bonus-end"
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "path": "/api/sync/start",
+      "body": {}
+    },
+    {
+      "path": "/api/sync/spin",
+      "body": {
+        "game": "02-hot-hot-fruit",
+        "coinValue": 0.5,
+        "betLevel": 1,
+        "numLines": 15,
+        "bet": 7.5,
+        "requestId": "hot_f98e39f26d614e6cbbeb8a357c450d51"
+      }
+    },
+    {
+      "path": "/api/sync/hot/step",
+      "body": {
+        "id": 10,
+        "step": 1
+      }
+    },
+    {
+      "path": "/api/sync/hot/step",
+      "body": {
+        "id": 10,
+        "step": 2
+      }
+    },
+    {
+      "path": "/api/sync/hot/step",
+      "body": {
+        "id": 10,
+        "step": 3
+      }
+    },
+    {
+      "path": "/api/sync/hot/step",
+      "body": {
+        "id": 10,
+        "step": 4
+      }
+    },
+    {
+      "path": "/api/sync/hot/step",
+      "body": {
+        "id": 10,
+        "step": 5
+      }
+    },
+    {
+      "path": "/api/sync/hot/step",
+      "body": {
+        "id": 10,
+        "step": 6
+      }
+    },
+    {
+      "path": "/api/sync/spin",
+      "body": {
+        "game": "02-hot-hot-fruit",
+        "coinValue": 0.5,
+        "betLevel": 1,
+        "numLines": 15,
+        "bet": 7.5,
+        "requestId": "hot_89c2bea1759247c3a161d458868ce802"
+      }
+    },
+    {
+      "path": "/api/sync/start",
+      "body": {}
+    }
+  ],
+  "win": 25,
+  "baseWin": 0,
+  "freeWin": 25,
+  "completed": true,
+  "nextPaidSpin": true,
+  "reloadNoCredit": true,
+  "passed": true
+}

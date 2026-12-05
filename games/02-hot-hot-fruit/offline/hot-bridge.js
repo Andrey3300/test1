@@ -1,86 +1,48 @@
-/* AURUM sync: кошелёк сайта через /api/sync (демо-привязка баланса к игре). */
-const AURUM_MULT=1;
-const AURUM=(()=>{const AURUM_FETCH=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game=q.get('__game')||cfg.game||'';
-if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,FAIL=null,LIVE=false;
-const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
-const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
-const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
-async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
-async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
-async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
-return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
-async spin(bet){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet)},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
-async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
-/* Hot Hot Fruit offline visual laboratory.
-   This is a deliberately limited test bridge, not the provider's game server.
-   No real session, wagering, original RTP, or network game API is implemented. */
+/* Hot Hot Fruit: coherent server cycle, calibrated recorded outcomes, not native
+   Habanero RNG/tails. No payout fitting, implicit top-up or paid free steps. */
+const HOT_SYNC=(()=>{
+ const nf=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game='02-hot-hot-fruit';if(!token||!site)return null;let pendingRequest=null;
+ async function call(path,body){const r=await nf(site+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error('Hot sync '+r.status);return r.json();}
+ async function retry(path,body){try{return await call(path,body);}catch(e){if(!/sync 4\d\d/.test(e.message))return call(path,body);throw e;}}
+ return {start:()=>retry('/api/sync/start?game='+game),
+  async spin(p){if(!pendingRequest)pendingRequest={game,coinValue:p.coinValue,betLevel:p.betLevel,numLines:p.numLines,bet:Math.round(p.coinValue*p.betLevel*p.numLines*100)/100,requestId:'hot_'+crypto.randomUUID().replaceAll('-','')};const j=await retry('/api/sync/spin',pendingRequest);pendingRequest=null;return j;},
+  step:(id,step)=>retry('/api/sync/hot/step',{id,step}),finish:id=>retry('/api/sync/hot/finish',{id})};
+})();
 (() => {
-  'use strict';
-  const START_BALANCE = 100000;
-  const state = { balance:START_BALANCE, spins:0, lastBet:0, lastWin:0, events:[], failures:[] };
-  const templates = fetch('/offline/mock-data.json').then(r => {
-    if (!r.ok) throw new Error('Local test templates could not be loaded.');
-    return r.json();
-  });
-  const round = n => Math.round((n + Number.EPSILON) * 100) / 100;
-  const clone = o => JSON.parse(JSON.stringify(o));
-  const textDecoder = new TextDecoder();
-  function parseBody(body) {
-    if (typeof body === 'string') return JSON.parse(body);
-    if (body instanceof ArrayBuffer) return JSON.parse(textDecoder.decode(body));
-    if (ArrayBuffer.isView(body)) return JSON.parse(textDecoder.decode(body));
-    throw new Error('Unsupported local game request format.');
+ 'use strict';
+ // Scoped catalog bootstrap rewrites script.src to an absolute asset URL.
+ // Habanero's loader keys execution acknowledgements by the original relative
+ // src. Preserve that attribute for its jsComplete check, not a fake success.
+ const scriptSrc=new WeakMap(),sd=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,'src'),ga=Element.prototype.getAttribute,sa=Element.prototype.setAttribute;
+ if(sd?.set)Object.defineProperty(HTMLScriptElement.prototype,'src',{...sd,set(value){scriptSrc.set(this,String(value));sd.set.call(this,value);}});
+ Element.prototype.setAttribute=function(name,value){if(this instanceof HTMLScriptElement&&String(name).toLowerCase()==='src')scriptSrc.set(this,String(value));return sa.call(this,name,value);};
+ Element.prototype.getAttribute=function(name){return this instanceof HTMLScriptElement&&String(name).toLowerCase()==='src'&&scriptSrc.has(this)?scriptSrc.get(this):ga.call(this,name);};
+ const state={balance:0,spins:0,freeSteps:0,pending:null,lastBet:0,lastWin:0,lastTotalWin:0,events:[],failures:[]},clone=o=>JSON.parse(JSON.stringify(o));
+ const templates=window.fetch('/offline/mock-data.json').then(r=>{if(!r.ok)throw Error('Missing local Hot startup');return r.json();}),textDecoder=new TextDecoder();
+ function mark(){const p=document.createElement('div');p.textContent='Калибровка 95% · записанные циклы · максимум модели ×35';p.style.cssText='position:fixed;z-index:2147483646;top:0;left:0;padding:3px 6px;background:#171717df;color:#ffe183;font:11px sans-serif;pointer-events:none';document.body.append(p);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark,{once:true});else mark();
+ function showFailure(){if(document.getElementById('hot-sync-error'))return;const p=document.createElement('div');p.id='hot-sync-error';p.setAttribute('role','alert');p.style.cssText='position:fixed;z-index:2147483647;inset:20% 8%;padding:24px;background:#221817;color:#fff;border:2px solid #ffad57;font:18px sans-serif';p.textContent='Тест Hot Hot Fruit остановлен. Проверьте тестовые жетоны или перезагрузите игру из каталога. Новый подменный исход не создан; если цикл уже рассчитан, он сохранён сервером и не оплачивается повторно.';document.body.append(p);}
+ function parseBody(body){if(typeof body==='string')return JSON.parse(body);if(body instanceof ArrayBuffer||ArrayBuffer.isView(body))return JSON.parse(textDecoder.decode(body));throw Error('Unsupported local game request format');}
+ async function handle(body){
+  const req=parseBody(body),data=await templates;if(!req?.game||!['init','game'].includes(req.game.action))throw Error('Unsupported Hot command');if(!HOT_SYNC)throw Error('Launch Hot from authenticated catalog');let reply;
+  if(req.game.action==='init'){
+   let j=await HOT_SYNC.start();if(j.resume){j=await HOT_SYNC.finish(j.resume.id);state.events.push('recovered-settled-cycle');}
+   state.balance=j.balance;state.pending=null;state.lastWin=state.lastTotalWin=0;state.events.push('init');reply=clone(data.init);
+  }else{
+   const p=typeof req.portmessage==='string'?JSON.parse(req.portmessage):req.portmessage;let frame;
+   if(p?.gameMode==='base'&&!state.pending){
+    if(p.featureBuy||p.superBet)throw Error('Hot has no purchase or superBet');
+    const j=await HOT_SYNC.spin(p);if(!j.result?.nativeFrames?.length)throw Error('Missing authoritative Hot cycle');
+    state.balance=j.balance;state.lastBet=j.bet;state.spins++;frame=j.result.nativeFrames[0];state.pending=j.pending?{id:j.id,step:0,steps:j.result.nativeFrames.length-1}:null;
+    state.events.push('spin:'+state.spins);if(state.pending)state.events.push('bonus-start');
+   }else if(p?.gameMode==='free'&&state.pending){
+    const pending=state.pending,j=await HOT_SYNC.step(pending.id,pending.step+1);frame=j.result.nativeFrames[pending.step+1];if(!frame)throw Error('Missing Hot free step');
+    state.balance=j.balance;state.freeSteps++;pending.step++;state.events.push('bonus-step:'+pending.step);if(frame.isgamedone){state.events.push('bonus-end');state.pending=null;}
+   }else throw Error('Unexpected Hot mode/state');
+   state.lastWin=frame.wincash;state.lastTotalWin=frame.totalwincash;reply=clone(data.win);reply.portmessage=clone(frame);
   }
-  async function handle(body) {
-    const req = parseBody(body), data = await templates;
-    if (!req || !req.game || !['init','game'].includes(req.game.action)) throw new Error('This test bridge supports only init and base-game spins.');
-    let reply;
-    if (req.game.action === 'init') {
-      state.balance=(AURUM?await AURUM.start():null)??START_BALANCE; state.spins=0; state.lastBet=0; state.lastWin=0;
-      state.events.push('init'); reply=clone(data.init);
-    } else {
-      const pm = typeof req.portmessage === 'string' ? JSON.parse(req.portmessage) : req.portmessage;
-      let coin = Number(pm?.coinValue), level = Number(pm?.betLevel), lines = Number(pm?.numLines);
-      // Фриспин/бонус-шаги приходят с другим gameMode (или без ставки) — не роняем клиент:
-      // принимаем режим, а при невалидных параметрах ставки берём последнюю известную.
-      if (!Number.isFinite(coin) || coin<=0 || coin>20 || !Number.isInteger(level) || level<1 || level>10 || lines!==15) {
-        if (!(state.lastBet > 0)) throw new Error('Unsupported local bet or game mode.');
-        lines = 15; level = 1; coin = round(state.lastBet / 15);
-        state.events.push('bet-params-fallback:' + String(pm?.gameMode || '?'));
-      }
-      const bet = round(coin*level*lines);
-      if (state.balance < bet) { state.balance=(AURUM?await AURUM.topup(START_BALANCE):null)??START_BALANCE; state.events.push('low-balance-reset'); }
-      const count=++state.spins;
-      // Фаза C: исход диктует сервер; масштаб подобран так, что показанный выигрыш == кошелёк.
-      let o=null;
-      if(AURUM){const _b=await AURUM.spin(bet);if(_b!=null)state.balance=round(_b);o=AURUM.outcome();}
-      else state.balance=round(state.balance-bet);
-      const won=o?(o.win>0):(Math.random()<0.3);
-      reply=clone(won ? data.win : data.losses[(count-1)%data.losses.length]);
-      const result=reply.portmessage;
-      // One captured two-line visual result paid 5 at coin=.50, level=1.
-      const s0=coin*level/0.5;
-      let scale=s0*(AURUM?AURUM.k():1);
-      if (won) {
-        const rawTotal=Number(result.totalwincash||0);
-        if(o&&o.win>0&&rawTotal>0)scale=o.win/rawTotal;
-        for (const key of ['wincash','linewinscash','totalwincash']) result[key]=round(result[key]*scale);
-        for (const line of result.linewins) line.wincash=round(line.wincash*scale);
-      }
-      const win=round(result.totalwincash || 0);
-      if(!AURUM)state.balance=round(state.balance+win);
-      if(AURUM){const _s=await AURUM.settle(win);if(_s!=null)state.balance=round(_s);} state.lastBet=bet; state.lastWin=win;
-      state.events.push(`spin:${count}:${won?'test-win':'test-loss'}`);
-    }
-    reply.header.st=new Date().toISOString();
-    reply.header.player.displaybalance=state.balance;
-    reply.header.player.realbalance=0;
-    reply.grid=typeof req.grid==='string' ? req.grid : 'offline-test';
-    if (reply.game.dts) reply.game.dts=new Date().toISOString();
-    return reply;
-  }
+  // Only local protocol envelope constants and live local balance are restored.
+  reply.header.st=new Date().toISOString();reply.header.player.displaybalance=state.balance;reply.header.player.realbalance=0;reply.grid=typeof req.grid==='string'?req.grid:'offline-test';if(reply.game.dts)reply.game.dts=new Date().toISOString();return reply;
+ }
   const matches = url => { try { return new URL(String(url),location.href).pathname==='/pf'; } catch (_) { return false; } };
   const proto=XMLHttpRequest.prototype, nativeOpen=proto.open, nativeSend=proto.send, nativeAbort=proto.abort;
   const nativeHeader=proto.getResponseHeader, nativeHeaders=proto.getAllResponseHeaders;
@@ -122,7 +84,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     }).catch(error=>{
       if(m.cancelled)return;
       state.failures.push(String(error?.message||error));
-      console.error('[Hot Hot Fruit offline test]',error);
+      showFailure();console.error('[Hot Hot Fruit offline test]',error);
       xhr.dispatchEvent(new ProgressEvent('error'));xhr.dispatchEvent(new ProgressEvent('loadend'));
     });
   };
@@ -131,12 +93,9 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     const url=typeof input==='string' ? input : input?.url;
     if(matches(url)) {
       const body=options?.body;
-      return handle(body).then(value=>new Response(JSON.stringify(value),{status:200,headers:{'Content-Type':'application/json; charset=utf-8'}}));
+      return handle(body).then(value=>new Response(JSON.stringify(value),{status:200,headers:{'Content-Type':'application/json; charset=utf-8'}})).catch(error=>{state.failures.push(String(error?.message||error));showFailure();throw error;});
     }
     return nativeFetch.apply(this,arguments);
   };
-  window.__hotFruitVisualLab=Object.freeze({
-    getState:()=>({balance:state.balance,spins:state.spins,lastBet:state.lastBet,lastWin:state.lastWin,events:state.events.slice(),failures:state.failures.slice()}),
-    note:'Fictional deterministic visual scenarios. No real money, server rules or RTP.'
-  });
+  window.__hotFruitVisualLab=Object.freeze({getState:()=>clone(state),note:'Calibrated95% whole recorded cycles, not recovered Habanero RNG or5m multiplier; maximum model cycle35x. Full cycle credited once; reload skips remaining already-credited animation only, never recredits.'});
 })();
