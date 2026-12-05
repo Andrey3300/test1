@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' blob: 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:8870 http://localhost:8870 https://play.binarytest.top; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'">
 <script src="offline/coins-fixtures.js"></script>
@@ -476,7 +476,7 @@ function getProfileParam() {
 }
 
 function getLangParam() {
-	let langParam = urlParam('lang', '');
+	let langParam = urlParam('lang', 'en');
 	if (langParam === "en_SC")
 		langParam = "en-social";
 	return langParam;

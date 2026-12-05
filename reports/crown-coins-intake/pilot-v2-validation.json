@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "verifiedPairs": 157,
+  "paidCyclesClosedInSavedOrder": 56,
+  "openCyclesAtEnd": 0,
+  "unknownFields": 155,
+  "unknownFieldsAllNull": true,
+  "rejectedValues": 0,
+  "websocketBodyIssues": {},
+  "sameSavedGamePayloadsAsV1": true,
+  "note": "Checks saved cleaner output and order, not the raw HAR or absolute timing. Null unknown field names remain intentionally absent."
+}
