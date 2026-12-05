@@ -1,5 +1,7 @@
 # Shining Crown — v2 safe wire-format diagnostics
 
+**Current follow-up is v3:** `../shining-crown-intake-v3/README.md`, ZIP `downloads/shining-crown-har-cleaner-v3.zip`. The received v2 diagnostic exposed an asset-crowding cap flaw; below is the historical v2 report, not a claim that all routes in that user capture were inspected.
+
 2026-11-29. Follow-up to merged PR27; **not a game repair and not a successful live capture import**. User sent a short diagnostic JSON and reported workspace rejects .har attachments. Do not ask for raw HAR or suggest renaming/zipping it to bypass the restriction. Reprocess the same original HAR locally; no new spins requested. Hot and Walking remain under user testing.
 
 ## Actual received evidence
