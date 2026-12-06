@@ -1,0 +1,239 @@
+{
+  "scope": "Observed position-set progression only; does not recover probabilities or establish a universal server termination algorithm. No masked values filled.",
+  "features": [
+    {
+      "trigger": 201,
+      "symbol": 5,
+      "initialHeldCells": 6,
+      "steps": [
+        {
+          "sequence": 203,
+          "from": 4,
+          "to": 4,
+          "heldCells": 7,
+          "addedCells": 1,
+          "lostCells": 0,
+          "reportedStep": 1,
+          "creditReported": null
+        },
+        {
+          "sequence": 205,
+          "from": 4,
+          "to": 4,
+          "heldCells": 8,
+          "addedCells": 1,
+          "lostCells": 0,
+          "reportedStep": 2,
+          "creditReported": null
+        },
+        {
+          "sequence": 207,
+          "from": 4,
+          "to": 1,
+          "heldCells": 9,
+          "addedCells": 1,
+          "lostCells": 0,
+          "reportedStep": 3,
+          "creditReported": 240
+        }
+      ],
+      "terminalConditionObserved": "filled-nine-positions"
+    },
+    {
+      "trigger": 317,
+      "symbol": 6,
+      "initialHeldCells": 5,
+      "steps": [
+        {
+          "sequence": 319,
+          "from": 4,
+          "to": 4,
+          "heldCells": 7,
+          "addedCells": 2,
+          "lostCells": 0,
+          "reportedStep": 1,
+          "creditReported": null
+        },
+        {
+          "sequence": 321,
+          "from": 4,
+          "to": 4,
+          "heldCells": 8,
+          "addedCells": 1,
+          "lostCells": 0,
+          "reportedStep": 2,
+          "creditReported": null
+        },
+        {
+          "sequence": 323,
+          "from": 4,
+          "to": 1,
+          "heldCells": 9,
+          "addedCells": 1,
+          "lostCells": 0,
+          "reportedStep": 3,
+          "creditReported": 150
+        }
+      ],
+      "terminalConditionObserved": "filled-nine-positions"
+    },
+    {
+      "trigger": 365,
+      "symbol": 7,
+      "initialHeldCells": 7,
+      "steps": [
+        {
+          "sequence": 367,
+          "from": 4,
+          "to": 1,
+          "heldCells": 9,
+          "addedCells": 2,
+          "lostCells": 0,
+          "reportedStep": 1,
+          "creditReported": 90
+        }
+      ],
+      "terminalConditionObserved": "filled-nine-positions"
+    },
+    {
+      "trigger": 465,
+      "symbol": 3,
+      "initialHeldCells": 4,
+      "steps": [
+        {
+          "sequence": 467,
+          "from": 4,
+          "to": 4,
+          "heldCells": 5,
+          "addedCells": 1,
+          "lostCells": 0,
+          "reportedStep": 1,
+          "creditReported": null
+        },
+        {
+          "sequence": 469,
+          "from": 4,
+          "to": 4,
+          "heldCells": 7,
+          "addedCells": 2,
+          "lostCells": 0,
+          "reportedStep": 2,
+          "creditReported": null
+        },
+        {
+          "sequence": 471,
+          "from": 4,
+          "to": 4,
+          "heldCells": 8,
+          "addedCells": 1,
+          "lostCells": 0,
+          "reportedStep": 3,
+          "creditReported": null
+        },
+        {
+          "sequence": 473,
+          "from": 4,
+          "to": 1,
+          "heldCells": 8,
+          "addedCells": 0,
+          "lostCells": 0,
+          "reportedStep": 4,
+          "creditReported": 60
+        }
+      ],
+      "terminalConditionObserved": "no-new-matching-position"
+    },
+    {
+      "trigger": 811,
+      "symbol": 2,
+      "initialHeldCells": 3,
+      "steps": [
+        {
+          "sequence": 813,
+          "from": 4,
+          "to": 4,
+          "heldCells": 4,
+          "addedCells": 1,
+          "lostCells": 0,
+          "reportedStep": 1,
+          "creditReported": null
+        },
+        {
+          "sequence": 815,
+          "from": 4,
+          "to": 4,
+          "heldCells": 5,
+          "addedCells": 1,
+          "lostCells": 0,
+          "reportedStep": 2,
+          "creditReported": null
+        },
+        {
+          "sequence": 817,
+          "from": 4,
+          "to": 1,
+          "heldCells": 5,
+          "addedCells": 0,
+          "lostCells": 0,
+          "reportedStep": 3,
+          "creditReported": 60
+        }
+      ],
+      "terminalConditionObserved": "no-new-matching-position"
+    },
+    {
+      "trigger": 857,
+      "symbol": 7,
+      "initialHeldCells": 7,
+      "steps": [
+        {
+          "sequence": 859,
+          "from": 4,
+          "to": 1,
+          "heldCells": 9,
+          "addedCells": 2,
+          "lostCells": 0,
+          "reportedStep": 1,
+          "creditReported": 90
+        }
+      ],
+      "terminalConditionObserved": "filled-nine-positions"
+    },
+    {
+      "trigger": 963,
+      "symbol": 7,
+      "initialHeldCells": 7,
+      "steps": [
+        {
+          "sequence": 965,
+          "from": 4,
+          "to": 1,
+          "heldCells": 9,
+          "addedCells": 2,
+          "lostCells": 0,
+          "reportedStep": 1,
+          "creditReported": 90
+        }
+      ],
+      "terminalConditionObserved": "filled-nine-positions"
+    },
+    {
+      "trigger": 1127,
+      "symbol": 7,
+      "initialHeldCells": 5,
+      "steps": [
+        {
+          "sequence": 1129,
+          "from": 4,
+          "to": 1,
+          "heldCells": 9,
+          "addedCells": 4,
+          "lostCells": 0,
+          "reportedStep": 1,
+          "creditReported": 90
+        }
+      ],
+      "terminalConditionObserved": "filled-nine-positions"
+    }
+  ]
+}
