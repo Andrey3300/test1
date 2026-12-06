@@ -1,0 +1,13 @@
+{
+  "failedBeforeThisTask": 6,
+  "allFailuresUnchangedFrom": "ba4fe01",
+  "failedPaths": [
+    "games-wgl/endorphina2/LuckyStreak3/wgl-frontend/core-engine.js",
+    "games-wgl/endorphina2/common/js-ext/lib/jquery.min.js",
+    "games-wgl/endorphina2/common/js-ext/lib/mobile-detect.min.js",
+    "games-wgl/endorphina2/common/js-ext/platform.2.js",
+    "games-wgl/endorphina2/common/js-ext/utils.js",
+    "games-wgl/endorphina2/common/styles-ext/main.css"
+  ],
+  "note": "Historical checksum discrepancies; provider manifest was not rewritten. Native resource assets unchanged by this task."
+}

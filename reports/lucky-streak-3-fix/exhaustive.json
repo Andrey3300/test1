@@ -1,0 +1,47 @@
+{
+  "unchangedMath": true,
+  "stripLengths": [
+    50,
+    26,
+    32
+  ],
+  "combinations": 41600,
+  "lineStakeCredits": 1,
+  "totalStakeCredits": 5,
+  "winCreditsSum": 199700,
+  "winCreditsSquaredSum": 30473000,
+  "winningCombinations": 2811,
+  "hitPct": 6.757211538461538,
+  "fullBySymbol": {
+    "4": 36,
+    "5": 8,
+    "6": 8,
+    "7": 8
+  },
+  "maxWinCredits": 750,
+  "maxWinX": 150,
+  "exactRtpFraction": [
+    199700,
+    208000
+  ],
+  "rtpPct": 96.00961538461539,
+  "reportedNativeRtpPct": 98.01,
+  "histogram": {
+    "0": 38789,
+    "5": 319,
+    "10": 32,
+    "40": 1261,
+    "45": 17,
+    "60": 44,
+    "80": 598,
+    "100": 12,
+    "120": 280,
+    "140": 2,
+    "160": 146,
+    "200": 26,
+    "240": 4,
+    "400": 60,
+    "750": 10
+  },
+  "passed": true
+}

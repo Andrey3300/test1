@@ -1,0 +1,392 @@
+{
+  "errors": [],
+  "httpErrors": [],
+  "failed": [],
+  "external": [],
+  "scenarios": [
+    {
+      "label": "zero",
+      "bet": 0.05,
+      "win": 0,
+      "nonce": 1,
+      "state": {
+        "ready": true,
+        "failed": false,
+        "spins": 1,
+        "balanceCents": 999995,
+        "displayCents": 999995,
+        "cycleId": null,
+        "cursor": 0,
+        "status": "FINISHED",
+        "feature": null
+      },
+      "grid": [
+        [
+          "8",
+          "8",
+          "5"
+        ],
+        [
+          "6",
+          "6",
+          "7"
+        ],
+        [
+          "4",
+          "4",
+          "4"
+        ]
+      ],
+      "wins": []
+    },
+    {
+      "label": "multi-line",
+      "bet": 0.05,
+      "win": 0.8,
+      "nonce": 2,
+      "state": {
+        "ready": true,
+        "failed": false,
+        "spins": 2,
+        "balanceCents": 1000070,
+        "displayCents": 1000070,
+        "cycleId": null,
+        "cursor": 0,
+        "status": "FINISHED",
+        "feature": null
+      },
+      "grid": [
+        [
+          "5",
+          "5",
+          "5"
+        ],
+        [
+          "8",
+          "5",
+          "2"
+        ],
+        [
+          "5",
+          "5",
+          "3"
+        ]
+      ],
+      "wins": [
+        {
+          "line": 1,
+          "symbol": "5",
+          "win": 0.4,
+          "cells": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "line": 5,
+          "symbol": "5",
+          "win": 0.4,
+          "cells": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "full-screen",
+      "bet": 0.05,
+      "win": 4,
+      "nonce": 3,
+      "state": {
+        "ready": true,
+        "failed": false,
+        "spins": 3,
+        "balanceCents": 1000465,
+        "displayCents": 1000465,
+        "cycleId": null,
+        "cursor": 0,
+        "status": "FINISHED",
+        "feature": null
+      },
+      "grid": [
+        [
+          "4",
+          "4",
+          "4"
+        ],
+        [
+          "4",
+          "4",
+          "4"
+        ],
+        [
+          "4",
+          "4",
+          "4"
+        ]
+      ],
+      "wins": [
+        {
+          "line": 1,
+          "symbol": "4",
+          "win": 0.4,
+          "cells": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "line": 2,
+          "symbol": "4",
+          "win": 0.4,
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "line": 3,
+          "symbol": "4",
+          "win": 0.4,
+          "cells": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "line": 4,
+          "symbol": "4",
+          "win": 0.4,
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "line": 5,
+          "symbol": "4",
+          "win": 0.4,
+          "cells": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "line": 0,
+          "symbol": "4",
+          "win": 2,
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "top-symbol-reload",
+      "bet": 0.05,
+      "win": 7.5,
+      "nonce": 4,
+      "state": {
+        "ready": true,
+        "failed": false,
+        "spins": 0,
+        "balanceCents": 1001210,
+        "displayCents": 1001210,
+        "cycleId": null,
+        "cursor": 0,
+        "status": "FINISHED",
+        "feature": null
+      },
+      "grid": [
+        [
+          "1",
+          "6",
+          "6"
+        ],
+        [
+          "7",
+          "1",
+          "7"
+        ],
+        [
+          "8",
+          "8",
+          "1"
+        ]
+      ],
+      "wins": [
+        {
+          "line": 4,
+          "symbol": "1",
+          "win": 7.5,
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "post-reload-zero",
+      "bet": 0.05,
+      "win": 0,
+      "nonce": 5,
+      "state": {
+        "ready": true,
+        "failed": false,
+        "spins": 1,
+        "balanceCents": 1001205,
+        "displayCents": 1001205,
+        "cycleId": null,
+        "cursor": 0,
+        "status": "FINISHED",
+        "feature": null
+      },
+      "grid": [
+        [
+          "6",
+          "6",
+          "6"
+        ],
+        [
+          "6",
+          "7",
+          "1"
+        ],
+        [
+          "7",
+          "2",
+          "7"
+        ]
+      ],
+      "wins": []
+    }
+  ],
+  "pendingReload": {
+    "sameCycle": true,
+    "sameBalance": true,
+    "noDebit": true
+  },
+  "finishedReload": {
+    "sameBalance": true,
+    "noDebit": true,
+    "noPending": true
+  },
+  "passed": true
+}

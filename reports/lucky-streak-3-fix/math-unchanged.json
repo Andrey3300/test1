@@ -1,0 +1,8 @@
+{
+  "baseCommit": "ba4fe01",
+  "sha256": {
+    "lib/strips21.js": "348ead99904f2c72ac1c0e779959a029e41c62b7b04824e4fc82b6b4ec6b8bfc",
+    "lib/sim21.js": "b265c54e90384aa7a1f5e4cc9672aebecdf01047fa8a4aa7b6bba436c98f5b8a"
+  },
+  "passed": true
+}
