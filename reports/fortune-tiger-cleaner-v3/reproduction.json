@@ -1,0 +1,42 @@
+{
+  "syntheticOnly": true,
+  "note": "Reproduces cleaner failure modes, NOT tested on unavailable original HAR or its 11 failed bodies.",
+  "cases": {
+    "negativeOriginalGrid": {
+      "v2Responses": 0,
+      "v3Responses": 1,
+      "v3Grids": 1,
+      "issues": [
+        {
+          "stage": "grid-validation",
+          "code": "negative-int32-cell",
+          "field": 107
+        }
+      ]
+    },
+    "malformedPositions": {
+      "v2Responses": 0,
+      "v3Responses": 1,
+      "v3Grids": 1,
+      "issues": [
+        {
+          "stage": "reviewed-field",
+          "code": "truncated-bytes",
+          "field": 101
+        }
+      ]
+    },
+    "invalidIdUtf8": {
+      "v2Responses": 0,
+      "v3Responses": 1,
+      "v3Grids": 1,
+      "issues": [
+        {
+          "stage": "reviewed-field",
+          "code": "invalid-utf8",
+          "field": 1
+        }
+      ]
+    }
+  }
+}

@@ -104,3 +104,10 @@ test('Tiger gap-aware audit reports orphan terminal and parent mismatch instead 
 test('Tiger audit rejects reordered local sequences rather than infer features from shuffled history',()=>{
  assert.throws(()=>auditTigerRecording(capture([request(3),request(1)])),/sequence/);
 });
+
+test('Tiger audit accepts v3 partial packets but never settles null cells or calls missing lines mismatches',()=>{
+ const rows=[request(1),response(2,4,4,{53:[6,6,null,6,6,6,6,6,6],18:0})];
+ rows[1].decodeDiagnostic={format:'binary126-partial',issues:[{stage:'grid-validation',code:'negative-int32-cell',field:53}]};
+ const c={...capture(rows),version:'fortune-tiger-cleaner-3',schemaRevision:'native-api-2'},r=auditTigerRecording(c);
+ assert.equal(r.spinResponses,1);assert.equal(r.linesCompared,0);assert.equal(r.lineUnverifiableResponses,1);assert.equal(r.lineMismatchResponses,0);assert.equal(r.totalUnverifiable,1);assert.equal(r.totalCompared,0);assert.equal(r.unsupportedSettlements,1);assert.equal(r.complete,false);assert.deepEqual(r.partialResponses,[2]);assert.equal(r.orphanFeatureContinuations,1);
+});
