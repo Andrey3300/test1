@@ -1,0 +1,13 @@
+{
+  "errors": [],
+  "networkAfterLoad": [],
+  "passed": true,
+  "offlineDownload": {
+    "grids": 1000,
+    "messages": 2000,
+    "untruncated": true,
+    "noOriginalSecrets": true
+  },
+  "zeroGridDiagnostic": true,
+  "badFileSafe": true
+}
