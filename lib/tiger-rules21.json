@@ -1,0 +1,48 @@
+{
+  "version": "tiger-payout-rules-1",
+  "source": "games/01-fortune-tiger/126/assets/main/index.f551f.js",
+  "sourceSha256": "f641f35e37d94c232f381b90b98fddeeb0d057fec7f8bab8172b6bcf78e5b375",
+  "nativeModule": "GConstants.PAY_OUT_DATA",
+  "linePayoutMultipliers": {
+    "0": 250,
+    "2": 100,
+    "3": 25,
+    "4": 10,
+    "5": 8,
+    "6": 5,
+    "7": 3
+  },
+  "lines": {
+    "1": [
+      1,
+      4,
+      7
+    ],
+    "2": [
+      0,
+      3,
+      6
+    ],
+    "3": [
+      2,
+      5,
+      8
+    ],
+    "4": [
+      0,
+      4,
+      8
+    ],
+    "5": [
+      2,
+      4,
+      6
+    ]
+  },
+  "lineProvenance": "Five line IDs and positions verified against sanitized replies, not extracted reel strips.",
+  "wild": 0,
+  "normalState": 1,
+  "respinState": 4,
+  "observedUniformScreenMultiplier": 10,
+  "scope": "Deterministic rules only; no symbol probabilities, reel strips, RNG or deployed wallet integration."
+}
