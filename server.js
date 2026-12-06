@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { STREAK,streakSchema,streakResume,streakPaid,streakCollect,streakProgress,streakLast } from './lib/streak-wallet21.js';
 /* AURUM PlayDemo — локальный каталог и серверный симулятор.
  * Сайт, админка, виртуальные жетоны и игровые расчёты работают из одного
  * процесса. Данные локального режима хранятся в data/casino.db.
@@ -49,6 +50,7 @@ hotSchema(db);
 crownSchema(db);
 eruptionSchema(db);
 coinsSchema(db);
+streakSchema(db);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8',
@@ -298,7 +300,7 @@ async function handleApi(req, res, url) {
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
       if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
       const account = simAccount(u.id);
-      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false, ...(game.id===FALLEN?{resume:fallenResume(db,u.id)}:game.id===BOOK?{resume:bookResume(db,u.id)}:game.id===WALKING?{resume:walkingResume(db,u.id)}:game.id===HOT?{resume:hotResume(db,u.id)}:game.id===CROWN?{resume:crownResume(db,u.id)}:game.id===ERUPTION?{resume:eruptionResume(db,u.id)}:game.id===COINS?{resume:coinsResume(db,u.id),lastGame:coinsLast(db,u.id)}:{}) });
+      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false, ...(game.id===FALLEN?{resume:fallenResume(db,u.id)}:game.id===BOOK?{resume:bookResume(db,u.id)}:game.id===WALKING?{resume:walkingResume(db,u.id)}:game.id===HOT?{resume:hotResume(db,u.id)}:game.id===CROWN?{resume:crownResume(db,u.id)}:game.id===ERUPTION?{resume:eruptionResume(db,u.id)}:game.id===STREAK?{resume:streakResume(db,u.id),lastGame:streakLast(db,u.id)}:game.id===COINS?{resume:coinsResume(db,u.id),lastGame:coinsLast(db,u.id)}:{}) });
     }
     if (p === '/api/sync/topup' && method === 'POST') {
       if (!guardActive(u, res)) return;
@@ -307,6 +309,11 @@ async function handleApi(req, res, url) {
       db.prepare('UPDATE sim_accounts SET tokens = 10000 WHERE user_id = ?').run(u.id);
       const account = simAccount(u.id);
       return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce });
+    }
+    if (['/api/sync/streak/finish','/api/sync/streak/step'].includes(p) && method==='POST') {
+      if (!guardActive(u,res)) return;
+      try { return json(res,200,p.endsWith('finish')?streakCollect(db,u.id,body):streakProgress(db,u.id,body)); }
+      catch(err){if(!err.status)console.error('Streak cycle failed',err);return json(res,err.status||500,{error:'streak_cycle',message:err.status?err.message:'Streak cycle failed'});}
     }
     if (['/api/sync/coins/finish','/api/sync/coins/step'].includes(p) && method==='POST') {
       if (!guardActive(u,res)) return;
@@ -351,6 +358,11 @@ async function handleApi(req, res, url) {
       if (!game) return json(res, 404, { error:'game', message:'Игра не найдена.' });
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
       if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
+      if (game.id===STREAK) {
+        simAccount(u.id);
+        try { return json(res,200,streakPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`streak-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
+        catch(err){if(!err.status)console.error('Lucky Streak paid failed',err);return json(res,err.status||500,{error:'streak_spin',message:err.status?err.message:'Lucky Streak spin failed'});}
+      }
       if (game.id===COINS) {
         simAccount(u.id);
         try { return json(res,200,coinsPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`coins-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
@@ -496,6 +508,11 @@ async function handleApi(req, res, url) {
     if (!game) return json(res, 404, { error:'game', message:'Игра не найдена.' });
     const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
     if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
+    if (game.id===STREAK) {
+      simAccount(u.id);
+      try { return json(res,200,streakPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`streak-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
+      catch(err){if(!err.status)console.error('Lucky Streak paid failed',err);return json(res,err.status||500,{error:'streak_spin',message:err.status?err.message:'Lucky Streak spin failed'});}
+    }
     if (game.id===COINS) {
       simAccount(u.id);
       try { return json(res,200,coinsPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`coins-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }

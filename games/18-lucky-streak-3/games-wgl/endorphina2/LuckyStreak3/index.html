@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' blob: 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:8870 http://localhost:8870 https://play.binarytest.top; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' blob: 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'">
 <script src="offline/streak-fixtures.js"></script>
 <script src="offline/streak-bridge.js"></script>
 <title>Endorphina</title>
@@ -122,7 +122,7 @@ function onGameInit() {
 		window.removeEventListener("GameInit", onGameInit);
 		window.loadingState += 'I' + getDuration();
 		coreInitialized = true;
-		prefferedLocale = findLocale(GAME_OBJ.getLocaleArray());
+		prefferedLocale = "en";
 		ready();
 	}
 }
