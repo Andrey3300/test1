@@ -1,0 +1,167 @@
+{
+  "source": "games/01-fortune-tiger/126/assets/main/index.f551f.js",
+  "sha256": "f641f35e37d94c232f381b90b98fddeeb0d057fec7f8bab8172b6bcf78e5b375",
+  "method": "Static literal table substitution only; no client execution. Declarations are schema evidence, not server RNG.",
+  "fields": [
+    {
+      "module": "GSlotTransactionModel",
+      "name": "wp",
+      "tag": 101,
+      "type": "Int32List",
+      "property": "_winLine",
+      "declaration": "__decorate([J[\"api\"]('wp',0x65,\"Int32List\",!0x1,!0x1,!0x1,\"int32\")],Z[\"prototype\"],\"_winLine\",void 0x0)"
+    },
+    {
+      "module": "GSlotTransactionModel",
+      "name": "lw",
+      "tag": 102,
+      "type": "double",
+      "property": "_winValue",
+      "declaration": "__decorate([J[\"api\"]('lw',0x66,\"double\",!0x1,!0x1,!0x1,\"int32\")],Z[\"prototype\"],\"_winValue\",void 0x0)"
+    },
+    {
+      "module": "GSlotTransactionModel",
+      "name": "irs",
+      "tag": 108,
+      "type": "bool",
+      "property": "_isRespin",
+      "declaration": "__decorate([J[\"api\"](\"irs\",0x6c,\"bool\",!0x1,!0x1,!0x1)],Z[\"prototype\"],\"_isRespin\",void 0x0)"
+    },
+    {
+      "module": "GSlotTransactionModel",
+      "name": "fws",
+      "tag": 106,
+      "type": "int32",
+      "property": "_featureWinSymbol",
+      "declaration": "__decorate([J[\"api\"](\"fws\",0x6a,\"int32\",!0x1,!0x1,!0x1)],Z[\"prototype\"],\"_featureWinSymbol\",void 0x0)"
+    },
+    {
+      "module": "GSlotTransactionModel",
+      "name": "ist",
+      "tag": 104,
+      "type": "bool",
+      "property": "_isShowTease",
+      "declaration": "__decorate([J[\"api\"](\"ist\",0x68,\"bool\",!0x1,!0x1,!0x1)],Z[\"prototype\"],\"_isShowTease\",void 0x0)"
+    },
+    {
+      "module": "GSlotTransactionModel",
+      "name": "wc",
+      "tag": 103,
+      "type": "int32",
+      "property": "_wildCount",
+      "declaration": "__decorate([J[\"api\"]('wc',0x67,\"int32\",!0x1,!0x1,!0x1)],Z[\"prototype\"],\"_wildCount\",void 0x0)"
+    },
+    {
+      "module": "GSlotTransactionModel",
+      "name": "itw",
+      "tag": 105,
+      "type": "bool",
+      "property": "_isTriggerWild",
+      "declaration": "__decorate([J[\"api\"](\"itw\",0x69,\"bool\",!0x1,!0x1,!0x1)],Z[\"prototype\"],\"_isTriggerWild\",void 0x0)"
+    },
+    {
+      "module": "SlotTransactionModel",
+      "name": "wp",
+      "tag": 101,
+      "type": "Int32ListCollection",
+      "property": "_winLines",
+      "declaration": "__decorate([d[\"api\"]('wp',0x65,\"Int32ListCollection\",!0x1,!0x1,!0x1,\"int32\")],Z[\"prototype\"],\"_winLines\",void 0x0)"
+    },
+    {
+      "module": "SlotTransactionModel",
+      "name": "lw",
+      "tag": 102,
+      "type": "double",
+      "property": "_winValues",
+      "declaration": "__decorate([d[\"api\"]('lw',0x66,\"double\",!0x1,!0x1,!0x1,\"int32\")],Z[\"prototype\"],\"_winValues\",void 0x0)"
+    },
+    {
+      "module": "SlotTransactionModel",
+      "name": "ml",
+      "tag": 51,
+      "type": "int32",
+      "property": "_multiplier",
+      "declaration": "__decorate([d[\"api\"]('ml',0x33,\"int32\",!0x1,!0x1,!0x1)],Z[\"prototype\"],\"_multiplier\",void 0x0)"
+    },
+    {
+      "module": "SlotTransactionModel",
+      "name": "cs",
+      "tag": 52,
+      "type": "double",
+      "property": "_coinSize",
+      "declaration": "__decorate([d[\"api\"]('cs',0x34,\"double\",!0x1,!0x1,!0x1)],Z[\"prototype\"],\"_coinSize\",void 0x0)"
+    },
+    {
+      "module": "SlotTransactionModel",
+      "name": "rl",
+      "tag": 53,
+      "type": "int32",
+      "property": "_reels",
+      "declaration": "__decorate([d[\"api\"]('rl',0x35,\"int32\",!0x0,!0x1,!0x1)],Z[\"prototype\"],\"_reels\",void 0x0)"
+    },
+    {
+      "module": "SlotTransactionModel",
+      "name": "ctw",
+      "tag": 54,
+      "type": "double",
+      "property": "_currentTotalWin",
+      "declaration": "__decorate([d[\"api\"](\"ctw\",0x36,\"double\",!0x1,!0x1,!0x1)],Z[\"prototype\"],\"_currentTotalWin\",void 0x0)"
+    },
+    {
+      "module": "SlotTransactionModel",
+      "name": "cwc",
+      "tag": 55,
+      "type": "int32",
+      "property": "_comboWinCount",
+      "declaration": "__decorate([d[\"api\"](\"cwc\",0x37,\"int32\",!0x1,!0x1,!0x1)],Z[\"prototype\"],\"_comboWinCount\",void 0x0)"
+    },
+    {
+      "module": "SlotTransactionModel",
+      "name": "fstc",
+      "tag": 56,
+      "type": "int32",
+      "property": "_featureSpinTypeCount",
+      "declaration": "__decorate([d[\"api\"](\"fstc\",0x38,\"int32\",!0x1,!0x1,!0x1,\"int32\")],Z[\"prototype\"],\"_featureSpinTypeCount\",void 0x0)"
+    },
+    {
+      "module": "SlotTransactionModel",
+      "name": "pcwc",
+      "tag": 57,
+      "type": "int32",
+      "property": "_parentComboWinCount",
+      "declaration": "__decorate([d[\"api\"](\"pcwc\",0x39,\"int32\",!0x1,!0x1,!0x1)],Z[\"prototype\"],\"_parentComboWinCount\",void 0x0)"
+    },
+    {
+      "module": "SlotTransactionModel",
+      "name": "rwsp",
+      "tag": 58,
+      "type": "string",
+      "property": "_winSymbolsPayout",
+      "declaration": "__decorate([d[\"api\"](\"rwsp\",0x3a,\"string\",!0x1,!0x1,!0x1)],Z[\"prototype\"],\"_winSymbolsPayout\",void 0x0)"
+    },
+    {
+      "module": "SlotTransactionModel",
+      "name": "hashr",
+      "tag": 59,
+      "type": "string",
+      "property": "_hashResult",
+      "declaration": "__decorate([d[\"api\"](\"hashr\",0x3b,\"string\",!0x1,!0x1,!0x1)],Z[\"prototype\"],\"_hashResult\",void 0x0)"
+    },
+    {
+      "module": "SlotTransactionModel",
+      "name": "fb",
+      "tag": 60,
+      "type": "int32",
+      "property": "_featureBuy",
+      "declaration": "__decorate([d[\"api\"]('fb',0x3c,\"int32\",!0x1,!0x1,!0x0)],Z[\"prototype\"],\"_featureBuy\",void 0x0)"
+    },
+    {
+      "module": "SlotTransactionModel",
+      "name": "gwt",
+      "tag": 71,
+      "type": "int32",
+      "property": "_gameWinType",
+      "declaration": "__decorate([d[\"api\"](\"gwt\",0x47,\"int32\",!0x1,!0x1,!0x1)],Z[\"prototype\"],\"_gameWinType\",void 0x0)"
+    }
+  ]
+}
