@@ -2,7 +2,7 @@ import test from'node:test';
 import assert from'node:assert/strict';
 import fs from'node:fs';
 import {execFileSync}from'node:child_process';
-import {TIGER_PAYS,TIGER_LINES,tigerStake,evaluateTigerLines,calculateTigerSettlement}from'../lib/tiger-rules21.js';
+import {TIGER_PAYS,TIGER_LINES,tigerStake,evaluateTigerLines,evaluateTigerRespinFrame,calculateTigerSettlement}from'../lib/tiger-rules21.js';
 import {auditTigerRecording}from'../tools/audit-tiger-recording.mjs';
 
 test('Tiger payouts are extracted statically from unchanged native GConstants',()=>{
@@ -103,4 +103,47 @@ test('Tiger gap-aware audit reports orphan terminal and parent mismatch instead 
 });
 test('Tiger audit rejects reordered local sequences rather than infer features from shuffled history',()=>{
  assert.throws(()=>auditTigerRecording(capture([request(3),request(1)])),/sequence/);
+});
+
+test('Tiger audit accepts v3 partial packets but never settles null cells or calls missing lines mismatches',()=>{
+ const rows=[request(1),response(2,4,4,{53:[6,6,null,6,6,6,6,6,6],18:0})];
+ rows[1].decodeDiagnostic={format:'binary126-partial',issues:[{stage:'grid-validation',code:'negative-int32-cell',field:53}]};
+ const c={...capture(rows),version:'fortune-tiger-cleaner-3',schemaRevision:'native-api-2'},r=auditTigerRecording(c);
+ assert.equal(r.spinResponses,1);assert.equal(r.linesCompared,0);assert.equal(r.lineUnverifiableResponses,1);assert.equal(r.lineMismatchResponses,0);assert.equal(r.totalUnverifiable,1);assert.equal(r.totalCompared,0);assert.equal(r.unsupportedSettlements,1);assert.equal(r.complete,false);assert.deepEqual(r.partialResponses,[2]);assert.equal(r.orphanFeatureContinuations,1);
+});
+
+test('Tiger verified negative-int32 masked frames skip blocked lines without filling cells or paying intermediate wins',()=>{
+ const grid=[5,5,5,5,5,null,null,5,5],r=evaluateTigerRespinFrame(grid,.3,2,5);
+ assert.deepEqual(r.wins.map(w=>w.line),[1,4]);assert.equal(r.lineWin,9.6);assert.deepEqual(r.grid,grid);
+ const step=calculateTigerSettlement({grid,coin:.3,level:2,from:4,to:4,masked:true,featureSymbol:5});
+ assert.equal(step.supported,true);assert.equal(step.pending,true);assert.equal(step.debit,0);assert.equal(step.credit,0);assert.equal(step.net,0);
+ assert.throws(()=>evaluateTigerLines(grid,.3,2));assert.throws(()=>calculateTigerSettlement({grid,coin:.3,level:2,from:1,to:1,masked:true,featureSymbol:5}));
+});
+test('Tiger recovered non-full respin terminals credit final lines once, with no x10 or extra stake',()=>{
+ for(const [symbol,grid,lines]of [[3,[3,3,3,3,3,3,3,null,3],[2,3,4,5]],[2,[null,null,2,2,null,2,2,null,2],[3]]]){
+  const r=calculateTigerSettlement({grid,coin:.3,level:2,from:4,to:1,masked:true,featureSymbol:symbol});
+  assert.equal(r.supported,true);assert.equal(r.pending,false);assert.equal(r.multiplier,1);assert.equal(r.credit,60);assert.equal(r.net,60);assert.equal(r.debit,0);assert.deepEqual(r.wins.map(w=>w.line),lines);
+ }
+});
+test('Tiger masked frames require explicit feature symbol and cannot silently accept foreign symbols or arbitrary negative values',()=>{
+ const grid=[5,5,5,5,5,null,null,5,5];
+ for(const symbol of[0,1,8,undefined,'5'])assert.throws(()=>evaluateTigerRespinFrame(grid,.3,2,symbol));
+ for(const bad of[[6,...grid.slice(1)],[-1,...grid.slice(1)],[99,...grid.slice(1)],Array(9)])assert.throws(()=>evaluateTigerRespinFrame(bad,.3,2,5));
+ assert.throws(()=>evaluateTigerRespinFrame(Array(9).fill(5),.3,2,5));
+ assert.throws(()=>calculateTigerSettlement({grid,coin:.3,level:2,from:4,to:4,masked:'true',featureSymbol:5}));
+});
+test('Tiger audit recognizes only exact negative-int32 feature mask evidence, not any null/rejected grid',()=>{
+ const grid=[3,3,3,3,3,3,3,null,3],e=response(2,4,1,{53:grid,58:{2:25,3:25,4:25,5:25},101:[2,3,4,5].map(line=>({line,positions:[...TIGER_LINES[line]]})),102:[2,3,4,5].map(line=>({line,win:15})),17:60,18:60,106:3});
+ e.decodeDiagnostic={format:'binary126-partial',issues:[{stage:'grid-validation',code:'negative-int32-cell',field:53}]};
+ const c={...capture([request(1),e]),version:'fortune-tiger-cleaner-3',schemaRevision:'native-api-2'};
+ const r=auditTigerRecording(c);assert.equal(r.linesCompared,1);assert.equal(r.totalMatches,1);assert.equal(r.netMatches,1);assert.equal(r.unsupportedSettlements,0);assert.deepEqual(r.maskedGridResponses,[2]);assert.equal(r.complete,false);
+ for(const change of['missing','symbol-range','extra','base','v2']){
+  const bad=structuredClone(c),f=bad.entries[1];
+  if(change==='missing')delete f.decodeDiagnostic;
+  if(change==='symbol-range')f.decodeDiagnostic.issues[0].code='symbol-range';
+  if(change==='extra')f.decodeDiagnostic.issues.push({stage:'reviewed-field',code:'truncated-bytes',field:101});
+  if(change==='base')f.data.fields[3]=1;
+  if(change==='v2')bad.version='fortune-tiger-cleaner-2';
+  const a=auditTigerRecording(bad);assert.equal(a.linesCompared,0);assert.equal(a.totalUnverifiable,1);assert.equal(a.maskedGridResponses.length,0);
+ }
 });
