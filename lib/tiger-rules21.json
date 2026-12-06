@@ -1,0 +1,60 @@
+{
+  "version": "tiger-payout-rules-2",
+  "source": "games/01-fortune-tiger/126/assets/main/index.f551f.js",
+  "sourceSha256": "f641f35e37d94c232f381b90b98fddeeb0d057fec7f8bab8172b6bcf78e5b375",
+  "nativeModule": "GConstants.PAY_OUT_DATA",
+  "linePayoutMultipliers": {
+    "0": 250,
+    "2": 100,
+    "3": 25,
+    "4": 10,
+    "5": 8,
+    "6": 5,
+    "7": 3
+  },
+  "lines": {
+    "1": [
+      1,
+      4,
+      7
+    ],
+    "2": [
+      0,
+      3,
+      6
+    ],
+    "3": [
+      2,
+      5,
+      8
+    ],
+    "4": [
+      0,
+      4,
+      8
+    ],
+    "5": [
+      2,
+      4,
+      6
+    ]
+  },
+  "lineProvenance": "Five line IDs and positions verified against sanitized replies, not extracted reel strips.",
+  "wild": 0,
+  "normalState": 1,
+  "respinState": 4,
+  "screenMultiplier": 10,
+  "multiplierLineIds": [
+    1,
+    2,
+    3
+  ],
+  "multiplierEvidence": {
+    "module": "BaseUIHelper.playBigWin",
+    "countCondition": "g2[\"winPositions\"][g7]>=0x1&&g2[\"winPositions\"][g7]<=0x3&&g6++",
+    "countThreshold": "g2&&g2[\"winPositions\"]&&g6>=0x3?",
+    "previewDivision": "z[\"playSmallWin\"](w/0xa,g8)",
+    "validation": "Three winning horizontal lines; validated with uniform and mixed-symbol/wild captured outcomes."
+  },
+  "scope": "Deterministic rules only; no symbol probabilities, reel strips, RNG or deployed wallet integration."
+}

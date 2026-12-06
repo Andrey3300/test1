@@ -1,0 +1,79 @@
+{
+  "version": "tiger-rules-audit-2",
+  "schemaRevision": "native-api-1",
+  "spinRequests": 399,
+  "spinResponses": 397,
+  "linesCompared": 397,
+  "lineMismatchResponses": 0,
+  "totalCompared": 104,
+  "totalMatches": 104,
+  "totalOmitted": 293,
+  "zeroTotalOmitted": 293,
+  "nonzeroTotalOmitted": 0,
+  "netCompared": 379,
+  "netMatches": 379,
+  "baseSettlements": 391,
+  "respinSettlements": 3,
+  "deferredResponses": 3,
+  "x10Settlements": 4,
+  "uniformX10": 4,
+  "mixedX10": 0,
+  "missingFeatureTerminals": 0,
+  "orphanFeatureContinuations": 0,
+  "lastReadableState": {
+    "sequence": 797,
+    "from": 1,
+    "to": 1
+  },
+  "unsupportedSettlements": 0,
+  "undecodedResponses": [
+    {
+      "sequence": 300,
+      "format": "binary126-decode-failed",
+      "httpStatus": 200
+    },
+    {
+      "sequence": 301,
+      "format": "binary126-decode-failed",
+      "httpStatus": 200
+    }
+  ],
+  "features": [
+    {
+      "trigger": 299,
+      "terminal": 303,
+      "symbol": 6,
+      "observedContinuations": 1,
+      "reportedRespinCount": 3,
+      "undecodedRequests": [
+        300,
+        301
+      ],
+      "credit": 150,
+      "status": "observed-terminal"
+    },
+    {
+      "trigger": 325,
+      "terminal": 327,
+      "symbol": 6,
+      "observedContinuations": 1,
+      "reportedRespinCount": 1,
+      "undecodedRequests": [],
+      "credit": 150,
+      "status": "observed-terminal"
+    },
+    {
+      "trigger": 615,
+      "terminal": 617,
+      "symbol": 6,
+      "observedContinuations": 1,
+      "reportedRespinCount": 1,
+      "undecodedRequests": [],
+      "credit": 150,
+      "status": "observed-terminal"
+    }
+  ],
+  "mismatchSequences": [],
+  "unknownResponseTags": [],
+  "complete": false
+}
