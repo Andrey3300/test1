@@ -83,3 +83,12 @@ assets and fixtures before changing allowlists or asking for further diagnostic
 reprocessing. No new spins or raw HAR requested. No game-math changes and no
 claim that the missing two outcomes or full server math were recovered.
 User captures are not committed to the repository.
+
+## Follow-up: SCHEMA1 from existing native assets
+
+The planned static schema review is implemented; see
+`../fortune-tiger-schema/README.md` and `schema.json` for evidence/limits.
+Reviewed104/106/108/56 handling is now implemented (not a blind allowlist change).
+Current focused tests19/19, full391/391 PASS; browser rerun includes SCHEMA1
+and its downloaded values. Historical v2 intake analysis above remains valid:
+old sanitized data cannot recover discarded values; no raw HAR/new spins asked.

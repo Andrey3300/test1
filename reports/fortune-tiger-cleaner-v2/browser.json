@@ -2,6 +2,7 @@
   "errors": [],
   "networkAfterLoad": [],
   "passed": true,
+  "nativeSchemaFields": true,
   "offlineDownload": {
     "grids": 1000,
     "messages": 2000,

@@ -34,3 +34,17 @@ test('Tiger v2 feature trigger/return, full-screen x10 and absent optional win/s
  const trigger=entry(request,{dt:{si:{st:1,nst:4,rl:[6,2,5,6,2,7,6,6,6],cs:.3,ml:2,tb:3,lw:{2:3}}}}),end=entry(request,{dt:{si:{st:4,nst:1,rl:Array(9).fill(6),cs:.3,ml:2,tw:150,lw:{1:3,2:3,3:3,4:3,5:3}}}}),o=extract(har([trigger,end]));assert.equal(o.output.entries[1].data.si.tw,undefined);assert.equal(o.output.entries[3].data.si.tb,undefined);assert.equal(o.output.entries[3].data.si.tw,150);assert.equal(o.output.entries.length,4);
 });
 test('Tiger v2 unknown tag diagnostic cardinality is capped at256 including overflow',()=>{const extras=Array.from({length:400},(_,i)=>field(1200+i,0,222333444n)),data=Buffer.concat([reqBytes(),...extras]),e=binaryEntry(F.losses[0]);e.request.postData.text=shuffle(data).toString('base64');const r=extract(har([e]));assert.equal(Object.keys(r.output.diagnostics.binaryUnknownFields).length,256);assert.ok(r.output.diagnostics.binaryUnknownFields.overflow.count>0);assert.ok(!r.serialized.includes('222333444'));assert.equal(r.output.stats.gridReplies,1);});
+test('Tiger native schema: reviewed tease/respin flags, symbol and feature-state map are retained without opaque data',()=>{
+ const map=(key,value)=>field(56,2,Buffer.concat([field(1,0,key),field(2,0,value)]));
+ const raw=Buffer.concat([Buffer.from(F.wins[0].data,'base64'),field(104,0,1),field(106,0,6),field(108,0,0),map(1,1),map(4,2)]);
+ const r=extract(har([binaryEntry(raw.toString('base64'))])),f=r.output.entries[1].data.fields;
+ assert.equal(f[104],true);assert.equal(f[106],6);assert.equal(f[108],false);assert.deepEqual(f[56],{1:1,4:2});assert.equal(r.output.stats.rejectedValues,0);assert.equal(r.output.stats.unknownFieldsRemoved,0);
+ const j=structuredClone(spin);Object.assign(j.dt.si,{ist:true,irs:0,fws:6,fstc:{1:1,4:2}});const s=extract(har([entry(request,j)])).output.entries[1].data.si;
+ assert.equal(s.ist,true);assert.equal(s.irs,false);assert.equal(s.fws,6);assert.deepEqual(s.fstc,{1:1,4:2});
+});
+test('Tiger new native fields fail closed on invalid flags, symbol IDs, map IDs, strings and malformed nesting',()=>{
+ const raw=Buffer.concat([Buffer.from(F.losses[0],'base64'),field(104,0,111222333),field(106,0,111222333),field(108,0,111222333),field(56,2,Buffer.from('PRIVATE_MAP_PAYLOAD'))]);
+ const r=extract(har([binaryEntry(raw.toString('base64'))]));assert.equal(r.output.stats.gridReplies,1);assert.ok(r.output.stats.rejectedValues>=4);for(const n of[56,104,106,108])assert.equal(r.output.entries[1].data.fields[n],undefined);assert.ok(!r.serialized.includes('PRIVATE'));assert.ok(!r.serialized.includes('111222333'));
+ const j=structuredClone(spin);Object.assign(j.dt.si,{ist:'PRIVATE_FLAG',irs:2,fws:111222333,fstc:{PRIVATE_KEY:111222333}});const o=extract(har([entry(request,j)]));assert.ok(!o.serialized.includes('PRIVATE'));assert.ok(!o.serialized.includes('111222333'));for(const k of['ist','irs','fws','fstc'])assert.equal(o.output.entries[1].data.si[k],undefined);
+ const invalidMap=Buffer.concat([Buffer.from(F.losses[0],'base64'),field(56,2,Buffer.concat([field(1,0,111222333),field(2,0,4)]))]);const m=extract(har([binaryEntry(invalidMap.toString('base64'))]));assert.equal(m.output.entries[1].data.fields[56],undefined);assert.ok(!m.serialized.includes('111222333'));
+});

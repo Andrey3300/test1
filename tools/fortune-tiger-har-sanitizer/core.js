@@ -25,9 +25,18 @@ const TigerHarSanitizer=(()=>{
   function num(v){touch();if(numeric(v))return Number(v);stats.rejectedValues++;return undefined;}
   function vector(v,max=100,limit=1e9){if(!Array.isArray(v)||v.length>max){stats.rejectedValues++;return undefined;}return v.map(x=>{const n=num(x);return n!==undefined&&n>=0&&n<=limit?n:null;});}
   function lineMap(v,positions=false){if(!object(v)){stats.rejectedValues++;return undefined;}const out={};for(const[k,x]of Object.entries(v)){touch();if(!/^[0-5]$/.test(k)){stats.unknownFieldsRemoved++;continue;}const z=positions?vector(x,9,8):num(x);if(z!==undefined)out[k]=z;}return out;}
+  // Native API declarations: GSlotTransactionModel ist104/fws106/irs108;
+  // SlotTransactionModel fstc56 is map<int32,int32>, not opaque bytes.
+  function flag(v){touch();if(v===true||v===false)return v;if(v===0||v===1)return Boolean(v);stats.rejectedValues++;return undefined;}
+  function symbol(v){touch();if(Number.isInteger(v)&&v>=0&&v<=7)return v;stats.rejectedValues++;return undefined;}
+  function featureCounts(v){touch();if(v===null)return null;if(!object(v)||Object.keys(v).length>2){stats.rejectedValues++;return undefined;}const out={};for(const[k,x]of Object.entries(v)){if(!['1','4'].includes(k)||!Number.isInteger(x)||x<0||x>1000){stats.rejectedValues++;return undefined;}out[k]=x;}return out;}
+  function featureCountEntry(bytes){try{if(bytes.length>64)throw Error('map');const fields=protobuf(bytes),key=fields.find(f=>f.n===1),value=fields.find(f=>f.n===2);if(fields.length!==2||!key||!value||key.t!==0||value.t!==0||![1n,4n].includes(key.v)||value.v>1000n)throw Error('map');return{key:Number(key.v),value:Number(value.v)};}catch{stats.rejectedValues++;return undefined;}}
   function si(v){if(!object(v))return undefined;const out={};for(const[k,x]of Object.entries(v)){touch();let z;
    if(k==='sid'||k==='psid')z=ref(x);
    else if(privateKey.test(k)){stats.privateFieldsRemoved++;continue;}
+   else if(k==='ist'||k==='irs')z=x===null?null:flag(x);
+   else if(k==='fws')z=symbol(x);
+   else if(k==='fstc')z=featureCounts(x);
    else if(scalarKeys.has(k))z=x===null?null:num(x);
    else if(k==='rl'||k==='orl')z=vector(x,9,7);
    else if(k==='wp')z=x===null?null:lineMap(x,true);
@@ -42,13 +51,16 @@ const TigerHarSanitizer=(()=>{
    if(raw.err)out.errorPresent=true;if(!Object.keys(out).length)return null;return out;
   }
   function packed(bytes,max=100){const out=[];let i=0;while(i<bytes.length){let n;[n,i]=readVar(bytes,i);if(n>1000000000n||out.length>=max)throw Error('binary');out.push(Number(n));}return out;}
-  function binary(bytes,request,kind){const fields=protobuf(bytes),out={},known=new Set(request?[21,22]:[1,2,3,4,5,6,15,16,17,18,21,51,52,53,54,55,57,58,101,102,103,105,107,900]);let matched=0;
-   for(const f of fields){touch();const{n,t,v}=f;let z;if(!known.has(n)){if([8,9,12,13,14,59,71].includes(n)||request&&[1,2].includes(n))stats.privateFieldsRemoved++;else{stats.unknownFieldsRemoved++;unknownBinary(f,request);}continue;}
+  function binary(bytes,request,kind){const fields=protobuf(bytes),out={},known=new Set(request?[21,22]:[1,2,3,4,5,6,15,16,17,18,21,51,52,53,54,55,56,57,58,101,102,103,104,105,106,107,108,900]);let matched=0;
+   for(const f of fields){touch();const{n,t,v}=f;let z;if(!known.has(n)||!request&&([104,106,108].includes(n)&&t!==0||n===56&&t!==2)){if([8,9,12,13,14,59,71].includes(n)||request&&[1,2].includes(n))stats.privateFieldsRemoved++;else{stats.unknownFieldsRemoved++;unknownBinary(f,request);}continue;}
     if(request){if(n===21&&t===1)z=num(float(v));if(n===22&&t===0)z=num(Number(v));if(z!==undefined){out[n===21?'cs':'ml']=z;matched++;}else stats.rejectedValues++;continue;}
     if((n===1||n===2)&&t===2){z=ref(ascii(v));if(z!==undefined)out[n===1?'sid':'psid']=z;continue;}
     if([3,4,5,51,55,57,103,105].includes(n)&&t===0&&v<=1000n)z=Number(v);
     else if([6,15,16,17,18,52,54].includes(n)&&t===1)z=num(float(v));
     else if([53,107].includes(n)&&t===2){z=vector(packed(v,9),9,7);if(z?.length===9&&z.every(x=>Number.isInteger(x)))matched++;}
+    else if([104,108].includes(n)&&t===0){if(v<=1n)z=flag(Number(v));}
+    else if(n===106&&t===0){if(v<=7n)z=symbol(Number(v));}
+    else if(n===56&&t===2){const item=featureCountEntry(v);if(item&&!own(out[56]??{},item.key)&&(Object.keys(out[56]??{}).length<2)){(out[56]??={})[item.key]=item.value;}else if(item)stats.rejectedValues++;continue;}
     else if(n===21&&t===2)z=packed(v);
     else if(n===58&&t===2){try{z=lineMap(JSON.parse(ascii(v)));}catch{stats.rejectedValues++;}}
     else if([101,102].includes(n)&&t===2){const nested=protobuf(v),key=nested.find(f=>f.n===1&&f.t===0),value=nested.find(f=>f.n===2);if(key&&key.v<=5n&&value){if(n===102&&value.t===1)z={line:Number(key.v),win:num(float(value.v))};else if(n===101&&value.t===2){const pos=protobuf(value.v).find(f=>f.n===1&&f.t===2);if(pos)z={line:Number(key.v),positions:vector(packed(pos.v,9),9,8)};}}}
@@ -89,7 +101,7 @@ const TigerHarSanitizer=(()=>{
   if(stats.preflightEntries)warnings.push('OPTIONS preflight отделены от игровых вызовов; они не считаются спинами и пропущенными ответами.');
   if(stats.httpErrorEntries)warnings.push('Есть игровые HTTP-ошибки. Коды и категории формата есть в диагностике, без текста ошибок.');
   if(stats.oversizedBodies)warnings.push('Есть игровые тела больше4МиБ; они пропущены.');
-  const output={version:'fortune-tiger-cleaner-2',game:'Fortune Tiger',gameId:126,source:'har',ordering:'har-entry-request-response-no-deduplication',note:'Spin requests are transport calls, not proven paid spins. Round IDs replaced with local references. Binary keys are reviewed protobuf tag numbers, not a complete recovered math schema. No original URL, headers, credentials, balances, opaque bytes or raw strings exported.',stats,diagnostics,entries,warnings};
+  const output={version:'fortune-tiger-cleaner-2',schemaRevision:'native-api-1',game:'Fortune Tiger',gameId:126,source:'har',ordering:'har-entry-request-response-no-deduplication',note:'Spin requests are transport calls, not proven paid spins. Round IDs replaced with local references. Binary keys are reviewed protobuf tag numbers, not a complete recovered math schema. No original URL, headers, credentials, balances, opaque bytes or raw strings exported.',stats,diagnostics,entries,warnings};
   return{output,serialized:JSON.stringify(output,null,2),diagnostic:stats.gridReplies===0};
  }
  return Object.freeze({MAX_BYTES,extract});
