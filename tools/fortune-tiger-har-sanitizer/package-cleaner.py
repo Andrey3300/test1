@@ -12,7 +12,7 @@ end = html.index('</script>', start)
 html = html[:start] + '\n' + core + '\n' + html[end:]
 (folder / 'index.html').write_text(html)
 contents = {'index.html': html.encode(), 'README.txt': (folder / 'README.md').read_bytes()}
-output = root / 'downloads/fortune-tiger-har-cleaner-v1.zip'
+output = root / 'downloads/fortune-tiger-har-cleaner-v2.zip'
 output.parent.mkdir(exist_ok=True)
 with ZipFile(output, 'w', compression=ZIP_DEFLATED) as archive:
     for name, data in contents.items():
