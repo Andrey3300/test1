@@ -1,0 +1,33 @@
+{
+  "model": "tiger-independent-hold-v1",
+  "grade": "approx; estimated probabilities, not original provider RNG",
+  "wildProbability": 0.04992536592952539,
+  "exhaustiveBase": {
+    "screens": 40353607,
+    "totalProbability": 0.9999999999906719,
+    "rtp": 0.7747999036195218,
+    "secondMoment": 15.774305486637871,
+    "max": 2500
+  },
+  "forwardFeature": {
+    "terminalProbability": 0.9999999999999983,
+    "expectedSteps": 2.5031347241340365,
+    "partialProbability": 0.843511159684256,
+    "rtp": 13.146006071645877,
+    "lineUnits": 9.651986836744403
+  },
+  "featureProbability": 0.015625,
+  "analyticRtp": 0.9680999999949336,
+  "targetRtp": 0.9681,
+  "allWildProbability": 1.8969325380129662e-12,
+  "simulation": {
+    "seed": 1269681,
+    "N": 10000000,
+    "rtp": 0.9725231399745162,
+    "standardError": 0.0023423608428086353,
+    "zScore": 1.8883256130650852,
+    "hits": 2901992,
+    "features": 156570,
+    "max": 1300
+  }
+}
