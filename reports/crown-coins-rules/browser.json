@@ -1,0 +1,600 @@
+{
+  "errors": [],
+  "httpErrors": [],
+  "failed": [],
+  "external": [],
+  "scenarios": [
+    {
+      "label": "generated-regular",
+      "index": 72,
+      "bet": 0.05,
+      "win": 0.8,
+      "winX": 16,
+      "nonce": 1,
+      "state": {
+        "ready": true,
+        "failed": false,
+        "spins": 0,
+        "balanceCents": 1000075,
+        "displayCents": 999995,
+        "cycleId": 210,
+        "cursor": 10,
+        "status": "IN_PROGRESS",
+        "feature": "treasury"
+      },
+      "generated": {
+        "version": "royal-treasury-rules-v2",
+        "family": "regular",
+        "events": [
+          {
+            "trigger": true,
+            "gold": [
+              {
+                "position": 6,
+                "value": 1
+              },
+              {
+                "position": 2,
+                "value": 10
+              }
+            ],
+            "added": [
+              4
+            ],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 11
+              }
+            ],
+            "tries": 3
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 11
+              }
+            ],
+            "tries": 2
+          },
+          {
+            "trigger": false,
+            "gold": [
+              {
+                "position": 6,
+                "value": 1
+              }
+            ],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 12
+              }
+            ],
+            "tries": 3
+          },
+          {
+            "trigger": false,
+            "gold": [
+              {
+                "position": 2,
+                "value": 2
+              }
+            ],
+            "added": [
+              7
+            ],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 14
+              },
+              {
+                "position": 7,
+                "winX": 2
+              }
+            ],
+            "tries": 3
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 14
+              },
+              {
+                "position": 7,
+                "winX": 2
+              }
+            ],
+            "tries": 2
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 14
+              },
+              {
+                "position": 7,
+                "winX": 2
+              }
+            ],
+            "tries": 1
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 14
+              },
+              {
+                "position": 7,
+                "winX": 2
+              }
+            ],
+            "tries": 0
+          }
+        ]
+      }
+    },
+    {
+      "label": "generated-ultra",
+      "index": 72,
+      "bet": 0.05,
+      "win": 50.4,
+      "winX": 1007.9999999999999,
+      "nonce": 2,
+      "state": {
+        "ready": true,
+        "failed": false,
+        "spins": 1,
+        "balanceCents": 1005110,
+        "displayCents": 1000070,
+        "cycleId": 211,
+        "cursor": 13,
+        "status": "IN_PROGRESS",
+        "feature": "treasury"
+      },
+      "generated": {
+        "version": "royal-treasury-rules-v2",
+        "family": "ultra",
+        "events": [
+          {
+            "trigger": true,
+            "gold": [
+              {
+                "position": 6,
+                "value": 2
+              },
+              {
+                "position": 5,
+                "value": 5
+              }
+            ],
+            "added": [
+              4
+            ],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 7
+              }
+            ],
+            "tries": 3
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 7
+              }
+            ],
+            "tries": 2
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 7
+              }
+            ],
+            "tries": 1
+          },
+          {
+            "trigger": false,
+            "gold": [
+              {
+                "position": 3,
+                "value": 1000
+              }
+            ],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 1007
+              }
+            ],
+            "tries": 3
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 1007
+              }
+            ],
+            "tries": 2
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 1007
+              }
+            ],
+            "tries": 1
+          },
+          {
+            "trigger": false,
+            "gold": [
+              {
+                "position": 3,
+                "value": 1
+              }
+            ],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 1008
+              }
+            ],
+            "tries": 3
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 1008
+              }
+            ],
+            "tries": 2
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 1008
+              }
+            ],
+            "tries": 1
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 4,
+                "winX": 1008
+              }
+            ],
+            "tries": 0
+          }
+        ]
+      }
+    },
+    {
+      "label": "generated-max2500",
+      "index": 72,
+      "bet": 0.05,
+      "win": 125,
+      "winX": 2500,
+      "nonce": 3,
+      "state": {
+        "ready": true,
+        "failed": false,
+        "spins": 2,
+        "balanceCents": 1017605,
+        "displayCents": 1005105,
+        "cycleId": 212,
+        "cursor": 15,
+        "status": "IN_PROGRESS",
+        "feature": "treasury"
+      },
+      "generated": {
+        "version": "royal-treasury-rules-v2",
+        "family": "two-collectors-ultra",
+        "events": [
+          {
+            "trigger": true,
+            "gold": [
+              {
+                "position": 0,
+                "value": 1000
+              },
+              {
+                "position": 2,
+                "value": 150
+              }
+            ],
+            "added": [
+              1,
+              7
+            ],
+            "collectors": [
+              {
+                "position": 1,
+                "winX": 1150
+              },
+              {
+                "position": 7,
+                "winX": 1150
+              }
+            ],
+            "tries": 3
+          },
+          {
+            "trigger": false,
+            "gold": [
+              {
+                "position": 3,
+                "value": 50
+              }
+            ],
+            "added": [],
+            "collectors": [
+              {
+                "position": 1,
+                "winX": 1200
+              },
+              {
+                "position": 7,
+                "winX": 1200
+              }
+            ],
+            "tries": 3
+          },
+          {
+            "trigger": false,
+            "gold": [
+              {
+                "position": 0,
+                "value": 25
+              }
+            ],
+            "added": [],
+            "collectors": [
+              {
+                "position": 1,
+                "winX": 1225
+              },
+              {
+                "position": 7,
+                "winX": 1225
+              }
+            ],
+            "tries": 3
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 1,
+                "winX": 1225
+              },
+              {
+                "position": 7,
+                "winX": 1225
+              }
+            ],
+            "tries": 2
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 1,
+                "winX": 1225
+              },
+              {
+                "position": 7,
+                "winX": 1225
+              }
+            ],
+            "tries": 1
+          },
+          {
+            "trigger": false,
+            "gold": [
+              {
+                "position": 0,
+                "value": 15
+              }
+            ],
+            "added": [],
+            "collectors": [
+              {
+                "position": 1,
+                "winX": 1240
+              },
+              {
+                "position": 7,
+                "winX": 1240
+              }
+            ],
+            "tries": 3
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 1,
+                "winX": 1240
+              },
+              {
+                "position": 7,
+                "winX": 1240
+              }
+            ],
+            "tries": 2
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 1,
+                "winX": 1240
+              },
+              {
+                "position": 7,
+                "winX": 1240
+              }
+            ],
+            "tries": 1
+          },
+          {
+            "trigger": false,
+            "gold": [
+              {
+                "position": 2,
+                "value": 10
+              }
+            ],
+            "added": [],
+            "collectors": [
+              {
+                "position": 1,
+                "winX": 1250
+              },
+              {
+                "position": 7,
+                "winX": 1250
+              }
+            ],
+            "tries": 3
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 1,
+                "winX": 1250
+              },
+              {
+                "position": 7,
+                "winX": 1250
+              }
+            ],
+            "tries": 2
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 1,
+                "winX": 1250
+              },
+              {
+                "position": 7,
+                "winX": 1250
+              }
+            ],
+            "tries": 1
+          },
+          {
+            "trigger": false,
+            "gold": [],
+            "added": [],
+            "collectors": [
+              {
+                "position": 1,
+                "winX": 1250
+              },
+              {
+                "position": 7,
+                "winX": 1250
+              }
+            ],
+            "tries": 0
+          }
+        ]
+      }
+    },
+    {
+      "label": "post-bonus-base",
+      "bet": 0.05,
+      "win": 0,
+      "nonce": 4,
+      "state": {
+        "ready": true,
+        "failed": false,
+        "spins": 0,
+        "balanceCents": 1017600,
+        "displayCents": 1017600,
+        "cycleId": 213,
+        "cursor": 1,
+        "status": "FINISHED",
+        "feature": "base"
+      }
+    }
+  ],
+  "pendingReload": {
+    "sameCycle": true,
+    "noDebit": true,
+    "replayedOpening": true
+  },
+  "harnessRecovery": "Continued saved post-bonus base in same isolated test account after correcting harness FINISHED detection; no game-code changes. Three generated scenarios completed before harness assertion.",
+  "reload": {
+    "noDebit": true,
+    "sameBalance": true,
+    "pendingCycle": 213
+  },
+  "passed": true
+}

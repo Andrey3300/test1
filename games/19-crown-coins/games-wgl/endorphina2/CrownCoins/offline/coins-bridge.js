@@ -1,4 +1,4 @@
-/* Crown Coins / Endorphina. Server-backed finite native-cycle model, not provider RNG.
+/* Crown Coins / Endorphina. Server-backed base-replay + generated Treasury model, not provider RNG.
    Original frontend/animations. No local outcome sampling, payout fitting, topup or gamble. */
 (()=>{'use strict';
  const F=window.COINS_FIXTURES;if(!F)throw Error('Missing native help/examples');
