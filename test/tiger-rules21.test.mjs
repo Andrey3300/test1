@@ -47,9 +47,9 @@ test('Tiger trigger defers line wins; unobserved intermediate respin cannot be s
  const middle=calculateTigerSettlement({grid:[6,2,5,6,2,7,6,6,6],coin:.3,level:2,from:4,to:4});
  assert.equal(middle.debit,0);assert.equal(middle.supported,false);assert.equal(middle.credit,null);assert.equal(middle.pending,true);
 });
-test('Tiger unobserved mixed full-line and non-uniform respin terminals refuse settlement',()=>{
+test('Tiger three horizontal wins get x10; partial respin terminals still refuse settlement',()=>{
  const mixed=calculateTigerSettlement({grid:[5,6,7,5,6,7,5,6,7],coin:.3,level:2,from:1,to:1});
- assert.equal(mixed.wins.length,3);assert.equal(mixed.supported,false);assert.equal(mixed.credit,null);
+ assert.equal(mixed.wins.length,3);assert.equal(mixed.supported,true);assert.equal(mixed.lineWin,9.6);assert.equal(mixed.credit,96);assert.equal(mixed.multiplier,10);
  const partial=calculateTigerSettlement({grid:[6,2,5,6,2,7,6,6,6],coin:.3,level:2,from:4,to:1});
  assert.equal(partial.supported,false);assert.equal(partial.net,null);
 });
@@ -74,4 +74,33 @@ test('Tiger audit never fills undecoded steps even when feature count is consist
  const failed=n=>({...request(n),responseDiagnostic:{format:'binary126-decode-failed',httpStatus:200}});
  const r=auditTigerRecording(capture([request(1),tr,failed(3),failed(4),request(5),terminal]));
  assert.equal(r.spinResponses,2);assert.equal(r.deferredResponses,1);assert.equal(r.complete,false);assert.deepEqual(r.features[0].undecodedRequests,[3,4]);assert.equal(r.features[0].reportedRespinCount,3);assert.equal(r.features[0].observedContinuations,1);assert.equal(r.totalMatches,1);assert.deepEqual(r.mismatchSequences,[]);
+});
+
+test('Tiger independent capture mixed wild screen: four winning lines, two different payout symbols, x10',()=>{
+ const r=calculateTigerSettlement({grid:[4,6,6,0,0,0,0,0,6],coin:.3,level:2,from:1,to:1});
+ assert.deepEqual(r.wins.map(w=>w.line),[1,2,3,5]);assert.deepEqual(r.wins.map(w=>w.payout),[5,10,5,5]);
+ assert.equal(r.uniform,false);assert.equal(r.multiplierEligible,true);assert.equal(r.lineWin,15);assert.equal(r.credit,150);assert.equal(r.net,147);
+});
+test('Tiger independent capture wildcard respin terminal pays x10 without requiring all nine literal symbols equal',()=>{
+ const r=calculateTigerSettlement({grid:[7,7,0,7,7,7,7,7,7],coin:.3,level:2,from:4,to:1});
+ assert.equal(r.uniform,false);assert.equal(r.supported,true);assert.equal(r.lineWin,9);assert.equal(r.credit,90);assert.equal(r.debit,0);assert.equal(r.net,90);
+ const three=calculateTigerSettlement({grid:[6,6,6,2,6,2,6,6,6],coin:.3,level:2,from:1,to:1});
+ assert.deepEqual(three.wins.map(w=>w.line),[1,4,5]);assert.equal(three.multiplier,1);assert.equal(three.credit,9);
+});
+test('Tiger gap-aware audit closes missing terminal at resumed base and does not merge the next root',()=>{
+ const tr=n=>{const r=response(n,1,4,{18:-3,106:5});delete r.data.fields[17];return r;};
+ const failed=n=>({...request(n),responseDiagnostic:{format:'binary126-decode-failed',httpStatus:200}});
+ const r=auditTigerRecording(capture([request(1),tr(2),failed(3),request(4),response(5,1,1),request(6),tr(7)]));
+ assert.equal(r.spinResponses,3);assert.equal(r.lineMismatchResponses,0);assert.equal(r.missingFeatureTerminals,1);assert.equal(r.complete,false);assert.equal(r.features.length,2);
+ assert.equal(r.features[0].terminal,null);assert.equal(r.features[0].credit,null);assert.equal(r.features[0].status,'missing-terminal');assert.equal(r.features[0].resumedAt,5);assert.deepEqual(r.features[0].undecodedRequests,[3]);
+ assert.equal(r.features[1].trigger,7);assert.equal(r.features[1].status,'open-at-end');assert.deepEqual(r.features[1].undecodedRequests,[]);
+});
+test('Tiger gap-aware audit reports orphan terminal and parent mismatch instead of inventing a link',()=>{
+ const tr=response(2,1,4,{sid:'round-1',psid:'round-1',18:-3});delete tr.data.fields[17];
+ const terminal=response(4,4,1,{sid:'round-3',psid:'round-2',53:Array(9).fill(6),58:{1:5,2:5,3:5,4:5,5:5},101:Object.entries(TIGER_LINES).map(([n,p])=>({line:Number(n),positions:[...p]})),102:[1,2,3,4,5].map(line=>({line,win:3})),17:150,18:150,56:{4:1},106:6});
+ const r=auditTigerRecording(capture([request(1),tr,request(3),terminal]));
+ assert.equal(r.complete,false);assert.equal(r.features.length,2);assert.equal(r.missingFeatureTerminals,1);assert.equal(r.orphanFeatureContinuations,1);assert.equal(r.features[0].terminal,null);assert.equal(r.features[1].trigger,null);assert.equal(r.features[1].terminal,4);assert.equal(r.features[1].status,'missing-trigger');assert.deepEqual(r.features[1].undecodedRequests,[]);
+});
+test('Tiger audit rejects reordered local sequences rather than infer features from shuffled history',()=>{
+ assert.throws(()=>auditTigerRecording(capture([request(3),request(1)])),/sequence/);
 });

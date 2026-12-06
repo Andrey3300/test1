@@ -1,0 +1,188 @@
+{
+  "version": "tiger-rules-audit-2",
+  "schemaRevision": "native-api-1",
+  "spinRequests": 564,
+  "spinResponses": 553,
+  "linesCompared": 553,
+  "lineMismatchResponses": 0,
+  "totalCompared": 155,
+  "totalMatches": 155,
+  "totalOmitted": 398,
+  "zeroTotalOmitted": 398,
+  "nonzeroTotalOmitted": 0,
+  "netCompared": 525,
+  "netMatches": 525,
+  "baseSettlements": 539,
+  "respinSettlements": 6,
+  "deferredResponses": 8,
+  "x10Settlements": 10,
+  "uniformX10": 5,
+  "mixedX10": 5,
+  "missingFeatureTerminals": 2,
+  "orphanFeatureContinuations": 0,
+  "lastReadableState": {
+    "sequence": 1118,
+    "from": 4,
+    "to": 1
+  },
+  "unsupportedSettlements": 0,
+  "undecodedResponses": [
+    {
+      "sequence": 202,
+      "format": "binary126-decode-failed",
+      "httpStatus": 200
+    },
+    {
+      "sequence": 203,
+      "format": "binary126-decode-failed",
+      "httpStatus": 200
+    },
+    {
+      "sequence": 316,
+      "format": "binary126-decode-failed",
+      "httpStatus": 200
+    },
+    {
+      "sequence": 317,
+      "format": "binary126-decode-failed",
+      "httpStatus": 200
+    },
+    {
+      "sequence": 462,
+      "format": "binary126-decode-failed",
+      "httpStatus": 200
+    },
+    {
+      "sequence": 463,
+      "format": "binary126-decode-failed",
+      "httpStatus": 200
+    },
+    {
+      "sequence": 464,
+      "format": "binary126-decode-failed",
+      "httpStatus": 200
+    },
+    {
+      "sequence": 465,
+      "format": "binary126-decode-failed",
+      "httpStatus": 200
+    },
+    {
+      "sequence": 804,
+      "format": "binary126-decode-failed",
+      "httpStatus": 200
+    },
+    {
+      "sequence": 805,
+      "format": "binary126-decode-failed",
+      "httpStatus": 200
+    },
+    {
+      "sequence": 806,
+      "format": "binary126-decode-failed",
+      "httpStatus": 200
+    }
+  ],
+  "features": [
+    {
+      "trigger": 201,
+      "terminal": 205,
+      "symbol": 5,
+      "observedContinuations": 1,
+      "reportedRespinCount": 3,
+      "undecodedRequests": [
+        202,
+        203
+      ],
+      "credit": 240,
+      "status": "observed-terminal"
+    },
+    {
+      "trigger": 315,
+      "terminal": 319,
+      "symbol": 6,
+      "observedContinuations": 1,
+      "reportedRespinCount": 3,
+      "undecodedRequests": [
+        316,
+        317
+      ],
+      "credit": 150,
+      "status": "observed-terminal"
+    },
+    {
+      "trigger": 361,
+      "terminal": 363,
+      "symbol": 7,
+      "observedContinuations": 1,
+      "reportedRespinCount": 1,
+      "undecodedRequests": [],
+      "credit": 90,
+      "status": "observed-terminal"
+    },
+    {
+      "trigger": 461,
+      "terminal": null,
+      "symbol": 3,
+      "observedContinuations": 0,
+      "reportedRespinCount": null,
+      "undecodedRequests": [
+        462,
+        463,
+        464,
+        465
+      ],
+      "credit": null,
+      "status": "missing-terminal",
+      "resumedAt": 467
+    },
+    {
+      "trigger": 803,
+      "terminal": null,
+      "symbol": 2,
+      "observedContinuations": 0,
+      "reportedRespinCount": null,
+      "undecodedRequests": [
+        804,
+        805,
+        806
+      ],
+      "credit": null,
+      "status": "missing-terminal",
+      "resumedAt": 808
+    },
+    {
+      "trigger": 846,
+      "terminal": 848,
+      "symbol": 7,
+      "observedContinuations": 1,
+      "reportedRespinCount": 1,
+      "undecodedRequests": [],
+      "credit": 90,
+      "status": "observed-terminal"
+    },
+    {
+      "trigger": 952,
+      "terminal": 954,
+      "symbol": 7,
+      "observedContinuations": 1,
+      "reportedRespinCount": 1,
+      "undecodedRequests": [],
+      "credit": 90,
+      "status": "observed-terminal"
+    },
+    {
+      "trigger": 1116,
+      "terminal": 1118,
+      "symbol": 7,
+      "observedContinuations": 1,
+      "reportedRespinCount": 1,
+      "undecodedRequests": [],
+      "credit": 90,
+      "status": "observed-terminal"
+    }
+  ],
+  "mismatchSequences": [],
+  "unknownResponseTags": [],
+  "complete": false
+}

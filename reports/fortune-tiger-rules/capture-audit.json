@@ -1,5 +1,5 @@
 {
-  "version": "tiger-rules-audit-1",
+  "version": "tiger-rules-audit-2",
   "schemaRevision": "native-api-1",
   "spinRequests": 399,
   "spinResponses": 397,
@@ -15,7 +15,16 @@
   "baseSettlements": 391,
   "respinSettlements": 3,
   "deferredResponses": 3,
+  "x10Settlements": 4,
   "uniformX10": 4,
+  "mixedX10": 0,
+  "missingFeatureTerminals": 0,
+  "orphanFeatureContinuations": 0,
+  "lastReadableState": {
+    "sequence": 797,
+    "from": 1,
+    "to": 1
+  },
   "unsupportedSettlements": 0,
   "undecodedResponses": [
     {
@@ -40,7 +49,8 @@
         300,
         301
       ],
-      "credit": 150
+      "credit": 150,
+      "status": "observed-terminal"
     },
     {
       "trigger": 325,
@@ -49,7 +59,8 @@
       "observedContinuations": 1,
       "reportedRespinCount": 1,
       "undecodedRequests": [],
-      "credit": 150
+      "credit": 150,
+      "status": "observed-terminal"
     },
     {
       "trigger": 615,
@@ -58,7 +69,8 @@
       "observedContinuations": 1,
       "reportedRespinCount": 1,
       "undecodedRequests": [],
-      "credit": 150
+      "credit": 150,
+      "status": "observed-terminal"
     }
   ],
   "mismatchSequences": [],
