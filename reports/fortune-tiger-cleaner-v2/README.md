@@ -53,10 +53,33 @@ bonuses/multipliers and absent optional protobuf fields must be respected.
 - Deterministic ZIP and embedded source equality, privacy sentinel tests. No actual
   user's raw HAR or captured credentials committed. Existing games/math untouched.
 
-## Next
+## Received v2 intake analysis
 
-User opens v2, selects the saved **original large HAR**, checks output, sends only
-`fortune-tiger-sanitized-v2.json` (or diagnostic-v2 if no grids). Inspect the new
-metadata before adding any field-value decoder. Further schema revisions, if needed,
-will also use that same saved recording; no demand to catch another rare feature.
-Automatic cleaning isn't an absolute anonymity guarantee: review before sharing.
+Inspected the user-supplied `fortune-tiger-sanitized-v2.json` (not the original
+HAR). All entries, after removing the newly added request/response diagnostics,
+are exactly equal to the previous large v1 intake. No additional response grids
+were recovered:399 Spin requests,397 Spin responses/grids,1 GameInfo response.
+
+-400 OPTIONS preflights are separate. unavailableBodies=0, malformedBodies=0,
+  rejectedValues=0; all400 non-preflight game HTTP responses have status200.
+- Requests sequence300 and301 each have a response body in size bucket257–1024
+  bytes and `binary126-decode-failed`, HTTP200. Thus these are not absent HAR
+  bodies or HTTP error statuses. The broad decode failure does not identify the
+  exact failing stage, establish semantic success, or exclude an encoded server
+  error/alternate message/corrupted body. Do not label them successful spins.
+- The third unsupported body is the GameInfo request (`binary-schema-unrecognized`,
+  1–64 bytes); its response and initial grid were decoded. It is not a third
+  missing Spin response.
+-827 unknown field occurrences are six tag/wire categories: request3/0=400,
+  request5/2=399, response104/0=11,106/0=11,108/0=3,56/2=3. Request-side799,
+  response-side28. Response104/106/108 are small varints;56 is1–64 bytes.
+  Aggregate counts cannot establish which individual responses contain them,
+  their meaning or their actual values. Keep these values excluded pending
+  schema review; equal counts alone are not proof of a relationship.
+- Known response states remain391×1→1,3×1→4,3×4→1.
+
+Next engineering step is local schema/decoder review against the existing game
+assets and fixtures before changing allowlists or asking for further diagnostic
+reprocessing. No new spins or raw HAR requested. No game-math changes and no
+claim that the missing two outcomes or full server math were recovered.
+User captures are not committed to the repository.
