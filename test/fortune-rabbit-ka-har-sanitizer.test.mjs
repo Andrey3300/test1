@@ -156,8 +156,13 @@ test('Rabbit hostile unknown keys/values, private fields and errors never echo i
   assert.ok(r.output.stats.unknownFieldsRemoved > 0);
   assert.ok(r.output.stats.privateFieldsRemoved > 0);
   assert.ok(r.output.stats.rejectedValues > 0);
-  assert.ok(!r.serialized.includes('PRIVATE'));
+  // Values/IDs are never exported; only the unknown field NAME (no value) is recorded for review.
+  assert.ok(!r.serialized.includes('PRIVATE_VALUE'));
+  assert.ok(!r.serialized.includes('PRIVATE_SID'));
   assert.ok(!r.serialized.includes('111222333'));
+  // Discovery: unknown field NAME recorded (not value), so we can extend the allowlist.
+  assert.ok(r.output.diagnostics.unknownFields['md.PRIVATE_KEY']);
+  assert.ok(!JSON.stringify(r.output.diagnostics.unknownFields).includes('PRIVATE_VALUE'));
 });
 
 test('Rabbit decodes base64 JSON, URLSearchParams form and request param bodies', () => {
