@@ -165,6 +165,46 @@ test('Rabbit hostile unknown keys/values, private fields and errors never echo i
   assert.ok(!JSON.stringify(r.output.diagnostics.unknownFields).includes('PRIVATE_VALUE'));
 });
 
+test('Rabbit retains reviewed game fields (rf/sp/asi/xp/dl/lvl/abp/gv/rtp/drs) and drops locale/device fields without warning', () => {
+  const md = structuredClone(fx.spins[0].md);
+  md.rf = 3; md.sp = 1; md.tz = 5; md.mb = true; md.pac = {};
+  md.as = [{ asi: 7 }];
+  const body = { md, lvl: { lvl: 2, xp: 120, bc: 0, cps: 2, sc: 0, wb: 0 }, xp: 120, dl: 1, cc: 'RU' };
+  const start = structuredClone(fx.start);
+  start.gv = 1; start.rtp = 96.7; start.drs = true; start.abp = [1, 2, 5]; start.cc = 'RU'; start.ln = 'ru';
+  const r = extract(har([
+    entry(start, { reqData: startReq, path: '/kaga/ftg_1010/rmp/startGame' }),
+    entry(body, { reqData: spinReq() }),
+  ]));
+  const s = r.output.stats;
+  assert.equal(s.unknownFieldsRemoved, 0, 'all observed real fields are reviewed');
+  assert.ok(s.reviewedDropFields > 0, 'locale/device fields dropped as reviewed');
+  assert.ok(!r.output.warnings.some(w => w.includes('неподдержанные поля')));
+  const spin = r.output.entries.find(x => x.kind === 'spin' && x.direction === 'response').data;
+  assert.equal(spin.md.rf, 3);
+  assert.equal(spin.md.sp, 1);
+  assert.equal(spin.md.as[0].asi, 7);
+  assert.equal(spin.xp, 120);
+  assert.equal(spin.dl, 1);
+  assert.equal(spin.lvl.lvl, 2);
+  assert.equal(spin.lvl.bc, 0);
+  assert.equal(spin.lvl.sc, 0);
+  assert.equal(spin.lvl.wb, 0);
+  const st = r.output.entries.find(x => x.kind === 'startGame' && x.direction === 'response').data;
+  assert.equal(st.gv, 1);
+  assert.equal(st.rtp, 96.7);
+  assert.equal(st.drs, true);
+  assert.deepEqual(st.abp, [1, 2, 5]);
+  // dropped fields: values must not appear
+  assert.ok(!('tz' in spin.md));
+  assert.ok(!('mb' in spin.md));
+  assert.ok(!('pac' in spin.md));
+  assert.ok(!('cc' in spin));
+  assert.ok(!('ln' in st));
+  assert.ok(!('cc' in st));
+  assert.ok(!r.serialized.includes('RU'));
+});
+
 test('Rabbit decodes base64 JSON, URLSearchParams form and request param bodies', () => {
   const b64 = entry(fx.spins[0], { reqData: spinReq(), encoding: 'base64' });
   const form = entry(fx.spins[0], { reqData: spinReq(), params: true });

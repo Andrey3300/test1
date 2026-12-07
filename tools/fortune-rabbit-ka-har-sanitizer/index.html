@@ -15,10 +15,13 @@ const RabbitHarSanitizer=(()=>{
  const MAX_BYTES=128*1024*1024,MAX_BODY=4*1024*1024,MAX_ITEMS=200000,MAX_NODES=3000000;
  const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v),own=(v,k)=>Object.hasOwn(v,k);
  const privateKey=/token|session|user|player|account|balance|cookie|auth|secret|password|email|header|host|url|time|^si$|^sid$|^tid$|^un$|^bl$|^cr$|^pcr$|^obb$|^pbb$|^tsb$|^tsw$|^sdt$|^rd$|^psp$|^psd$|^lgn$|^es$|^ab$|^lvp$|^pg$|^pp$|^pn$|^ak$|^loc$|^on$|^jrd$|^to2?$|^mc$|^mi$|^cs$|^gs$|^ds$|^job$|^dpb$|^iSb$/i;
- const stateNums=new Set('sel cps ncps atb twg swm sw swu tw fsw fsr acb tfw dn nd pwa xjp'.split(' '));
+ const stateNums=new Set('sel cps ncps atb twg swm sw swu tw fsw fsr acb tfw dn nd pwa xjp rf sp asi'.split(' '));
  const stateFlags=new Set(['v','fs']);
- const initNums=new Set('mgs mwdm cbt mm cud cd gm'.split(' '));
- const initFlags=new Set('ssd sct dbf cp nmb rsb rpa sps rww sgn sjp fs dnre srgp dtp ssw dap rrb'.split(' '));
+ const initNums=new Set('mgs mwdm cbt mm cud cd gm gv rtp'.split(' '));
+ const initFlags=new Set('ssd sct dbf cp nmb rsb rpa sps rww sgn sjp fs dnre srgp dtp ssw dap rrb drs'.split(' '));
+ const levelNums=new Set('lvl xp bc cps sc wb'.split(' '));
+// Reviewed-and-dropped (locale/device/transport/empty-config); not "unknown".
+const dropKnown=new Set('tz mb cc ln jlc tb pac gm'.split(' '));
 const requestNums=new Set('sel cps atb dn p lbi'.split(' '));
 const commands=new Set(['startGame','selectGame','preconfig','spin','bonusPick','endBonusPick']);
 const routine=new Set(['ping','png','endSession','gameRecall']);
@@ -27,7 +30,7 @@ const routineFamily={ping:'command',png:'rmp',endSession:'rmp',gameRecall:'rmp'}
  function extract(har){
   if(!obj(har)||!obj(har.log)||!Array.isArray(har.log.entries))throw Error('Нужен исходный HAR с log.entries, не очищенный JSON.');
   if(har.log.entries.length>MAX_ITEMS)throw Error('Лимит записей; разделите HAR.');
-  const entries=[],contexts=new Map(),stats={harEntries:har.log.entries.length,recognizedEntries:0,requests:0,responses:0,startResponses:0,selectResponses:0,spinRequests:0,spinResponses:0,gridReplies:0,initGrids:0,alternateFrames:0,featureTriggers:0,freeStepReplies:0,coinStateReplies:0,freeStateReplies:0,terminalFeatureReplies:0,spinRepliesWithoutGrid:0,missingSpinResponses:0,unmatchedSpinResponses:0,privateFieldsRemoved:0,unknownFieldsRemoved:0,rejectedValues:0,unavailableBodies:0,malformedBodies:0,unsupportedBodies:0,oversizedBodies:0,foreignGameEntries:0,unidentifiedGameEntries:0,unsupportedActions:0,routineEntries:0,preflightEntries:0,httpErrorEntries:0};
+  const entries=[],contexts=new Map(),stats={harEntries:har.log.entries.length,recognizedEntries:0,requests:0,responses:0,startResponses:0,selectResponses:0,spinRequests:0,spinResponses:0,gridReplies:0,initGrids:0,alternateFrames:0,featureTriggers:0,freeStepReplies:0,coinStateReplies:0,freeStateReplies:0,terminalFeatureReplies:0,spinRepliesWithoutGrid:0,missingSpinResponses:0,unmatchedSpinResponses:0,privateFieldsRemoved:0,unknownFieldsRemoved:0,reviewedDropFields:0,rejectedValues:0,unavailableBodies:0,malformedBodies:0,unsupportedBodies:0,oversizedBodies:0,foreignGameEntries:0,unidentifiedGameEntries:0,unsupportedActions:0,routineEntries:0,preflightEntries:0,httpErrorEntries:0};
   const diagnostics={bodyFormats:{request:{},response:{}},unknownValueTypes:{},unknownFields:{},httpStatuses:{},note:'Fixed categories and counters only. Unknown field NAMES (no values) are listed under unknownFields for review; original IDs, values and raw bytes are never exported.'};
   let nodes=0,totalBytes=0;
   function touch(depth=0){if(++nodes>MAX_NODES||depth>24)throw Error('Лимит структуры; разделите HAR.');}
@@ -35,6 +38,7 @@ const routineFamily={ping:'command',png:'rmp',endSession:'rmp',gameRecall:'rmp'}
   const MAX_UNKNOWN=600;
   function unknown(k,v,prefix){const full=(prefix?prefix+'.':'')+k;
    if(privateKey.test(k)){stats.privateFieldsRemoved++;return;}
+   if(dropKnown.has(k)){stats.reviewedDropFields++;return;}
    stats.unknownFieldsRemoved++;const t=v===null?'null':Array.isArray(v)?'array':typeof v;diagnostics.unknownValueTypes[t]=(diagnostics.unknownValueTypes[t]||0)+1;
    if(Object.keys(diagnostics.unknownFields).length<=MAX_UNKNOWN){const u=diagnostics.unknownFields[full]||(diagnostics.unknownFields[full]={count:0,types:{}});u.count++;u.types[t]=(u.types[t]||0)+1;if(t==='object'&&Object.keys(v).length<=24)u.keys=[...(new Set((u.keys||[]).concat(Object.keys(v))))];}
   }
@@ -71,6 +75,10 @@ const routineFamily={ping:'command',png:'rmp',endSession:'rmp',gameRecall:'rmp'}
    else if(k==='gn'){if(isRabbit(x))z='FortuneRabbit';else stats.rejectedValues++;}
    else if(kind==='startGame'&&initNums.has(k))z=number(x);
    else if(kind==='startGame'&&initFlags.has(k))z=flag(x);
+   else if(kind==='startGame'&&k==='abp')z=vector(x);
+   else if(kind==='spin'&&['xp','dl'].includes(k))z=number(x);
+   else if(kind==='spin'&&k==='lvl'&&obj(x)){z={};for(const[kk,vv]of Object.entries(x)){if(levelNums.has(kk)){const n=number(vv);if(n!==undefined)z[kk]=n;}else unknown(kk,vv,p+'.lvl');}}
+   else if(kind==='spin'&&k==='lvl'){stats.rejectedValues++;}
    else unknown(k,x,p);
    if(z!==undefined)out[k]=z;
   }return out;}
