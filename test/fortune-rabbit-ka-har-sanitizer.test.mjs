@@ -205,6 +205,37 @@ test('Rabbit retains reviewed game fields (rf/sp/asi/xp/dl/lvl/abp/gv/rtp/drs) a
   assert.ok(!r.serialized.includes('RU'));
 });
 
+test('Rabbit explicit spin error (e:true) is a reviewed outcome, not a missing grid', () => {
+  const good = structuredClone(fx.spins[0]);
+  const errBody = { e: true, ec: 6 };
+  const r = extract(har([
+    entry(good, { reqData: spinReq() }),
+    entry(errBody, { reqData: spinReq() }),
+  ]));
+  const s = r.output.stats;
+  assert.equal(s.spinResponses, 2);
+  assert.equal(s.gridReplies, 1);
+  assert.equal(s.spinErrorReplies, 1);
+  assert.equal(s.spinRepliesWithoutGrid, 0);
+  assert.ok(!r.output.warnings.some(w => w.includes('Полнота серии не подтверждена')));
+  assert.ok(r.output.warnings.some(w => w.includes('ошибкой сервера')));
+  // error response preserved (e/ec) and paired
+  const errOut = r.output.entries.find(e => e.kind === 'spin' && e.direction === 'response' && e.data.e === true);
+  assert.deepEqual(errOut.data, { e: true, ec: 6 });
+  assert.ok(errOut.replyTo);
+});
+
+test('Rabbit non-error spin response without full grid still warns of incompleteness', () => {
+  const partial = structuredClone(fx.spins[0]);
+  delete partial.md.st; // grid absent, but no error flag -> genuine data gap
+  const r = extract(har([entry(partial, { reqData: spinReq() })]));
+  const s = r.output.stats;
+  assert.equal(s.gridReplies, 0);
+  assert.equal(s.spinRepliesWithoutGrid, 1);
+  assert.equal(s.spinErrorReplies, 0);
+  assert.ok(r.output.warnings.some(w => w.includes('Полнота серии не подтверждена')));
+});
+
 test('Rabbit decodes base64 JSON, URLSearchParams form and request param bodies', () => {
   const b64 = entry(fx.spins[0], { reqData: spinReq(), encoding: 'base64' });
   const form = entry(fx.spins[0], { reqData: spinReq(), params: true });

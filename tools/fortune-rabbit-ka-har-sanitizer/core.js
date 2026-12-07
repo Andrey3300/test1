@@ -20,7 +20,7 @@ const routineFamily={ping:'command',png:'rmp',endSession:'rmp',gameRecall:'rmp'}
  function extract(har){
   if(!obj(har)||!obj(har.log)||!Array.isArray(har.log.entries))throw Error('Нужен исходный HAR с log.entries, не очищенный JSON.');
   if(har.log.entries.length>MAX_ITEMS)throw Error('Лимит записей; разделите HAR.');
-  const entries=[],contexts=new Map(),stats={harEntries:har.log.entries.length,recognizedEntries:0,requests:0,responses:0,startResponses:0,selectResponses:0,spinRequests:0,spinResponses:0,gridReplies:0,initGrids:0,alternateFrames:0,featureTriggers:0,freeStepReplies:0,coinStateReplies:0,freeStateReplies:0,terminalFeatureReplies:0,spinRepliesWithoutGrid:0,missingSpinResponses:0,unmatchedSpinResponses:0,privateFieldsRemoved:0,unknownFieldsRemoved:0,reviewedDropFields:0,rejectedValues:0,unavailableBodies:0,malformedBodies:0,unsupportedBodies:0,oversizedBodies:0,foreignGameEntries:0,unidentifiedGameEntries:0,unsupportedActions:0,routineEntries:0,preflightEntries:0,httpErrorEntries:0};
+  const entries=[],contexts=new Map(),stats={harEntries:har.log.entries.length,recognizedEntries:0,requests:0,responses:0,startResponses:0,selectResponses:0,spinRequests:0,spinResponses:0,gridReplies:0,initGrids:0,alternateFrames:0,featureTriggers:0,freeStepReplies:0,coinStateReplies:0,freeStateReplies:0,terminalFeatureReplies:0,spinRepliesWithoutGrid:0,spinErrorReplies:0,missingSpinResponses:0,unmatchedSpinResponses:0,privateFieldsRemoved:0,unknownFieldsRemoved:0,reviewedDropFields:0,rejectedValues:0,unavailableBodies:0,malformedBodies:0,unsupportedBodies:0,oversizedBodies:0,foreignGameEntries:0,unidentifiedGameEntries:0,unsupportedActions:0,routineEntries:0,preflightEntries:0,httpErrorEntries:0};
   const diagnostics={bodyFormats:{request:{},response:{}},unknownValueTypes:{},unknownFields:{},httpStatuses:{},note:'Fixed categories and counters only. Unknown field NAMES (no values) are listed under unknownFields for review; original IDs, values and raw bytes are never exported.'};
   let nodes=0,totalBytes=0;
   function touch(depth=0){if(++nodes>MAX_NODES||depth>24)throw Error('Лимит структуры; разделите HAR.');}
@@ -107,7 +107,9 @@ const routineFamily={ping:'command',png:'rmp',endSession:'rmp',gameRecall:'rmp'}
     if(kind==='startGame'){stats.startResponses++;if(grid(data.sgr?.lsd))stats.initGrids++;}
     if(kind==='selectGame'){stats.selectResponses++;if(grid(data.lsd))stats.initGrids++;}
     if(kind==='spin'){
-     stats.spinResponses++;if(!qrow)stats.unmatchedSpinResponses++;if(grid(data.md))stats.gridReplies++;else stats.spinRepliesWithoutGrid++;
+     stats.spinResponses++;if(!qrow)stats.unmatchedSpinResponses++;
+     const isErr=res.e===true;
+     if(grid(data.md))stats.gridReplies++;else if(isErr)stats.spinErrorReplies++;else stats.spinRepliesWithoutGrid++;
      const md=data.md;if(md){stats.alternateFrames+=(md.as?.length||0);if(md.fsw>0)stats.featureTriggers++;if(md.fs===true)stats.freeStepReplies++;if(md.sm?.[4]===2)stats.coinStateReplies++;if(md.sm?.[4]===1)stats.freeStateReplies++;if(md.fs===true&&md.fsr===0)stats.terminalFeatureReplies++;}
     }
    }
@@ -117,7 +119,8 @@ const routineFamily={ping:'command',png:'rmp',endSession:'rmp',gameRecall:'rmp'}
   const warnings=[];
   if(!stats.gridReplies)warnings.push('Нет Spin-ответов с полным native st[18]. Это диагностический файл, не полная серия. Большую серию пока не записывайте; сначала пришлите короткий очищенный тест.');
   if(!stats.startResponses&&!stats.selectResponses)warnings.push('Не найден startGame/selectGame. Сохраните исходный HAR и сначала переочистите его; отсутствие init не доказывает поздний старт записи.');
-  if(stats.missingSpinResponses||stats.spinRepliesWithoutGrid||stats.unmatchedSpinResponses)warnings.push('Есть пропущенные/непарные ответы или ответы без полной сетки. Полнота серии не подтверждена.');
+  if(stats.missingSpinResponses||stats.spinRepliesWithoutGrid||stats.unmatchedSpinResponses)warnings.push('Есть пропущенные/непарные ответы или ответы без полной сетки (не ошибки сервера). Полнота серии не подтверждена.');
+  if(stats.spinErrorReplies)warnings.push('Есть spin-ответы с ошибкой сервера (e:true, без сетки): '+stats.spinErrorReplies+'. Это штатные отказы, не потерянные данные; проверьте, не прерывалась ли запись при выгрузке HAR.');
   if(stats.rejectedValues||stats.unknownFieldsRemoved||stats.unsupportedActions)warnings.push('Есть неподдержанные поля/значения/команды. Их значения удалены; имена (без значений) — в diagnostics.unknownFields. Сначала проверьте короткий очищенный тест; оригинал HAR оставьте у себя, чтобы я мог расширить список полей.');
   if(stats.malformedBodies||stats.unavailableBodies||stats.unsupportedBodies||stats.oversizedBodies||stats.httpErrorEntries)warnings.push('Есть недоступные/нечитаемые/слишком большие тела либо HTTP-ошибки. Сырые сообщения не экспортируются; проверьте HAR with content.');
   if(stats.foreignGameEntries||stats.unidentifiedGameEntries)warnings.push('Часть обмена относится к другой/неопределённой игре. Для большой серии используйте одну оригинальную игру KA FortuneRabbit и запись с её загрузки.');
