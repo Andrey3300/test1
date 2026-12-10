@@ -9,6 +9,8 @@ import vm from 'node:vm';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { rabbitDraw } from '../lib/rabbit21.js';
+import { mulberry32 } from '../lib/engines.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SITE = process.env.SITE || 'http://127.0.0.1:8870';
@@ -40,6 +42,46 @@ function mockOutcome(spinIndex, bought) {
   return { win: 0, fs: false };
 }
 
+/* Fortune Rabbit в mock-фазе: кошелёк держит раунд с фриспинами «висящим», пока мост
+   не пройдёт шаги по порядку и не вызовет finish, а следующий платный спин до этого
+   получает 409 — как настоящий сервер. Раунды даёт настоящий генератор (lib/rabbit21.js),
+   поэтому мост проверяется на тех же полях, что и на сервере. Сид подобран так, чтобы
+   фриспины начались на 46-м платном спине. */
+function rabbitMock(mock, pathname, body, send) {
+  const fail = (status, obj) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json' } });
+  if (pathname === '/api/sync/start') {
+    const p = mock.pending;
+    return send({ balance: mock.balance, tokens: mock.balance, k: 1, win: 0, fs: false, resume: p ? { id: p.id, pending: true, result: p.result, progress: p.progress } : null });
+  }
+  if (pathname === '/api/sync/topup') { mock.balance = r2(mock.balance + 1000); return send({ balance: mock.balance }); }
+  if (pathname === '/api/sync/settle') return send({ balance: mock.balance, win: Number(body.win) || 0 });
+  if (pathname === '/api/sync/spin') {
+    if (mock.pending) return fail(409, { error: 'pending', message: 'Fortune Rabbit free-spin cycle is not finished' });
+    const bet = r2(Number(body.bet));
+    if (!Number.isFinite(bet) || bet <= 0) return fail(400, { error: 'mock', message: 'bad bet ' + JSON.stringify(body) });
+    const result = rabbitDraw(mulberry32(5257 + mock.spinIndex++), { bet });
+    const id = mock.nonce++;
+    mock.balance = r2(mock.balance - bet + result.totalWin);
+    mock.pending = result.fs ? { id, result, progress: 0 } : null;
+    return send({ id, balance: mock.balance, tokens: mock.balance, nonce: mock.nonce, bet, win: result.totalWin, k: 1, result, stake: bet, pending: !!result.fs, progress: 0 });
+  }
+  if (pathname === '/api/sync/rabbit/step') {
+    const p = mock.pending;
+    if (!p || body.id !== p.id) return fail(404, { error: 'not_found' });
+    if (body.step !== p.progress + 1) return fail(409, { error: 'order', message: 'Rabbit steps must be consumed in order' });
+    p.progress = body.step;
+    return send({ balance: mock.balance, pending: true, progress: p.progress });
+  }
+  if (pathname === '/api/sync/rabbit/finish') {
+    const p = mock.pending;
+    if (!p || body.id !== p.id) return fail(404, { error: 'not_found' });
+    if (p.progress !== p.result.rounds.length - 1) return fail(409, { error: 'unfinished', message: 'Rabbit cycle is not finished' });
+    mock.pending = null;
+    return send({ balance: mock.balance, pending: false, progress: p.progress });
+  }
+  return new Response('{}', { status: 404 });
+}
+
 /* ---------- сборка окружения ---------- */
 function makeEnv(gameId, mode /* 'mock' | 'real' */, opts = {}) {
   const dir = path.join(ROOT, 'games', gameId);
@@ -52,7 +94,7 @@ function makeEnv(gameId, mode /* 'mock' | 'real' */, opts = {}) {
     debug: () => {},
     trace: () => {},
   };
-  const mock = { balance: 10000, nonce: 0, spinIndex: 0 };
+  const mock = { balance: 10000, nonce: 0, spinIndex: 0, pending: null };
 
   const qs = `?__token=${encodeURIComponent(user.token)}&__site=${encodeURIComponent(SITE)}&__game=${encodeURIComponent(gameId)}`;
   const loc = {
@@ -91,6 +133,7 @@ function makeEnv(gameId, mode /* 'mock' | 'real' */, opts = {}) {
     try { body = init && init.body ? JSON.parse(init.body) : {}; }
     catch (e) { globalThis.__mockFail = 'body parse: ' + e.message + ' raw=' + String(init && init.body).slice(0, 120); body = {}; }
     const send = obj => new Response(JSON.stringify(obj), { status: 200, headers: { 'content-type': 'application/json' } });
+    if (gameId === '07-fortune-rabbit-ka') return rabbitMock(mock, pathname, body, send);
     if (pathname === '/api/sync/start') return send({ balance: mock.balance, k: 1, win: 0, fs: false });
     if (pathname === '/api/sync/topup') { mock.balance = r2(mock.balance + 1000); return send({ balance: mock.balance }); }
     if (pathname === '/api/sync/settle') return send({ balance: mock.balance, win: Number(body.win) || 0 });
