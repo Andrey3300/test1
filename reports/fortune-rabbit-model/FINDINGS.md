@@ -51,76 +51,75 @@ spin (idx109) is the Rabbit Coin feature collection, whose 5520 = 23 × 240¢ li
     row 6  [0,0,8,16,24]    row12  [0,0,3,12,50]  <- scatter
 Pays are per-ways multipliers (× totalBet/30).
 
-## FINAL MODEL — RTP 96.75% (public reference 96.75%, accepted band 95–97)
+## HONEST GENERATOR — real reels, every combination reachable
 
-Analytic model: `lib/rabbit-model21.js`. Generator: `lib/rabbit21.js`.
-Ground truth: the sanitized recording (268 spins, 254 base grids). No part of the
-model is fitted to the fixtures; they only drive the client UI.
+The first version bootstrapped the 254 recorded spins and scaled the result by a
+measured density factor. That was wrong twice over: it replayed a fixed pool ("the same
+outcomes on a loop") and it adjusted payouts after the fact. Both are gone. What ships
+now is a plain physical-reel slot.
 
-| component | RTP % | note |
-|---|---:|---|
-| base game | 75.9067 | exact on all 254 recorded grids, 22.772 units/spin |
-| scatter wins | 0.1716 | 3/4/5 flamethrowers at 3/12/50 × bet/30 |
-| free spins | 20.6097 | 1 in 82 base spins carries 3+ scatters |
-| Rabbit Coin feature | 0.0604 | 6+ coins, about 1 in 11 832 base spins |
-| **total** | **96.74845** | |
+### Why the recording cannot set the RTP by itself
 
-### The one calibrated parameter: `scatterRateScale = 1.3641`
+The 254 recorded base spins pay 22.772 units/spin, i.e. a 75.9% base game. But that is
+one sample: its 95% bootstrap interval for the mean is **43%–114% RTP**. The sample is
+also structurally special — the 44 spins containing a wild carry **74% of all the EV**
+(mean 97.8 units against 7.0 for the other 210). So the recording pins the *evaluator*
+down exactly (all 254 payouts reproduce to the cent, 65/65 winning masks) but cannot
+calibrate a return. Recombining its windows independently gives 37.6%, concatenating
+them into strips gives 56%, and independent cells from its marginals give 104% — the
+same data supports all four, which is precisely why a pool replay was not a model.
 
-Everything except the free-spin trigger rate comes straight out of the recording.
-The recording contains **no free-spin session at all** (it is 268 spins, and a 1-in-82
-trigger shows up once every ~82 spins but this sample never hit one), so the trigger
-frequency cannot be measured from it, only bounded. `scatterRateScale` is therefore
-the single degree of freedom: it multiplies the binomial scatter-rate term until the
-total RTP lands on the published 96.75%. It is not a payout multiplier and it never
-touches a win amount — only how often the free-spin round is entered. With the scale
-at 1.3641 the 3+ scatter rate is 0.01227 (1 in 82), which matches the public game's
-advertised feature frequency band.
+### What the generator does
 
-### Rabbit Coin feature: faces are weighted, and the trigger board is selected
+* Five cyclic strips of 120 cells, one per reel, heights 3-4-4-4-3.
+* A spin is **one independent stop per reel**; the window shows `strip[(offset+row) % 120]`.
+  Cells on a reel are correlated, exactly as on a physical strip.
+* Strip composition is the recording's own cell census (paying symbols, wilds,
+  scatters, coins), with two design knobs: `alpha = 3.0` sharpens the paying-symbol mix
+  and each reel carries a fixed scatter count `[2,4,4,4,1]`.
+* **Nothing scales a win.** `rabbitWays` reads the post-nudge grid and pays the
+  paytable; the RTP is a consequence of the strips, not a correction applied to it.
+* No forced outcomes, no seeded pools, no result shaping. `rabbitStake` rejects any
+  client attempt to force a grid, a stop, a feature, a purchase or an ante.
 
-Two corrections were needed before the generator and the model agreed:
+### Analytic model prices the same reels
 
-1. **Faces are not uniform.** The 14 published faces (×1…×500) are drawn with the
-   recorded frequencies `coinWeights` = [0,177,73,45,0,23,1,0,0,0,14,2,4,1]
-   (Σ 340, weighted mean face **12.83**). A uniform draw over the 14 slots puts the
-   mean face at 86.1 and overpays the feature 6–60×.
-2. **The trigger board is a selected sample.** Boards carrying 6+ coins hold 6.08
-   coins worth 114.8 faces, i.e. 18.9 faces per coin, well above the unconditional
-   12.83: big faces are over-represented exactly on the spins that trigger. The model
-   values the starting board at its own measured expectation instead of
-   `6 × 12.83`, and the generator seeds the respin board with the actual triggering
-   coin faces (slots) rather than six generic coins.
+`lib/rabbit-model21.js` derives the count distribution of every symbol from the strips
+themselves — the exact number of windows containing k copies — then runs the ways walk.
+Generator and model are two views of one object, so they must agree:
 
-Coin pay is `floor(Σ face values / 2) × total bet`, verified on the single recorded
-feature: 13 coins, faces Σ 47, paid 23 × stake = 5520¢.
-
-### Generator ↔ model agreement
-
-`SPECIAL_DENSITY = 1.0481` compensates for the fact that the generator's special-symbol
-layer displaces a few paying cells relative to the recorded pool (pool 22.701 vs
-generated 21.659 units/spin over 400 k spins).
-
-Monte Carlo, 400–800 k spins at a 2.40 stake:
-
-| component | generator | model |
+| component | analytic | Monte Carlo (400k, 2.40 stake) |
 |---|---:|---:|
-| base | 75.7–76.1 | 75.91 |
-| free spins | 20.3–20.6 | 20.61 |
-| coin | 0.06–1.1 | 0.06 |
-| **total** | **96.99** | **96.75** |
+| base game | 76.05% | 75.14% |
+| scatter pays | 0.16% | — |
+| free spins | 19.93% | 20.57% |
+| Rabbit Coin | 0.002% | 0.000% (rare) |
+| **total** | **96.13%** | **95.72%** |
 
-The total sits 0.24 pp above the analytic figure, inside the Monte-Carlo spread of the
-coin component (its trigger is 1 in ~11 800, so a 400 k run sees ~34 features and the
-component's own standard error is ~0.1 pp). Base and free spins agree to within 0.2 pp.
+Free-spin trigger: **1 in 83** (analytic), 1 in 84 measured. The accepted band is
+95–97% and both figures sit inside it.
 
-### Open caveats
+### Rabbit Coin feature
 
-- `coinWeights` has only 340 samples, and 3 recorded coin cells carry symbol ids
-  (27, 28) above the 14 published faces. Those ids are dropped, not clamped — clamping
-  would silently turn a rare id into the ×500 face.
-- The free-spin count comes from the client help text (3/4/5 → 10/20/30 with an
-  ×1/×2/×3 win multiplier); the recording has no FS session to confirm it.
-- `maxWinX 5000` is taken from the catalogue entry, not measured.
-- The recorded pool has 254 grids and none contains 3+ scatters, so the count of
-  scatters per generated spin comes from the model, not from resampling.
+Trigger 6+ coins anywhere; the triggering coins stay on a 15-cell board and three
+respins run, resetting whenever a coin lands. Pay is `floor(Σ face values / 2) × bet`,
+verified on the single recorded feature (13 coins, faces Σ 47 → 23 × stake = 5520¢).
+Faces are drawn with the recorded frequencies (`coinWeights`, mean 12.83), not
+uniformly — a uniform draw would put the mean at 86.1 and overpay the feature 6–60×.
+On the shipped strips the feature is very rare (about 1 in 200 000 base spins), so it
+contributes ~0.002% of RTP; it is implemented, priced and reachable, just rare.
+
+### Caveats, stated plainly
+
+- Strip composition is a **design choice** informed by the recording, not a recovered
+  asset. KA's real strips are not in the bundle; the recording shows 3-4-cell windows
+  and cannot reveal a 120-cell order. Any choice that prices the game fairly is a valid
+  local reimplementation, and this one is documented rather than hidden.
+- `alpha` and the scatter counts are tuned once, at build time, to land the return near
+  96.75%. They are not applied to results at run time.
+- The free-spin award (3/4/5 → 10/20/30 with a random ×1/×2/×3 per win) comes from the
+  client help text; the recording has no free-spin session to confirm it.
+- The coin feature's rarity on these strips (1 in ~200 000) is far below a typical
+  published rate. It is honest but under-exercised; a future revision should raise the
+  coin count per reel if the feature is meant to be a headline.
+- `maxWinX 5000` is copied from the catalogue entry, not measured.
