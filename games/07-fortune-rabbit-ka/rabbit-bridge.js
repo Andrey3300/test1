@@ -1,17 +1,45 @@
 /* AURUM sync: кошелёк сайта через /api/sync (демо-привязка баланса к игре). */
 const AURUM_MULT=100;
 const AURUM=(()=>{const AURUM_FETCH=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game=q.get('__game')||cfg.game||'';
-if(!token||!site)return null;let lastId=null,acc=0,K=1,FAIL=null,LIVE=false;
+if(!token||!site)return null;let lastId=null,acc=0,K=1,FAIL=null,LIVE=false,O=null,cycle=null;
 const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
 const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
 const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
+const balanceOf=j=>j&&typeof j.balance==='number'?fromR(j.balance):null;
 async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
 async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
 async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
-return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+/* Fortune Rabbit: платный раунд с фриспинами сервер держит «висящим», пока клиент не пройдёт
+   все шаги по порядку и не вызовет finish; иначе следующий спин получает 409. */
+const stepsOf=r=>Array.isArray(r&&r.rounds)?r.rounds.length-1:0;
+async function walkCycle(n){let bal=null;
+  while(cycle&&n>0&&cycle.done<cycle.last){n--;
+    const j=await callRetry('/api/sync/rabbit/step',{id:cycle.id,step:++cycle.done});
+    if(!j){cycle=null;return bal}
+    bal=balanceOf(j)}
+  if(cycle&&cycle.done>=cycle.last){const j=await callRetry('/api/sync/rabbit/finish',{id:cycle.id});if(j)bal=balanceOf(j);cycle=null}
+  return bal}
+function adoptCycle(r){cycle=r&&r.pending?{id:r.id,last:stepsOf(r.result),done:Number(r.progress)||0}:null;return cycle}
+async function resumeCycle(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));
+  return adoptCycle(j&&j.resume)?await walkCycle(Infinity):null}
+return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};
+  if(adoptCycle(j&&j.resume)){const b=await walkCycle(Infinity);if(b!=null)return b}
+  return balanceOf(j)},
 async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
-async spin(bet){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet)},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
+async spin(bet,extra){acc=0;let j=null;const body=Object.assign({game,bet:toR(bet)},extra||{});
+  try{j=await callRetry('/api/sync/spin',body,false)}catch(e){FAIL='net'}
+  if(j==null&&FAIL===409){await resumeCycle();try{j=await callRetry('/api/sync/spin',body,false)}catch(e){FAIL='net'}}
+  if(!j){O=null;cycle=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}
+  if(j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));
+  lastId=j.id!=null?j.id:null;if(typeof j.k==='number'&&j.k>0)K=j.k;
+  const r=j.result||{};
+  O={win:j.win!=null?fromR(j.win):0,fs:!!(j.fs||r.fs),base:r.baseWin!=null?fromR(r.baseWin):null,feature:r.featureWin!=null?fromR(r.featureWin):null};
+  adoptCycle(j);
+  return balanceOf(j)},
+async advance(n){return await walkCycle(n)},
+/* Пока цикл фриспинов не закрыт, баланс приходит из ответа шага, а settle сравнивал бы
+   частичный выигрыш с полным выигрышем раунда — поэтому в цикле он не вызывается. */
+async settle(win){if(lastId==null||cycle)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
 async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
 /* Fortune Rabbit visual test: deterministic local responses, never real money.
  * Intercepts only the original KA client's game API XHR. Static assets use the
@@ -29,6 +57,11 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   let syncP=null;
   const safeNum=(v,def=0)=>typeof v==='number'&&Number.isFinite(v)?v:def;
   const scale=(v,f)=>Math.round(safeNum(v)*f);
+  // Сумма выигрышей фриспинов в записанной сцене (в единицах фикстуры, twg=60).
+  // Первый элемент — триггер, он показывает базовую часть раунда и в сумму не входит.
+  const FREE_RAW_TOTAL=fixtures.features.free.slice(1).reduce((s,x)=>s+safeNum(x.md&&x.md.tw),0);
+  // Стабильный requestId платного спина: повтор того же запроса не списывает ставку дважды.
+  const newRequestId=()=>'rb'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
   const makeStart=()=>{
     let response=clone(fixtures.start); response.bl=state.balance;
     response.un='LOCAL';response.si='LOCAL-SESSION';response.lgn='Fortune Rabbit Lock 2 Spin';
@@ -48,23 +81,28 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     if(active&&cps!==active.cps)return {e:true,ec:100,es:'Feature stake cannot change'};
     const debit=active?0:spinCost;
     if(state.balance<debit)return {e:true,ec:100,es:'Insufficient fictional credits'};
-    let out,kind,index=0,o=null,spunNow=false;
+    let out,kind,index=0,o=null,spunNow=false,serverBalance=false;
     if(active){
       const sequence=fixtures.features[active.name];
       if(!sequence||active.next>=sequence.length)throw new Error('Invalid local feature state');
       index=active.next;out=clone(sequence[index]);kind=active.name+'-step';
       state.featureStep=index;active.next++;
-      if(active.next===sequence.length)state.feature=null;
+      const lastStep=active.next===sequence.length;
+      if(lastStep)state.feature=null;
+      // Серверный раунд с фриспинами идёт шаг за шагом; последний шаг сцены закрывает цикл.
+      if(AURUM){const _b=await AURUM.advance(lastStep?Infinity:1);if(_b!=null){state.balance=_b;serverBalance=true;}}
     }else{
       const paid=state.round+1;
       let name=state.pendingFeature;
       // Фаза C: серверный спин вызывается ДО выбора сцены; o.fs -> фича, o.win -> ближайший базовый спин.
-      if(AURUM&&debit>0){const _b=await AURUM.spin(debit);if(_b!=null)state.balance=_b;spunNow=true;}
+      if(AURUM&&debit>0){const _b=await AURUM.spin(debit,{requestId:newRequestId()});if(_b!=null){state.balance=_b;serverBalance=true;}spunNow=true;}
       if(AURUM&&spunNow)o=AURUM.outcome();
-      if(!name&&o){if(o.fs){name=AUTO_ORDER[state.autoFeatureIndex%AUTO_ORDER.length];state.autoFeatureIndex++}}
-      else if(!name&&Math.random()<1/120){name=AUTO_ORDER[state.autoFeatureIndex%AUTO_ORDER.length];state.autoFeatureIndex++}
+      // Сервер запускает только фриспины. Монетная сцена остаётся ручной (визуальная лаборатория),
+      // как и случайная сцена без сервера: при живом сервере сцена обязана совпадать с его раундом.
+      if(!name&&o){if(o.fs)name='free'}
+      else if(!name&&!o&&Math.random()<1/120){name=AUTO_ORDER[state.autoFeatureIndex%AUTO_ORDER.length];state.autoFeatureIndex++}
       state.pendingFeature=null;state.round=paid;state.featureStep=0;
-      if(name){out=clone(fixtures.features[name][0]);kind=name+'-trigger';state.feature={name,next:1,cps};}
+      if(name){out=clone(fixtures.features[name][0]);kind=name+'-trigger';state.feature={name,next:1,cps,factor:o&&name==='free'&&o.feature!=null?o.feature/FREE_RAW_TOTAL:null};}
       else if(o){
         index=0;
         if(o.win>0){let bd=Infinity;fixtures.spins.forEach((sp,i)=>{const raw=safeNum(sp.md&&sp.md.tw);if(!(raw>0))return;const disp=raw*cps/2;const d=Math.abs(Math.log(o.win/disp));if(d<bd){bd=d;index=i}});}
@@ -74,20 +112,29 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
       else{index=Math.floor(Math.random()*fixtures.spins.length);out=clone(fixtures.spins[index]);kind='base';}
     }
     const md=out.md;
-    let factor=cps/2*(AURUM?AURUM.k():1);
-    if(o&&o.win>0){const rawTw=safeNum(md.tw);if(rawTw>0)factor=o.win/rawTw;}
+    // Шаги фриспинов масштабируются так, чтобы сумма сцены совпала с выигрышем фриспинов сервера.
+    let factor=(active&&active.factor!=null)?active.factor:cps/2*(AURUM?AURUM.k():1);
+    // Триггер фичи показывает базовую часть серверного раунда, обычный спин — весь выигрыш.
+    const serverWin=o?(kind.endsWith('-trigger')&&o.base!=null?o.base:o.win):0;
+    if(serverWin>0){const rawTw=safeNum(md.tw);if(rawTw>0)factor=serverWin/rawTw;}
     // `fsw`, `fsr`, `acb`, `sm`, `st` and masks are counts/symbol data, not money.
+    const rawTw=safeNum(md.tw),rawCum=safeNum(md.tfw);
     for(const k of ['twg','sw','tw','tfw','pwa'])if(typeof md[k]==='number')md[k]=scale(md[k],factor);
     if(Array.isArray(md.swi))md.swi=md.swi.map(x=>scale(x,factor));
     if(Array.isArray(md.as))md.as.forEach(a=>adjustAlt(a,factor));
+    // Шаги фриспинов округляются по накопленной сумме (tfw сцены = сумма её выигрышей),
+    // чтобы итог сцены совпал с выигрышем фриспинов сервера до цента.
+    if(active&&active.factor!=null&&typeof md.tfw==='number'){const cum=Math.round(rawCum*factor);md.tw=cum-Math.round((rawCum-rawTw)*factor);md.tfw=cum;}
     const before=state.balance,afterDebit=before-debit,win=safeNum(md.tw);
-    state.events++;state.totalWager+=debit;state.totalWin+=win;state.balance=afterDebit+win;
+    state.events++;state.totalWager+=debit;state.totalWin+=win;
+    // При живом сервере баланс уже авторитетный (ответ спина или шага цикла) — не пересчитываем его.
+    if(!serverBalance)state.balance=afterDebit+win;
     if(AURUM&&win>0)syncP=AURUM.settle(win).then(_s=>{if(_s!=null)state.balance=_s;}).catch(()=>{});
     state.lastBet=debit;state.lastWin=win;state.lastFixture=kind==='base'?index+1:0;state.lastKind=kind;
     md.sid=state.events;md.tid='LOCAL-'+state.events;md.sdt='';md.rd=0;
     md.cps=cps;md.sel=5;md.dn=0.01;md.nd=0.01;md.twg=spinCost;md.obb=state.balance;md.pbb=before;
     md.tsw=state.totalWin;md.tsb=state.totalWager;
-    out.sid=state.events;out.pcr=afterDebit;out.cr=state.balance;out.e=false;out.ec=0;
+    out.sid=state.events;out.pcr=serverBalance?state.balance-win:afterDebit;out.cr=state.balance;out.e=false;out.ec=0;
     return out;
   };
   const answer=async(url,body)=>{

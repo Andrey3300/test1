@@ -357,6 +357,12 @@ async function loadBridge(env, gameId) {
   if (!cand.length) throw new Error('bridge not found in ' + dir);
   // мосты лежат в разных местах; берём тот, что ближе к корню (не внутри gc/хэшей)
   cand.sort((a, b) => a.length - b.length);
+  // Некоторые мосты (Fortune Rabbit) читают фикстуры из соседнего <имя>-mock-data.js,
+  // который game.html подключает перед мостом. Подгружаем его тем же порядком.
+  const fixtures = cand[0].replace(/bridge\.js$/, 'mock-data.js');
+  if (fixtures !== cand[0] && fs.existsSync(fixtures)) {
+    vm.runInContext(fs.readFileSync(fixtures, 'utf8'), env.ctx, { filename: fixtures });
+  }
   const code = fs.readFileSync(cand[0], 'utf8');
   vm.runInContext(code, env.ctx, { filename: cand[0] });
   return cand[0];
