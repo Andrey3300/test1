@@ -220,6 +220,34 @@ test('Fortune Rabbit wallet: one debit per round, retries are idempotent, resume
   } finally { db.close(); }
 });
 
+test('Fortune Rabbit per-line amounts: every win adds up to the spin win at any stake', () => {
+  // The client lists each winning way with its own amount; the amounts are split
+  // from the spin's win, never rounded one by one. `total` is rounded for the whole
+  // spin, so the split sometimes has to take a cent back from a part (the case that
+  // used to loop forever): random stakes and free-spin multipliers must all settle.
+  const stakes = mulberry32(7);
+  let steps = 0, takenBack = 0, overOneCent = 0, worst = 0;
+  for (let i = 0; i < 40000; i++) {
+    const bet = (30 + Math.floor(stakes() * 3000)) / 100;
+    const r = rabbitDraw(mulberry32(1000 + i), { bet });
+    for (const round of r.rounds) for (const step of round.steps) {
+      steps++;
+      assert.equal(step.wins.reduce((n, w) => n + w.winCents, 0), step.winCents, 'parts add up to the spin win');
+      const floors = step.wins.reduce((n, w) => n + Math.floor(w.units * r.betCents * step.multiplier / RABBIT_REFERENCE_UNITS_PER_BET), 0);
+      if (floors > step.winCents) takenBack++;
+      for (const w of step.wins) {
+        assert.ok(Number.isInteger(w.winCents) && w.winCents >= 0, 'a part is whole, non-negative cents');
+        const off = Math.abs(w.winCents - w.units * r.betCents * step.multiplier / RABBIT_REFERENCE_UNITS_PER_BET);
+        worst = Math.max(worst, off);
+        if (off > 1.0001) { overOneCent++; assert.equal(step.multiplier, 3, 'only a x3 step can be more than a cent off'); }
+      }
+    }
+  }
+  assert.ok(steps > 40000);
+  assert.ok(takenBack > 0, 'the split had to take a cent back at least once');
+  assert.ok(overOneCent > 0 && worst <= 1.5, `x3 parts can be up to 1.5c off, worst here ${worst}`);
+});
+
 test('Fortune Rabbit fair RNG round trips through the wallet seed factory', () => {
   const r = rabbitDraw(fairRng('seed-a', 'rabbit-v1', 0), STAKE);
   const again = rabbitDraw(fairRng('seed-a', 'rabbit-v1', 0), STAKE);

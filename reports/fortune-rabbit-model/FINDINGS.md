@@ -100,20 +100,71 @@ with the coin feature switched off, not the provider's published RTP.
 
 ## Client sync (`games/07-fortune-rabbit-ka/rabbit-bridge.js`)
 
-The bridge sends a stable `requestId` with every paid spin (the wallet rejects a spin
-without one). When the server commits a round with free spins, the bridge plays the
-free-spin scene and walks the server cycle step by step
-(`/api/sync/rabbit/step` … `/api/sync/rabbit/finish`); the scene's wins are scaled so
-that trigger plus steps equal the committed round to the cent. A cycle left pending
-after a reload is closed on the next start, and a 409 on a spin resumes and retries
-once. The coin scene is no longer started from a server outcome — the server never
-runs that feature — and stays available through the visual-lab hook.
+With a site token the bridge is a thin transport. Every paid spin goes to the site
+server first, and each reply the KA client gets — the drawn field, the board after the
+wild reel opened, the winning cells, every amount — is built from the server's own
+round. Recorded scenes are replayed only without a token (visual lab); a failed or
+inconsistent server round is an error reply, never a recorded scene. `selectFeature`
+is refused in synced mode, and the coin scene never starts from a server outcome (the
+server does not run that feature).
 
-Checked end to end against the real server: 169 paid spins through the client's XHR,
-trigger, 10 steps, cycle closed, next spin accepted, client and server balances equal.
-`tools/test-bridges-100.mjs` now loads `rabbit-mock-data.js` before the Rabbit bridge,
-as `game.html` does; that game's row went from "fixtures are missing" to OK in both
-the mock and the real phase.
+The round is walked the way the wallet requires: `/api/sync/rabbit/step` for each free
+spin in order, then `/api/sync/rabbit/finish`, then one `/api/sync/settle` with the
+round total. The server credits the whole round at once, so the balance on screen
+holds back the part of the feature win that is not shown yet and lands on the server's
+balance at the last step. A cycle left pending after a reload is closed on the next
+start; a 409 on a spin resumes and retries once. Every paid spin carries a stable
+`requestId`.
+
+### What the client reads (checked in `res/js/2101/fortunerabbit.js`)
+
+* `st` is 18 cells in the order above; cell `k` is reel `Dc[k]`, row `nc[k]`.
+* Bits of `ssm` (ways) and `swm` (scatter) are **cell indices** `0..17`, on the board
+  after the nudge: a wild reel contributes all four of its cells. The recording agrees:
+  all 65 non-zero `ssm` masks (26 on wild-nudge spins) cover the matching cells on the
+  post-nudge board including every cell of each nudged wild reel, and 74 of the 79
+  non-zero `swm` masks match the scatter cells of `st` (the remaining 5 include bits
+  on coin-face cells `14..31`).
+* `swm` goes out whenever the field has scatters, win or not; `sw` is the scatter win;
+  `swu` is the step multiplier while scatters are on the field, otherwise 0.
+* `as[0].st` (the board after the wild reel opened) accompanies every spin with a wild
+  reel (`sm[3]` != 0), also when the reel was already all wild.
+* `sm[1]` win multiplier, `sm[3]` wild-reel mask (bit = reel), `sm[4]` scene
+  (0 base, 1 free spins, 2 coin), `sm[5]`/`sm[6]` coin board before/after.
+  `sm[0]`, `sm[2]` and `sm[7..42]` are never read by the client. The server does fill
+  them (`sm[2]` is a symbol id on a fifth of the recorded base spins, `sm[25+k]` a
+  random number for the coin in cell `k`); they do not touch the payout — the evaluator
+  matches all 254 spins without them — and the bridge leaves them at 0 / -1.
+* Coins are drawn as ids 14..31 (`fortunerabbit_s33.png` plus `fortunerabbit_s<id>.png`
+  from `fortunerabbit_sheet0`). The server's coin has no face, so the bridge picks one
+  with the client's own weights (`HC.Pm`, mean face 3.00); it does not affect a payout.
+* On the native strips a scatter can never share a reel window with a wild (scatter at
+  strip position 12, the wild run at 23..26 of reels 1..3), so "a scatter on a wild
+  reel" does not arise.
+
+### Money shown per win
+
+Per-line amounts are split from the spin's win in whole cents (largest remainder), so
+the client can list every winning symbol and still land on the amount the round pays.
+A part is within one cent of `units x bet x multiplier / 30`, except on a x3 free spin:
+there the spin win is rounded before the multiplier and can itself sit 1.5c off the
+exact sum, and then a part can be too.
+
+### How it is checked
+
+* `test/rabbit-bridge.test.mjs` drives the real bridge through its XHR interception
+  against the real wallet code on an in-memory database: 300 rounds including 10- and
+  20-spin awards, every reply compared with the server round (field, nudge board,
+  masks, amounts, feature counters, balance); a failed server spin; a tampered round;
+  an unfinished cycle after a reload; the recorded fixtures without a token.
+* `tools/test-bridges-100.mjs`: the mock phase runs the real generator behind a wallet
+  that keeps the cycle pending like the server's, the real phase runs against the
+  server. Both OK for `07-fortune-rabbit-ka`.
+* Live-server XHR runs against `server.js`:
+  two full runs with free-spin triggers (103 paid spins with a 0-win free-spin round,
+  and 172 paid spins with a 4.50 base / 27.00 free-spin round), 10 steps each, cycle
+  closed, next spin accepted, client and server balances equal, zero `settle win mismatch`
+  entries in the server log.
 
 ## Rejected, so they are not retried
 
