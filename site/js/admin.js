@@ -467,7 +467,7 @@ async function pageSpins(main, params) {
     <td class="num ${s.win > 0 ? 'pos' : ''}">${fmt(s.win)}</td>
     <td class="num ${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${fmt(net)}</td>
     <td>${s.fs ? '<span class="tag gold">FS</span>' : '—'}</td>
-    <td><span class="tag ${s.model_grade==='exact'?'ok':'warn'}">${s.model_grade==='exact'?'извлечённая':s.model_grade==='web'?'публичная':'приближённая'}</span></td>
+    <td><span class="tag ${s.model_grade==='exact'||s.model_grade==='native'?'ok':'warn'}">${s.model_grade==='exact'?'извлечённая':s.model_grade==='native'?'ленты игры':s.model_grade==='web'?'публичная':'приближённая'}</span></td>
     <td class="mono">${s.nonce}</td>
   </tr>`;
   }).join('');
