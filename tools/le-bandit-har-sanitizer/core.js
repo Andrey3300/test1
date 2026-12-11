@@ -177,6 +177,7 @@ const LeBanditHarSanitizer=(()=>{
    betResponses:0,
    spinResponsesWithEvents:0,
    confirmRequests:0,
+   nonZeroStatusResponses:0,
    gameInfoResponses:0,
    authenticateResponses:0,
    jsonMessages:0,
@@ -844,6 +845,7 @@ const LeBanditHarSanitizer=(()=>{
    }
    if(res){
     entries.push({sequence:entries.length+1,direction:'response',kind,...(reqSeq?{replyTo:reqSeq}:{}),data:res});
+    if(typeof res.statusCode==='number'&&res.statusCode!==0)stats.nonZeroStatusResponses++;
     if(kind==='bet'){
      stats.betResponses++;
      if(Array.isArray(res.round?.events)&&res.round.events.length>0)stats.spinResponsesWithEvents++;

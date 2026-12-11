@@ -5,7 +5,7 @@
 <main>
 <div class="badge">LE BANDIT · HACKSAW GAMING · ИГРА 1309 · 6×5 КЛАСТЕРЫ · OFFLINE · CSP connect-src 'none'</div>
 <h1>Le Bandit: очистка HAR и анализ спинов</h1>
-<p>Локальный очиститель журналов <strong>Le Bandit (Hacksaw Gaming, game 1309)</strong> для записей с <code>demo-slots.vip/ru/slots/le-bandit</code>, <code>slotslaunch.com/hacksaw-gaming/le-bandit</code> и совместимых прокси/зеркал. <strong>Вся обработка идёт только в памяти браузера</strong>: страница не отправляет запросы, не использует хранилище и работает при отключённом интернете (жёсткий CSP <code>connect-src 'none'</code>).</p>
+<p>Локальный очиститель журналов <strong>Le Bandit (Hacksaw Gaming, game 1309)</strong> для записей с <code>casinos-and-slots.bet/demo-le-bandit/</code>, <code>demo-slots.vip/ru/slots/le-bandit</code>, <code>slotslaunch.com/hacksaw-gaming/le-bandit</code> и совместимых прокси/зеркал. <strong>Вся обработка идёт только в памяти браузера</strong>: страница не отправляет запросы, не использует хранилище и работает при отключённом интернете (жёсткий CSP <code>connect-src 'none'</code>).</p>
 <div class="export-bar" style="margin:12px 0 18px">
 <a class="btn-link" href="le-bandit-har-cleaner-v1.zip" download="le-bandit-har-cleaner-v1.zip">Скачать ZIP-архив (le-bandit-har-cleaner-v1.zip)</a>
 <button id="saveSelfHtml" class="secondary" type="button" style="margin-top:10px">Сохранить очиститель одним HTML-файлом</button>
@@ -267,6 +267,7 @@ const LeBanditHarSanitizer=(()=>{
    betResponses:0,
    spinResponsesWithEvents:0,
    confirmRequests:0,
+   nonZeroStatusResponses:0,
    gameInfoResponses:0,
    authenticateResponses:0,
    jsonMessages:0,
@@ -934,6 +935,7 @@ const LeBanditHarSanitizer=(()=>{
    }
    if(res){
     entries.push({sequence:entries.length+1,direction:'response',kind,...(reqSeq?{replyTo:reqSeq}:{}),data:res});
+    if(typeof res.statusCode==='number'&&res.statusCode!==0)stats.nonZeroStatusResponses++;
     if(kind==='bet'){
      stats.betResponses++;
      if(Array.isArray(res.round?.events)&&res.round.events.length>0)stats.spinResponsesWithEvents++;

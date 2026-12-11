@@ -245,6 +245,11 @@ test('Foreign Hacksaw games (gameId != 1309 or non-6x5 grid), slotslaunch proxy 
    request: { method: 'POST', url: betUrl, postData: { text: JSON.stringify(betReq()) } },
    response: { status: 403, content: { text: 'Forbidden for PRIVATE_ERROR_USER' } }
   },
+  // Hacksaw soft error statusCode=10 ("OOPS! Something went wrong") without round
+  {
+   request: { method: 'POST', url: betUrl, postData: { text: JSON.stringify(betReq()) } },
+   response: { status: 200, content: { text: JSON.stringify({ statusCode: 10, statusMessage: 'PRIVATE_OOPS_PLAYER' }) } }
+  },
   // Valid slotslaunch proxy wrapped + base64 response
   {
    request: { method: 'POST', url: proxyUrl, postData: { text: JSON.stringify(betReq()) } },
@@ -259,7 +264,9 @@ test('Foreign Hacksaw games (gameId != 1309 or non-6x5 grid), slotslaunch proxy 
  assert.equal(r.output.stats.ignoredEntries, 1);
  assert.equal(r.output.stats.preflightEntries, 1);
  assert.equal(r.output.stats.httpErrorEntries, 1);
+ assert.equal(r.output.stats.nonZeroStatusResponses, 1);
  assert.equal(r.output.stats.spinResponsesWithEvents, 1);
+ assert.equal(r.output.analytics.spins.spinRounds, 1);
  assert.equal(r.output.diagnostics.httpStatuses['403'], 1);
  assert.ok(!r.serialized.includes('PRIVATE'));
  assert.ok(!r.serialized.includes('slotslaunch.com'));
