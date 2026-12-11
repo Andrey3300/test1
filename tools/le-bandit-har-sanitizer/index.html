@@ -1,0 +1,1622 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Le Bandit — локальная очистка HAR и анализ бонуски</title>
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#121114;color:#f2ede6;font:15px/1.55 system-ui,-apple-system,sans-serif}main{max-width:1120px;margin:auto;padding:28px 18px 60px}h1{font-size:34px;line-height:1.15;color:#f5c556;margin:10px 0 12px}h2{font-size:20px;color:#ffe299;margin:0 0 12px}h3{font-size:16px;color:#f5c556;margin:18px 0 8px}.badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#272118;border:1px solid #8f6c28;color:#ffde87;font-size:12px;letter-spacing:.03em}small,.muted{color:#bfb7ac}section{background:#1b191e;border:1px solid #443a2c;border-radius:16px;padding:22px;margin:18px 0}.privacy{border-color:#498a5b;background:#132118}.privacy h2{color:#92e6a7}.notice{border-color:#9e732b;background:#221c14}button{border:0;border-radius:9px;background:#f5c556;color:#221807;padding:11px 17px;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer;margin:10px 8px 0 0}button.secondary{background:#2d282f;color:#f2ede6;border:1px solid #594f5d}button:disabled{opacity:.4;cursor:default}input[type=file]{max-width:100%;color:#f2ede6}input[type=text]{width:100%;max-width:460px;padding:9px 12px;border-radius:8px;border:1px solid #4d4234;background:#100f12;color:#f2ede6;font:inherit}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:#0e0d10;padding:14px;border-radius:8px;font-size:12.5px;border:1px solid #38323c}label{display:block;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:10px}.stat{background:#141217;border:1px solid #352e27;padding:11px 12px;border-radius:10px}.privacy .stat{background:#101b14;border-color:#2d593a}.stat strong,.stat span{display:block}.stat strong{font-size:22px;color:#ffd46b;line-height:1.2}.privacy .stat strong{color:#98f0ae}.stat span{font-size:12.5px;color:#c5bdb3;margin-top:3px}#warnings{padding:14px 16px;background:#442b12;border:1px solid #a86c28;border-radius:10px;color:#ffe4b8;margin:14px 0}#drop.over{outline:2px solid #f5c556}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #332e35}th{color:#ffd982;font-weight:600;background:#151318}tr:hover td{background:#252229}.pill-ok{display:inline-block;padding:3px 9px;border-radius:6px;background:#193b24;color:#9df0b3;font-weight:600;font-size:13px}.pill-warn{display:inline-block;padding:3px 9px;border-radius:6px;background:#4b2b14;color:#ffd08a;font-weight:600;font-size:13px}.scroll-table{overflow-x:auto}textarea{width:100%;height:260px;margin-top:10px;padding:12px;border-radius:8px;border:1px solid #4d4234;background:#0e0d10;color:#f2ede6;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}.export-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}</style>
+<main>
+<div class="badge">LE BANDIT · HACKSAW GAMING · ИГРА 1309 · 6×5 КЛАСТЕРЫ · OFFLINE · CSP connect-src 'none'</div>
+<h1>Le Bandit: очистка HAR и анализ спинов</h1>
+<p>Локальный очиститель журналов <strong>Le Bandit (Hacksaw Gaming, game 1309)</strong> для записей с <code>slotslaunch.com/hacksaw-gaming/le-bandit</code> и совместимых зеркал. <strong>Вся обработка идёт только в памяти браузера</strong>: страница не отправляет запросы, не использует хранилище и работает при отключённом интернете (жёсткий CSP <code>connect-src 'none'</code>).</p>
+
+<section class="privacy">
+<h2>Гарантия чистоты лога: что удаляется навсегда</h2>
+<p>Инструмент использует строгий белый список (allowlist) протокола Hacksaw Gaming (Le Bandit 1309) и <strong>никогда не копирует</strong> в итоговый JSON:</p>
+<ul>
+<li>URL-адреса, домены, query-параметры (<code>?token=...</code>, <code>?partner=...</code>), заголовки запросов/ответов (<code>Cookie</code>, <code>Authorization</code>, <code>User-Agent</code>) и IP;</li>
+<li>токены и идентификаторы сессии/игрока (<code>sessionUuid</code>, <code>playerId</code>, <code>name</code>, <code>token</code>, <code>partnerId</code>, <code>partner</code>, <code>offerId</code>, <code>promotionId</code>, <code>seq</code>);</li>
+<li>денежные балансы (<code>accountBalance</code>, <code>realBalance</code>, <code>bonusBalance</code>), валюту, страну, время сервера (<code>serverTime</code>), <code>freeRoundOffer</code>, <code>progressionData</code>, <code>ongoingRounds</code> и тексты ошибок (<code>statusMessage</code>);</li>
+<li>любые посторонние запросы из HAR (сайт <code>slotslaunch.com</code>, статика, аналитика, другие игры с <code>gameId ≠ 1309</code> или не-6×5 сеткой).</li>
+</ul>
+<p><small>Оригинальные <code>roundId</code> заменяются последовательными локальными метками <code>round-1</code>, <code>round-2</code>… Связь между запуском спина и подтверждением <code>win_presentation_complete</code> сохраняется без исходных ID.</small></p>
+</section>
+
+<section class="notice">
+<h2>Как записать HAR на slotslaunch.com/hacksaw-gaming/le-bandit</h2>
+<p>1. Откройте страницу игры и <strong>до начала вращений</strong> откройте DevTools (<code>F12</code>) → вкладка <strong>Network</strong> → включите <strong>Preserve log</strong>.</p>
+<p>2. Прокрутите серию спинов: для быстрой проверки хватит 5–10 обычных спинов; для моделирования и калибровки — 300–1000+ обычных спинов. При желании можно отдельно прокрутить FeatureSpins™ (<code>mod_bonus</code> 3×, <code>mod_activator</code> 50×) или Bonus Buy (<code>fs_consume</code> 100×, <code>fs_progressive</code> 250×) — очиститель автоматически разделит их по режимам. После выигрыша или бонуски дождитесь окончания показа выигрыша.</p>
+<p>3. Нажмите правой кнопкой по списку запросов → <strong>Save all as HAR with content</strong> и загрузите файл ниже. Поддерживаются вызовы <code>/play/bet</code>, <code>/meta/gameInfo</code> и публичные настройки <code>/play/authenticate</code> (включая прокси-обёртки <code>?url=...</code> и base64).</p>
+</section>
+
+<section id="drop">
+<h2>1. Выберите исходный HAR</h2>
+<input id="file" type="file" accept=".har,.json,application/json" aria-label="Выбрать HAR Le Bandit">
+<button id="clear" class="secondary" type="button">Сбросить</button>
+<p id="status" role="status">Файл ещё не выбран. Лимит 128 МиБ; тело — до 4 МиБ. Можно перетащить файл сюда.</p>
+</section>
+
+<section id="result" hidden>
+<h2>2. Проверка приватности (убедитесь, что утечек нет)</h2>
+<div id="privacyStats" class="grid"></div>
+<p id="privacySummary" class="muted"></p>
+<div style="margin-top:12px">
+<label for="secretQuery"><strong>Самопроверка чистоты JSON:</strong> введите свой пароль, логин, кусок токена, домен, <code>sessionUuid</code> или баланс, чтобы убедиться, что в итоговом JSON 0 совпадений (проверка локальная, никуда не сохраняется):</label>
+<input id="secretQuery" type="text" placeholder="Например: slotslaunch, Bearer, sessionUuid, token или баланс...">
+<span id="secretResult" style="margin-left:10px"></span>
+</div>
+
+<h2 style="margin-top:26px">3. Сводка спинов по режимам (обычные, FeatureSpins™, Bonus Buy)</h2>
+<div id="spinStats" class="grid"></div>
+<p class="muted"><small>В Hacksaw Gaming весь раунд (базовый спин, каскады <code>collapse</code> и вся бонусная игра целиком) приходит в массиве <code>round.events</code> ответа <code>/play/bet</code>. Последующий запрос <code>win_presentation_complete</code> учитывается как подтверждение и не раздувает число спинов.</small></p>
+<div id="warnings" hidden></div>
+
+<h3>Разделение по режимам, ставкам и распределение обычных раундов</h3>
+<div class="scroll-table"><table id="modesTable"></table></div>
+<div class="scroll-table"><table id="bucketsTable"></table></div>
+<div class="scroll-table"><table id="stakesTable"></table></div>
+
+<h2 style="margin-top:26px">4. Кластеры, каскады и Радуга / Золотые квадраты / Монеты</h2>
+<div id="rainbowStats" class="grid"></div>
+<div class="scroll-table"><table id="depthsTable"></table></div>
+<div class="scroll-table"><table id="clustersTable"></table></div>
+
+<h2 style="margin-top:26px">5. Бонусные раунды (Luck / All That Glitters / Treasure) и апгрейды</h2>
+<div id="bonusStats" class="grid"></div>
+<div class="scroll-table"><table id="sessionsTable"></table></div>
+
+<h2 style="margin-top:26px">6. Частота символов по 6 столбцам (обычные базовые спины reveal)</h2>
+<div class="scroll-table"><table id="symbolsTable"></table></div>
+
+<details style="margin-top:20px"><summary>Безопасная диагностика протокола и форматов тел</summary><pre id="diagnostics"></pre></details>
+<details style="margin-top:12px"><summary>Предпросмотр очищенного JSON</summary><pre id="preview"></pre><small id="previewNote"></small></details>
+
+<p style="margin-top:20px">Файл экспорта: <strong id="filename"></strong></p>
+<label><input id="confirmed" type="checkbox"> Я проверил(а) счётчики приватности, статистику и предпросмотр; разрешить скачивание или копирование JSON.</label>
+<div class="export-bar">
+<button id="download" type="button" disabled>Скачать JSON</button>
+<button id="copyJson" class="secondary" type="button" disabled>Скопировать весь JSON</button>
+<button id="copySummary" class="secondary" type="button" disabled>Скопировать сводку аналитики</button>
+<button id="toggleFullText" class="secondary" type="button" disabled>Показать весь JSON для Ctrl+C</button>
+</div>
+<p id="exportStatus" class="muted" role="status"><small>Если встроенное окно предпросмотра блокирует скачивание файла из iframe — нажмите «Скопировать весь JSON» или «Показать весь JSON для Ctrl+C».</small></p>
+<div id="fullTextBox" hidden>
+<button id="selectFullText" class="secondary" type="button">Выделить весь текст</button>
+<textarea id="fullTextArea" readonly aria-label="Полный очищенный JSON"></textarea>
+</div>
+</section>
+</main>
+<script id="sanitizer-core">
+'use strict';
+// Le Bandit / Hacksaw Gaming game 1309 only (e.g. slotslaunch.com/hacksaw-gaming/le-bandit).
+// Reviewed against client bundle 1309/1.26.2 (main.js, hacksaw-casino.min.js, bandit-fixtures.js).
+// No raw URLs, hostnames, headers, cookies, tokens, passwords, balances, player/session IDs or unknown strings exported.
+const LeBanditHarSanitizer=(()=>{
+ const GAME_ID='1309';
+ const MAX_BYTES=128*1024*1024,MAX_BODY=4*1024*1024,MAX_NODES=3000000,MAX_ENTRIES=200000;
+ const GRID_COLS=6,GRID_ROWS=5,GRID_SIZE=30,GRID_PREFIX='.-';
+ const VALID_SYMBOL_NAMES=Object.freeze({
+  0:'WILD',
+  1:'LOW_1_10',
+  2:'LOW_2_J',
+  3:'LOW_3_Q',
+  4:'LOW_4_K',
+  5:'LOW_5_A',
+  6:'HIGH_1_TRAP',
+  7:'HIGH_2_CHEESE',
+  8:'HIGH_3_BEER',
+  9:'HIGH_4_BREAD',
+  10:'HIGH_5_HAT',
+  12:'FS_SCATTER',
+  13:'ACTIVATOR_RAINBOW',
+  21:'CASH_1',
+  22:'CASH_2',
+  23:'CASH_5',
+  24:'CASH_10',
+  25:'CASH_20',
+  26:'CASH_30',
+  27:'CASH_40',
+  28:'CASH_50',
+  29:'CASH_100',
+  30:'CASH_150',
+  31:'CASH_200',
+  32:'CASH_250',
+  33:'CASH_500',
+  34:'CASH_1000',
+  35:'CASH_2500',
+  36:'CASH_5000',
+  40:'MULT_CLOVER',
+  50:'COLLECT_POT',
+  51:'COLLECTED_POT'
+ });
+ const CASH_ID_VALUES=Object.freeze({
+  21:1,22:2,23:5,24:10,25:20,26:30,27:40,28:50,29:100,30:150,31:200,32:250,33:500,34:1000,35:2500,36:5000
+ });
+ const FEATURE_MODES=Object.freeze({
+  base:{label:'Обычный спин',defaultMult:1},
+  mod_bonus:{label:'BonusHunt FeatureSpins',defaultMult:3},
+  mod_activator:{label:'Rainbow FeatureSpins',defaultMult:50},
+  fs_consume:{label:'Luck of the Bandit (Bonus Buy)',defaultMult:100},
+  fs_progressive:{label:'All That Glitters Is Gold (Bonus Buy)',defaultMult:250},
+  fs_epic:{label:'Treasure at the End of the Rainbow',defaultMult:null}
+ });
+ const VALID_ETN=new Set([
+  'reveal','collapse','feature_enter','feature_exit','feature_upgrade','max_win_reached',
+  'fs_consume_reveal','fs_consume_collapse',
+  'fs_progressive_reveal','fs_progressive_collapse',
+  'fs_epic_reveal','fs_epic_collapse'
+ ]);
+ const VALID_ACTION_TYPES=new Set([
+  'gridwin','remove','bonusfeaturewon','activePositions','activator',
+  'replace','collect','mult','cashWin','bonusFeatureUpgrade','retrigger'
+ ]);
+ const VALID_ROUND_STATUS=new Set(['wfwpc','completed','ongoing','started','pending','paused','cancelled']);
+ const VALID_CONTINUE_ACTIONS=new Set(['win_presentation_complete','hold','continue','complete']);
+ const VALID_BONUS_IDS=new Set(['mod_bonus','mod_activator','fs_consume','fs_progressive','fs_epic']);
+ const VALID_REEL_SETS=new Set(['default','fs','fs_consume','fs_progressive','fs_epic','base']);
+ const PRIVATE_KEYS=new Set([
+  'sessionuuid','playerid','name','partner','partnerid','token','accountbalance','balance',
+  'realbalance','bonusbalance','currencycode','currency','languagecode','useragent','country',
+  'jurisdiction','clienttype','ip','ipaddress','freeroundoffer','offer','offerid','promotionid',
+  'progressiondata','gamestate','ongoingrounds','servertime','customdata','customlaunchdata',
+  'cheatcode','rngs','triggerbeterrorcode','seq','lobbyurl','cashierurl','historyurl',
+  'rchistoryurl','rciframeurl','integrateorigin','integrateiframeurl','selfexclusionurl',
+  'playerlimitsurl','selftesturl','movetomoneyurl','realmoneyurl','sessionnet','sessionelapsed',
+  'cookie','authorization','password','pass','secret','auth','jwt','bearer','wallet','hash','sig','signature'
+ ]);
+
+ const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v),own=(v,k)=>Object.hasOwn(v,k);
+ const round2=v=>Math.round(v*100)/100;
+ const round4=v=>Math.round(v*10000)/10000;
+ const centNum=v=>{
+  if(typeof v==='number'&&Number.isSafeInteger(v)&&v>=0&&v<=1e12)return v;
+  if(typeof v==='string'&&/^\d{1,12}$/.test(v)){const n=Number(v);if(Number.isSafeInteger(n)&&n>=0&&n<=1e12)return n;}
+  return null;
+ };
+ const centStr=v=>{
+  const n=centNum(v);
+  return n===null?undefined:String(n);
+ };
+ const intRange=(v,min,max)=>{
+  if(typeof v==='number'&&Number.isInteger(v)&&v>=min&&v<=max)return v;
+  if(typeof v==='string'&&/^-?\d{1,7}$/.test(v)){const n=Number(v);if(Number.isInteger(n)&&n>=min&&n<=max)return n;}
+  return undefined;
+ };
+ const flag=v=>typeof v==='boolean'?v:undefined;
+ const num=(v,min=0,max=1e9)=>{
+  if(typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max)return v;
+  if(typeof v==='string'&&/^\d{1,10}(?:\.\d{1,6})?$/.test(v)){
+   const n=Number(v);if(Number.isFinite(n)&&n>=min&&n<=max)return n;
+  }
+  return undefined;
+ };
+
+ function mask30(v){
+  return typeof v==='string'&&v.length===GRID_SIZE&&/^[01]{30}$/.test(v)?v:undefined;
+ }
+
+ function grid32(v){
+  if(typeof v!=='string'||v.length!==GRID_SIZE+2)return undefined;
+  if(v.charCodeAt(0)-40!==GRID_COLS||v.charCodeAt(1)-40!==GRID_ROWS)return undefined;
+  for(let i=2;i<v.length;i++){
+   const code=v.charCodeAt(i)-40;
+   if(code<0||code>65)return undefined;
+  }
+  return v;
+ }
+
+ function decodeGrid32(g){
+  if(!g||g.length!==GRID_SIZE+2)return null;
+  const cells=new Array(GRID_SIZE);
+  for(let i=0;i<GRID_SIZE;i++)cells[i]=g.charCodeAt(i+2)-40;
+  return cells;
+ }
+
+ function posIndex(v){
+  const n=intRange(v,0,GRID_SIZE-1);
+  return n===undefined?undefined:(typeof v==='string'?String(n):n);
+ }
+
+ function sizeBucket(n){
+  return n<=0?'0':n<=256?'1-256B':n<=2048?'257B-2KiB':n<=16384?'2-16KiB':n<=131072?'16-128KiB':n<=MAX_BODY?'128KiB-4MiB':'>4MiB';
+ }
+
+ function matchEndpoint(rawUrl){
+  if(typeof rawUrl!=='string'||rawUrl.length>8192)return null;
+  let candidate=rawUrl,kind=null,foreignGame=false,detectedGameId=null;
+  for(let depth=0;depth<3;depth++){
+   let parsed;
+   try{parsed=new URL(candidate,'https://example.invalid');}catch{return null;}
+   const qGame=parsed.searchParams.get('gameId')??parsed.searchParams.get('gameid');
+   if(typeof qGame==='string'&&/^\d{1,8}$/.test(qGame)){
+    detectedGameId=qGame;
+    if(qGame!==GAME_ID)foreignGame=true;
+   }
+   const p=parsed.pathname;
+   if(/(?:^|\/)(?:api(?:\/v\d+)?)?\/play\/bet\/?$/i.test(p)){kind='bet';break;}
+   if(/(?:^|\/)(?:api(?:\/v\d+)?)?\/meta\/gameInfo\/?$/i.test(p)){kind='game-info';break;}
+   if(/(?:^|\/)(?:api(?:\/v\d+)?)?\/play\/authenticate\/?$/i.test(p)){kind='authenticate';break;}
+   let wrapped=null;
+   for(const key of['url','target','endpoint','path','u','dest']){
+    const val=parsed.searchParams.get(key);
+    if(val){wrapped=val;break;}
+   }
+   if(!wrapped)break;
+   candidate=wrapped;
+  }
+  if(!kind)return null;
+  return{kind,foreignGame,detectedGameId};
+ }
+
+ function extract(har){
+  if(!object(har)||!object(har.log)||!Array.isArray(har.log.entries))throw Error('Ожидается HAR с массивом log.entries.');
+  if(har.log.entries.length>MAX_ENTRIES)throw Error('Лимит числа записей HAR.');
+  let nodes=0,bodyBytes=0,bodyIssues=[],bodyRequest=true,lastBodyDiagnostic=null;
+  const touch=()=>{if(++nodes>MAX_NODES)throw Error('Превышен лимит узлов разбора.');};
+  const issue=(stage,code)=>{if(bodyIssues.length<12)bodyIssues.push({stage,code});};
+  const bodyDone=(request,outcome,extra)=>{lastBodyDiagnostic={direction:request?'request':'response',outcome,...extra};};
+
+  const stats={
+   harEntries:har.log.entries.length,
+   recognizedEntries:0,
+   ignoredEntries:0,
+   otherGameEntries:0,
+   preflightEntries:0,
+   betRequests:0,
+   betResponses:0,
+   spinResponsesWithEvents:0,
+   confirmRequests:0,
+   gameInfoResponses:0,
+   authenticateResponses:0,
+   jsonMessages:0,
+   unavailableBodies:0,
+   oversizedBodies:0,
+   unsupportedBodies:0,
+   malformedBodies:0,
+   httpErrorEntries:0,
+   requestsWithoutResponse:0,
+   responsesWithoutRequest:0,
+   privateFieldsRemoved:0,
+   unknownFieldsRemoved:0,
+   rejectedValues:0,
+   localRoundRefs:0
+  };
+  const diagnostics={
+   httpStatuses:{},
+   bodyOutcomes:{},
+   issues:[]
+  };
+  const roundMap=new Map();
+  const ref=raw=>{
+   if(typeof raw!=='string'&&typeof raw!=='number')return undefined;
+   const key=String(raw).trim();
+   if(!key||key.length>128)return undefined;
+   if(!roundMap.has(key))roundMap.set(key,'round-'+(++stats.localRoundRefs));
+   return roundMap.get(key);
+  };
+  const entries=[];
+
+  function recordDiag(diag){
+   if(!diag)return;
+   const k=diag.direction+':'+diag.outcome;
+   diagnostics.bodyOutcomes[k]=(diagnostics.bodyOutcomes[k]||0)+1;
+   if(Array.isArray(diag.issues)){
+    for(const it of diag.issues){
+     if(diagnostics.issues.length<30)diagnostics.issues.push({direction:diag.direction,...it});
+    }
+   }
+  }
+
+  function countRemoved(v,depth=0){
+   if(depth>16||!v||typeof v!=='object')return;
+   touch();
+   if(Array.isArray(v)){
+    for(const x of v)countRemoved(x,depth+1);
+    return;
+   }
+   for(const k of Object.keys(v)){
+    if(PRIVATE_KEYS.has(k.toLowerCase()))stats.privateFieldsRemoved++;
+    else stats.unknownFieldsRemoved++;
+    countRemoved(v[k],depth+1);
+   }
+  }
+
+  function sanitizeBetList(rawBets){
+   if(!Array.isArray(rawBets)||!rawBets.length||rawBets.length>8)return undefined;
+   const out=[];
+   for(const item of rawBets){
+    touch();
+    if(!object(item)){stats.rejectedValues++;continue;}
+    const clean={};
+    for(const k of Object.keys(item)){
+     if(k==='betAmount'){
+      const cs=centStr(item[k]);
+      if(cs!==undefined&&Number(cs)>0)clean.betAmount=cs;
+      else stats.rejectedValues++;
+     }else if(k==='buyBonus'){
+      if(item[k]===null||item[k]===undefined)continue;
+      if(typeof item[k]==='string'&&(VALID_BONUS_IDS.has(item[k])||/^[a-z][a-z0-9_]{1,40}$/.test(item[k]))){
+       clean.buyBonus=item[k];
+      }else stats.rejectedValues++;
+     }else if(PRIVATE_KEYS.has(k.toLowerCase())){
+      stats.privateFieldsRemoved++;
+     }else{
+      stats.unknownFieldsRemoved++;
+      countRemoved(item[k]);
+     }
+    }
+    if(clean.betAmount!==undefined)out.push(clean);
+   }
+   return out.length?out:undefined;
+  }
+
+  function sanitizeAction(raw){
+   touch();
+   if(!object(raw)||typeof raw.at!=='string'){stats.rejectedValues++;return null;}
+   const at=raw.at;
+   if(!VALID_ACTION_TYPES.has(at)){
+    stats.unknownFieldsRemoved++;
+    countRemoved(raw.data);
+    return null;
+   }
+   const clean={at};
+   for(const k of Object.keys(raw)){
+    if(k==='at'||k==='data')continue;
+    if(PRIVATE_KEYS.has(k.toLowerCase()))stats.privateFieldsRemoved++;
+    else{stats.unknownFieldsRemoved++;countRemoved(raw[k]);}
+   }
+   if(object(raw.data)){
+    const d=raw.data,outData={};
+    for(const k of Object.keys(d)){
+     touch();
+     if(at==='gridwin'){
+      if(k==='winAmount'){const v=centStr(d[k]);if(v!==undefined)outData.winAmount=v;else stats.rejectedValues++;}
+      else if(k==='symbol'){const v=intRange(d[k],0,65);if(v!==undefined)outData.symbol=String(v);else stats.rejectedValues++;}
+      else if(k==='mask'){const v=mask30(d[k]);if(v!==undefined)outData.mask=v;else stats.rejectedValues++;}
+      else if(k==='count'){const v=intRange(d[k],1,GRID_SIZE);if(v!==undefined)outData.count=v;else stats.rejectedValues++;}
+      else{stats.unknownFieldsRemoved++;countRemoved(d[k]);}
+     }else if(at==='remove'||at==='activePositions'){
+      if(k==='mask'){const v=mask30(d[k]);if(v!==undefined)outData.mask=v;else stats.rejectedValues++;}
+      else{stats.unknownFieldsRemoved++;countRemoved(d[k]);}
+     }else if(at==='activator'){
+      if(k==='p'){const v=posIndex(d[k]);if(v!==undefined)outData.p=v;else stats.rejectedValues++;}
+      else{stats.unknownFieldsRemoved++;countRemoved(d[k]);}
+     }else if(at==='replace'){
+      if(k==='g'){const v=grid32(d[k]);if(v!==undefined)outData.g=v;else stats.rejectedValues++;}
+      else{stats.unknownFieldsRemoved++;countRemoved(d[k]);}
+     }else if(at==='collect'){
+      if(k==='collectedCash'){const v=intRange(d[k],0,1e8);if(v!==undefined)outData.collectedCash=v;else stats.rejectedValues++;}
+      else if(k==='p'){const v=posIndex(d[k]);if(v!==undefined)outData.p=v;else stats.rejectedValues++;}
+      else if(k==='h'){const v=mask30(d[k]);if(v!==undefined)outData.h=v;else stats.rejectedValues++;}
+      else{stats.unknownFieldsRemoved++;countRemoved(d[k]);}
+     }else if(at==='mult'){
+      if(k==='p'){const v=posIndex(d[k]);if(v!==undefined)outData.p=v;else stats.rejectedValues++;}
+      else if(k==='m'){const v=intRange(d[k],1,1000);if(v!==undefined)outData.m=typeof d[k]==='string'?String(v):v;else stats.rejectedValues++;}
+      else if(k==='hitPositions'&&Array.isArray(d[k])&&d[k].length<=GRID_SIZE){
+       const arr=[];
+       for(const hp of d[k]){const v=posIndex(hp);if(v!==undefined)arr.push(v);else stats.rejectedValues++;}
+       outData.hitPositions=arr;
+      }else if(k==='resultingWinAmounts'&&Array.isArray(d[k])&&d[k].length<=GRID_SIZE){
+       const arr=[];
+       for(const rw of d[k]){const v=centStr(rw);if(v!==undefined)arr.push(v);else stats.rejectedValues++;}
+       outData.resultingWinAmounts=arr;
+      }else{stats.unknownFieldsRemoved++;countRemoved(d[k]);}
+     }else if(at==='cashWin'){
+      if(k==='winAmount'){const v=centStr(d[k]);if(v!==undefined)outData.winAmount=v;else stats.rejectedValues++;}
+      else if(k==='h'){const v=mask30(d[k]);if(v!==undefined)outData.h=v;else stats.rejectedValues++;}
+      else{stats.unknownFieldsRemoved++;countRemoved(d[k]);}
+     }else if(at==='bonusfeaturewon'){
+      if(k==='bfw'){
+       if(typeof d[k]==='string'&&(VALID_BONUS_IDS.has(d[k])||/^[a-z][a-z0-9_]{1,40}$/.test(d[k])))outData.bfw=d[k];
+       else stats.rejectedValues++;
+      }else if(k==='bfc'){
+       const v=intRange(d[k],0,1000);if(v!==undefined)outData.bfc=v;else stats.rejectedValues++;
+      }else{stats.unknownFieldsRemoved++;countRemoved(d[k]);}
+     }else if(at==='bonusFeatureUpgrade'){
+      if(k==='h'){const v=mask30(d[k]);if(v!==undefined)outData.h=v;else stats.rejectedValues++;}
+      else if(k==='bfw'||k==='bonusFeatureWon'){
+       if(typeof d[k]==='string'&&(VALID_BONUS_IDS.has(d[k])||/^[a-z][a-z0-9_]{1,40}$/.test(d[k])))outData.bfw=d[k];
+       else stats.rejectedValues++;
+      }else if(k==='bfc'||k==='s'){
+       const v=intRange(d[k],0,1000);if(v!==undefined)outData[k]=v;else stats.rejectedValues++;
+      }else{stats.unknownFieldsRemoved++;countRemoved(d[k]);}
+     }else if(at==='retrigger'){
+      if(k==='h'){const v=mask30(d[k]);if(v!==undefined)outData.h=v;else stats.rejectedValues++;}
+      else if(k==='s'){const v=intRange(d[k],1,1000);if(v!==undefined)outData.s=v;else stats.rejectedValues++;}
+      else{stats.unknownFieldsRemoved++;countRemoved(d[k]);}
+     }
+    }
+    clean.data=outData;
+   }else if(raw.data!==undefined&&raw.data!==null){
+    stats.rejectedValues++;
+   }
+   return clean;
+  }
+
+  function sanitizeEvent(raw){
+   touch();
+   if(!object(raw))return null;
+   const out={};
+   let badGrid=false;
+   for(const k of Object.keys(raw)){
+    touch();
+    const v=raw[k];
+    if(k==='et'){const n=intRange(v,0,100);if(n!==undefined)out.et=n;else stats.rejectedValues++;}
+    else if(k==='etn'){
+     if(typeof v==='string'&&(VALID_ETN.has(v)||/^fs_[a-z_]{1,24}_(?:reveal|collapse)$/.test(v)))out.etn=v;
+     else{stats.unknownFieldsRemoved++;out.etnRejected=true;}
+    }else if(k==='en'){
+     const n=intRange(v,0,100000);if(n!==undefined)out.en=typeof v==='string'?String(n):n;else stats.rejectedValues++;
+    }else if(k==='ba'||k==='bc'||k==='wa'||k==='wc'||k==='awa'||k==='awc'){
+     const cs=centStr(v);if(cs!==undefined)out[k]=cs;else stats.rejectedValues++;
+    }else if(k==='c'){
+     if(!object(v)){stats.rejectedValues++;continue;}
+     const cOut={};
+     for(const ck of Object.keys(v)){
+      touch();
+      const cv=v[ck];
+      if(ck==='reelSet'){
+       if(typeof cv==='string'&&(VALID_REEL_SETS.has(cv)||/^[a-zA-Z0-9_-]{1,32}$/.test(cv)))cOut.reelSet=cv;
+       else stats.rejectedValues++;
+      }else if(ck==='stops'){
+       if(Array.isArray(cv)&&cv.length===GRID_COLS){
+        const stops=[];
+        let ok=true;
+        for(const s of cv){const sn=intRange(s,0,10000);if(sn===undefined){ok=false;break;}stops.push(String(sn));}
+        if(ok)cOut.stops=stops;else stats.rejectedValues++;
+       }else stats.rejectedValues++;
+      }else if(ck==='grid'){
+       const g=grid32(cv);
+       if(g!==undefined)cOut.grid=g;
+       else{
+        if(typeof cv==='string'&&cv.length>=2&&cv.charCodeAt(0)>=41&&cv.charCodeAt(1)>=41)badGrid=true;
+        stats.rejectedValues++;
+       }
+      }else if(ck==='bonusFeatureWon'){
+       if(typeof cv==='string'&&(VALID_BONUS_IDS.has(cv)||/^[a-z][a-z0-9_]{1,40}$/.test(cv)))cOut.bonusFeatureWon=cv;
+       else if(cv!==null)stats.rejectedValues++;
+      }else if(ck==='bonusFeatureCount'){
+       const n=intRange(cv,0,1000);if(n!==undefined)cOut.bonusFeatureCount=n;else stats.rejectedValues++;
+      }else if(ck==='actions'){
+       if(Array.isArray(cv)&&cv.length<=500){
+        const acts=[];
+        for(const act of cv){const clean=sanitizeAction(act);if(clean)acts.push(clean);}
+        cOut.actions=acts;
+       }else stats.rejectedValues++;
+      }else if(PRIVATE_KEYS.has(ck.toLowerCase())){
+       stats.privateFieldsRemoved++;
+      }else{
+       stats.unknownFieldsRemoved++;
+       countRemoved(cv);
+      }
+     }
+     if(Object.keys(cOut).length)out.c=cOut;
+    }else if(PRIVATE_KEYS.has(k.toLowerCase())){
+     stats.privateFieldsRemoved++;
+    }else{
+     stats.unknownFieldsRemoved++;
+     countRemoved(v);
+    }
+   }
+   if(badGrid)return{foreignGrid:true};
+   if(out.etnRejected){delete out.etnRejected;}
+   return Object.keys(out).length?out:null;
+  }
+
+  function sanitizeBetRequest(raw){
+   const out={};
+   for(const k of Object.keys(raw)){
+    touch();
+    if(k==='bets'){
+     const b=sanitizeBetList(raw.bets);
+     if(b)out.bets=b;else stats.rejectedValues++;
+    }else if(k==='continueInstructions'&&object(raw.continueInstructions)){
+     const ci={};
+     for(const ck of Object.keys(raw.continueInstructions)){
+      if(ck==='action'){
+       const a=raw.continueInstructions[ck];
+       if(typeof a==='string'&&(VALID_CONTINUE_ACTIONS.has(a)||/^[a-z][a-z0-9_]{1,40}$/.test(a)))ci.action=a;
+       else stats.rejectedValues++;
+      }else if(PRIVATE_KEYS.has(ck.toLowerCase()))stats.privateFieldsRemoved++;
+      else{stats.unknownFieldsRemoved++;countRemoved(raw.continueInstructions[ck]);}
+     }
+     if(Object.keys(ci).length)out.continueInstructions=ci;
+    }else if(k==='autoplay'){
+     const f=flag(raw.autoplay);if(f!==undefined)out.autoplay=f;else stats.rejectedValues++;
+    }else if(k==='roundId'){
+     const r=ref(raw.roundId);if(r!==undefined)out.roundId=r;else stats.rejectedValues++;
+    }else if(PRIVATE_KEYS.has(k.toLowerCase())){
+     stats.privateFieldsRemoved++;
+    }else{
+     stats.unknownFieldsRemoved++;
+     countRemoved(raw[k]);
+    }
+   }
+   return Object.keys(out).length?out:null;
+  }
+
+  function sanitizeBetResponse(raw){
+   const out={};
+   let hasForeignGrid=false;
+   for(const k of Object.keys(raw)){
+    touch();
+    if(k==='statusCode'){
+     const n=intRange(raw[k],0,99999);if(n!==undefined)out.statusCode=n;else stats.rejectedValues++;
+    }else if(k==='statusMessage'){
+     if(typeof raw[k]==='string'&&raw[k].length>0)out.hasStatusMessage=true;
+    }else if(k==='round'&&object(raw.round)){
+     const rIn=raw.round,rOut={};
+     for(const rk of Object.keys(rIn)){
+      touch();
+      if(rk==='roundId'){
+       const r=ref(rIn.roundId);if(r!==undefined)rOut.roundId=r;else stats.rejectedValues++;
+      }else if(rk==='status'){
+       if(typeof rIn.status==='string'&&(VALID_ROUND_STATUS.has(rIn.status)||/^[a-z_]{1,24}$/.test(rIn.status)))rOut.status=rIn.status;
+       else stats.rejectedValues++;
+      }else if(rk==='possibleActions'&&Array.isArray(rIn.possibleActions)&&rIn.possibleActions.length<=16){
+       const pa=[];
+       for(const a of rIn.possibleActions){
+        if(typeof a==='string'&&(VALID_CONTINUE_ACTIONS.has(a)||/^[a-z][a-z0-9_]{1,40}$/.test(a)))pa.push(a);
+        else stats.rejectedValues++;
+       }
+       rOut.possibleActions=pa;
+      }else if(rk==='totalBetAmount'||rk==='wa'||rk==='awa'){
+       const cs=centStr(rIn[rk]);if(cs!==undefined)rOut[rk]=cs;else stats.rejectedValues++;
+      }else if(rk==='events'&&Array.isArray(rIn.events)&&rIn.events.length<=2500){
+       const evs=[];
+       for(const ev of rIn.events){
+        const se=sanitizeEvent(ev);
+        if(se&&se.foreignGrid){hasForeignGrid=true;break;}
+        if(se)evs.push(se);
+       }
+       if(hasForeignGrid)break;
+       rOut.events=evs;
+      }else if(PRIVATE_KEYS.has(rk.toLowerCase())){
+       stats.privateFieldsRemoved++;
+      }else{
+       stats.unknownFieldsRemoved++;
+       countRemoved(rIn[rk]);
+      }
+     }
+     if(hasForeignGrid)return{foreignGame:true};
+     if(Object.keys(rOut).length)out.round=rOut;
+    }else if(PRIVATE_KEYS.has(k.toLowerCase())){
+     stats.privateFieldsRemoved++;
+    }else{
+     stats.unknownFieldsRemoved++;
+     countRemoved(raw[k]);
+    }
+   }
+   if(!out.round&&out.statusCode===undefined)return null;
+   return out;
+  }
+
+  function sanitizeGameInfo(raw){
+   const dataObj=object(raw.data)?raw.data:(object(raw.reelSets)||Array.isArray(raw.symbols)?raw:null);
+   if(!dataObj)return null;
+   if(dataObj.gameId!==undefined&&String(dataObj.gameId)!==GAME_ID)return{foreignGame:true};
+   const outData={};
+   for(const k of Object.keys(dataObj)){
+    touch();
+    const v=dataObj[k];
+    if(k==='reelSets'&&Array.isArray(v)&&v.length<=16){
+     const sets=[];
+     for(const rs of v){
+      if(!object(rs))continue;
+      const rsClean={};
+      if(typeof rs.name==='string'&&/^[a-zA-Z0-9_-]{1,32}$/.test(rs.name))rsClean.name=rs.name;
+      if(Array.isArray(rs.reels)&&rs.reels.length<=12){
+       const reels=[];
+       for(const r of rs.reels){
+        if(!object(r)||!Array.isArray(r.symbols)||r.symbols.length>1000)continue;
+        const syms=[];
+        for(const s of r.symbols){const sn=intRange(s,0,99);if(sn!==undefined)syms.push(String(sn));else stats.rejectedValues++;}
+        reels.push({symbols:syms});
+       }
+       rsClean.reels=reels;
+      }
+      if(Object.keys(rsClean).length)sets.push(rsClean);
+     }
+     outData.reelSets=sets;
+    }else if(k==='symbols'&&Array.isArray(v)&&v.length<=80){
+     const syms=[];
+     for(const s of v){
+      if(!object(s))continue;
+      const sc={};
+      if(s.id!==undefined){const id=intRange(s.id,0,999);if(id!==undefined)sc.id=id;else stats.rejectedValues++;}
+      if(typeof s.name==='string'&&/^[A-Z0-9_]{1,40}$/.test(s.name))sc.name=s.name;
+      if(typeof s.isWild==='boolean')sc.isWild=s.isWild;
+      if(typeof s.isScatter==='boolean')sc.isScatter=s.isScatter;
+      if(Array.isArray(s.payouts)&&s.payouts.length<=30){
+       const po=[];
+       for(const p of s.payouts){
+        if(!object(p))continue;
+        const pc={};
+        const minC=intRange(p.minCount,1,30),maxC=intRange(p.maxCount,1,30);
+        if(minC!==undefined)pc.minCount=minC;
+        if(maxC!==undefined)pc.maxCount=maxC;
+        if(p.multiplier!==undefined){const m=num(p.multiplier,0,100000);if(m!==undefined)pc.multiplier=m;}
+        if(p.payoutCents!==undefined){const ps=centStr(p.payoutCents);if(ps!==undefined)pc.payoutCents=ps;}
+        if(Object.keys(pc).length)po.push(pc);
+       }
+       sc.payouts=po;
+      }
+      if(Object.keys(sc).length)syms.push(sc);
+     }
+     outData.symbols=syms;
+    }else if(k==='lines'){
+     if(v===null)outData.lines=null;
+     else if(Array.isArray(v)&&v.length<=100){
+      const ls=[];
+      for(const line of v){
+       if(Array.isArray(line)&&line.length<=GRID_COLS&&line.every(x=>intRange(x,0,GRID_ROWS-1)!==undefined))ls.push(line.map(Number));
+      }
+      outData.lines=ls;
+     }else stats.rejectedValues++;
+    }else if(k==='baseBetLevel'||k==='jackpotSizeCents'){
+     const cs=centStr(v);if(cs!==undefined)outData[k]=cs;else stats.rejectedValues++;
+    }else if(k==='rtp'||k==='hitFrequency'){
+     const n=num(v,0,1000);if(n!==undefined)outData[k]=String(n);else stats.rejectedValues++;
+    }else if(k==='oddsOfMaxWin'||k==='maximumWinMultiplier'){
+     const n=num(v,0,1e12);if(n!==undefined)outData[k]=String(n);else stats.rejectedValues++;
+    }else if(k==='gameSpecificInfo'&&object(v)){
+     const gs={};
+     for(const gk of Object.keys(v)){
+      if((gk==='coinValues'||gk==='multipliers')&&Array.isArray(v[gk])&&v[gk].length<=50){
+       gs[gk]=v[gk].map(x=>num(x,0,100000)).filter(x=>x!==undefined);
+      }else if(typeof v[gk]==='number'||typeof v[gk]==='boolean'){
+       gs[gk]=v[gk];
+      }else if(PRIVATE_KEYS.has(gk.toLowerCase()))stats.privateFieldsRemoved++;
+      else{stats.unknownFieldsRemoved++;countRemoved(v[gk]);}
+     }
+     if(Object.keys(gs).length)outData.gameSpecificInfo=gs;
+    }else if(PRIVATE_KEYS.has(k.toLowerCase())){
+     stats.privateFieldsRemoved++;
+    }else{
+     stats.unknownFieldsRemoved++;
+     countRemoved(v);
+    }
+   }
+   if(!Object.keys(outData).length)return null;
+   const res={};
+   const sc=intRange(raw.statusCode,0,99999);
+   if(sc!==undefined)res.statusCode=sc;
+   res.data=outData;
+   return res;
+  }
+
+  function sanitizeAuthRequest(raw){
+   if(raw.gameId!==undefined&&String(raw.gameId)!==GAME_ID)return{foreignGame:true};
+   const out={};
+   for(const k of Object.keys(raw)){
+    touch();
+    if(k==='gameId')out.gameId=GAME_ID;
+    else if(k==='gameVersion'&&typeof raw[k]==='string'&&/^[0-9.]{1,20}$/.test(raw[k]))out.gameVersion=raw[k];
+    else if(k==='channel'){const c=intRange(raw[k],0,10);if(c!==undefined)out.channel=c;}
+    else if(k==='mode'){const m=intRange(raw[k],0,10);if(m!==undefined)out.mode=m;}
+    else if(PRIVATE_KEYS.has(k.toLowerCase()))stats.privateFieldsRemoved++;
+    else{stats.unknownFieldsRemoved++;countRemoved(raw[k]);}
+   }
+   return Object.keys(out).length?out:null;
+  }
+
+  function sanitizeAuthResponse(raw){
+   if(raw.gameId!==undefined&&String(raw.gameId)!==GAME_ID)return{foreignGame:true};
+   const out={};
+   for(const k of Object.keys(raw)){
+    touch();
+    const v=raw[k];
+    if(k==='statusCode'){const n=intRange(v,0,99999);if(n!==undefined)out.statusCode=n;}
+    else if(k==='betLevels'&&Array.isArray(v)&&v.length<=100){
+     const bl=[];
+     for(const b of v){const cs=centStr(b);if(cs!==undefined&&Number(cs)>0)bl.push(cs);else stats.rejectedValues++;}
+     if(bl.length)out.betLevels=bl;
+    }else if(k==='defaultBetLevel'){
+     const cs=centStr(v);if(cs!==undefined&&Number(cs)>0)out.defaultBetLevel=cs;else stats.rejectedValues++;
+    }else if(k==='autoplayAlternatives'&&Array.isArray(v)&&v.length<=30){
+     out.autoplayAlternatives=v.map(x=>intRange(x,1,10000)).filter(x=>x!==undefined);
+    }else if(k==='bonusGames'&&Array.isArray(v)&&v.length<=20){
+     const bgs=[];
+     for(const bg of v){
+      if(!object(bg))continue;
+      const bOut={};
+      if(typeof bg.bonusGameId==='string'&&(VALID_BONUS_IDS.has(bg.bonusGameId)||/^[a-z][a-z0-9_]{1,40}$/.test(bg.bonusGameId)))bOut.bonusGameId=bg.bonusGameId;
+      if(bg.betCostMultiplier!==undefined){const m=num(bg.betCostMultiplier,1,10000);if(m!==undefined)bOut.betCostMultiplier=String(m);}
+      if(typeof bg.featureBuyItemType==='string'&&/^[A-Za-z0-9_]{1,40}$/.test(bg.featureBuyItemType))bOut.featureBuyItemType=bg.featureBuyItemType;
+      if(bg.expectedRtp!==undefined){const r=num(bg.expectedRtp,0,200);if(r!==undefined)bOut.expectedRtp=r;}
+      if(bg.rtp!==undefined){const r=num(bg.rtp,0,200);if(r!==undefined)bOut.rtp=r;}
+      if(Object.keys(bOut).length)bgs.push(bOut);
+     }
+     if(bgs.length)out.bonusGames=bgs;
+    }else if(k==='maxFeatureCost'||k==='maxFeatureSpinCost'||k==='maxExposure'){
+     const cs=centStr(v);if(cs!==undefined)out[k]=cs;
+    }else if(k==='serverVersion'||k==='serverGameVersion'){
+     if(typeof v==='string'&&/^[0-9a-zA-Z._-]{1,32}$/.test(v))out[k]=v;
+    }else if(PRIVATE_KEYS.has(k.toLowerCase())){
+     stats.privateFieldsRemoved++;
+    }else{
+     stats.unknownFieldsRemoved++;
+     countRemoved(v);
+    }
+   }
+   return Object.keys(out).length?out:null;
+  }
+
+  function unwrapJsonPayload(raw,kind,request){
+   if(!object(raw))return null;
+   // Direct Hacksaw payload or proxy wrapper like { data: { statusCode, round } }
+   if(kind==='bet'&&!request&&!raw.round&&object(raw.data)&&object(raw.data.round))return raw.data;
+   if(kind==='authenticate'&&!request&&!raw.accountBalance&&!raw.betLevels&&!raw.bonusGames&&object(raw.data)&&(raw.data.betLevels||raw.data.bonusGames||raw.data.accountBalance))return raw.data;
+   return raw;
+  }
+
+  function jsonBody(raw,request,kind){
+   const src=unwrapJsonPayload(raw,kind,request);
+   if(!src)return null;
+   if(kind==='bet')return request?sanitizeBetRequest(src):sanitizeBetResponse(src);
+   if(kind==='game-info')return request?null:sanitizeGameInfo(src);
+   if(kind==='authenticate')return request?sanitizeAuthRequest(src):sanitizeAuthResponse(src);
+   return null;
+  }
+
+  function decodeBodyText(content){
+   if(!content||typeof content.text!=='string'||!content.text.length){stats.unavailableBodies++;return{error:'missing-content'};}
+   let text=content.text;
+   if(text.length>MAX_BODY){stats.oversizedBodies++;return{error:'over-body-limit'};}
+   bodyBytes+=text.length;if(bodyBytes>MAX_BYTES*2)throw Error('Лимит объёма тел.');
+   if(content.encoding&&content.encoding!=='base64'){stats.unsupportedBodies++;return{error:'unsupported-har-encoding'};}
+   if(content.encoding==='base64'){
+    try{
+     const rawBin=atob(text);
+     const bytes=Uint8Array.from(rawBin,c=>c.charCodeAt(0));
+     text=new TextDecoder('utf-8',{fatal:false}).decode(bytes);
+    }catch{stats.malformedBodies++;return{error:'malformed-base64'};}
+   }
+   return{text};
+  }
+
+  function body(content,request,kind){
+   bodyIssues=[];bodyRequest=request;
+   const decoded=decodeBodyText(content);
+   if(decoded.error){bodyDone(request,decoded.error,{size:sizeBucket(content?.text?.length||0)});return null;}
+   const text=decoded.text;
+   if(!/^\s*\{/.test(text)){
+    stats.unsupportedBodies++;
+    bodyDone(request,'non-json-body',{size:sizeBucket(text.length)});
+    return null;
+   }
+   let raw;
+   try{raw=JSON.parse(text);}catch{
+    stats.malformedBodies++;
+    bodyDone(request,'invalid-json',{size:sizeBucket(text.length)});
+    return null;
+   }
+   const data=jsonBody(raw,request,kind);
+   if(!data){
+    stats.unsupportedBodies++;
+    bodyDone(request,'json-schema-unrecognized',{size:sizeBucket(text.length)});
+    return null;
+   }
+   if(data.foreignGame){
+    bodyDone(request,'foreign-game-ignored');
+    return data;
+   }
+   stats.jsonMessages++;
+   bodyDone(request,'json-recognized');
+   return data;
+  }
+
+  for(const e of har.log.entries){
+   touch();
+   const match=matchEndpoint(e?.request?.url);
+   if(!match){stats.ignoredEntries++;continue;}
+   if(match.foreignGame){stats.otherGameEntries++;continue;}
+   const method=String(e?.request?.method||'').toUpperCase();
+   if(method==='OPTIONS'){stats.recognizedEntries++;stats.preflightEntries++;continue;}
+
+   const kind=match.kind;
+   const status=Number.isInteger(e?.response?.status)&&(e.response.status===0||e.response.status>=100)&&e.response.status<=599?e.response.status:null;
+   const statusCategory=status===null?'unavailable':String(status);
+
+   const post=e?.request?.postData;
+   const reqInput=post&&typeof post.text==='string'?post:(post&&Array.isArray(post.params)?{text:new URLSearchParams(post.params.filter(p=>typeof p?.name==='string'&&typeof p?.value==='string').map(p=>[p.name,p.value])).toString()}:null);
+   const req=kind==='game-info'?null:body(reqInput,true,kind);
+   const requestDiagnostic=lastBodyDiagnostic;
+   if(req?.foreignGame){stats.otherGameEntries++;recordDiag(requestDiagnostic);continue;}
+
+   const res=body(e?.response?.content,false,kind);
+   const responseDiagnostic=lastBodyDiagnostic;
+   if(res?.foreignGame){stats.otherGameEntries++;recordDiag(responseDiagnostic);continue;}
+
+   stats.recognizedEntries++;
+   diagnostics.httpStatuses[statusCategory]=(diagnostics.httpStatuses[statusCategory]||0)+1;
+   if(status>=400)stats.httpErrorEntries++;
+   recordDiag(req?requestDiagnostic:null);
+   recordDiag(responseDiagnostic);
+
+   let reqSeq,row;
+   if(req){
+    reqSeq=entries.length+1;
+    row={sequence:reqSeq,direction:'request',kind,data:req};
+    entries.push(row);
+    if(kind==='bet'){
+     stats.betRequests++;
+     if(req.continueInstructions)stats.confirmRequests++;
+    }
+   }
+   if(res){
+    entries.push({sequence:entries.length+1,direction:'response',kind,...(reqSeq?{replyTo:reqSeq}:{}),data:res});
+    if(kind==='bet'){
+     stats.betResponses++;
+     if(Array.isArray(res.round?.events)&&res.round.events.length>0)stats.spinResponsesWithEvents++;
+    }else if(kind==='game-info'){
+     stats.gameInfoResponses++;
+    }else if(kind==='authenticate'){
+     stats.authenticateResponses++;
+    }
+    if(kind!=='game-info'&&!req)stats.responsesWithoutRequest++;
+   }else if(req){
+    row.responseDiagnostic={...responseDiagnostic,httpStatus:status,...(typeof e?.response?._error==='string'&&e.response._error?{transportErrorReported:true}:{})};
+    if(kind==='bet')stats.requestsWithoutResponse++;
+   }
+  }
+
+  const analytics=summarize(entries);
+
+  const warnings=[];
+  if(!analytics.spins.spinRounds)warnings.push('Нет ответов play/bet с событиями и сеткой 6x5 (Le Bandit). Это диагностика: большую серию пока не записывайте. Проверьте только этот JSON.');
+  if(!stats.gameInfoResponses)warnings.push('Ответ meta/gameInfo не найден (возможен старт записи HAR уже после загрузки игры).');
+  if(stats.otherGameEntries)warnings.push('Отброшены записи другой игры Hacksaw (не gameId=1309 / не сетка 6x5): '+stats.otherGameEntries+'.');
+  if(stats.requestsWithoutResponse||stats.responsesWithoutRequest)warnings.push('Есть неполные пары запрос/ответ.');
+  if(stats.unknownFieldsRemoved||stats.rejectedValues||stats.unsupportedBodies||stats.malformedBodies)warnings.push('Неизвестные или неподдержанные поля и значения не копировались в результат.');
+  if(stats.preflightEntries)warnings.push('OPTIONS preflight не считаются спинами.');
+  if(stats.httpErrorEntries)warnings.push('Зафиксированы HTTP-ошибки (только статус-коды в диагностике).');
+  if(stats.oversizedBodies)warnings.push('Пропущены тела больше 4 МиБ.');
+
+  const output={
+   version:'le-bandit-cleaner-1',
+   schemaRevision:'hacksaw-le-bandit-1309-1',
+   game:'Le Bandit',
+   gameId:1309,
+   provider:'Hacksaw Gaming',
+   source:'har',
+   ordering:'har-entry-request-response-no-deduplication',
+   note:'Only Le Bandit (Hacksaw Gaming, game 1309) /play/bet, /meta/gameInfo and public /play/authenticate configuration fields are retained. Round IDs are replaced with local round-N labels. No URLs, hostnames, headers, cookies, tokens, passwords, balances, player IDs, session UUIDs or raw opaque strings are exported. Empirical summary reflects this capture only.',
+   stats,
+   analytics,
+   diagnostics,
+   entries,
+   warnings
+  };
+  return{output,serialized:JSON.stringify(output,null,2),diagnostic:analytics.spins.spinRounds===0};
+ }
+
+ function summarize(entries){
+  const bySeq=new Map(entries.map(e=>[e.sequence,e]));
+
+  // Extract bonus multipliers from authenticate responses if present
+  const modeCostMult={};
+  for(const [k,v] of Object.entries(FEATURE_MODES)){
+   if(v.defaultMult!==null)modeCostMult[k]=v.defaultMult;
+  }
+  const authSummaries=[];
+  for(const e of entries){
+   if(e.direction==='response'&&e.kind==='authenticate'){
+    authSummaries.push({
+     betLevelsCents:e.data.betLevels??null,
+     defaultBetLevelCents:e.data.defaultBetLevel??null,
+     autoplayAlternatives:e.data.autoplayAlternatives??null,
+     bonusGames:e.data.bonusGames??null,
+     maxFeatureCost:e.data.maxFeatureCost??null,
+     maxFeatureSpinCost:e.data.maxFeatureSpinCost??null,
+     maxExposure:e.data.maxExposure??null
+    });
+    if(Array.isArray(e.data.bonusGames)){
+     for(const bg of e.data.bonusGames){
+      if(bg.bonusGameId&&bg.betCostMultiplier){
+       const m=Number(bg.betCostMultiplier);
+       if(Number.isFinite(m)&&m>=1)modeCostMult[bg.bonusGameId]=m;
+      }
+     }
+    }
+   }
+  }
+
+  const gameInfoSummary=entries
+   .filter(e=>e.direction==='response'&&e.kind==='game-info')
+   .map(g=>{
+    const d=g.data?.data;
+    return{
+     rtp:d?.rtp??null,
+     hitFrequency:d?.hitFrequency??null,
+     oddsOfMaxWin:d?.oddsOfMaxWin??null,
+     maximumWinMultiplier:d?.maximumWinMultiplier??null,
+     baseBetLevel:d?.baseBetLevel??null,
+     reelSetNames:Array.isArray(d?.reelSets)?d.reelSets.map(r=>r.name).filter(Boolean):[],
+     reelLengths:Array.isArray(d?.reelSets)?Object.fromEntries(d.reelSets.filter(r=>r.name&&Array.isArray(r.reels)).map(r=>[r.name,r.reels.map(x=>x.symbols?.length??0)])):null,
+     symbolCount:Array.isArray(d?.symbols)?d.symbols.length:0
+    };
+   });
+
+  // Group events by roundId (or sequence if roundId absent)
+  const roundOrder=[];
+  const roundsById=new Map();
+  let confirmOnlyCalls=0;
+  for(const e of entries){
+   if(e.direction!=='response'||e.kind!=='bet')continue;
+   const req=e.replyTo?bySeq.get(e.replyTo)?.data:null;
+   const evs=Array.isArray(e.data?.round?.events)?e.data.round.events:[];
+   const rId=e.data?.round?.roundId??req?.roundId??('seq-'+e.sequence);
+   if(evs.length===0&&req?.continueInstructions){
+    confirmOnlyCalls++;
+    const existing=roundsById.get(rId);
+    if(existing&&e.data?.round?.status)existing.status=e.data.round.status;
+    continue;
+   }
+   if(evs.length===0)continue;
+   const isNewBetSpin=Array.isArray(req?.bets)&&req.bets.length>0;
+   let rec=!isNewBetSpin?roundsById.get(rId):null;
+   if(!rec){
+    rec={
+     roundRef:rId,
+     reqBetAmountCents:null,
+     buyBonus:null,
+     paidCostCents:null,
+     totalWinCents:0,
+     status:e.data?.round?.status??null,
+     events:[]
+    };
+    roundsById.set(rId,rec);
+    roundOrder.push(rec);
+   }
+   const reqBet0=Array.isArray(req?.bets)&&req.bets[0]?req.bets[0]:null;
+   if(reqBet0){
+    const ba=centNum(reqBet0.betAmount);
+    if(ba!==null&&rec.reqBetAmountCents===null)rec.reqBetAmountCents=ba;
+    if(reqBet0.buyBonus&&!rec.buyBonus)rec.buyBonus=reqBet0.buyBonus;
+   }
+   if(e.data?.round?.totalBetAmount!==undefined&&rec.paidCostCents===null){
+    const tb=centNum(e.data.round.totalBetAmount);
+    if(tb!==null&&tb>0)rec.paidCostCents=tb;
+   }
+   if(e.data?.round?.status)rec.status=e.data.round.status;
+   rec.events.push(...evs);
+  }
+
+  const modeStats={};
+  const ensureMode=m=>{
+   if(!modeStats[m])modeStats[m]={
+    mode:m,
+    label:FEATURE_MODES[m]?.label??m,
+    rounds:0,
+    winningRounds:0,
+    hitRatePct:0,
+    baseBetSumCents:0,
+    paidBetSumCents:0,
+    totalWinSumCents:0,
+    empiricalRtpPaidPct:null,
+    maxWinToBaseX:0,
+    maxWinToPaidX:0
+   };
+   return modeStats[m];
+  };
+
+  const winBuckets={'0x':0,'gt0_1x':0,'1_5x':0,'5_10x':0,'10_20x':0,'20_50x':0,'50_100x':0,'100x_plus':0};
+  const stakeMap=new Map();
+  const baseDepthCounts={},fsDepthCounts={};
+  const clusterSymbolCounts={};
+  const clusterSizeBuckets={'5':0,'6':0,'7':0,'8':0,'9_10':0,'11_12':0,'13_plus':0};
+  const cloverMultCounts={};
+  const coinTierCounts={bronze_1_5:0,silver_10_40:0,gold_50_5000:0};
+  const triggerByMode={fs_consume:0,fs_progressive:0,fs_epic:0};
+  const fsSessions=[];
+
+  let baseTotalWinCents=0,fsTotalWinCents=0,totalPaidCents=0,totalWinCents=0;
+  let totalBaseReveals=0,totalBaseCollapses=0,totalFsReveals=0,totalFsCollapses=0;
+  let maxWinToBaseX=0,maxWinToPaidX=0,maxWinCapHits=0;
+  let activatorTriggersTotal=0,activatorBase=0,activatorFs=0;
+  let goldenSquaresActivatedTotal=0,collectEvents=0,cloverEvents=0,cashWinEvents=0;
+  let upgradeEvents=0,retriggerEvents=0,retriggerSpinsAwarded=0;
+
+  const baseSymbolGridCounts={};
+  for(const id of [0,1,2,3,4,5,6,7,8,9,10,12,13]){
+   baseSymbolGridCounts[id]={id,name:VALID_SYMBOL_NAMES[id],col1:0,col2:0,col3:0,col4:0,col5:0,col6:0,total:0};
+  }
+  let baseInitialGridsForSymbols=0;
+
+  for(const r of roundOrder){
+   const evs=r.events;
+   const firstEv=evs[0];
+   let mode=r.buyBonus;
+   if(!mode){
+    if(firstEv?.etn==='fs_consume_reveal')mode='fs_consume';
+    else if(firstEv?.etn==='fs_progressive_reveal')mode='fs_progressive';
+    else if(firstEv?.etn==='fs_epic_reveal')mode='fs_epic';
+    else mode='base';
+   }
+
+   const firstBa=centNum(firstEv?.ba);
+   const mult=modeCostMult[mode]??1;
+   let baseBet=r.reqBetAmountCents;
+   let paidCost=r.paidCostCents;
+   if(paidCost===null&&firstBa!==null&&firstBa>0){
+    paidCost=baseBet!==null&&firstBa===baseBet&&mult>1?baseBet*mult:firstBa;
+   }
+   if(baseBet===null&&paidCost!==null){
+    baseBet=mult>0?Math.round(paidCost/mult):paidCost;
+   }
+   if(paidCost===null&&baseBet!==null){
+    paidCost=baseBet*mult;
+   }
+   paidCost=paidCost??0;
+   baseBet=baseBet??paidCost;
+
+   // Final accumulated win in round
+   let roundWin=0;
+   let stepSum=0;
+   let sawAwa=false;
+   for(const ev of evs){
+    const w=centNum(ev.wa);if(w!==null)stepSum+=w;
+    const awa=centNum(ev.awa);if(awa!==null){roundWin=awa;sawAwa=true;}
+   }
+   if(!sawAwa)roundWin=stepSum;
+
+   r.totalWinCents=roundWin;
+   totalPaidCents+=paidCost;
+   totalWinCents+=roundWin;
+
+   const ms=ensureMode(mode);
+   ms.rounds++;
+   if(roundWin>0)ms.winningRounds++;
+   ms.baseBetSumCents+=baseBet;
+   ms.paidBetSumCents+=paidCost;
+   ms.totalWinSumCents+=roundWin;
+
+   const baseX=baseBet>0?roundWin/baseBet:0;
+   const paidX=paidCost>0?roundWin/paidCost:0;
+   if(baseX>ms.maxWinToBaseX)ms.maxWinToBaseX=round2(baseX);
+   if(paidX>ms.maxWinToPaidX)ms.maxWinToPaidX=round2(paidX);
+   if(baseX>maxWinToBaseX)maxWinToBaseX=baseX;
+   if(paidX>maxWinToPaidX)maxWinToPaidX=paidX;
+
+   if(mode==='base'&&paidCost>0){
+    if(roundWin===0)winBuckets['0x']++;
+    else if(paidX<1)winBuckets.gt0_1x++;
+    else if(paidX<5)winBuckets['1_5x']++;
+    else if(paidX<10)winBuckets['5_10x']++;
+    else if(paidX<20)winBuckets['10_20x']++;
+    else if(paidX<50)winBuckets['20_50x']++;
+    else if(paidX<100)winBuckets['50_100x']++;
+    else winBuckets['100x_plus']++;
+   }
+
+   const sk=`${baseBet}|${mode}`;
+   const sRow=stakeMap.get(sk)??{baseBetCents:baseBet,mode,rounds:0,paidBetSumCents:0,totalWinSumCents:0};
+   sRow.rounds++;
+   sRow.paidBetSumCents+=paidCost;
+   sRow.totalWinSumCents+=roundWin;
+   stakeMap.set(sk,sRow);
+
+   // Event-level inspection
+   let inFs=mode==='fs_consume'||mode==='fs_progressive'||mode==='fs_epic';
+   let baseCascades=0,fsSpinCascades=0,hasFsSpin=false;
+   let roundBaseWin=0,roundFsWin=0;
+   let activeSession=inFs?{
+    roundRef:r.roundRef,
+    entryType:'feature_buy',
+    initialMode:mode,
+    finalMode:mode,
+    baseBetCents:baseBet,
+    paidCostCents:paidCost,
+    freeSpinsPlayed:0,
+    collapses:0,
+    upgrades:0,
+    retriggers:0,
+    retriggeredSpins:0,
+    activatorHits:0,
+    goldenSquaresActivated:0,
+    collectHits:0,
+    cloverHits:0,
+    fsWinCents:0,
+    totalWinCents:roundWin,
+    winBaseX:baseBet>0?round2(roundWin/baseBet):null,
+    winPaidX:paidCost>0?round2(roundWin/paidCost):null,
+    maxWinReached:false
+   }:null;
+
+   for(const ev of evs){
+    const etn=ev.etn||'';
+    const wa=centNum(ev.wa)??0;
+    const isFsEvent=etn.startsWith('fs_');
+
+    if(etn==='max_win_reached'){
+     maxWinCapHits++;
+     if(activeSession)activeSession.maxWinReached=true;
+    }
+    if(etn==='feature_enter'){
+     inFs=true;
+     const bm=ev.c?.bonusFeatureWon||'fs_consume';
+     if(triggerByMode[bm]!==undefined)triggerByMode[bm]++;
+     if(!activeSession){
+      activeSession={
+       roundRef:r.roundRef,
+       entryType:'natural_trigger',
+       initialMode:bm,
+       finalMode:bm,
+       baseBetCents:baseBet,
+       paidCostCents:paidCost,
+       freeSpinsPlayed:0,
+       collapses:0,
+       upgrades:0,
+       retriggers:0,
+       retriggeredSpins:0,
+       activatorHits:0,
+       goldenSquaresActivated:0,
+       collectHits:0,
+       cloverHits:0,
+       fsWinCents:0,
+       totalWinCents:roundWin,
+       winBaseX:baseBet>0?round2(roundWin/baseBet):null,
+       winPaidX:paidCost>0?round2(roundWin/paidCost):null,
+       maxWinReached:false
+      };
+     }
+    }else if(etn==='feature_upgrade'){
+     upgradeEvents++;
+     if(activeSession){
+      activeSession.upgrades++;
+      if(ev.c?.bonusFeatureWon)activeSession.finalMode=ev.c.bonusFeatureWon;
+     }
+    }else if(etn==='feature_exit'){
+     inFs=false;
+    }
+
+    if(etn==='reveal'){
+     totalBaseReveals++;
+     baseCascades=0;
+     // Symbol distribution strictly on natural base spins (mode === 'base') with full 6x5 grid
+     if(mode==='base'&&ev.c?.grid){
+      const cells=decodeGrid32(ev.c.grid);
+      if(cells){
+       baseInitialGridsForSymbols++;
+       for(let row=0;row<GRID_ROWS;row++){
+        for(let col=0;col<GRID_COLS;col++){
+         const id=cells[row*GRID_COLS+col];
+         if(baseSymbolGridCounts[id]){
+          baseSymbolGridCounts[id]['col'+(col+1)]++;
+          baseSymbolGridCounts[id].total++;
+         }
+        }
+       }
+      }
+     }
+    }else if(etn==='collapse'){
+     totalBaseCollapses++;
+     baseCascades++;
+    }else if(/^fs_[a-z_]+_reveal$/.test(etn)){
+     totalFsReveals++;
+     if(hasFsSpin){
+      const fk=String(fsSpinCascades);
+      fsDepthCounts[fk]=(fsDepthCounts[fk]||0)+1;
+     }
+     hasFsSpin=true;
+     fsSpinCascades=0;
+     if(activeSession)activeSession.freeSpinsPlayed++;
+    }else if(/^fs_[a-z_]+_collapse$/.test(etn)){
+     totalFsCollapses++;
+     fsSpinCascades++;
+     if(activeSession)activeSession.collapses++;
+    }
+
+    if(isFsEvent||inFs){roundFsWin+=wa;if(activeSession)activeSession.fsWinCents+=wa;}
+    else roundBaseWin+=wa;
+
+    const actions=ev.c?.actions;
+    if(Array.isArray(actions)){
+     let prevReplaceCells=ev.c?.grid?decodeGrid32(ev.c.grid):null;
+     let pendingCollectMask=null;
+     let sawCashWinInEvent=false;
+     for(const act of actions){
+      const d=act.data||{};
+      if(act.at==='gridwin'){
+       const sym=String(d.symbol??'?');
+       const cnt=Number(d.count);
+       if(sym!=='12'&&cnt>=5){
+        clusterSymbolCounts[sym]=(clusterSymbolCounts[sym]||0)+1;
+        if(cnt===5)clusterSizeBuckets['5']++;
+        else if(cnt===6)clusterSizeBuckets['6']++;
+        else if(cnt===7)clusterSizeBuckets['7']++;
+        else if(cnt===8)clusterSizeBuckets['8']++;
+        else if(cnt===9||cnt===10)clusterSizeBuckets['9_10']++;
+        else if(cnt===11||cnt===12)clusterSizeBuckets['11_12']++;
+        else if(cnt>=13)clusterSizeBuckets['13_plus']++;
+       }
+      }else if(act.at==='activator'){
+       activatorTriggersTotal++;
+       if(isFsEvent||inFs)activatorFs++;else activatorBase++;
+       if(activeSession)activeSession.activatorHits++;
+       pendingCollectMask=null;
+      }else if(act.at==='replace'&&d.g){
+       const cells=decodeGrid32(d.g);
+       if(cells){
+        for(let pos=0;pos<GRID_SIZE;pos++){
+         const id=cells[pos];
+         const isNewlyRolled=pendingCollectMask
+          ?pendingCollectMask[pos]==='1'
+          :(!prevReplaceCells||prevReplaceCells[pos]!==id);
+         if(isNewlyRolled){
+          const val=CASH_ID_VALUES[id];
+          if(val!==undefined){
+           if(val<=5)coinTierCounts.bronze_1_5++;
+           else if(val<=40)coinTierCounts.silver_10_40++;
+           else coinTierCounts.gold_50_5000++;
+          }
+         }
+        }
+        prevReplaceCells=cells;
+        pendingCollectMask=null;
+       }
+      }else if(act.at==='collect'){
+       collectEvents++;
+       if(typeof d.h==='string'&&d.h.length===GRID_SIZE)pendingCollectMask=d.h;
+       if(activeSession)activeSession.collectHits++;
+      }else if(act.at==='mult'){
+       cloverEvents++;
+       const mKey=String(d.m??'?')+'x';
+       cloverMultCounts[mKey]=(cloverMultCounts[mKey]||0)+1;
+       if(activeSession)activeSession.cloverHits++;
+      }else if(act.at==='cashWin'){
+       cashWinEvents++;
+       sawCashWinInEvent=true;
+       if(typeof d.h==='string'){
+        const cnt=[...d.h].filter(c=>c==='1').length;
+        goldenSquaresActivatedTotal+=cnt;
+        if(activeSession)activeSession.goldenSquaresActivated+=cnt;
+       }
+      }else if(act.at==='retrigger'){
+       retriggerEvents++;
+       const sp=intRange(d.s,1,1000)??0;
+       retriggerSpinsAwarded+=sp;
+       if(activeSession){activeSession.retriggers++;activeSession.retriggeredSpins+=sp;}
+      }else if(act.at==='bonusFeatureUpgrade'){
+       upgradeEvents++;
+       if(activeSession)activeSession.upgrades++;
+      }
+     }
+     if(!sawCashWinInEvent){
+      const ap=actions.find(a=>a.at==='activePositions'&&typeof a.data?.mask==='string');
+      if(ap&&ev.etn!=='feature_enter'){
+       const cnt=[...ap.data.mask].filter(c=>c==='1').length;
+       goldenSquaresActivatedTotal+=cnt;
+       if(activeSession)activeSession.goldenSquaresActivated+=cnt;
+      }
+     }
+    }
+   }
+
+   if(hasFsSpin){
+    const fk=String(fsSpinCascades);
+    fsDepthCounts[fk]=(fsDepthCounts[fk]||0)+1;
+   }
+   const bk=String(baseCascades);
+   baseDepthCounts[bk]=(baseDepthCounts[bk]||0)+1;
+   baseTotalWinCents+=roundBaseWin;
+   fsTotalWinCents+=roundFsWin;
+   if(activeSession)fsSessions.push(activeSession);
+  }
+
+  for(const m of Object.values(modeStats)){
+   m.hitRatePct=m.rounds>0?round2((m.winningRounds/m.rounds)*100):0;
+   m.empiricalRtpPaidPct=m.paidBetSumCents>0?round2((m.totalWinSumCents/m.paidBetSumCents)*100):null;
+  }
+
+  const baseOnly=modeStats.base??null;
+  const totalBaseCells=baseInitialGridsForSymbols*GRID_SIZE;
+  const perSymbol=Object.values(baseSymbolGridCounts).map(s=>({
+   ...s,
+   sharePct:totalBaseCells>0?round2((s.total/totalBaseCells)*100):0
+  }));
+
+  return{
+   spins:{
+    spinRounds:roundOrder.length,
+    confirmOnlyCalls,
+    baseModeRounds:baseOnly?.rounds??0,
+    baseHitRatePct:baseOnly?.hitRatePct??0,
+    baseEmpiricalRtpPct:baseOnly?.empiricalRtpPaidPct??null,
+    overallPaidCents:totalPaidCents,
+    overallWinCents:totalWinCents,
+    overallEmpiricalRtpPct:totalPaidCents>0?round2((totalWinCents/totalPaidCents)*100):null,
+    baseEventsWinCents:baseTotalWinCents,
+    fsEventsWinCents:fsTotalWinCents,
+    maxWinToBaseX:round2(maxWinToBaseX),
+    maxWinToPaidX:round2(maxWinToPaidX),
+    maxWinCapHits,
+    byMode:modeStats,
+    baseWinBuckets:winBuckets
+   },
+   clustersAndCascades:{
+    baseReveals:totalBaseReveals,
+    baseCollapses:totalBaseCollapses,
+    fsReveals:totalFsReveals,
+    fsCollapses:totalFsCollapses,
+    baseDepthCounts,
+    fsDepthCounts,
+    clusterSymbolCounts,
+    clusterSizeBuckets
+   },
+   rainbowAndCoins:{
+    activatorTriggersTotal,
+    activatorBase,
+    activatorFs,
+    goldenSquaresActivatedTotal,
+    collectEvents,
+    cloverEvents,
+    cloverMultCounts,
+    cashWinEvents,
+    coinTierCounts
+   },
+   freeSpinsAndBonuses:{
+    naturalTriggersByMode:triggerByMode,
+    totalNaturalTriggers:triggerByMode.fs_consume+triggerByMode.fs_progressive+triggerByMode.fs_epic,
+    upgradeEvents,
+    retriggerEvents,
+    retriggerSpinsAwarded,
+    sessions:fsSessions.slice(0,200)
+   },
+   symbols:{
+    baseInitialGrids:baseInitialGridsForSymbols,
+    totalActiveCells:totalBaseCells,
+    perSymbol
+   },
+   stakes:[...stakeMap.values()].map(s=>({
+    ...s,
+    empiricalRtpPct:s.paidBetSumCents>0?round2((s.totalWinSumCents/s.paidBetSumCents)*100):null
+   })),
+   gameInfo:gameInfoSummary,
+   authConfig:authSummaries
+  };
+ }
+
+ return Object.freeze({MAX_BYTES,GRID_COLS,GRID_ROWS,GRID_SIZE,VALID_SYMBOL_NAMES,decodeGrid32,extract});
+})();
+
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let result=null,generation=0;
+
+function addCard(parent,label,value){
+ const div=document.createElement('div');
+ div.className='stat';
+ const strong=document.createElement('strong');
+ strong.textContent=String(value);
+ const span=document.createElement('span');
+ span.textContent=label;
+ div.append(strong,span);
+ parent.append(div);
+}
+
+function fillTable(table,headers,rows){
+ table.replaceChildren();
+ const thead=document.createElement('thead'),trH=document.createElement('tr');
+ for(const h of headers){const th=document.createElement('th');th.textContent=h;trH.append(th);}
+ thead.append(trH);
+ const tbody=document.createElement('tbody');
+ for(const row of rows){
+  const tr=document.createElement('tr');
+  for(const cell of row){const td=document.createElement('td');td.textContent=String(cell);tr.append(td);}
+  tbody.append(tr);
+ }
+ table.append(thead,tbody);
+}
+
+function fmtMoney(cents){
+ return (cents/100).toFixed(2);
+}
+
+function runSecretCheck(){
+ const box=$('secretResult'),q=$('secretQuery').value;
+ box.className='';
+ if(!result||!q){box.textContent='';return;}
+ const needle=q.toLowerCase(),hay=result.serialized.toLowerCase();
+ let count=0,pos=0;
+ while((pos=hay.indexOf(needle,pos))!==-1){count++;pos+=needle.length;if(count>=999)break;}
+ if(count===0){box.className='pill-ok';box.textContent='0 совпадений — в очищенном JSON отсутствует';}
+ else{box.className='pill-warn';box.textContent='Найдено совпадений: '+count+(count>=999?'+':'')+' (проверьте предпросмотр)';}
+}
+
+function setExportEnabled(enabled){
+ for(const id of['download','copyJson','copySummary','toggleFullText'])$(id).disabled=!enabled;
+}
+
+async function copyText(text,label){
+ let copied=false;
+ if(typeof navigator!=='undefined'&&navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){
+  try{await navigator.clipboard.writeText(text);copied=true;}catch{}
+ }
+ if(!copied){
+  const box=$('fullTextBox'),area=$('fullTextArea');
+  box.hidden=false;area.value=text;area.focus();area.select();
+  try{copied=typeof document.execCommand==='function'&&document.execCommand('copy');}catch{}
+ }
+ $('exportStatus').textContent=copied
+  ?(label+' ('+text.length+' симв.) скопирован в буфер обмена.')
+  :('Буфер обмена заблокирован браузером/iframe — полный JSON открыт ниже и выделен, нажмите Ctrl+C.');
+}
+
+function reset(){
+ generation++;result=null;$('file').value='';$('result').hidden=true;
+ $('preview').textContent='';$('diagnostics').textContent='';$('previewNote').textContent='';
+ $('privacyStats').replaceChildren();$('spinStats').replaceChildren();$('rainbowStats').replaceChildren();$('bonusStats').replaceChildren();
+ $('modesTable').replaceChildren();$('bucketsTable').replaceChildren();$('stakesTable').replaceChildren();
+ $('depthsTable').replaceChildren();$('clustersTable').replaceChildren();$('sessionsTable').replaceChildren();$('symbolsTable').replaceChildren();
+ $('privacySummary').textContent='';$('warnings').textContent='';$('warnings').hidden=true;
+ $('secretQuery').value='';$('secretResult').textContent='';$('secretResult').className='';
+ $('fullTextArea').value='';$('fullTextBox').hidden=true;
+ $('exportStatus').textContent='Если встроенное окно предпросмотра блокирует скачивание файла из iframe — нажмите «Скопировать весь JSON» или «Показать весь JSON для Ctrl+C».';
+ $('confirmed').checked=false;setExportEnabled(false);
+ $('status').textContent='Файл ещё не выбран.';
+}
+
+async function load(file){
+ reset();if(!file)return;
+ const current=generation;
+ if(typeof LeBanditHarSanitizer==='undefined'){$('status').textContent='Модуль LeBanditHarSanitizer не загружен. Запустите package-cleaner.py или откройте упакованный HTML.';return;}
+ if(file.size>LeBanditHarSanitizer.MAX_BYTES){$('status').textContent='Файл больше 128 МиБ. Сохраните меньшую серию.';return;}
+ $('status').textContent='Читаю и очищаю локально в памяти…';
+ let raw;
+ try{raw=JSON.parse(await file.text());}catch{if(current===generation)$('status').textContent='Неверный JSON HAR. Содержимое файла не выводится.';return;}
+ if(current!==generation)return;
+ try{result=LeBanditHarSanitizer.extract(raw);}catch{if(current===generation)$('status').textContent='Не удалось обработать HAR. Нужен исходный HAR с log.entries в пределах лимитов.';return;}
+ if(current!==generation)return;
+
+ const s=result.output.stats,a=result.output.analytics,sp=a.spins,cc=a.clustersAndCascades,rc=a.rainbowAndCoins,fb=a.freeSpinsAndBonuses;
+ for(const[label,key]of[
+  ['Всего записей в HAR','harEntries'],
+  ['Отброшено чужих URL','ignoredEntries'],
+  ['Отброшено других игр (!=1309)','otherGameEntries'],
+  ['Удалено секретов/балансов/ID','privateFieldsRemoved'],
+  ['Удалено неизвестных полей','unknownFieldsRemoved'],
+  ['Раундов обезличено (round-N)','localRoundRefs']
+ ])addCard($('privacyStats'),label,s[key]);
+ $('privacySummary').textContent='Распознано вызовов Le Bandit: '+s.recognizedEntries+' (play/bet запросов: '+s.betRequests+', из них confirm: '+s.confirmRequests+'; bet-ответов с событиями: '+s.spinResponsesWithEvents+', gameInfo: '+s.gameInfoResponses+', authenticate: '+s.authenticateResponses+'). Пустых/недоступных тел: '+s.unavailableBodies+'.';
+
+ for(const[label,val]of[
+  ['Раундов со спинами',sp.spinRounds],
+  ['Обычных спинов (base)',sp.baseModeRounds],
+  ['Хит-рейт обычных спинов',sp.baseHitRatePct+' %'],
+  ['RTP обычный / общий', (sp.baseEmpiricalRtpPct===null?'—':sp.baseEmpiricalRtpPct+' %')+' / '+(sp.overallEmpiricalRtpPct===null?'—':sp.overallEmpiricalRtpPct+' %')],
+  ['Макс. занос (× к base / к оплате)',sp.maxWinToBaseX+'× / '+sp.maxWinToPaidX+'×'],
+  ['Кап 10 000× (max_win_reached)',sp.maxWinCapHits]
+ ])addCard($('spinStats'),label,val);
+
+ const modeRows=Object.values(sp.byMode).map(m=>[
+  m.label+' ('+m.mode+')',
+  m.rounds,
+  m.winningRounds+' ('+m.hitRatePct+' %)',
+  fmtMoney(m.baseBetSumCents),
+  fmtMoney(m.paidBetSumCents),
+  fmtMoney(m.totalWinSumCents),
+  m.empiricalRtpPaidPct===null?'—':m.empiricalRtpPaidPct+' %',
+  m.maxWinToBaseX+'× / '+m.maxWinToPaidX+'×'
+ ]);
+ if(modeRows.length){
+  fillTable($('modesTable'),['Режим игры','Раундов','Выигрышных','Base сумма','Оплачено всего','Выплаты всего','RTP от оплаты','Макс. (base / paid)'],modeRows);
+ }else{
+  fillTable($('modesTable'),['Режим игры','Примечание'],[['—','Спины Le Bandit в HAR не найдены.']]);
+ }
+
+ fillTable($('bucketsTable'),['Диапазон множителя обычного раунда (base)','Количество'],[
+  ['0× (без выигрыша)',sp.baseWinBuckets['0x']],
+  ['>0× .. <1×',sp.baseWinBuckets.gt0_1x],
+  ['1× .. <5×',sp.baseWinBuckets['1_5x']],
+  ['5× .. <10×',sp.baseWinBuckets['5_10x']],
+  ['10× .. <20×',sp.baseWinBuckets['10_20x']],
+  ['20× .. <50×',sp.baseWinBuckets['20_50x']],
+  ['50× .. <100×',sp.baseWinBuckets['50_100x']],
+  ['100× и выше',sp.baseWinBuckets['100x_plus']]
+ ]);
+
+ if(a.stakes.length){
+  fillTable($('stakesTable'),['Base Bet','Режим','Раундов','Оплачено всего','Выплаты всего','RTP, %'],a.stakes.map(r=>[fmtMoney(r.baseBetCents),r.mode,r.rounds,fmtMoney(r.paidBetSumCents),fmtMoney(r.totalWinSumCents),r.empiricalRtpPct===null?'—':r.empiricalRtpPct+' %']));
+ }
+
+ for(const[label,val]of[
+  ['Срабатываний Радуги (база / FS)',rc.activatorTriggersTotal+' ('+rc.activatorBase+' / '+rc.activatorFs+')'],
+  ['Вскрыто золотых квадратов',rc.goldenSquaresActivatedTotal],
+  ['Монеты (Бронза / Серебро / Золото)',rc.coinTierCounts.bronze_1_5+' / '+rc.coinTierCounts.silver_10_40+' / '+rc.coinTierCounts.gold_50_5000],
+  ['Клеверы (mult) / Горшки (collect)',rc.cloverEvents+' / '+rc.collectEvents]
+ ])addCard($('rainbowStats'),label,val);
+
+ const depthKeys=[...new Set([...Object.keys(cc.baseDepthCounts),...Object.keys(cc.fsDepthCounts)])].sort((x,y)=>Number(x)-Number(y));
+ fillTable($('depthsTable'),['Число каскадов collapse в спине','Базовая игра','Фриспины'],depthKeys.map(k=>[k,cc.baseDepthCounts[k]||0,cc.fsDepthCounts[k]||0]));
+
+ const symClusterRows=Object.entries(cc.clusterSymbolCounts).sort((x,y)=>Number(x[0])-Number(y[0])).map(([sym,cnt])=>[
+  sym,
+  LeBanditHarSanitizer.VALID_SYMBOL_NAMES[Number(sym)]||('SYM_'+sym),
+  cnt
+ ]);
+ const sizeSummaryRows=[
+  ['Размер 5',cc.clusterSizeBuckets['5']],
+  ['Размер 6',cc.clusterSizeBuckets['6']],
+  ['Размер 7',cc.clusterSizeBuckets['7']],
+  ['Размер 8',cc.clusterSizeBuckets['8']],
+  ['Размер 9–10',cc.clusterSizeBuckets['9_10']],
+  ['Размер 11–12',cc.clusterSizeBuckets['11_12']],
+  ['Размер 13+',cc.clusterSizeBuckets['13_plus']]
+ ];
+ fillTable($('clustersTable'),['Символ / группа','Название / метрика','Количество'],[
+  ...symClusterRows,
+  ...sizeSummaryRows.map(r=>['Кластер',r[0],r[1]])
+ ]);
+
+ for(const[label,val]of[
+  ['Естеств. триггеров (3 / 4 / 5 FS)',fb.totalNaturalTriggers+' ('+fb.naturalTriggersByMode.fs_consume+' / '+fb.naturalTriggersByMode.fs_progressive+' / '+fb.naturalTriggersByMode.fs_epic+')'],
+  ['Апгрейды бонуса (feature_upgrade)',fb.upgradeEvents],
+  ['Ретриггеры (+фриспины)',fb.retriggerEvents+' (+'+fb.retriggerSpinsAwarded+')'],
+  ['Всего бонусных сессий',fb.sessions.length]
+ ])addCard($('bonusStats'),label,val);
+
+ if(fb.sessions.length){
+  fillTable($('sessionsTable'),['Раунд','Вход','Старт -> Финал','FS спинов','Каскадов','Апгрейды/Ретриг.','Радуги / Квадраты / Горшки','Выплата','× base / × paid','Статус'],fb.sessions.map(x=>[
+   x.roundRef,
+   x.entryType==='feature_buy'?'Bonus Buy':'Триггер',
+   x.initialMode+(x.finalMode!==x.initialMode?' -> '+x.finalMode:''),
+   x.freeSpinsPlayed,
+   x.collapses,
+   x.upgrades+' / '+x.retriggers+(x.retriggeredSpins?' (+'+x.retriggeredSpins+')':''),
+   x.activatorHits+' / '+x.goldenSquaresActivated+' / '+x.collectHits,
+   fmtMoney(x.totalWinCents),
+   (x.winBaseX===null?'—':x.winBaseX+'×')+' / '+(x.winPaidX===null?'—':x.winPaidX+'×'),
+   x.maxWinReached?'Макс. 10 000×':'Завершён'
+  ]));
+ }else{
+  fillTable($('sessionsTable'),['Бонусные сессии','Примечание'],[['0','В этом HAR не зафиксировано ни естественных входов в бонус, ни покупок Feature Buy.']]);
+ }
+
+ fillTable($('symbolsTable'),['ID','Символ','R1','R2','R3','R4','R5','R6','Всего','Доля, %'],a.symbols.perSymbol.map(r=>[r.id,r.name,r.col1,r.col2,r.col3,r.col4,r.col5,r.col6,r.total,r.sharePct+' %']));
+
+ $('warnings').textContent=result.output.warnings.join(' ');
+ $('warnings').hidden=!result.output.warnings.length;
+ $('diagnostics').textContent=JSON.stringify(result.output.diagnostics,null,2);
+ $('preview').textContent=result.serialized.slice(0,240000);
+ $('previewNote').textContent=result.serialized.length>240000?'Предпросмотр ограничен первыми 240 000 символами. При скачивании выгружается ПОЛНЫЙ JSON.':'Предпросмотр полный.';
+ $('filename').textContent=result.diagnostic?'le-bandit-diagnostic-v1.json':'le-bandit-sanitized-v1.json';
+ $('download').textContent=result.diagnostic?'Скачать диагностический JSON':'Скачать очищенный JSON';
+ $('status').textContent=result.diagnostic?'Спины Le Bandit (6×5) не найдены — сформирована безопасная диагностика.':'Готово локально. Проверьте чистоту JSON и скачайте результат.';
+ $('result').hidden=false;
+ runSecretCheck();
+}
+
+$('file').addEventListener('change',e=>load(e.target.files[0]));
+$('clear').addEventListener('click',reset);
+$('secretQuery').addEventListener('input',runSecretCheck);
+$('confirmed').addEventListener('change',()=>setExportEnabled(!!result&&$('confirmed').checked));
+$('download').addEventListener('click',()=>{
+ if(!result||!$('confirmed').checked)return;
+ const url=URL.createObjectURL(new Blob([result.serialized],{type:'application/json'})),a=document.createElement('a');
+ a.href=url;a.download=$('filename').textContent;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $('exportStatus').textContent='Попытка скачивания '+$('filename').textContent+' запущена. Если песочница/iframe заблокировала файл — нажмите «Скопировать весь JSON» или «Показать весь JSON для Ctrl+C».';
+});
+$('copyJson').addEventListener('click',()=>{
+ if(!result||!$('confirmed').checked)return;
+ copyText(result.serialized,'Весь очищенный JSON');
+});
+$('copySummary').addEventListener('click',()=>{
+ if(!result||!$('confirmed').checked)return;
+ const{entries:_omit,...summaryOnly}=result.output;
+ copyText(JSON.stringify(summaryOnly,null,2),'Сводка аналитики Le Bandit');
+});
+$('toggleFullText').addEventListener('click',()=>{
+ if(!result||!$('confirmed').checked)return;
+ const box=$('fullTextBox'),area=$('fullTextArea');
+ box.hidden=!box.hidden;
+ if(!box.hidden){area.value=result.serialized;area.focus();area.select();}
+});
+$('selectFullText').addEventListener('click',()=>{
+ const area=$('fullTextArea');area.focus();area.select();
+});
+for(const name of['dragenter','dragover'])$('drop').addEventListener(name,e=>{e.preventDefault();$('drop').classList.add('over');});
+$('drop').addEventListener('dragleave',()=>$('drop').classList.remove('over'));
+$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');load(e.dataTransfer.files[0]);});
+</script>
+</html>
