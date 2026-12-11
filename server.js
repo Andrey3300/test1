@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { TIGER,tigerSchema,tigerResume,tigerPaid,tigerCollect,tigerProgress,tigerLast } from './lib/tiger-wallet21.js';
+import { OX,oxSchema,oxResume,oxPaid,oxCollect,oxProgress,oxLast } from './lib/ox-wallet21.js';
 import { RABBIT,rabbitSchema,rabbitResume,rabbitPaid,rabbitCollect,rabbitProgress,rabbitLast } from './lib/rabbit-wallet21.js';
 import { STREAK,streakSchema,streakResume,streakPaid,streakCollect,streakProgress,streakLast } from './lib/streak-wallet21.js';
 /* AURUM PlayDemo — локальный каталог и серверный симулятор.
@@ -54,6 +55,7 @@ eruptionSchema(db);
 coinsSchema(db);
 streakSchema(db);
 tigerSchema(db);
+oxSchema(db);
 rabbitSchema(db);
 
 const MIME = {
@@ -304,7 +306,7 @@ async function handleApi(req, res, url) {
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
       if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
       const account = simAccount(u.id);
-      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false, ...(game.id===TIGER?{resume:tigerResume(db,u.id),lastGame:tigerLast(db,u.id)}:game.id===RABBIT?{resume:rabbitResume(db,u.id),lastGame:rabbitLast(db,u.id)}:game.id===FALLEN?{resume:fallenResume(db,u.id)}:game.id===BOOK?{resume:bookResume(db,u.id)}:game.id===WALKING?{resume:walkingResume(db,u.id)}:game.id===HOT?{resume:hotResume(db,u.id)}:game.id===CROWN?{resume:crownResume(db,u.id)}:game.id===ERUPTION?{resume:eruptionResume(db,u.id)}:game.id===STREAK?{resume:streakResume(db,u.id),lastGame:streakLast(db,u.id)}:game.id===COINS?{resume:coinsResume(db,u.id),lastGame:coinsLast(db,u.id)}:{}) });
+      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false, ...(game.id===TIGER?{resume:tigerResume(db,u.id),lastGame:tigerLast(db,u.id)}:game.id===OX?{resume:oxResume(db,u.id),lastGame:oxLast(db,u.id)}:game.id===RABBIT?{resume:rabbitResume(db,u.id),lastGame:rabbitLast(db,u.id)}:game.id===FALLEN?{resume:fallenResume(db,u.id)}:game.id===BOOK?{resume:bookResume(db,u.id)}:game.id===WALKING?{resume:walkingResume(db,u.id)}:game.id===HOT?{resume:hotResume(db,u.id)}:game.id===CROWN?{resume:crownResume(db,u.id)}:game.id===ERUPTION?{resume:eruptionResume(db,u.id)}:game.id===STREAK?{resume:streakResume(db,u.id),lastGame:streakLast(db,u.id)}:game.id===COINS?{resume:coinsResume(db,u.id),lastGame:coinsLast(db,u.id)}:{}) });
     }
     if (p === '/api/sync/topup' && method === 'POST') {
       if (!guardActive(u, res)) return;
@@ -323,6 +325,11 @@ async function handleApi(req, res, url) {
       if (!guardActive(u,res)) return;
       try { return json(res,200,p.endsWith('finish')?tigerCollect(db,u.id,body):tigerProgress(db,u.id,body)); }
       catch(err){if(!err.status)console.error('Tiger cycle failed',err);return json(res,err.status||500,{error:'tiger_cycle',message:err.status?err.message:'Tiger cycle failed'});}
+    }
+    if (['/api/sync/ox/finish','/api/sync/ox/step'].includes(p) && method==='POST') {
+      if (!guardActive(u,res)) return;
+      try { return json(res,200,p.endsWith('finish')?oxCollect(db,u.id,body):oxProgress(db,u.id,body)); }
+      catch(err){if(!err.status)console.error('Ox cycle failed',err);return json(res,err.status||500,{error:'ox_cycle',message:err.status?err.message:'Ox cycle failed'});}
     }
     if (['/api/sync/streak/finish','/api/sync/streak/step'].includes(p) && method==='POST') {
       if (!guardActive(u,res)) return;
@@ -376,6 +383,11 @@ async function handleApi(req, res, url) {
         simAccount(u.id);
         try { return json(res,200,tigerPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`tiger-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
         catch(err){if(!err.status)console.error('Tiger paid failed',err);return json(res,err.status||500,{error:'tiger_spin',message:err.status?err.message:'Tiger spin failed'});}
+      }
+      if (game.id===OX) {
+        simAccount(u.id);
+        try { return json(res,200,oxPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`ox-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
+        catch(err){if(!err.status)console.error('Ox paid failed',err);return json(res,err.status||500,{error:'ox_spin',message:err.status?err.message:'Ox spin failed'});}
       }
       if (game.id===RABBIT) {
         simAccount(u.id);
@@ -536,6 +548,11 @@ async function handleApi(req, res, url) {
       simAccount(u.id);
       try { return json(res,200,tigerPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`tiger-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
       catch(err){if(!err.status)console.error('Tiger paid failed',err);return json(res,err.status||500,{error:'tiger_spin',message:err.status?err.message:'Tiger spin failed'});}
+    }
+    if (game.id===OX) {
+      simAccount(u.id);
+      try { return json(res,200,oxPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`ox-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
+      catch(err){if(!err.status)console.error('Ox paid failed',err);return json(res,err.status||500,{error:'ox_spin',message:err.status?err.message:'Ox spin failed'});}
     }
     if (game.id===RABBIT) {
       simAccount(u.id);

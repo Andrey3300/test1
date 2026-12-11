@@ -1,21 +1,4 @@
-/* AURUM sync: кошелёк сайта через /api/sync (демо-привязка баланса к игре). */
-const AURUM_MULT=1;
-const AURUM=(()=>{const AURUM_FETCH=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game=q.get('__game')||cfg.game||'';
-if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,FAIL=null,LIVE=false;
-const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
-const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
-const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
-async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
-async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
-async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
-return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
-async spin(bet){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet)},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
-async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
-/* Fortune Ox visual research adapter.
-   Everything here is fictitious and local: no real session, no money, no RTP.
-   The original game's engine and visual files are left separate and unchanged. */
+/* Server-only Fortune Ox adapter; no browser RNG, payout scaling or topup. */
 (() => {
   'use strict';
   // Redirect the original analytics loader to a local no-op before it can contact a third party.
@@ -28,7 +11,8 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     }
   });
   const TOKEN = 'offline-lab';
-  const initialBalance = 100000;
+  const OX_COINS = [0.03, 0.1, 0.3, 0.9];
+  const initialBalance = 0;
   const state = { balance: initialBalance, spins: 0, id: '0', reels: null, failures: [], events: [], replies: 0, pending: null };
   const from64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
   const utf8 = new TextEncoder();
@@ -116,100 +100,178 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     fetch('/offline/verify-template.json').then(r => { if (!r.ok) throw new Error('verify-template'); return r.json(); }),
     fetch('/offline/wallet-template.json').then(r => { if (!r.ok) throw new Error('wallet-template'); return r.json(); })
   ]);
-  function amount(n) { return n.toFixed(2).replace(/0$/, ''); }
-  function cents(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+  const cfg = window.__AURUM_GAME_CONFIG || {};
+  const q = new URLSearchParams(location.search);
+  const token = q.get('__token') || cfg.token;
+  const site = cfg.site || location.origin;
+  if (new URL(site, location.href).origin !== location.origin) throw Error('Fortune Ox requires same-origin wallet');
+  const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || '') };
+  const storageKey = 'ox.intent.v1.' + (token || 'none');
+  let cycle = null, cursor = 0, lastGame = null, boot = null, intent = null;
+  const cache = new Map();
+  try { intent = JSON.parse(sessionStorage.getItem(storageKey) || 'null'); } catch (_) {}
+  const saveIntent = v => {
+    intent = v;
+    try { v ? sessionStorage.setItem(storageKey, JSON.stringify(v)) : sessionStorage.removeItem(storageKey); } catch (_) {}
+  };
+  async function call(path, body) {
+    if (!token) throw Error('Откройте игру из авторизованного каталога сайта.');
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let r;
+      try { r = await fetch(path, { headers, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) }); }
+      catch (e) { if (attempt < 2) continue; throw e; }
+      if (r.status >= 500 || r.status === 429) {
+        if (attempt < 2) { await new Promise(res => setTimeout(res, 300)); continue; }
+      }
+      const j = await r.json();
+      if (!r.ok) throw Error(j.message || 'Ox server ' + r.status);
+      return j;
+    }
+  }
+  async function start() {
+    if (!boot) boot = (async () => {
+      const j = await call('/api/sync/start?game=14-fortune-ox');
+      state.balance = j.balance;
+      lastGame = j.lastGame;
+      if (j.resume) { cycle = j.resume; cursor = 1; saveIntent(null); }
+      else if (intent) {
+        const recovered = await call('/api/sync/spin', intent);
+        state.balance = recovered.balance;
+        lastGame = recovered.result;
+        if (recovered.pending) { cycle = recovered; cursor = 1; }
+        saveIntent(null);
+      }
+      state.pending = cycle;
+      return j;
+    })();
+    return boot;
+  }
   function bodyBytes(body) {
     if (body instanceof ArrayBuffer) return new Uint8Array(body);
     if (ArrayBuffer.isView(body)) return new Uint8Array(body.buffer, body.byteOffset, body.byteLength);
     throw new Error('Unexpected local request format.');
   }
+  const scalar = (n, t, v) => ({ n, t, v: t === 0 ? BigInt(v) : t === 1 ? f64(v) : utf8.encode(String(v)) });
+  function nativeFields(f) {
+    const fields = [scalar(1, 2, f.sid), scalar(2, 2, f.psid), scalar(8, 2, 'C'), scalar(9, 2, '0_C')];
+    const doubles = new Set([6, 12, 13, 14, 15, 16, 17, 18, 52, 54]);
+    for (const [k, v] of Object.entries(f)) {
+      if (k === 'sid' || k === 'psid') continue;
+      const n = Number(k);
+      if (n === 21 || n === 53) fields.push({ n, t: 2, v: cat(v.map(x => vint(x === null ? -1 : x))) });
+      else if (n === 56) for (const [key, count] of Object.entries(v)) fields.push({ n, t: 2, v: pack([{ n: 1, t: 0, v: BigInt(key) }, { n: 2, t: 0, v: BigInt(count) }]) });
+      else if (n === 58) fields.push(scalar(n, 2, JSON.stringify(v)));
+      else if (n === 101) for (const w of v) fields.push({ n, t: 2, v: pack([{ n: 1, t: 0, v: BigInt(w.line) }, { n: 2, t: 2, v: pack([{ n: 1, t: 2, v: cat(w.positions.map(vint)) }]) }]) });
+      else if (n === 102) for (const w of v) fields.push({ n, t: 2, v: pack([{ n: 1, t: 0, v: BigInt(w.line) }, { n: 2, t: 1, v: f64(w.win) }]) });
+      else fields.push(scalar(n, doubles.has(n) ? 1 : 0, typeof v === 'boolean' ? Number(v) : v));
+    }
+    return fields;
+  }
+  function record(f) {
+    state.balance = f[14];
+    state.id = f.sid;
+    state.reels = f[53];
+    state.lastBet = f[15] || f[16] || 0;
+    state.lastWin = f[17] || 0;
+    state.replies++;
+    state.events.push('reply:' + f[3] + '>' + f[4]);
+    state.pending = cycle;
+  }
   function infoReply(data, input) {
-    const request = bodyBytes(input), key = request[17 % (request.length - 1)], fields = parse(from64(data.gameInfo));
-    if (key === undefined) throw new Error('Empty local game-info request.');
-    put(fields, 1, 2, utf8.encode(state.id)); put(fields, 2, 2, utf8.encode(state.id));
-    put(fields, 14, 1, f64(state.balance));
-    if (state.reels) put(fields, 53, 2, new Uint8Array(state.reels));
-    const info = get(fields, 900);
-    if (info) { const nested = parse(info.v); put(nested, 1, 1, f64(state.balance)); info.v = pack(nested); }
+    const request = bodyBytes(input), key = request[17 % (request.length - 1)];
+    if (key === undefined) throw Error('Empty game info');
+    const original = parse(from64(data.gameInfo)), nested = parse(get(original, 900).v);
+    put(nested, 1, 1, f64(state.balance));
+    let fields;
+    if (cycle) {
+      cursor = 1;
+      const f = cycle.result.nativeReplies[0].fields;
+      fields = nativeFields(f);
+      record(f);
+    } else if (lastGame?.nativeReplies?.length) {
+      const f = { ...lastGame.nativeReplies.at(-1).fields, 3: 1, 4: 1, 14: state.balance };
+      delete f[56]; delete f[103]; delete f[106];
+      fields = nativeFields(f);
+      state.id = f.sid;
+      state.reels = f[53];
+    } else {
+      fields = original.filter(f => f.n !== 900);
+      put(fields, 14, 1, f64(state.balance));
+      put(fields, 109, 0, 0n);
+    }
+    fields.push({ n: 900, t: 2, v: pack(nested) });
     return shuffle(pack(fields), key);
   }
   async function spinReply(data, input) {
     const request = bodyBytes(input), key = request[17 % (request.length - 1)];
-    if (key === undefined) throw new Error('Empty local spin request.');
-    const query = parse(unshuffle(request, key));
-    const c = get(query,21), l = get(query,22);
-    const coin = c ? readFloat64(c.v) : 0.3, level = l ? Number(l.v) : 2;
-    if (!Number.isFinite(coin) || coin <= 0 || coin > 100000 || !Number.isInteger(level) || level < 1 || level > 10) throw new Error('Unsupported local test stake.');
-    const bet = cents(coin * level * 10);
-    if (state.balance < bet) { state.balance = (AURUM ? await AURUM.topup(initialBalance) : null) ?? initialBalance; state.events.push('balance-reset'); }
-    const before = state.balance, count = ++state.spins, beforeWin = cents(before - bet);
-    // Фаза C: спин и исход запрашиваются у сервера ДО выбора сцены; shown == wallet.
-    let o = null;
-    if (AURUM) { await AURUM.spin(bet); o = AURUM.outcome(); }
-    let sample = null;
-    if (o) {
-      if (o.win > 0 && data.wins.length) {
-        let bi = 0, bd = Infinity;
-        data.wins.forEach((w, i) => { const disp = cents(w.originalWin * (bet / w.originalBet)); if (!(disp > 0)) return; const d = Math.abs(Math.log(o.win / disp)); if (d < bd) { bd = d; bi = i; } });
-        sample = data.wins[bi];
-      }
+    if (key === undefined) throw Error('Empty spin');
+    const decoded = unshuffle(request, key), signature = Array.from(decoded).join(','), query = parse(decoded);
+    if (cache.has(signature)) return shuffle(pack(nativeFields(cache.get(signature))), key);
+    let f;
+    if (cycle) {
+      const step = cursor;
+      if (step >= cycle.result.nativeReplies.length) throw Error('Ox cycle exhausted');
+      const saved = await call('/api/sync/ox/step', { id: cycle.id, step });
+      f = saved.result.nativeReplies[step].fields;
+      cursor++;
+      lastGame = saved.result;
+      if (cursor >= saved.result.nativeReplies.length) cycle = null;
+      else cycle = saved;
     } else {
-      const winIndex = (r=>r<.14?0:r<.26?Math.min(1,data.wins.length-1):-1)(Math.random());
-      sample = winIndex < 0 ? null : data.wins[winIndex];
+      const c = get(query, 21), l = get(query, 22);
+      if (!c || !l || c.t !== 1 || l.t !== 0) throw Error('Missing or invalid Ox stake');
+      const coin = readFloat64(c.v), level = Number(l.v);
+      if (!OX_COINS.includes(coin) || !Number.isInteger(level) || level < 1 || level > 10) throw Error('Unsupported Ox stake');
+      const bet = Math.round(coin * level * 1000) / 100;
+      if (!intent) saveIntent({ game: '14-fortune-ox', coin, level, bet, requestId: crypto.randomUUID() });
+      const j = await call('/api/sync/spin', intent);
+      f = j.result.nativeReplies[0].fields;
+      state.spins++;
+      lastGame = j.result;
+      cycle = j.pending ? j : null;
+      cursor = 1;
+      saveIntent(null);
     }
-    const fields = parse(from64(sample ? sample.data : data.losses[(count-1) % data.losses.length]));
-    const originalBet = sample ? sample.originalBet : 1;
-    let scale = bet / originalBet * (AURUM?AURUM.k():1);
-    if (o && sample && o.win > 0 && sample.originalWin > 0) scale = o.win / sample.originalWin;
-    const won = sample ? cents(sample.originalWin * scale) : 0;
-    const after = cents(beforeWin + won), id = (9000000000000000000n + BigInt(++state.replies)).toString();
-    put(fields,1,2,utf8.encode(id));put(fields,2,2,utf8.encode(id));
-    for (const [n,value] of [[12,before],[13,beforeWin],[14,after],[15,bet],[16,bet],[18,cents(won-bet)],[52,coin]]) put(fields,n,1,f64(value));
-    put(fields,51,0,BigInt(level));
-    if (sample) {
-      for (const n of [6,17,54]) { const f=get(fields,n); if (f && f.t===1) f.v=f64(cents(readFloat64(f.v)*scale)); }
-      for (const f of fields.filter(x=>x.n===102)) { const parts=parse(f.v); const prize=get(parts,2); if (prize && prize.t===1) prize.v=f64(cents(readFloat64(prize.v)*scale)); f.v=pack(parts); }
-    }
-    let report=get(fields,59);if(report){let s=text.decode(report.v).replace(/#MV#[^#]+/g,'#MV#'+amount(bet)).replace(/#MG#[^#]+/g,'#MG#'+amount(won)); report.v=utf8.encode(s);}
-    const reels=get(fields,53);state.reels=reels?Array.from(reels.v):null;state.balance=after;state.id=id;state.lastBet=bet;state.lastWin=won;
-    if (AURUM) { const _s = await AURUM.settle(won); if (_s != null) state.balance = _s; }
-    state.events.push('spin:'+count+':'+(sample?'fixed-win':'fixed-loss'));
-    return shuffle(pack(fields),key);
+    record(f);
+    cache.set(signature, f);
+    if (cache.size > 32) cache.delete(cache.keys().next().value);
+    return shuffle(pack(nativeFields(f)), key);
   }
   async function verifyReply(data, template) {
     if (!window.crypto?.subtle) throw new Error('Web Crypto is required. Open using localhost in Chrome or Edge.');
     const reply = JSON.parse(JSON.stringify(template));
     // The client checks a host-bound value. Build it from the dummy token and its
     // own public client constant; no live or captured session credentials are used.
-    const key = await crypto.subtle.importKey('raw', from64(data.clientHmacKey), { name:'HMAC', hash:'SHA-256' }, false, ['sign']);
+    const key = await crypto.subtle.importKey('raw', from64(data.clientHmacKey), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
     const digest = await crypto.subtle.sign('HMAC', key, utf8.encode(location.host + '98' + TOKEN + TOKEN));
-    reply.dt.ioph = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2,'0')).join('').slice(0,16);
+    reply.dt.ioph = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('').slice(0, 16);
     return reply;
   }
   async function handle(path, body) {
     const [data, verify, wallet] = await templates;
-    if (AURUM && !AURUM.booted) { AURUM.booted = true; const _b = await AURUM.start(); if (_b != null) state.balance = _b; }
-    if (/\/verifySession$/i.test(path)) return { value: await verifyReply(data, verify), type:'json' };
-    if (/\/GameName\/Get$/i.test(path)) return { value:{ dt:{ 98:'Fortune Ox' }, err:null }, type:'json' };
-    if (/\/GetByResourcesTypeIds$/i.test(path)) return { value:{ dt:[], err:null }, type:'json' };
+    await start();
+    if (/\/verifySession$/i.test(path)) return { value: await verifyReply(data, verify), type: 'json' };
+    if (/\/GameName\/Get$/i.test(path)) return { value: { dt: { 98: 'Fortune Ox' }, err: null }, type: 'json' };
+    if (/\/GetByResourcesTypeIds$/i.test(path)) return { value: { dt: [], err: null }, type: 'json' };
     if (/\/GameWallet\/Get$/i.test(path)) {
       const reply = JSON.parse(JSON.stringify(wallet));
       reply.dt.tb = reply.dt.cb = reply.dt.ch.cb = state.balance;
-      return { value:reply, type:'json' };
+      return { value: reply, type: 'json' };
     }
-    if (/\/ServerManager\/RefreshWallet$/i.test(path)) return { value:{ dt:true, err:null }, type:'json' };
-    if (/\/GameRule\/Get$/i.test(path)) return { value:{ dt:{ rtp:{ Default:{ min:0, max:0 } }, grtpi:[], ows:{ itare:false, tart:0, igare:false, gart:0 }, jws:null }, err:null }, type:'json' };
-    // No historical records are fabricated or stored in this visual test.
-    if (/\/BetSummary\/Get$/i.test(path)) return { value:{ dt:{ lut:0, bs:null }, err:null }, type:'json' };
-    if (/\/BetHistory\/Get$/i.test(path)) return { value:{ dt:{ bh:[] }, err:null }, type:'json' };
-    if (/\/fortune-ox\/v\d+\/GameInfo\/Get$/i.test(path)) return { value:infoReply(data, body), type:'binary' };
-    if (/\/fortune-ox\/v\d+\/Spin$/i.test(path)) return { value:await spinReply(data, body), type:'binary' };
+    if (/\/ServerManager\/RefreshWallet$/i.test(path)) return { value: { dt: true, err: null }, type: 'json' };
+    if (/\/GameRule\/Get$/i.test(path)) return { value: { dt: { rtp: { Default: { min: 96.75, max: 96.75 } }, grtpi: [], ows: { itare: false, tart: 0, igare: false, gart: 0 }, jws: null }, err: null }, type: 'json' };
+    // No fake provider history: authoritative local cycles live in sim_spins.
+    if (/\/BetSummary\/Get$/i.test(path)) return { value: { dt: { lut: 0, bs: null }, err: null }, type: 'json' };
+    if (/\/BetHistory\/Get$/i.test(path)) return { value: { dt: { bh: [] }, err: null }, type: 'json' };
+    if (/\/fortune-ox\/v\d+\/GameInfo\/Get$/i.test(path)) return { value: infoReply(data, body), type: 'binary' };
+    if (/\/fortune-ox\/v\d+\/Spin$/i.test(path)) return { value: await spinReply(data, body), type: 'binary' };
     throw new Error('Local test does not implement ' + path);
   }
+  let responseQueue = Promise.resolve();
   const proto = XMLHttpRequest.prototype;
   const nativeOpen = proto.open, nativeSend = proto.send, nativeAbort = proto.abort;
   const nativeHeader = proto.getResponseHeader, nativeHeaders = proto.getAllResponseHeaders;
-  const simulatedProps = ['readyState','status','statusText','response','responseText','responseURL'];
+  const simulatedProps = ['readyState', 'status', 'statusText', 'response', 'responseText', 'responseURL'];
   proto.open = function(method, url, ...rest) {
     if (this.__visualLab) { for (const name of simulatedProps) { try { delete this[name]; } catch (_) {} } }
     this.__visualLab = null;
@@ -220,7 +282,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     const fallback = raw.match(/^https?:\/\/[^/]+(\/(?:web-api|game-api|98|shared|loader)\/[^?#]*)/i);
     const pathname = parsed?.pathname || fallback?.[1] || '';
     if ((/^\/(web-api|game-api)\//i).test(pathname)) {
-      this.__visualLab = { path:pathname, ready:false, cancelled:false, type:'' };
+      this.__visualLab = { path: pathname, ready: false, cancelled: false, type: '' };
       // Native XHR stays same-origin, but send() below never goes to a server.
       return nativeOpen.call(this, method, '/offline/no-network', ...rest);
     }
@@ -251,30 +313,39 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     const m = this.__visualLab;
     if (!m) return nativeSend.apply(this, arguments);
     const xhr = this;
-    Promise.resolve().then(() => handle(m.path, body)).then(result => {
+    const work = responseQueue.then(() => handle(m.path, body));
+    responseQueue = work.catch(() => {});
+    work.then(result => {
       if (m.cancelled || xhr.__visualLab !== m) return;
       const type = result.type === 'binary' ? 'application/octet-stream' : 'application/json';
       const bytes = result.type === 'binary' ? result.value : utf8.encode(JSON.stringify(result.value));
       const raw = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
       const string = result.type === 'json' ? text.decode(bytes) : '';
       const response = xhr.responseType === 'arraybuffer' ? raw : xhr.responseType === 'json' ? result.value : string;
-      for (const [name, value] of Object.entries({ readyState:4, status:200, statusText:'OK', response, responseText:string, responseURL:location.origin + m.path })) {
-        Object.defineProperty(xhr, name, { configurable:true, enumerable:true, get:() => value });
+      for (const [name, value] of Object.entries({ readyState: 4, status: 200, statusText: 'OK', response, responseText: string, responseURL: location.origin + m.path })) {
+        Object.defineProperty(xhr, name, { configurable: true, enumerable: true, get: () => value });
       }
       m.type = type; m.ready = true;
       xhr.dispatchEvent(new Event('readystatechange'));
-      xhr.dispatchEvent(new ProgressEvent('load', { lengthComputable:true, loaded:bytes.length, total:bytes.length }));
-      xhr.dispatchEvent(new ProgressEvent('loadend', { lengthComputable:true, loaded:bytes.length, total:bytes.length }));
+      xhr.dispatchEvent(new ProgressEvent('load', { lengthComputable: true, loaded: bytes.length, total: bytes.length }));
+      xhr.dispatchEvent(new ProgressEvent('loadend', { lengthComputable: true, loaded: bytes.length, total: bytes.length }));
     }).catch(error => {
       if (m.cancelled) return;
       state.failures.push(String(error?.message || error));
-      console.error('[Offline visual test]', error);
+      console.error('[Ox server]', error);
+      if (!document.getElementById('ox-server-error')) {
+        const el = document.createElement('div');
+        el.id = 'ox-server-error';
+        el.style = 'position:fixed;inset:20% 10%;z-index:99999;background:#211b1b;color:white;padding:32px;font:18px sans-serif';
+        el.textContent = 'Fortune Ox: ' + String(error.message || error) + ' — обновите страницу. Повторная ставка не списывается.';
+        document.body.append ? document.body.append(el) : document.body.appendChild(el);
+      }
       xhr.dispatchEvent(new ProgressEvent('error'));
       xhr.dispatchEvent(new ProgressEvent('loadend'));
     });
   };
   window.__fortuneOxVisualLab = Object.freeze({
-    getState: () => ({ balance:state.balance, spins:state.spins, lastBet:state.lastBet, lastWin:state.lastWin, replies:state.replies, pending:!!state.pending, events:state.events.slice(), failures:state.failures.slice() }),
-    note: 'Local fictitious visual scenarios; not a real-money game or original game mathematics.'
+    getState: () => ({ balance: state.balance, spins: state.spins, lastBet: state.lastBet, lastWin: state.lastWin, replies: state.replies, pending: !!state.pending, events: state.events.slice(), failures: state.failures.slice() }),
+    note: 'Server virtual-token model; analytically calibrated probabilities (RTP ~96.75%), not provider RNG.'
   });
 })();
