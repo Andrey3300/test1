@@ -100,6 +100,13 @@ try {
  await p.locator('#toggleFullText').click();
  assert.equal(await p.locator('#fullTextBox').isVisible(), true);
  assert.ok((await p.locator('#fullTextArea').inputValue()).includes('"le-bandit-cleaner-1"'));
+ const selfDownloadPromise = p.waitForEvent('download');
+ await p.locator('#saveSelfHtml').click();
+ const selfDl = await selfDownloadPromise;
+ assert.equal(selfDl.suggestedFilename(), 'le-bandit-har-cleaner.html');
+ const selfHtml = fs.readFileSync(await selfDl.path(), 'utf8');
+ assert.ok(selfHtml.includes('LeBanditHarSanitizer'));
+ assert.ok(!selfHtml.includes('PRIVATE_PASSWORD'));
  const got = p.waitForEvent('download');
  await p.locator('#download').click();
  const download = await got;

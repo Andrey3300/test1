@@ -265,6 +265,49 @@ test('Foreign Hacksaw games (gameId != 1309 or non-6x5 grid), slotslaunch proxy 
  assert.ok(!r.serialized.includes('slotslaunch.com'));
 });
 
+test('Renamed aggregator/demo-slots.vip proxy URLs, result/response envelopes, and WebSocket fallback diagnostics work without URL matching', () => {
+ const entries = [
+  // Renamed proxy route with result wrapper for spin + confirm + gameInfo
+  entry(
+   'https://demo-slots.vip/ru/api/game-bridge/call',
+   { payload: { bets: [{ betAmount: '100' }], sessionUuid: 'PRIVATE_DS_SESSION' } },
+   { result: wrapBetRes(F.rainbowWin, 'ds_round_1', 'wfwpc') }
+  ),
+  entry(
+   'https://demo-slots.vip/ru/api/game-bridge/call',
+   { roundId: 'ds_round_1', continueInstructions: { action: 'win_presentation_complete' } },
+   { response: wrapBetRes([], 'ds_round_1', 'completed') }
+  ),
+  entry(
+   'https://demo-slots.vip/ru/api/game-bridge/info',
+   null,
+   { payload: F.paytable },
+   'GET'
+  ),
+  // Unrelated aggregator JSON & WebSocket frames (must never leak content/URL, only counts)
+  {
+   request: { method: 'GET', url: 'https://demo-slots.vip/api/banners?secret=PRIVATE_BANNER' },
+   response: { status: 200, content: { mimeType: 'application/json', text: '{"banner":"PRIVATE_TEXT"}' } }
+  },
+  {
+   request: { method: 'GET', url: 'wss://demo-slots.vip/ws?token=PRIVATE_WS' },
+   response: { status: 101, content: { text: '' } },
+   _webSocketMessages: [{ type: 'send', data: 'PRIVATE_WS_DATA' }, { type: 'receive', data: 'PRIVATE_WS_MSG' }]
+  }
+ ];
+ const r = extract(har(entries));
+ assert.equal(r.output.stats.spinResponsesWithEvents, 1);
+ assert.equal(r.output.stats.confirmRequests, 1);
+ assert.equal(r.output.stats.gameInfoResponses, 1);
+ assert.equal(r.output.analytics.spins.spinRounds, 1);
+ assert.equal(r.output.analytics.spins.confirmOnlyCalls, 1);
+ assert.equal(r.output.diagnostics.wsEntries, 1);
+ assert.equal(r.output.diagnostics.wsMessages, 2);
+ assert.equal(r.output.diagnostics.ignoredJsonEntries, 1);
+ assert.ok(!r.serialized.includes('PRIVATE'));
+ assert.ok(!r.serialized.includes('demo-slots.vip'));
+});
+
 test('Diagnostic mode triggers when no 6x5 spin grids exist and exports safe diagnostics without secrets', () => {
  const r = extract(har([
   { request: { method: 'GET', url: 'https://slotslaunch.com/assets/app.js' }, response: { status: 200, content: { text: 'console.log(1)' } } }
@@ -293,7 +336,10 @@ test('Security hardening: prototype pollution, oversized body > 4 MiB, deep obje
 test('Standalone HTML CSP, offline isolation, no dangerous sinks, and ZIP packaging match core.js and README.md', () => {
  assert.ok(!core.toLowerCase().includes('</script'));
  assert.match(html, /Content-Security-Policy"[^>]*connect-src 'none'/);
- assert.ok(!/\b(innerHTML|outerHTML|insertAdjacentHTML|eval|Function|localStorage|sessionStorage|indexedDB|fetch|XMLHttpRequest|WebSocket|sendBeacon)\b/.test(html.replace(/<script id="sanitizer-core">[\s\S]*?<\/script>/, '')));
+ const uiScript = html.replace(/<script id="sanitizer-core">[\s\S]*?<\/script>/, '');
+ assert.ok(!/\b(innerHTML|insertAdjacentHTML|eval|Function|localStorage|sessionStorage|indexedDB|fetch|XMLHttpRequest|WebSocket|sendBeacon)\b/.test(uiScript));
+ assert.ok(!/\bouterHTML\s*[+]?=/.test(uiScript));
+ assert.equal((uiScript.match(/\bouterHTML\b/g) || []).length, 1);
  const start = html.indexOf('>', html.indexOf('<script id="sanitizer-core"')) + 1;
  const end = html.indexOf('</script>', start);
  const embedded = html.slice(start, end).trim();

@@ -138,7 +138,7 @@ const LeBanditHarSanitizer=(()=>{
   for(let depth=0;depth<3;depth++){
    let parsed;
    try{parsed=new URL(candidate,'https://example.invalid');}catch{return null;}
-   const qGame=parsed.searchParams.get('gameId')??parsed.searchParams.get('gameid');
+   const qGame=parsed.searchParams.get('gameId')??parsed.searchParams.get('gameid')??parsed.searchParams.get('game_id');
    if(typeof qGame==='string'&&/^\d{1,8}$/.test(qGame)){
     detectedGameId=qGame;
     if(qGame!==GAME_ID)foreignGame=true;
@@ -148,14 +148,14 @@ const LeBanditHarSanitizer=(()=>{
    if(/(?:^|\/)(?:api(?:\/v\d+)?)?\/meta\/gameInfo\/?$/i.test(p)){kind='game-info';break;}
    if(/(?:^|\/)(?:api(?:\/v\d+)?)?\/play\/authenticate\/?$/i.test(p)){kind='authenticate';break;}
    let wrapped=null;
-   for(const key of['url','target','endpoint','path','u','dest']){
+   for(const key of['url','target','endpoint','path','u','dest','action','method','route']){
     const val=parsed.searchParams.get(key);
     if(val){wrapped=val;break;}
    }
    if(!wrapped)break;
    candidate=wrapped;
   }
-  if(!kind)return null;
+  if(!kind)return foreignGame?{kind:null,foreignGame:true,detectedGameId}:null;
   return{kind,foreignGame,detectedGameId};
  }
 
@@ -195,6 +195,9 @@ const LeBanditHarSanitizer=(()=>{
   const diagnostics={
    httpStatuses:{},
    bodyOutcomes:{},
+   wsEntries:0,
+   wsMessages:0,
+   ignoredJsonEntries:0,
    issues:[]
   };
   const roundMap=new Map();
@@ -654,11 +657,94 @@ const LeBanditHarSanitizer=(()=>{
   }
 
   function unwrapJsonPayload(raw,kind,request){
-   if(!object(raw))return null;
-   // Direct Hacksaw payload or proxy wrapper like { data: { statusCode, round } }
-   if(kind==='bet'&&!request&&!raw.round&&object(raw.data)&&object(raw.data.round))return raw.data;
-   if(kind==='authenticate'&&!request&&!raw.accountBalance&&!raw.betLevels&&!raw.bonusGames&&object(raw.data)&&(raw.data.betLevels||raw.data.bonusGames||raw.data.accountBalance))return raw.data;
-   return raw;
+   let cur=raw;
+   for(let depth=0;depth<3;depth++){
+    if(!object(cur))return null;
+    if(kind==='bet'){
+     if(request&&(cur.bets||cur.continueInstructions||cur.roundId))return cur;
+     if(!request&&(cur.round||cur.statusCode!==undefined&&!object(cur.data)&&!object(cur.result)&&!object(cur.response)))return cur;
+    }else if(kind==='game-info'){
+     if(!request&&(object(cur.data)&&(cur.data.reelSets||cur.data.symbols)||Array.isArray(cur.reelSets)||Array.isArray(cur.symbols)))return cur;
+    }else if(kind==='authenticate'){
+     if(request&&(cur.gameId!==undefined||cur.gameVersion!==undefined))return cur;
+     if(!request&&(cur.betLevels||cur.bonusGames||cur.accountBalance||cur.statusCode!==undefined&&!object(cur.data)&&!object(cur.result)))return cur;
+    }
+    const nextKey=['data','result','response','payload','body'].find(k=>object(cur[k]));
+    if(!nextKey)break;
+    cur=cur[nextKey];
+   }
+   return object(cur)?cur:null;
+  }
+
+  function tryPeekJson(content){
+   if(!content||typeof content.text!=='string'||!content.text.length||content.text.length>MAX_BODY)return null;
+   let text=content.text;
+   if(content.encoding==='base64'){
+    try{
+     const rawBin=atob(text);
+     const bytes=Uint8Array.from(rawBin,c=>c.charCodeAt(0));
+     text=new TextDecoder('utf-8',{fatal:false}).decode(bytes);
+    }catch{return null;}
+   }else if(content.encoding){
+    return null;
+   }
+   if(!/^\s*\{/.test(text))return null;
+   try{const obj=JSON.parse(text);return object(obj)?obj:null;}catch{return null;}
+  }
+
+  function inferKindFromBodies(entryObj,reqInput,resContent){
+   if(Array.isArray(entryObj?._webSocketMessages)&&entryObj._webSocketMessages.length){
+    diagnostics.wsEntries++;
+    diagnostics.wsMessages+=entryObj._webSocketMessages.length;
+   }
+   const mime=String(resContent?.mimeType||'').toLowerCase();
+   if(/^(?:image|video|audio|font)\/|javascript|css|html|svg|wasm/.test(mime))return null;
+   const resRaw=tryPeekJson(resContent);
+   const reqRaw=tryPeekJson(reqInput);
+   if(!resRaw&&!reqRaw)return null;
+
+   const resBet=resRaw?unwrapJsonPayload(resRaw,'bet',false):null;
+   const reqBet=reqRaw?unwrapJsonPayload(reqRaw,'bet',true):null;
+   if(resBet&&object(resBet.round)&&Array.isArray(resBet.round.events)){
+    const evs=resBet.round.events;
+    if(evs.length>0){
+     let has6x5=false,hasOtherGrid=false,hasValidEtn=false;
+     for(const ev of evs){
+      if(!object(ev))continue;
+      if(typeof ev.etn==='string'&&VALID_ETN.has(ev.etn))hasValidEtn=true;
+      const g=ev.c?.grid;
+      if(typeof g==='string'&&g.length>=2){
+       if(grid32(g)!==undefined)has6x5=true;
+       else if(g.charCodeAt(0)>=41&&g.charCodeAt(1)>=41)hasOtherGrid=true;
+      }
+     }
+     if(hasOtherGrid&&!has6x5)return{kind:null,foreignGame:true};
+     if(has6x5&&hasValidEtn)return{kind:'bet',foreignGame:false,inferred:true};
+    }else if(reqBet&&object(reqBet.continueInstructions)&&typeof reqBet.continueInstructions.action==='string'&&VALID_CONTINUE_ACTIONS.has(reqBet.continueInstructions.action)&&resBet.round.roundId!==undefined){
+     return{kind:'bet',foreignGame:false,inferred:true};
+    }
+   }
+
+   const resGi=resRaw?unwrapJsonPayload(resRaw,'game-info',false):null;
+   const giData=resGi?(object(resGi.data)?resGi.data:resGi):null;
+   if(giData&&Array.isArray(giData.reelSets)&&Array.isArray(giData.symbols)){
+    if(giData.gameId!==undefined&&String(giData.gameId)!==GAME_ID)return{kind:null,foreignGame:true};
+    const hasBanditSym=giData.symbols.some(s=>object(s)&&(s.name==='ACTIVATOR'||s.name==='COLLECT'||s.name==='FS'));
+    const hasSixReels=giData.reelSets.some(rs=>object(rs)&&Array.isArray(rs.reels)&&rs.reels.length===GRID_COLS);
+    if(hasBanditSym&&hasSixReels)return{kind:'game-info',foreignGame:false,inferred:true};
+   }
+
+   const reqAuth=reqRaw?unwrapJsonPayload(reqRaw,'authenticate',true):null;
+   const resAuth=resRaw?unwrapJsonPayload(resRaw,'authenticate',false):null;
+   if((reqAuth&&String(reqAuth.gameId)===GAME_ID)||(resAuth&&String(resAuth.gameId)===GAME_ID)){
+    if(resAuth&&(Array.isArray(resAuth.betLevels)||Array.isArray(resAuth.bonusGames)))return{kind:'authenticate',foreignGame:false,inferred:true};
+   }
+   if((reqAuth&&reqAuth.gameId!==undefined&&String(reqAuth.gameId)!==GAME_ID)||(resAuth&&resAuth.gameId!==undefined&&String(resAuth.gameId)!==GAME_ID)){
+    return{kind:null,foreignGame:true};
+   }
+
+   if(resRaw)diagnostics.ignoredJsonEntries++;
+   return null;
   }
 
   function jsonBody(raw,request,kind){
@@ -719,7 +805,10 @@ const LeBanditHarSanitizer=(()=>{
 
   for(const e of har.log.entries){
    touch();
-   const match=matchEndpoint(e?.request?.url);
+   const post=e?.request?.postData;
+   const reqInput=post&&typeof post.text==='string'?post:(post&&Array.isArray(post.params)?{text:new URLSearchParams(post.params.filter(p=>typeof p?.name==='string'&&typeof p?.value==='string').map(p=>[p.name,p.value])).toString()}:null);
+   let match=matchEndpoint(e?.request?.url);
+   if(!match)match=inferKindFromBodies(e,reqInput,e?.response?.content);
    if(!match){stats.ignoredEntries++;continue;}
    if(match.foreignGame){stats.otherGameEntries++;continue;}
    const method=String(e?.request?.method||'').toUpperCase();
@@ -729,8 +818,6 @@ const LeBanditHarSanitizer=(()=>{
    const status=Number.isInteger(e?.response?.status)&&(e.response.status===0||e.response.status>=100)&&e.response.status<=599?e.response.status:null;
    const statusCategory=status===null?'unavailable':String(status);
 
-   const post=e?.request?.postData;
-   const reqInput=post&&typeof post.text==='string'?post:(post&&Array.isArray(post.params)?{text:new URLSearchParams(post.params.filter(p=>typeof p?.name==='string'&&typeof p?.value==='string').map(p=>[p.name,p.value])).toString()}:null);
    const req=kind==='game-info'?null:body(reqInput,true,kind);
    const requestDiagnostic=lastBodyDiagnostic;
    if(req?.foreignGame){stats.otherGameEntries++;recordDiag(requestDiagnostic);continue;}

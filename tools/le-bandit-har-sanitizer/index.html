@@ -1,11 +1,15 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Le Bandit — локальная очистка HAR и анализ бонуски</title>
-<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#121114;color:#f2ede6;font:15px/1.55 system-ui,-apple-system,sans-serif}main{max-width:1120px;margin:auto;padding:28px 18px 60px}h1{font-size:34px;line-height:1.15;color:#f5c556;margin:10px 0 12px}h2{font-size:20px;color:#ffe299;margin:0 0 12px}h3{font-size:16px;color:#f5c556;margin:18px 0 8px}.badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#272118;border:1px solid #8f6c28;color:#ffde87;font-size:12px;letter-spacing:.03em}small,.muted{color:#bfb7ac}section{background:#1b191e;border:1px solid #443a2c;border-radius:16px;padding:22px;margin:18px 0}.privacy{border-color:#498a5b;background:#132118}.privacy h2{color:#92e6a7}.notice{border-color:#9e732b;background:#221c14}button{border:0;border-radius:9px;background:#f5c556;color:#221807;padding:11px 17px;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer;margin:10px 8px 0 0}button.secondary{background:#2d282f;color:#f2ede6;border:1px solid #594f5d}button:disabled{opacity:.4;cursor:default}input[type=file]{max-width:100%;color:#f2ede6}input[type=text]{width:100%;max-width:460px;padding:9px 12px;border-radius:8px;border:1px solid #4d4234;background:#100f12;color:#f2ede6;font:inherit}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:#0e0d10;padding:14px;border-radius:8px;font-size:12.5px;border:1px solid #38323c}label{display:block;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:10px}.stat{background:#141217;border:1px solid #352e27;padding:11px 12px;border-radius:10px}.privacy .stat{background:#101b14;border-color:#2d593a}.stat strong,.stat span{display:block}.stat strong{font-size:22px;color:#ffd46b;line-height:1.2}.privacy .stat strong{color:#98f0ae}.stat span{font-size:12.5px;color:#c5bdb3;margin-top:3px}#warnings{padding:14px 16px;background:#442b12;border:1px solid #a86c28;border-radius:10px;color:#ffe4b8;margin:14px 0}#drop.over{outline:2px solid #f5c556}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #332e35}th{color:#ffd982;font-weight:600;background:#151318}tr:hover td{background:#252229}.pill-ok{display:inline-block;padding:3px 9px;border-radius:6px;background:#193b24;color:#9df0b3;font-weight:600;font-size:13px}.pill-warn{display:inline-block;padding:3px 9px;border-radius:6px;background:#4b2b14;color:#ffd08a;font-weight:600;font-size:13px}.scroll-table{overflow-x:auto}textarea{width:100%;height:260px;margin-top:10px;padding:12px;border-radius:8px;border:1px solid #4d4234;background:#0e0d10;color:#f2ede6;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}.export-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#121114;color:#f2ede6;font:15px/1.55 system-ui,-apple-system,sans-serif}main{max-width:1120px;margin:auto;padding:28px 18px 60px}h1{font-size:34px;line-height:1.15;color:#f5c556;margin:10px 0 12px}h2{font-size:20px;color:#ffe299;margin:0 0 12px}h3{font-size:16px;color:#f5c556;margin:18px 0 8px}.badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#272118;border:1px solid #8f6c28;color:#ffde87;font-size:12px;letter-spacing:.03em}small,.muted{color:#bfb7ac}section{background:#1b191e;border:1px solid #443a2c;border-radius:16px;padding:22px;margin:18px 0}.privacy{border-color:#498a5b;background:#132118}.privacy h2{color:#92e6a7}.notice{border-color:#9e732b;background:#221c14}button{border:0;border-radius:9px;background:#f5c556;color:#221807;padding:11px 17px;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer;margin:10px 8px 0 0}a.btn-link{display:inline-block;text-decoration:none;border-radius:9px;background:#f5c556;color:#221807;padding:11px 17px;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer;margin:10px 8px 0 0}button.secondary,a.btn-link.secondary{background:#2d282f;color:#f2ede6;border:1px solid #594f5d}button:disabled{opacity:.4;cursor:default}input[type=file]{max-width:100%;color:#f2ede6}input[type=text]{width:100%;max-width:460px;padding:9px 12px;border-radius:8px;border:1px solid #4d4234;background:#100f12;color:#f2ede6;font:inherit}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:#0e0d10;padding:14px;border-radius:8px;font-size:12.5px;border:1px solid #38323c}label{display:block;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:10px}.stat{background:#141217;border:1px solid #352e27;padding:11px 12px;border-radius:10px}.privacy .stat{background:#101b14;border-color:#2d593a}.stat strong,.stat span{display:block}.stat strong{font-size:22px;color:#ffd46b;line-height:1.2}.privacy .stat strong{color:#98f0ae}.stat span{font-size:12.5px;color:#c5bdb3;margin-top:3px}#warnings{padding:14px 16px;background:#442b12;border:1px solid #a86c28;border-radius:10px;color:#ffe4b8;margin:14px 0}#drop.over{outline:2px solid #f5c556}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #332e35}th{color:#ffd982;font-weight:600;background:#151318}tr:hover td{background:#252229}.pill-ok{display:inline-block;padding:3px 9px;border-radius:6px;background:#193b24;color:#9df0b3;font-weight:600;font-size:13px}.pill-warn{display:inline-block;padding:3px 9px;border-radius:6px;background:#4b2b14;color:#ffd08a;font-weight:600;font-size:13px}.scroll-table{overflow-x:auto}textarea{width:100%;height:260px;margin-top:10px;padding:12px;border-radius:8px;border:1px solid #4d4234;background:#0e0d10;color:#f2ede6;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}.export-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}</style>
 <main>
 <div class="badge">LE BANDIT · HACKSAW GAMING · ИГРА 1309 · 6×5 КЛАСТЕРЫ · OFFLINE · CSP connect-src 'none'</div>
 <h1>Le Bandit: очистка HAR и анализ спинов</h1>
-<p>Локальный очиститель журналов <strong>Le Bandit (Hacksaw Gaming, game 1309)</strong> для записей с <code>slotslaunch.com/hacksaw-gaming/le-bandit</code> и совместимых зеркал. <strong>Вся обработка идёт только в памяти браузера</strong>: страница не отправляет запросы, не использует хранилище и работает при отключённом интернете (жёсткий CSP <code>connect-src 'none'</code>).</p>
+<p>Локальный очиститель журналов <strong>Le Bandit (Hacksaw Gaming, game 1309)</strong> для записей с <code>demo-slots.vip/ru/slots/le-bandit</code>, <code>slotslaunch.com/hacksaw-gaming/le-bandit</code> и совместимых прокси/зеркал. <strong>Вся обработка идёт только в памяти браузера</strong>: страница не отправляет запросы, не использует хранилище и работает при отключённом интернете (жёсткий CSP <code>connect-src 'none'</code>).</p>
+<div class="export-bar" style="margin:12px 0 18px">
+<a class="btn-link" href="le-bandit-har-cleaner-v1.zip" download="le-bandit-har-cleaner-v1.zip">Скачать ZIP-архив (le-bandit-har-cleaner-v1.zip)</a>
+<button id="saveSelfHtml" class="secondary" type="button" style="margin-top:10px">Сохранить очиститель одним HTML-файлом</button>
+</div>
 
 <section class="privacy">
 <h2>Гарантия чистоты лога: что удаляется навсегда</h2>
@@ -20,10 +24,10 @@
 </section>
 
 <section class="notice">
-<h2>Как записать HAR на slotslaunch.com/hacksaw-gaming/le-bandit</h2>
-<p>1. Откройте страницу игры и <strong>до начала вращений</strong> откройте DevTools (<code>F12</code>) → вкладка <strong>Network</strong> → включите <strong>Preserve log</strong>.</p>
+<h2>Как записать HAR на demo-slots.vip/ru/slots/le-bandit или slotslaunch.com</h2>
+<p>1. Откройте страницу игры (например, <code>https://demo-slots.vip/ru/slots/le-bandit</code>) и <strong>до запуска/вращений слота</strong> откройте DevTools (<code>F12</code>) → вкладка <strong>Network</strong> → включите <strong>Preserve log</strong> и выберите фильтр <strong>All</strong> (на агрегаторах игра работает внутри <code>iframe</code>, поэтому важно не фильтровать по домену сайта).</p>
 <p>2. Прокрутите серию спинов: для быстрой проверки хватит 5–10 обычных спинов; для моделирования и калибровки — 300–1000+ обычных спинов. При желании можно отдельно прокрутить FeatureSpins™ (<code>mod_bonus</code> 3×, <code>mod_activator</code> 50×) или Bonus Buy (<code>fs_consume</code> 100×, <code>fs_progressive</code> 250×) — очиститель автоматически разделит их по режимам. После выигрыша или бонуски дождитесь окончания показа выигрыша.</p>
-<p>3. Нажмите правой кнопкой по списку запросов → <strong>Save all as HAR with content</strong> и загрузите файл ниже. Поддерживаются вызовы <code>/play/bet</code>, <code>/meta/gameInfo</code> и публичные настройки <code>/play/authenticate</code> (включая прокси-обёртки <code>?url=...</code> и base64).</p>
+<p>3. Нажмите правой кнопкой по списку запросов → <strong>Save all as HAR with content</strong> и загрузите файл ниже. Поддерживаются как прямые вызовы <code>/play/bet</code>, <code>/meta/gameInfo</code>, <code>/play/authenticate</code>, так и переименованные прокси-URL / обёртки <code>{ data | result | response }</code>, query <code>?url=...</code> и <code>base64</code>. Записи рекламы и самого сайта <code>demo-slots.vip</code> / <code>slotslaunch.com</code> отбрасываются.</p>
 </section>
 
 <section id="drop">
@@ -224,7 +228,7 @@ const LeBanditHarSanitizer=(()=>{
   for(let depth=0;depth<3;depth++){
    let parsed;
    try{parsed=new URL(candidate,'https://example.invalid');}catch{return null;}
-   const qGame=parsed.searchParams.get('gameId')??parsed.searchParams.get('gameid');
+   const qGame=parsed.searchParams.get('gameId')??parsed.searchParams.get('gameid')??parsed.searchParams.get('game_id');
    if(typeof qGame==='string'&&/^\d{1,8}$/.test(qGame)){
     detectedGameId=qGame;
     if(qGame!==GAME_ID)foreignGame=true;
@@ -234,14 +238,14 @@ const LeBanditHarSanitizer=(()=>{
    if(/(?:^|\/)(?:api(?:\/v\d+)?)?\/meta\/gameInfo\/?$/i.test(p)){kind='game-info';break;}
    if(/(?:^|\/)(?:api(?:\/v\d+)?)?\/play\/authenticate\/?$/i.test(p)){kind='authenticate';break;}
    let wrapped=null;
-   for(const key of['url','target','endpoint','path','u','dest']){
+   for(const key of['url','target','endpoint','path','u','dest','action','method','route']){
     const val=parsed.searchParams.get(key);
     if(val){wrapped=val;break;}
    }
    if(!wrapped)break;
    candidate=wrapped;
   }
-  if(!kind)return null;
+  if(!kind)return foreignGame?{kind:null,foreignGame:true,detectedGameId}:null;
   return{kind,foreignGame,detectedGameId};
  }
 
@@ -281,6 +285,9 @@ const LeBanditHarSanitizer=(()=>{
   const diagnostics={
    httpStatuses:{},
    bodyOutcomes:{},
+   wsEntries:0,
+   wsMessages:0,
+   ignoredJsonEntries:0,
    issues:[]
   };
   const roundMap=new Map();
@@ -740,11 +747,94 @@ const LeBanditHarSanitizer=(()=>{
   }
 
   function unwrapJsonPayload(raw,kind,request){
-   if(!object(raw))return null;
-   // Direct Hacksaw payload or proxy wrapper like { data: { statusCode, round } }
-   if(kind==='bet'&&!request&&!raw.round&&object(raw.data)&&object(raw.data.round))return raw.data;
-   if(kind==='authenticate'&&!request&&!raw.accountBalance&&!raw.betLevels&&!raw.bonusGames&&object(raw.data)&&(raw.data.betLevels||raw.data.bonusGames||raw.data.accountBalance))return raw.data;
-   return raw;
+   let cur=raw;
+   for(let depth=0;depth<3;depth++){
+    if(!object(cur))return null;
+    if(kind==='bet'){
+     if(request&&(cur.bets||cur.continueInstructions||cur.roundId))return cur;
+     if(!request&&(cur.round||cur.statusCode!==undefined&&!object(cur.data)&&!object(cur.result)&&!object(cur.response)))return cur;
+    }else if(kind==='game-info'){
+     if(!request&&(object(cur.data)&&(cur.data.reelSets||cur.data.symbols)||Array.isArray(cur.reelSets)||Array.isArray(cur.symbols)))return cur;
+    }else if(kind==='authenticate'){
+     if(request&&(cur.gameId!==undefined||cur.gameVersion!==undefined))return cur;
+     if(!request&&(cur.betLevels||cur.bonusGames||cur.accountBalance||cur.statusCode!==undefined&&!object(cur.data)&&!object(cur.result)))return cur;
+    }
+    const nextKey=['data','result','response','payload','body'].find(k=>object(cur[k]));
+    if(!nextKey)break;
+    cur=cur[nextKey];
+   }
+   return object(cur)?cur:null;
+  }
+
+  function tryPeekJson(content){
+   if(!content||typeof content.text!=='string'||!content.text.length||content.text.length>MAX_BODY)return null;
+   let text=content.text;
+   if(content.encoding==='base64'){
+    try{
+     const rawBin=atob(text);
+     const bytes=Uint8Array.from(rawBin,c=>c.charCodeAt(0));
+     text=new TextDecoder('utf-8',{fatal:false}).decode(bytes);
+    }catch{return null;}
+   }else if(content.encoding){
+    return null;
+   }
+   if(!/^\s*\{/.test(text))return null;
+   try{const obj=JSON.parse(text);return object(obj)?obj:null;}catch{return null;}
+  }
+
+  function inferKindFromBodies(entryObj,reqInput,resContent){
+   if(Array.isArray(entryObj?._webSocketMessages)&&entryObj._webSocketMessages.length){
+    diagnostics.wsEntries++;
+    diagnostics.wsMessages+=entryObj._webSocketMessages.length;
+   }
+   const mime=String(resContent?.mimeType||'').toLowerCase();
+   if(/^(?:image|video|audio|font)\/|javascript|css|html|svg|wasm/.test(mime))return null;
+   const resRaw=tryPeekJson(resContent);
+   const reqRaw=tryPeekJson(reqInput);
+   if(!resRaw&&!reqRaw)return null;
+
+   const resBet=resRaw?unwrapJsonPayload(resRaw,'bet',false):null;
+   const reqBet=reqRaw?unwrapJsonPayload(reqRaw,'bet',true):null;
+   if(resBet&&object(resBet.round)&&Array.isArray(resBet.round.events)){
+    const evs=resBet.round.events;
+    if(evs.length>0){
+     let has6x5=false,hasOtherGrid=false,hasValidEtn=false;
+     for(const ev of evs){
+      if(!object(ev))continue;
+      if(typeof ev.etn==='string'&&VALID_ETN.has(ev.etn))hasValidEtn=true;
+      const g=ev.c?.grid;
+      if(typeof g==='string'&&g.length>=2){
+       if(grid32(g)!==undefined)has6x5=true;
+       else if(g.charCodeAt(0)>=41&&g.charCodeAt(1)>=41)hasOtherGrid=true;
+      }
+     }
+     if(hasOtherGrid&&!has6x5)return{kind:null,foreignGame:true};
+     if(has6x5&&hasValidEtn)return{kind:'bet',foreignGame:false,inferred:true};
+    }else if(reqBet&&object(reqBet.continueInstructions)&&typeof reqBet.continueInstructions.action==='string'&&VALID_CONTINUE_ACTIONS.has(reqBet.continueInstructions.action)&&resBet.round.roundId!==undefined){
+     return{kind:'bet',foreignGame:false,inferred:true};
+    }
+   }
+
+   const resGi=resRaw?unwrapJsonPayload(resRaw,'game-info',false):null;
+   const giData=resGi?(object(resGi.data)?resGi.data:resGi):null;
+   if(giData&&Array.isArray(giData.reelSets)&&Array.isArray(giData.symbols)){
+    if(giData.gameId!==undefined&&String(giData.gameId)!==GAME_ID)return{kind:null,foreignGame:true};
+    const hasBanditSym=giData.symbols.some(s=>object(s)&&(s.name==='ACTIVATOR'||s.name==='COLLECT'||s.name==='FS'));
+    const hasSixReels=giData.reelSets.some(rs=>object(rs)&&Array.isArray(rs.reels)&&rs.reels.length===GRID_COLS);
+    if(hasBanditSym&&hasSixReels)return{kind:'game-info',foreignGame:false,inferred:true};
+   }
+
+   const reqAuth=reqRaw?unwrapJsonPayload(reqRaw,'authenticate',true):null;
+   const resAuth=resRaw?unwrapJsonPayload(resRaw,'authenticate',false):null;
+   if((reqAuth&&String(reqAuth.gameId)===GAME_ID)||(resAuth&&String(resAuth.gameId)===GAME_ID)){
+    if(resAuth&&(Array.isArray(resAuth.betLevels)||Array.isArray(resAuth.bonusGames)))return{kind:'authenticate',foreignGame:false,inferred:true};
+   }
+   if((reqAuth&&reqAuth.gameId!==undefined&&String(reqAuth.gameId)!==GAME_ID)||(resAuth&&resAuth.gameId!==undefined&&String(resAuth.gameId)!==GAME_ID)){
+    return{kind:null,foreignGame:true};
+   }
+
+   if(resRaw)diagnostics.ignoredJsonEntries++;
+   return null;
   }
 
   function jsonBody(raw,request,kind){
@@ -805,7 +895,10 @@ const LeBanditHarSanitizer=(()=>{
 
   for(const e of har.log.entries){
    touch();
-   const match=matchEndpoint(e?.request?.url);
+   const post=e?.request?.postData;
+   const reqInput=post&&typeof post.text==='string'?post:(post&&Array.isArray(post.params)?{text:new URLSearchParams(post.params.filter(p=>typeof p?.name==='string'&&typeof p?.value==='string').map(p=>[p.name,p.value])).toString()}:null);
+   let match=matchEndpoint(e?.request?.url);
+   if(!match)match=inferKindFromBodies(e,reqInput,e?.response?.content);
    if(!match){stats.ignoredEntries++;continue;}
    if(match.foreignGame){stats.otherGameEntries++;continue;}
    const method=String(e?.request?.method||'').toUpperCase();
@@ -815,8 +908,6 @@ const LeBanditHarSanitizer=(()=>{
    const status=Number.isInteger(e?.response?.status)&&(e.response.status===0||e.response.status>=100)&&e.response.status<=599?e.response.status:null;
    const statusCategory=status===null?'unavailable':String(status);
 
-   const post=e?.request?.postData;
-   const reqInput=post&&typeof post.text==='string'?post:(post&&Array.isArray(post.params)?{text:new URLSearchParams(post.params.filter(p=>typeof p?.name==='string'&&typeof p?.value==='string').map(p=>[p.name,p.value])).toString()}:null);
    const req=kind==='game-info'?null:body(reqInput,true,kind);
    const requestDiagnostic=lastBodyDiagnostic;
    if(req?.foreignGame){stats.otherGameEntries++;recordDiag(requestDiagnostic);continue;}
@@ -1382,6 +1473,7 @@ const LeBanditHarSanitizer=(()=>{
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+const INITIAL_HTML='<!doctype html>\n'+document.documentElement.outerHTML;
 let result=null,generation=0;
 
 function addCard(parent,label,value){
@@ -1614,6 +1706,10 @@ $('toggleFullText').addEventListener('click',()=>{
 });
 $('selectFullText').addEventListener('click',()=>{
  const area=$('fullTextArea');area.focus();area.select();
+});
+$('saveSelfHtml').addEventListener('click',()=>{
+ const url=URL.createObjectURL(new Blob([INITIAL_HTML],{type:'text/html;charset=utf-8'})),a=document.createElement('a');
+ a.href=url;a.download='le-bandit-har-cleaner.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 for(const name of['dragenter','dragover'])$('drop').addEventListener(name,e=>{e.preventDefault();$('drop').classList.add('over');});
 $('drop').addEventListener('dragleave',()=>$('drop').classList.remove('over'));
