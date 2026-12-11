@@ -1,21 +1,4 @@
-/* AURUM sync: кошелёк сайта через /api/sync (демо-привязка баланса к игре). */
-const AURUM_MULT=1;
-const AURUM=(()=>{const AURUM_FETCH=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game=q.get('__game')||cfg.game||'';
-if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,FAIL=null,LIVE=false;
-const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
-const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
-const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
-async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
-async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
-async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
-return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
-async spin(bet){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet)},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
-async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
-/* Wild Bounty Showdown visual research adapter.
-   Everything here is fictitious and local: no real session, no money, no RTP.
-   The original game's engine and visual files are left separate and unchanged. */
+/* Server-only Wild Bounty Showdown adapter; no browser RNG, payout scaling or topup. */
 (() => {
   'use strict';
   // Redirect the original analytics loader to a local no-op before it can contact a third party.
@@ -28,7 +11,8 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     }
   });
   const TOKEN = 'offline-lab';
-  const initialBalance = 100000;
+  const WBS_COINS = [0.03, 0.1, 0.3, 0.9];
+  const initialBalance = 0;
   const state = { balance: initialBalance, spins: 0, id: '0', reels: null, failures: [], events: [], replies: 0, pending: null };
   const from64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
   const utf8 = new TextEncoder();
@@ -87,7 +71,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     else { fields.push({ n, t, v }); fields.sort((a, b) => a.n - b.n); }
   }
   // The client shuffles a response with a one-byte key from each request.
-  // This handles only game 135. It is transport encoding, not game math.
+  // This handles only game 135 (sum = 9). It is transport encoding, not game math.
   function makeRng(seed) {
     let a = BigInt(seed), b = a + 1n;
     return max => {
@@ -116,110 +100,241 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     fetch('/offline/verify-template.json').then(r => { if (!r.ok) throw new Error('verify-template'); return r.json(); }),
     fetch('/offline/wallet-template.json').then(r => { if (!r.ok) throw new Error('wallet-template'); return r.json(); })
   ]);
-  function amount(n) { return n.toFixed(2).replace(/0$/, ''); }
-  function cents(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+  const cfg = window.__AURUM_GAME_CONFIG || {};
+  const q = new URLSearchParams(location.search);
+  const token = q.get('__token') || cfg.token;
+  const site = cfg.site || location.origin;
+  if (new URL(site, location.href).origin !== location.origin) throw Error('Wild Bounty Showdown requires same-origin wallet');
+  const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || '') };
+  const storageKey = 'wbs.intent.v1.' + (token || 'none');
+  let cycle = null, cursor = 0, lastGame = null, boot = null, intent = null;
+  const cache = new Map();
+  try { intent = JSON.parse(sessionStorage.getItem(storageKey) || 'null'); } catch (_) {}
+  const saveIntent = v => {
+    intent = v;
+    try { v ? sessionStorage.setItem(storageKey, JSON.stringify(v)) : sessionStorage.removeItem(storageKey); } catch (_) {}
+  };
+  async function call(path, body) {
+    if (!token) throw Error('Откройте игру из авторизованного каталога сайта.');
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let r;
+      try { r = await fetch(path, { headers, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) }); }
+      catch (e) { if (attempt < 2) continue; throw e; }
+      if (r.status >= 500 || r.status === 429) {
+        if (attempt < 2) { await new Promise(res => setTimeout(res, 300)); continue; }
+      }
+      const j = await r.json();
+      if (!r.ok) throw Error(j.message || 'Wild Bounty Showdown server ' + r.status);
+      return j;
+    }
+  }
+  async function start() {
+    if (!boot) boot = (async () => {
+      const j = await call('/api/sync/start?game=15-wild-bounty-showdown');
+      state.balance = j.balance;
+      lastGame = j.lastGame;
+      if (j.resume) {
+        cycle = j.resume;
+        cursor = Math.max(0, Math.min(cycle.progress || 0, cycle.result.nativeReplies.length - 1)) + 1;
+        saveIntent(null);
+      } else if (intent) {
+        const recovered = await call('/api/sync/spin', intent);
+        state.balance = recovered.balance;
+        lastGame = recovered.result;
+        if (recovered.pending) { cycle = recovered; cursor = 1; }
+        saveIntent(null);
+      }
+      state.pending = cycle;
+      return j;
+    })();
+    return boot;
+  }
   function bodyBytes(body) {
     if (body instanceof ArrayBuffer) return new Uint8Array(body);
     if (ArrayBuffer.isView(body)) return new Uint8Array(body.buffer, body.byteOffset, body.byteLength);
     throw new Error('Unexpected local request format.');
   }
+  const scalar = (n, t, v) => ({ n, t, v: t === 0 ? BigInt(v) : t === 1 ? f64(v) : utf8.encode(String(v)) });
+  function nativeFields(f) {
+    const fields = [scalar(1, 2, f.sid), scalar(2, 2, f.psid), scalar(8, 2, 'C'), scalar(9, 2, '0_C')];
+    const doubles = new Set([6, 12, 13, 14, 15, 16, 17, 18, 52, 54, 115, 117]);
+    const packedLists = new Set([21, 53, 104, 105, 106, 111, 112, 114]);
+    for (const [k, v] of Object.entries(f)) {
+      if (k === 'sid' || k === 'psid' || k === '1' || k === '2' || k === '8' || k === '9') continue;
+      const n = Number(k);
+      if (packedLists.has(n)) {
+        fields.push({ n, t: 2, v: cat(v.map(x => vint(x === null ? -1 : x))) });
+      } else if (n === 56) {
+        for (const [key, count] of Object.entries(v)) {
+          fields.push({ n: 56, t: 2, v: pack([{ n: 1, t: 0, v: BigInt(key) }, { n: 2, t: 0, v: BigInt(count) }]) });
+        }
+      } else if (n === 58) {
+        fields.push(scalar(58, 2, JSON.stringify(v)));
+      } else if (n === 59) {
+        fields.push(scalar(59, 2, v));
+      } else if (n === 101) {
+        for (const w of v) {
+          fields.push({
+            n: 101,
+            t: 2,
+            v: pack([
+              { n: 1, t: 0, v: BigInt(w.symbol) },
+              { n: 2, t: 2, v: pack([{ n: 1, t: 2, v: cat(w.positions.map(vint)) }]) },
+            ]),
+          });
+        }
+      } else if (n === 102) {
+        for (const w of v) {
+          fields.push({ n: 102, t: 2, v: pack([{ n: 1, t: 0, v: BigInt(w.symbol) }, { n: 2, t: 1, v: f64(w.win) }]) });
+        }
+      } else if (n === 103) {
+        for (const w of v) {
+          fields.push({ n: 103, t: 2, v: pack([{ n: 1, t: 0, v: BigInt(w.symbol) }, { n: 2, t: 0, v: BigInt(w.ways) }]) });
+        }
+      } else if (n === 107 || n === 113) {
+        for (const col of v) {
+          fields.push({ n, t: 2, v: col.length ? pack([{ n: 1, t: 2, v: cat(col.map(vint)) }]) : new Uint8Array(0) });
+        }
+      } else if (n === 119) {
+        const fsParts = [];
+        if (v.s > 0) fsParts.push({ n: 1, t: 0, v: BigInt(v.s) });
+        fsParts.push({ n: 2, t: 0, v: BigInt(v.ts) });
+        if (v.as > 0) fsParts.push({ n: 3, t: 0, v: BigInt(v.as) });
+        if (v.aw > 0) fsParts.push({ n: 4, t: 1, v: f64(v.aw) });
+        fields.push({ n: 119, t: 2, v: pack(fsParts) });
+      } else {
+        fields.push(scalar(n, doubles.has(n) ? 1 : 0, typeof v === 'boolean' ? Number(v) : v));
+      }
+    }
+    return fields;
+  }
+  function record(f) {
+    state.balance = f[14];
+    state.id = f.sid;
+    state.reels = f[53];
+    state.lastBet = f[15] || f[16] || 0;
+    state.lastWin = f[17] || 0;
+    state.replies++;
+    state.events.push('reply:' + f[3] + '>' + f[4]);
+    state.pending = cycle;
+  }
   function infoReply(data, input) {
-    const request = bodyBytes(input), key = request[9 % (request.length - 1)], fields = parse(from64(data.gameInfo));
-    if (key === undefined) throw new Error('Empty local game-info request.');
-    put(fields, 1, 2, utf8.encode(state.id)); put(fields, 2, 2, utf8.encode(state.id));
-    put(fields, 14, 1, f64(state.balance));
-    if (state.reels) put(fields, 53, 2, new Uint8Array(state.reels));
-    const info = get(fields, 900);
-    if (info) { const nested = parse(info.v); put(nested, 1, 1, f64(state.balance)); info.v = pack(nested); }
+    const request = bodyBytes(input), key = request[9 % (request.length - 1)];
+    if (key === undefined) throw Error('Empty game info');
+    const original = parse(from64(data.gameInfo)), nested = parse(get(original, 900).v);
+    put(nested, 1, 1, f64(state.balance));
+    let fields;
+    if (cycle) {
+      const resumedIdx = Math.max(0, Math.min(cycle.progress || 0, cycle.result.nativeReplies.length - 1));
+      cursor = resumedIdx + 1;
+      const f = cycle.result.nativeReplies[resumedIdx].fields;
+      fields = nativeFields(f);
+      record(f);
+    } else if (lastGame?.nativeReplies?.length) {
+      const last = lastGame.nativeReplies.at(-1).fields;
+      const f = {
+        sid: last.sid,
+        psid: last.psid,
+        3: 1,
+        4: 1,
+        5: 1,
+        14: state.balance,
+        21: [1, 11],
+        51: last[51],
+        52: last[52],
+        53: last[53],
+        106: last[53],
+        109: 1,
+        110: 1,
+      };
+      if (last[112]?.length) { f[111] = last[112]; f[112] = last[112]; }
+      fields = nativeFields(f);
+      state.id = f.sid;
+      state.reels = f[53];
+    } else {
+      fields = original.filter(f => f.n !== 900);
+      put(fields, 14, 1, f64(state.balance));
+      put(fields, 109, 0, 1n);
+      put(fields, 110, 0, 1n);
+    }
+    fields.push({ n: 900, t: 2, v: pack(nested) });
+    fields.sort((a, b) => a.n - b.n);
     return shuffle(pack(fields), key);
   }
   async function spinReply(data, input) {
     const request = bodyBytes(input), key = request[9 % (request.length - 1)];
-    if (key === undefined) throw new Error('Empty local spin request.');
-    const query = parse(unshuffle(request, key));
-    const c = get(query, 21), l = get(query, 22);
-    const coin = c ? readFloat64(c.v) : 0.3, level = l ? Number(l.v) : 2;
-    if (!Number.isFinite(coin) || coin <= 0 || coin > 100000 || !Number.isInteger(level) || level < 1 || level > 10) throw new Error('Unsupported local test stake.');
-    const bet = cents(coin * level * 20), pending = state.pending, phase = pending ? pending.phase : 0;
-    if (pending && (bet !== pending.bet || coin !== pending.coin || level !== pending.level)) throw new Error('Unexpected stake during the test cascade.');
-    if (!pending && state.balance < bet) { state.balance = (AURUM ? await AURUM.topup(initialBalance) : null) ?? initialBalance; state.events.push('balance-reset'); }
-    const before = state.balance, count = phase ? state.spins : ++state.spins;
-    // Фаза C: серверный спин (только фаза 0), сценарий и масштаб диктует серверный исход.
-    if (AURUM && !pending) await AURUM.spin(bet);
-    const o = AURUM ? AURUM.outcome() : null;
-    let scenario;
-    if (pending) scenario = pending.scenario;
-    else if (o) {
-      if (!(o.win > 0)) scenario = 'loss';
-      else scenario = Math.abs(Math.log(o.win / (3 * bet))) <= Math.abs(Math.log(o.win / (0.85 * bet))) ? 'single' : 'double';
-    } else scenario = pickScene([[.22,'single'],[.12,'double']]);
-    const ending = phase > 0 && (scenario === 'single' || phase === 3);
-    const middle = phase === 2 && scenario === 'double';
-    let _k=(AURUM?AURUM.k():1);
-    if (o && o.win > 0 && scenario !== 'loss') _k = scenario === 'single' ? o.win / (3 * bet) : o.win / (0.85 * bet);
-    const stepWin = ending || scenario === 'loss' ? 0 : scenario === 'single' ? cents(3 * bet * _k) : middle ? cents(0.6 * bet * _k) : cents(0.25 * bet * _k);
-    const totalWin = cents((pending ? pending.total : 0) + stepWin);
-    const afterBet = phase ? before : cents(before - bet), after = cents(afterBet + stepWin);
-    const template = scenario === 'loss' ? data.losses[(count - 1) % data.losses.length] : scenario === 'single' ? (ending ? data.winEnd : data.winStart) : (ending ? data.cascadeEnd : middle ? data.cascadeMiddle : data.cascadeStart);
-    const fields = parse(from64(template));
-    const id = (9000000000000000000n + BigInt(++state.replies)).toString();
-    put(fields,1,2,utf8.encode(id)); put(fields,2,2,utf8.encode(pending ? pending.parent : id));
-    for (const [n,value] of [[12,before],[13,afterBet],[14,after],[16,bet],[52,coin]]) put(fields,n,1,f64(value));
-    put(fields,51,0,BigInt(level));
-    if (!phase) put(fields,15,1,f64(bet));
-    if (!ending) put(fields,18,1,f64(cents(stepWin - (phase ? 0 : bet))));
-    if (scenario !== 'loss') { put(fields,6,1,f64(totalWin)); put(fields,115,1,f64(totalWin)); }
-    if (stepWin) {
-      put(fields,17,1,f64(stepWin)); put(fields,54,1,f64(stepWin));
-      const baseWin = middle ? cents(stepWin / 2) : stepWin;
-      put(fields,117,1,f64(baseWin));
-      for (const f of fields.filter(x => x.n === 102)) { const nested=parse(f.v); put(nested,2,1,f64(baseWin)); f.v=pack(nested); }
+    if (key === undefined) throw Error('Empty spin');
+    const decoded = unshuffle(request, key), signature = Array.from(decoded).join(','), query = parse(decoded);
+    if (cache.has(signature)) return shuffle(pack(nativeFields(cache.get(signature))), key);
+    const fb = get(query, 24);
+    if (fb && Number(fb.v) > 0) throw Error('Wild Bounty Showdown does not support feature buy');
+    let f;
+    if (cycle) {
+      const step = cursor;
+      if (step >= cycle.result.nativeReplies.length) throw Error('Wild Bounty Showdown cycle exhausted');
+      const saved = await call('/api/sync/wbs/step', { id: cycle.id, step });
+      f = saved.result.nativeReplies[step].fields;
+      cursor++;
+      lastGame = saved.result;
+      if (cursor >= saved.result.nativeReplies.length) cycle = null;
+      else cycle = saved;
+    } else {
+      const c = get(query, 21), l = get(query, 22);
+      if (!c || !l || c.t !== 1 || l.t !== 0) throw Error('Missing or invalid Wild Bounty Showdown stake');
+      const coin = readFloat64(c.v), level = Number(l.v);
+      if (!WBS_COINS.includes(coin) || !Number.isInteger(level) || level < 1 || level > 10) {
+        throw Error('Unsupported Wild Bounty Showdown stake');
+      }
+      const bet = Math.round(coin * level * 2000) / 100;
+      if (!intent) saveIntent({ game: '15-wild-bounty-showdown', coin, level, bet, requestId: crypto.randomUUID() });
+      const j = await call('/api/sync/spin', intent);
+      f = j.result.nativeReplies[0].fields;
+      state.spins++;
+      lastGame = j.result;
+      cycle = j.pending ? j : null;
+      cursor = 1;
+      saveIntent(null);
     }
-    const reels=Array.from(get(fields,53).v);
-    const report=text.decode(get(fields,59).v).replace(/#MV#[^#]+/g,'#MV#'+amount(bet)).replace(/#MG#[^#]+/g,'#MG#'+amount(stepWin));
-    put(fields,59,2,utf8.encode(report));
-    state.balance=after; state.id=id; state.reels=reels; state.lastBet=bet; state.lastWin=totalWin;
-    if (AURUM) { const _s = await AURUM.settleAbs(totalWin); if (_s != null) state.balance = _s; }
-    if (ending) { state.pending=null; state.events.push(`spin:${count}:test-cascade-end`); }
-    else if (middle) { state.pending={...pending,total:totalWin,phase:3}; state.events.push(`spin:${count}:test-cascade-win`); }
-    else if (scenario !== 'loss') { state.pending={parent:id,bet,coin,level,total:totalWin,scenario,phase:2}; state.events.push(`spin:${count}:test-win-start`); }
-    else state.events.push(`spin:${count}:test-loss`);
-    return shuffle(pack(fields),key);
+    record(f);
+    cache.set(signature, f);
+    if (cache.size > 64) cache.delete(cache.keys().next().value);
+    return shuffle(pack(nativeFields(f)), key);
   }
   async function verifyReply(data, template) {
     if (!window.crypto?.subtle) throw new Error('Web Crypto is required. Open using localhost in Chrome or Edge.');
     const reply = JSON.parse(JSON.stringify(template));
     // The client checks a host-bound value. Build it from the dummy token and its
     // own public client constant; no live or captured session credentials are used.
-    const key = await crypto.subtle.importKey('raw', from64(data.clientHmacKey), { name:'HMAC', hash:'SHA-256' }, false, ['sign']);
+    const key = await crypto.subtle.importKey('raw', from64(data.clientHmacKey), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
     const digest = await crypto.subtle.sign('HMAC', key, utf8.encode(location.host + '135' + TOKEN + TOKEN));
-    reply.dt.ioph = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2,'0')).join('').slice(0,16);
+    reply.dt.ioph = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('').slice(0, 16);
     return reply;
   }
   async function handle(path, body) {
     const [data, verify, wallet] = await templates;
-    if (AURUM && !AURUM.booted) { AURUM.booted = true; const _b = await AURUM.start(); if (_b != null) state.balance = _b; }
-    if (/\/verifySession$/i.test(path)) return { value: await verifyReply(data, verify), type:'json' };
-    if (/\/GameName\/Get$/i.test(path)) return { value:{ dt:{ 135:'Wild Bounty Showdown' }, err:null }, type:'json' };
-    if (/\/GetByResourcesTypeIds$/i.test(path)) return { value:{ dt:[], err:null }, type:'json' };
+    await start();
+    if (/\/verifySession$/i.test(path)) return { value: await verifyReply(data, verify), type: 'json' };
+    if (/\/GameName\/Get$/i.test(path)) return { value: { dt: { 135: 'Wild Bounty Showdown' }, err: null }, type: 'json' };
+    if (/\/GetByResourcesTypeIds$/i.test(path)) return { value: { dt: [], err: null }, type: 'json' };
     if (/\/GameWallet\/Get$/i.test(path)) {
       const reply = JSON.parse(JSON.stringify(wallet));
       reply.dt.tb = reply.dt.cb = reply.dt.ch.cb = state.balance;
-      return { value:reply, type:'json' };
+      return { value: reply, type: 'json' };
     }
-    if (/\/ServerManager\/RefreshWallet$/i.test(path)) return { value:{ dt:true, err:null }, type:'json' };
-    if (/\/GameRule\/Get$/i.test(path)) return { value:{ dt:{ rtp:{ Default:{ min:0, max:0 } }, grtpi:[], ows:{ itare:false, tart:0, igare:false, gart:0 }, jws:null }, err:null }, type:'json' };
-    // No historical records are fabricated or stored in this visual test.
-    if (/\/BetSummary\/Get$/i.test(path)) return { value:{ dt:{ lut:0, bs:null }, err:null }, type:'json' };
-    if (/\/BetHistory\/Get$/i.test(path)) return { value:{ dt:{ bh:[] }, err:null }, type:'json' };
-    if (/\/wild-bounty-sd\/v\d+\/GameInfo\/Get$/i.test(path)) return { value:infoReply(data, body), type:'binary' };
-    if (/\/wild-bounty-sd\/v\d+\/Spin$/i.test(path)) return { value:await spinReply(data, body), type:'binary' };
+    if (/\/ServerManager\/RefreshWallet$/i.test(path)) return { value: { dt: true, err: null }, type: 'json' };
+    if (/\/GameRule\/Get$/i.test(path)) return { value: { dt: { rtp: { Default: { min: 96.75, max: 96.75 } }, grtpi: [], ows: { itare: false, tart: 0, igare: false, gart: 0 }, jws: null }, err: null }, type: 'json' };
+    // No fake provider history: authoritative local cycles live in sim_spins.
+    if (/\/BetSummary\/Get$/i.test(path)) return { value: { dt: { lut: 0, bs: null }, err: null }, type: 'json' };
+    if (/\/BetHistory\/Get$/i.test(path)) return { value: { dt: { bh: [] }, err: null }, type: 'json' };
+    if (/\/wild-bounty-sd\/v\d+\/GameInfo\/Get$/i.test(path)) return { value: infoReply(data, body), type: 'binary' };
+    if (/\/wild-bounty-sd\/v\d+\/Spin$/i.test(path)) return { value: await spinReply(data, body), type: 'binary' };
     throw new Error('Local test does not implement ' + path);
   }
+  let responseQueue = Promise.resolve();
   const proto = XMLHttpRequest.prototype;
   const nativeOpen = proto.open, nativeSend = proto.send, nativeAbort = proto.abort;
   const nativeHeader = proto.getResponseHeader, nativeHeaders = proto.getAllResponseHeaders;
-  const simulatedProps = ['readyState','status','statusText','response','responseText','responseURL'];
+  const simulatedProps = ['readyState', 'status', 'statusText', 'response', 'responseText', 'responseURL'];
   proto.open = function(method, url, ...rest) {
     if (this.__visualLab) { for (const name of simulatedProps) { try { delete this[name]; } catch (_) {} } }
     this.__visualLab = null;
@@ -230,7 +345,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     const fallback = raw.match(/^https?:\/\/[^/]+(\/(?:web-api|game-api|135|shared|loader)\/[^?#]*)/i);
     const pathname = parsed?.pathname || fallback?.[1] || '';
     if ((/^\/(web-api|game-api)\//i).test(pathname)) {
-      this.__visualLab = { path:pathname, ready:false, cancelled:false, type:'' };
+      this.__visualLab = { path: pathname, ready: false, cancelled: false, type: '' };
       // Native XHR stays same-origin, but send() below never goes to a server.
       return nativeOpen.call(this, method, '/offline/no-network', ...rest);
     }
@@ -261,30 +376,39 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     const m = this.__visualLab;
     if (!m) return nativeSend.apply(this, arguments);
     const xhr = this;
-    Promise.resolve().then(() => handle(m.path, body)).then(result => {
+    const work = responseQueue.then(() => handle(m.path, body));
+    responseQueue = work.catch(() => {});
+    work.then(result => {
       if (m.cancelled || xhr.__visualLab !== m) return;
       const type = result.type === 'binary' ? 'application/octet-stream' : 'application/json';
       const bytes = result.type === 'binary' ? result.value : utf8.encode(JSON.stringify(result.value));
       const raw = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
       const string = result.type === 'json' ? text.decode(bytes) : '';
       const response = xhr.responseType === 'arraybuffer' ? raw : xhr.responseType === 'json' ? result.value : string;
-      for (const [name, value] of Object.entries({ readyState:4, status:200, statusText:'OK', response, responseText:string, responseURL:location.origin + m.path })) {
-        Object.defineProperty(xhr, name, { configurable:true, enumerable:true, get:() => value });
+      for (const [name, value] of Object.entries({ readyState: 4, status: 200, statusText: 'OK', response, responseText: string, responseURL: location.origin + m.path })) {
+        Object.defineProperty(xhr, name, { configurable: true, enumerable: true, get: () => value });
       }
       m.type = type; m.ready = true;
       xhr.dispatchEvent(new Event('readystatechange'));
-      xhr.dispatchEvent(new ProgressEvent('load', { lengthComputable:true, loaded:bytes.length, total:bytes.length }));
-      xhr.dispatchEvent(new ProgressEvent('loadend', { lengthComputable:true, loaded:bytes.length, total:bytes.length }));
+      xhr.dispatchEvent(new ProgressEvent('load', { lengthComputable: true, loaded: bytes.length, total: bytes.length }));
+      xhr.dispatchEvent(new ProgressEvent('loadend', { lengthComputable: true, loaded: bytes.length, total: bytes.length }));
     }).catch(error => {
       if (m.cancelled) return;
       state.failures.push(String(error?.message || error));
-      console.error('[Offline visual test]', error);
+      console.error('[Wild Bounty Showdown server]', error);
+      if (!document.getElementById('wbs-server-error')) {
+        const el = document.createElement('div');
+        el.id = 'wbs-server-error';
+        el.style = 'position:fixed;inset:20% 10%;z-index:99999;background:#211b1b;color:white;padding:32px;font:18px sans-serif';
+        el.textContent = 'Wild Bounty Showdown: ' + String(error.message || error) + ' — обновите страницу. Повторная ставка не списывается.';
+        document.body.append ? document.body.append(el) : document.body.appendChild(el);
+      }
       xhr.dispatchEvent(new ProgressEvent('error'));
       xhr.dispatchEvent(new ProgressEvent('loadend'));
     });
   };
   window.__wildBountyVisualLab = Object.freeze({
-    getState: () => ({ balance:state.balance, spins:state.spins, lastBet:state.lastBet, lastWin:state.lastWin, replies:state.replies, pending:!!state.pending, events:state.events.slice(), failures:state.failures.slice() }),
-    note: 'Local fictitious visual scenarios; not a real-money game or original game mathematics.'
+    getState: () => ({ balance: state.balance, spins: state.spins, lastBet: state.lastBet, lastWin: state.lastWin, replies: state.replies, pending: !!state.pending, events: state.events.slice(), failures: state.failures.slice() }),
+    note: 'Server virtual-token model; analytically calibrated probabilities (RTP ~96.75%), not provider RNG.'
   });
 })();

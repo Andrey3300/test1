@@ -1,0 +1,296 @@
+{
+  "stakes": [
+    {
+      "coin": 0.03,
+      "level": 1,
+      "bet": 0.6,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.03,
+      "level": 2,
+      "bet": 1.2,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.03,
+      "level": 3,
+      "bet": 1.8,
+      "win": 0.9,
+      "frames": 2
+    },
+    {
+      "coin": 0.03,
+      "level": 4,
+      "bet": 2.4,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.03,
+      "level": 5,
+      "bet": 3,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.03,
+      "level": 6,
+      "bet": 3.6,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.03,
+      "level": 7,
+      "bet": 4.2,
+      "win": 1.68,
+      "frames": 2
+    },
+    {
+      "coin": 0.03,
+      "level": 8,
+      "bet": 4.8,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.03,
+      "level": 9,
+      "bet": 5.4,
+      "win": 0.27,
+      "frames": 2
+    },
+    {
+      "coin": 0.03,
+      "level": 10,
+      "bet": 6,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.1,
+      "level": 1,
+      "bet": 2,
+      "win": 3,
+      "frames": 2
+    },
+    {
+      "coin": 0.1,
+      "level": 2,
+      "bet": 4,
+      "win": 1.4,
+      "frames": 2
+    },
+    {
+      "coin": 0.1,
+      "level": 3,
+      "bet": 6,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.1,
+      "level": 4,
+      "bet": 8,
+      "win": 4.8,
+      "frames": 2
+    },
+    {
+      "coin": 0.1,
+      "level": 5,
+      "bet": 10,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.1,
+      "level": 6,
+      "bet": 12,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.1,
+      "level": 7,
+      "bet": 14,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.1,
+      "level": 8,
+      "bet": 16,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.1,
+      "level": 9,
+      "bet": 18,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.1,
+      "level": 10,
+      "bet": 20,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.3,
+      "level": 1,
+      "bet": 6,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.3,
+      "level": 2,
+      "bet": 12,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.3,
+      "level": 3,
+      "bet": 18,
+      "win": 22.5,
+      "frames": 2
+    },
+    {
+      "coin": 0.3,
+      "level": 4,
+      "bet": 24,
+      "win": 24,
+      "frames": 2
+    },
+    {
+      "coin": 0.3,
+      "level": 5,
+      "bet": 30,
+      "win": 6,
+      "frames": 2
+    },
+    {
+      "coin": 0.3,
+      "level": 6,
+      "bet": 36,
+      "win": 7.2,
+      "frames": 2
+    },
+    {
+      "coin": 0.3,
+      "level": 7,
+      "bet": 42,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.3,
+      "level": 8,
+      "bet": 48,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.3,
+      "level": 9,
+      "bet": 54,
+      "win": 5.4,
+      "frames": 2
+    },
+    {
+      "coin": 0.3,
+      "level": 10,
+      "bet": 60,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.9,
+      "level": 1,
+      "bet": 18,
+      "win": 75.6,
+      "frames": 3
+    },
+    {
+      "coin": 0.9,
+      "level": 2,
+      "bet": 36,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.9,
+      "level": 3,
+      "bet": 54,
+      "win": 27,
+      "frames": 2
+    },
+    {
+      "coin": 0.9,
+      "level": 4,
+      "bet": 72,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.9,
+      "level": 5,
+      "bet": 90,
+      "win": 135,
+      "frames": 2
+    },
+    {
+      "coin": 0.9,
+      "level": 6,
+      "bet": 108,
+      "win": 226.8,
+      "frames": 3
+    },
+    {
+      "coin": 0.9,
+      "level": 7,
+      "bet": 126,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.9,
+      "level": 8,
+      "bet": 144,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.9,
+      "level": 9,
+      "bet": 162,
+      "win": 0,
+      "frames": 1
+    },
+    {
+      "coin": 0.9,
+      "level": 10,
+      "bet": 180,
+      "win": 0,
+      "frames": 1
+    }
+  ],
+  "rejections": 22,
+  "feature": {
+    "frames": 19,
+    "fsAwarded": 12,
+    "fsPlayed": 12,
+    "win": 382.8,
+    "persisted": true,
+    "paidOnce": true,
+    "idempotentSteps": true,
+    "settleDoesNotCredit": true
+  },
+  "passed": true
+}

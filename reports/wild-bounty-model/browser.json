@@ -1,0 +1,151 @@
+{
+  "errors": [],
+  "httpErrors": [],
+  "external": [],
+  "scenarios": [
+    {
+      "label": "loss",
+      "bet": 12,
+      "win": 0,
+      "frames": 1,
+      "fs": null,
+      "state": {
+        "balance": 9988,
+        "spins": 1,
+        "lastBet": 12,
+        "lastWin": 0,
+        "replies": 1,
+        "pending": false,
+        "events": [
+          "reply:1>1"
+        ],
+        "failures": []
+      }
+    },
+    {
+      "label": "gold-cascade",
+      "bet": 12,
+      "win": 7.2,
+      "frames": 3,
+      "fs": null,
+      "state": {
+        "balance": 9983.2,
+        "spins": 2,
+        "lastBet": 12,
+        "lastWin": 0,
+        "replies": 4,
+        "pending": false,
+        "events": [
+          "reply:1>1",
+          "reply:1>4",
+          "reply:4>4",
+          "reply:4>1"
+        ],
+        "failures": []
+      }
+    },
+    {
+      "label": "multi-cascade",
+      "bet": 12,
+      "win": 82.8,
+      "frames": 5,
+      "fs": null,
+      "state": {
+        "balance": 10054,
+        "spins": 3,
+        "lastBet": 12,
+        "lastWin": 0,
+        "replies": 9,
+        "pending": false,
+        "events": [
+          "reply:1>1",
+          "reply:1>4",
+          "reply:4>4",
+          "reply:4>1",
+          "reply:1>4",
+          "reply:4>4",
+          "reply:4>4",
+          "reply:4>4",
+          "reply:4>1"
+        ],
+        "failures": []
+      }
+    },
+    {
+      "label": "free-spins",
+      "bet": 12,
+      "win": 117.6,
+      "frames": 15,
+      "fs": {
+        "awarded": 10,
+        "played": 10
+      },
+      "state": {
+        "balance": 10159.6,
+        "spins": 4,
+        "lastBet": 12,
+        "lastWin": 0,
+        "replies": 24,
+        "pending": false,
+        "events": [
+          "reply:1>1",
+          "reply:1>4",
+          "reply:4>4",
+          "reply:4>1",
+          "reply:1>4",
+          "reply:4>4",
+          "reply:4>4",
+          "reply:4>4",
+          "reply:4>1",
+          "reply:1>4",
+          "reply:4>4",
+          "reply:4>21",
+          "reply:21>21",
+          "reply:21>21",
+          "reply:21>21",
+          "reply:21>21",
+          "reply:21>21",
+          "reply:21>21",
+          "reply:21>21",
+          "reply:21>22",
+          "reply:22>21",
+          "reply:21>22",
+          "reply:22>21",
+          "reply:21>1"
+        ],
+        "failures": []
+      }
+    },
+    {
+      "label": "pending-reload",
+      "bet": 12,
+      "win": 33,
+      "frames": 4,
+      "fs": null,
+      "state": {
+        "balance": 10180.6,
+        "spins": 0,
+        "lastBet": 12,
+        "lastWin": 0,
+        "replies": 3,
+        "pending": false,
+        "events": [
+          "reply:4>4",
+          "reply:4>4",
+          "reply:4>1"
+        ],
+        "failures": []
+      }
+    }
+  ],
+  "pendingReload": {
+    "sameCycle": true,
+    "noNewDebit": true,
+    "sameBalance": true
+  },
+  "finishedReload": {
+    "noDebit": true,
+    "sameBalance": true
+  },
+  "passed": true
+}
