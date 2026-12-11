@@ -1,0 +1,8 @@
+  {
+    id: '14-fortune-ox', name: 'Fortune Ox', provider: 'Pocket Games Soft',
+    engine: 'lines', grid: '3x4', lines: 5, payBasis: 'line',
+    syms: [L('Бык', [50]), L('Слиток', [25]), L('Петарда', [15]), L('Мешок монет', [10]), L('Апельсин', [5])],
+    fs: 'Fortune Ox: случайный запуск — респины с множителем ×2…×10 до выигрыша; полное поле 3×4 даёт ×10.',
+    specials: 'Бык заменяет все символы.',
+    rtpPub: 96.75, vol: 'Средняя', maxWinX: 2000, source: 'web-approx',
+  },

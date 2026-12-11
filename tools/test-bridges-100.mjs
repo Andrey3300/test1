@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rabbitDraw } from '../lib/rabbit21.js';
+import { oxDraw } from '../lib/ox21.js';
 import { mulberry32 } from '../lib/engines.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -82,6 +83,48 @@ function rabbitMock(mock, pathname, body, send) {
   return new Response('{}', { status: 404 });
 }
 
+function oxMock(mock, pathname, body, send) {
+  const fail = (status, obj) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json' } });
+  if (pathname === '/api/sync/start') {
+    const p = mock.pending;
+    return send({ balance: mock.balance, tokens: mock.balance, k: 1, win: 0, fs: false, resume: p ? { id: p.id, pending: true, result: p.result, progress: p.progress } : null });
+  }
+  if (pathname === '/api/sync/spin') {
+    if (mock.pending) return fail(409, { error: 'pending', message: 'Complete the pending Ox cycle first' });
+    const stake = { coin: Number(body.coin), level: Number(body.level), bet: r2(Number(body.bet)) };
+    const result = oxDraw(mulberry32(7200 + mock.spinIndex++), stake);
+    const id = ++mock.nonce;
+    let display = r2(mock.balance - stake.bet);
+    result.nativeReplies.forEach((r, i) => {
+      r.fields[12] = i ? display : mock.balance;
+      r.fields[13] = display;
+      display = r2(display + (r.fields[17] || 0));
+      r.fields[14] = display;
+    });
+    mock.balance = r2(mock.balance - stake.bet + result.totalWin);
+    const pending = result.nativeReplies.length > 1;
+    mock.pending = pending ? { id, result, progress: 0 } : null;
+    return send({ id, balance: mock.balance, tokens: mock.balance, nonce: mock.nonce, bet: stake.bet, win: result.totalWin, result, stake, pending, progress: 0 });
+  }
+  if (pathname === '/api/sync/ox/step') {
+    const p = mock.pending;
+    if (!p || body.id !== p.id) return fail(404, { error: 'not_found' });
+    if (body.step !== p.progress + 1) return fail(409, { error: 'order', message: 'Consume Ox steps in order' });
+    p.progress = body.step;
+    const last = p.result.nativeReplies.length - 1;
+    if (p.progress >= last) mock.pending = null;
+    return send({ id: p.id, balance: mock.balance, tokens: mock.balance, result: p.result, pending: !!mock.pending, progress: p.progress });
+  }
+  if (pathname === '/api/sync/ox/finish') {
+    const p = mock.pending;
+    if (!p || body.id !== p.id) return fail(404, { error: 'not_found' });
+    if (p.progress < p.result.nativeReplies.length - 1) return fail(409, { error: 'unfinished', message: 'Consume all Ox steps first' });
+    mock.pending = null;
+    return send({ id: p.id, balance: mock.balance, tokens: mock.balance, result: p.result, pending: false, progress: p.progress });
+  }
+  return new Response('{}', { status: 404 });
+}
+
 /* ---------- сборка окружения ---------- */
 function makeEnv(gameId, mode /* 'mock' | 'real' */, opts = {}) {
   const dir = path.join(ROOT, 'games', gameId);
@@ -96,10 +139,11 @@ function makeEnv(gameId, mode /* 'mock' | 'real' */, opts = {}) {
   };
   const mock = { balance: 10000, nonce: 0, spinIndex: 0, pending: null };
 
+  const siteUrl = new URL(SITE);
   const qs = `?__token=${encodeURIComponent(user.token)}&__site=${encodeURIComponent(SITE)}&__game=${encodeURIComponent(gameId)}`;
   const loc = {
     href: SITE + '/play/index.html' + qs, search: qs, origin: SITE,
-    protocol: 'http:', host: '127.0.0.1:8870', hostname: '127.0.0.1', port: '8870',
+    protocol: siteUrl.protocol, host: siteUrl.host, hostname: siteUrl.hostname, port: siteUrl.port,
     pathname: '/play/index.html', hash: '',
     toString() { return this.href; },
   };
@@ -134,6 +178,7 @@ function makeEnv(gameId, mode /* 'mock' | 'real' */, opts = {}) {
     catch (e) { globalThis.__mockFail = 'body parse: ' + e.message + ' raw=' + String(init && init.body).slice(0, 120); body = {}; }
     const send = obj => new Response(JSON.stringify(obj), { status: 200, headers: { 'content-type': 'application/json' } });
     if (gameId === '07-fortune-rabbit-ka') return rabbitMock(mock, pathname, body, send);
+    if (gameId === '14-fortune-ox') return oxMock(mock, pathname, body, send);
     if (pathname === '/api/sync/start') return send({ balance: mock.balance, k: 1, win: 0, fs: false });
     if (pathname === '/api/sync/topup') { mock.balance = r2(mock.balance + 1000); return send({ balance: mock.balance }); }
     if (pathname === '/api/sync/settle') return send({ balance: mock.balance, win: Number(body.win) || 0 });
@@ -883,20 +928,78 @@ async function pgDriver(env, gameId, targetSpins, issues) {
   return { spins };
 }
 
+async function oxDriver(env, gameId, targetSpins, issues) {
+  const sum = 17;
+  const vint = value => { let n = BigInt.asUintN(64, BigInt(value)); const o = []; while (n >= 128n) { o.push(Number((n & 127n) | 128n)); n >>= 7n; } o.push(Number(n)); return o; };
+  const f64 = n => { const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, n, true); return Array.from(b); };
+  const makeRng = seed => { let a = BigInt(seed), b = a + 1n; return max => { let x = a, y = b; a = y; x ^= x << 23n; x ^= x >> 17n; x ^= y; x ^= y >> 26n; b = x; return Number((y + x) % BigInt(max)); }; };
+  const encode = (coin, level, sid) => {
+    const sidB = Array.from(new TextEncoder().encode(sid));
+    const P = [
+      ...vint((3 << 3) | 0), ...vint(1),
+      ...vint((5 << 3) | 2), ...vint(sidB.length), ...sidB,
+      ...vint((21 << 3) | 1), ...f64(coin),
+      ...vint((22 << 3) | 0), ...vint(level),
+    ];
+    const key = 7, r = makeRng(key + sum);
+    const a = P.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+    a.splice(sum % a.length, 0, key);
+    return Uint8Array.from(a);
+  };
+  const decode = bytes => {
+    const a = Array.from(bytes), key = a[sum % (a.length - 1)];
+    a.splice(sum % (a.length - 1), 1);
+    const r = makeRng(key + sum), order = new Array(a.length - 1);
+    for (let i = a.length - 1; i > 0; i--) order[i - 1] = r(i + 1);
+    for (let i = 1; i < a.length; i++) { const j = order[i - 1]; [a[i], a[j]] = [a[j], a[i]]; }
+    const b = Uint8Array.from(a), out = {}; let i = 0;
+    const readV = () => { let n = 0n, sh = 0n; while (i < b.length) { const x = b[i++]; n |= BigInt(x & 127) << sh; if (!(x & 128)) return n; sh += 7n; } throw Error('trunc'); };
+    while (i < b.length) {
+      const tag = Number(readV()), n = tag >> 3, t = tag & 7;
+      if (t === 0) out[n] = Number(readV());
+      else if (t === 1) { out[n] = new DataView(b.buffer, b.byteOffset + i, 8).getFloat64(0, true); i += 8; }
+      else if (t === 2) { const len = Number(readV()); out[n] = b.slice(i, i + len); i += len; }
+    }
+    return out;
+  };
+  const xhr = (path, body) => new Promise((resolve, reject) => {
+    const x = new env.sandbox.XMLHttpRequest();
+    x.responseType = 'arraybuffer';
+    x.open('POST', path);
+    x.onload = () => resolve(new Uint8Array(x.response));
+    x.onerror = () => reject(new Error('xhr error'));
+    try { x.send(body); } catch (e) { reject(e); }
+  });
+  await xhr('/game-api/fortune-ox/v4/GameInfo/Get', encode(0.3, 2, 'ox-info'));
+  let spins = 0, steps = 0, reqId = 0;
+  for (let s = 0; s < targetSpins; s++) {
+    try {
+      let rep = decode(await xhr('/game-api/fortune-ox/v4/Spin', encode(0.3, 2, 'ox-' + (++reqId))));
+      spins++;
+      while (rep[4] === 4) {
+        steps++;
+        rep = decode(await xhr('/game-api/fortune-ox/v4/Spin', encode(0.3, 2, 'ox-' + (++reqId))));
+      }
+    } catch (e) { issues.push(`spin#${spins}: ${e.message}`); break; }
+  }
+  return { spins, steps };
+}
+
 /* ---------- рантайм игры ---------- */
 const GAMES = [
   ['01-fortune-tiger', 'pg'], ['02-hot-hot-fruit', 'hot'], ['03-gates-olympus-1000', 'pragmatic'],
   ['04-gates-olympus', 'pragmatic'], ['05-sugar-rush-1000', 'pragmatic'], ['06-big-bass-splash', 'pragmatic'],
   ['07-fortune-rabbit-ka', 'rabbit'], ['08-gates-super-scatter', 'pragmatic'], ['09-sweet-bonanza-1000', 'pragmatic'],
   ['10-big-bass-bonanza', 'pragmatic'], ['11-book-of-dead', 'bod'], ['12-zeus-vs-hades', 'pragmatic'],
-  ['13-walking-dead-2', 'walking'], ['14-fortune-ox', 'pg'], ['15-wild-bounty-showdown', 'pg'],
+  ['13-walking-dead-2', 'walking'], ['14-fortune-ox', 'ox'], ['15-wild-bounty-showdown', 'pg'],
   ['16-shining-crown', 'crown'], ['17-le-bandit', 'bandit'], ['18-lucky-streak-3', 'endorphina'],
   ['19-crown-coins', 'endorphina'], ['20-book-of-the-fallen', 'pragmatic'], ['21-cash-eruption', 'eruption'],
 ];
 const DRIVERS = {
   pragmatic: pragmaticDriver, hot: hotDriver, rabbit: rabbitDriver, bod: bodDriver,
   walking: walkingDriver, bandit: banditDriver, eruption: eruptionDriver,
-  endorphina: endorphinaDriver, pg: pgDriver,
+  endorphina: endorphinaDriver, pg: pgDriver, ox: oxDriver,
 };
 
 async function runGame(gameId, family) {
@@ -934,7 +1037,7 @@ async function runGame(gameId, family) {
         return r2(d.balance);
       };
       const beforeBal = await getBal();
-      const target = family === 'pragmatic' || family === 'pg' ? 10 : 5;
+      const target = family === 'pragmatic' || family === 'pg' || family === 'ox' ? 10 : 5;
       const res = await DRIVERS[family](envB, gameId, target, issues);
       const afterBal = await getBal();
       phaseB = { spins: res.spins, before: beforeBal, after: afterBal };

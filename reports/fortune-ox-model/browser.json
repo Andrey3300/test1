@@ -1,0 +1,233 @@
+{
+  "errors": [],
+  "httpErrors": [],
+  "external": [],
+  "scenarios": [
+    {
+      "label": "loss",
+      "bet": 6,
+      "win": 0,
+      "frames": 1,
+      "multiplier": 1,
+      "state": {
+        "balance": 9994,
+        "spins": 1,
+        "lastBet": 6,
+        "lastWin": 0,
+        "replies": 1,
+        "pending": false,
+        "events": [
+          "reply:1>1"
+        ],
+        "failures": []
+      },
+      "grid": [
+        6,
+        6,
+        2,
+        99,
+        0,
+        0,
+        0,
+        0,
+        7,
+        7,
+        3,
+        99
+      ]
+    },
+    {
+      "label": "wild-line",
+      "bet": 6,
+      "win": 1.8,
+      "frames": 1,
+      "multiplier": 1,
+      "state": {
+        "balance": 9989.8,
+        "spins": 2,
+        "lastBet": 6,
+        "lastWin": 1.8,
+        "replies": 2,
+        "pending": false,
+        "events": [
+          "reply:1>1",
+          "reply:1>1"
+        ],
+        "failures": []
+      },
+      "grid": [
+        4,
+        4,
+        7,
+        99,
+        5,
+        6,
+        6,
+        7,
+        7,
+        2,
+        0,
+        99
+      ]
+    },
+    {
+      "label": "full-x10",
+      "bet": 6,
+      "win": 600,
+      "frames": 1,
+      "multiplier": 10,
+      "state": {
+        "balance": 10583.8,
+        "spins": 3,
+        "lastBet": 6,
+        "lastWin": 600,
+        "replies": 3,
+        "pending": false,
+        "events": [
+          "reply:1>1",
+          "reply:1>1",
+          "reply:1>1"
+        ],
+        "failures": []
+      },
+      "grid": [
+        5,
+        5,
+        5,
+        99,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        99
+      ]
+    },
+    {
+      "label": "partial-respin",
+      "bet": 6,
+      "win": 150,
+      "frames": 3,
+      "multiplier": 1,
+      "state": {
+        "balance": 10727.8,
+        "spins": 4,
+        "lastBet": 6,
+        "lastWin": 150,
+        "replies": 6,
+        "pending": false,
+        "events": [
+          "reply:1>1",
+          "reply:1>1",
+          "reply:1>1",
+          "reply:1>4",
+          "reply:4>4",
+          "reply:4>1"
+        ],
+        "failures": []
+      },
+      "grid": [
+        3,
+        3,
+        3,
+        99,
+        0,
+        0,
+        7,
+        7,
+        3,
+        3,
+        3,
+        99
+      ]
+    },
+    {
+      "label": "full-respin",
+      "bet": 6,
+      "win": 180,
+      "frames": 3,
+      "multiplier": 10,
+      "state": {
+        "balance": 10901.8,
+        "spins": 5,
+        "lastBet": 6,
+        "lastWin": 180,
+        "replies": 9,
+        "pending": false,
+        "events": [
+          "reply:1>1",
+          "reply:1>1",
+          "reply:1>1",
+          "reply:1>4",
+          "reply:4>4",
+          "reply:4>1",
+          "reply:1>4",
+          "reply:4>4",
+          "reply:4>1"
+        ],
+        "failures": []
+      },
+      "grid": [
+        0,
+        0,
+        0,
+        99,
+        7,
+        7,
+        7,
+        7,
+        0,
+        0,
+        0,
+        99
+      ]
+    },
+    {
+      "label": "pending-reload",
+      "bet": 6,
+      "win": 3.6,
+      "frames": 3,
+      "multiplier": 1,
+      "state": {
+        "balance": 10899.4,
+        "spins": 0,
+        "lastBet": 6,
+        "lastWin": 3.6,
+        "replies": 3,
+        "pending": false,
+        "events": [
+          "reply:1>4",
+          "reply:4>4",
+          "reply:4>1"
+        ],
+        "failures": []
+      },
+      "grid": [
+        7,
+        5,
+        5,
+        99,
+        7,
+        7,
+        6,
+        6,
+        7,
+        5,
+        5,
+        99
+      ]
+    }
+  ],
+  "pendingReload": {
+    "sameCycle": true,
+    "noNewDebit": true,
+    "sameBalance": true
+  },
+  "finishedReload": {
+    "noDebit": true,
+    "sameBalance": true
+  },
+  "passed": true
+}

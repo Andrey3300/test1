@@ -81,6 +81,10 @@ test('Historical stake fix: protected math unchanged except authorized Book/Walk
   // Authorised Fortune Rabbit integration (07): native ways model, own wallet and routes.
   if(file==='lib/engine21.js')bytes=Buffer.from(bytes.toString().replace("import { rabbitSpin } from './rabbit21.js';\n",'').replace("  if (id==='07-fortune-rabbit-ka') return rabbitSpin(rng,bet,opts);\n",''));
   if(file==='lib/games21.js'){const text=bytes.toString(),start=text.lastIndexOf('  {',text.indexOf("id: '07-fortune-rabbit-ka'")),end=text.indexOf('  {',text.indexOf("id: '07-fortune-rabbit-ka'")+5);bytes=Buffer.from(text.slice(0,start)+fs.readFileSync(new URL('../reports/fortune-rabbit-model/metadata-before.txt',import.meta.url),'utf8')+text.slice(end));}
+  // Authorised Fortune Ox integration (14): native 3-4-3 10-line model, own wallet and routes.
+  if(file==='lib/engine21.js')bytes=Buffer.from(bytes.toString().replace("import { oxSpin } from './ox21.js';\n",'').replace("  if (id==='14-fortune-ox') return oxSpin(rng,bet,opts);\n",''));
+  if(file==='lib/games21.js'){const text=bytes.toString(),start=text.lastIndexOf('  {',text.indexOf("id: '14-fortune-ox'")),end=text.indexOf('  {',text.indexOf("id: '14-fortune-ox'")+5);bytes=Buffer.from(text.slice(0,start)+fs.readFileSync(new URL('../reports/fortune-ox-model/metadata-before.txt',import.meta.url),'utf8')+text.slice(end));}
+  if(file==='lib/protocol21.js')bytes=Buffer.from(bytes.toString().replace("    ...(r.ox?{ox:r.ox}:{}),\n",''));
   if(file==='lib/protocol21.js')bytes=Buffer.from(bytes.toString().replace("    ...(r.eruption?{eruption:r.eruption}:{}),\n",''));
   if(file==='lib/engine21.js')bytes=Buffer.from(bytes.toString().replace("import { crownSpin } from './crown21.js';\n",'').replace("  if (id==='16-shining-crown') return crownSpin(rng,bet,opts);\n",''));
   if(file==='lib/protocol21.js')bytes=Buffer.from(bytes.toString().replace("    ...(r.crown?{crown:r.crown}:{}),\n",''));
