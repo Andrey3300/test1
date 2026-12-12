@@ -6,7 +6,7 @@ const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
 const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
 const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
 const balanceOf=j=>j&&typeof j.balance==='number'?fromR(j.balance):null;
-async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
+async function call(path,body){FAIL=null;try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
 async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
 async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
 /* Fortune Rabbit: платный раунд с фриспинами сервер держит «висящим», пока клиент не пройдёт
@@ -25,7 +25,6 @@ async function resumeCycle(){const j=await callRetry('/api/sync/start?game='+enc
 return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};
   if(adoptCycle(j&&j.resume)){const b=await walkCycle(Infinity);if(b!=null)return b}
   return balanceOf(j)},
-async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
 async spin(bet,extra){acc=0;let j=null;const body=Object.assign({game,bet:toR(bet)},extra||{});
   try{j=await callRetry('/api/sync/spin',body,false)}catch(e){FAIL='net'}
   if(j==null&&FAIL===409){await resumeCycle();try{j=await callRetry('/api/sync/spin',body,false)}catch(e){FAIL='net'}}
@@ -65,8 +64,10 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   let syncP=null;
   const safeNum=(v,def=0)=>typeof v==='number'&&Number.isFinite(v)?v:def;
   const scale=(v,f)=>Math.round(safeNum(v)*f);
+  const syncHeader=tokens=>{try{if(typeof window!=='undefined'&&typeof window.__AURUM_SYNC_HEADER==='function')window.__AURUM_SYNC_HEADER(tokens);else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens)},location.origin);}catch(_){}};
   // Стабильный requestId платного спина: повтор того же запроса не списывает ставку дважды.
   const newRequestId=()=>'rb'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  let pendingReqId=null;
   const makeStart=()=>{
     let response=clone(fixtures.start); response.bl=state.balance;
     response.un='LOCAL';response.si='LOCAL-SESSION';response.lgn='Fortune Rabbit Lock 2 Spin';
@@ -169,7 +170,8 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
       if(lastStep)state.feature=null;
       // Серверный раунд с фриспинами идёт шаг за шагом; последний шаг закрывает цикл.
       const _b=await AURUM.advance(lastStep?Infinity:1);
-      if(_b!=null)state.balance=_b;
+      if(_b==null)return {e:true,ec:100,es:'Fortune Rabbit step failed'};
+      state.balance=_b;
     }else if(active){
       // Записанная сцена (только без сервера).
       const sequence=fixtures.features[active.name];
@@ -180,8 +182,10 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     }else if(AURUM){
       // Платный спин: сначала сервер, затем показ его результата. Записанной сцены здесь
       // быть не может — иначе экран разойдётся с выплатой.
-      const _b=await AURUM.spin(debit,{requestId:newRequestId()});
+      if(!pendingReqId)pendingReqId=newRequestId();
+      const _b=await AURUM.spin(debit,{requestId:pendingReqId});
       if(_b==null)return {e:true,ec:100,es:'Fortune Rabbit server spin failed'};
+      pendingReqId=null;
       state.balance=_b;
       try{
         round=serverRoundOf(AURUM.outcome(),debit);
@@ -273,7 +277,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
       if(!fake)return send(body);
       const dispatch=async()=>{
         try{
-          if(AURUM&&!AURUM.booted){AURUM.booted=true;const _b=await AURUM.start();if(_b!=null){state.balance=_b;state.display=_b;}}
+          if(AURUM&&!AURUM.booted){const _b=await AURUM.start();if(_b==null)throw new Error('Fortune Rabbit server unavailable');AURUM.booted=true;state.balance=_b;state.display=_b;syncHeader(state.display/100);}
           if(syncP){try{await syncP}catch(_){}syncP=null;}
           let res=await answer(url,body);
           if(syncP){try{await syncP}catch(_){}syncP=null;
@@ -281,6 +285,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
             if(res&&typeof res.cr==='number'){const w=res.md&&typeof res.md.tw==='number'?res.md.tw:0;res.cr=state.display;res.pcr=state.display-w;if(res.md)res.md.obb=state.display;}
             else if(res&&typeof res.v==='number')res.v=state.display;
             else if(res&&typeof res.bl==='number')res.bl=state.display;}
+          if(AURUM&&url&&(url.pathname.endsWith('/command/spin')||url.pathname.endsWith('/rmp/startGame')))syncHeader(state.display/100);
           responseText=JSON.stringify(res);status=200;ready=4;
           x.dispatchEvent(new Event('readystatechange'));x.dispatchEvent(new Event('load'));x.dispatchEvent(new Event('loadend'));
         }catch(err){status=0;ready=4;x.dispatchEvent(new Event('readystatechange'));x.dispatchEvent(new Event('error'));}

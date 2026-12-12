@@ -4,9 +4,15 @@
  'use strict';
  const nativeFetch=window.fetch.bind(window),cfg=window.__AURUM_GAME_CONFIG||{},q=new URLSearchParams(location.search),token=q.get('__token')||cfg.token;
  const fixtures=nativeFetch('/offline/mock-data.json').then(r=>{if(!r.ok)throw Error('Native templates missing');return r.json();});
- const copy=structuredClone,state={balanceCents:0,spins:0,replies:0,lastId:'LOCAL-0',lastWinCents:0,lastBetCents:0,cycle:null,cursor:0,ready:false,failed:false,events:[],failures:[],blocked:[]};
- let cachedSig=null,cachedReply=null,inFlight=null,inFlightSig=null,initPromise=null;
+ const copy=structuredClone,state={balanceCents:0,displayCents:0,spins:0,replies:0,lastId:'LOCAL-0',lastWinCents:0,lastBetCents:0,cycle:null,cursor:0,ready:false,failed:false,events:[],failures:[],blocked:[]};
+ let cachedSig=null,cachedReply=null,inFlight=null,inFlightSig=null,initPromise=null,lastNonce=null;
  const credits=n=>(n/100).toFixed(2);
+ function syncHeader(tokens,nonce){
+  try{
+   if(typeof window!=='undefined'&&typeof window.__AURUM_SYNC_HEADER==='function')window.__AURUM_SYNC_HEADER(tokens,nonce);
+   else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens),nonce},location.origin);
+  }catch(_){}
+ }
  function note(s){state.events.push(s);if(state.events.length>200)state.events.shift();}
  function fail(error){state.failed=true;const message=String(error?.message||'Connection failed');state.failures.push(message);console.error('[Cash Eruption]',message);if(document.getElementById('eruption-error'))return;const panel=document.createElement('div');panel.id='eruption-error';Object.assign(panel.style,{position:'fixed',inset:'20%',padding:'24px',background:'#25150f',color:'#fff',zIndex:2147483647,border:'2px solid #dbad58',font:'16px sans-serif'});const text=document.createElement('p');text.textContent='Не удалось подтвердить игровой шаг. Не повторяйте ставку: баланс и незавершённый бонус хранятся на сервере. Перезагрузите игру для восстановления. '+message;const button=document.createElement('button');button.textContent='Перезагрузить';button.onclick=()=>location.reload();panel.append(text,button);document.body.append(panel);}
  async function call(path,body){if(!token)throw Error('Откройте Cash Eruption из каталога после входа.');const init={headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(body?{method:'POST',body:JSON.stringify(body)}:{})};
@@ -16,9 +22,9 @@
  }
  function bodyText(b){if(typeof b==='string')return b;if(b instanceof URLSearchParams)return b.toString();if(b instanceof ArrayBuffer||ArrayBuffer.isView(b))return new TextDecoder().decode(b);if(b==null)return '';throw Error('Unsupported request body');}
  function parse(body){const text=bodyText(body);let v;try{v=JSON.parse(text);}catch{const p=new URLSearchParams(text);v={gamePayload:JSON.parse(p.get('gamePayload'))};}if(typeof v.gamePayload==='string')v.gamePayload=JSON.parse(v.gamePayload);return v.gamePayload?.GameLogicRequest||v.GameLogicRequest||v;}
- function account(j){if(!Number.isFinite(j.tokens)||!Number.isInteger(j.nonce))throw Error('Invalid server account');state.balanceCents=Math.round(j.tokens*100);}
- function setBalance(g){g.OutcomeDetail.Balance=credits(state.balanceCents);g.Balances={'@totalBalance':credits(state.balanceCents),Balance:{'@name':'FREE','#text':credits(state.balanceCents)}};}
- async function initialize(data){const j=await call('/api/sync/start?game=21-cash-eruption');account(j);state.cycle=j.resume||null;state.cursor=0;const init=copy(data.init),g=init.RGSResponse.GameLogicResponse;g.OutcomeDetail.TransactionId=state.lastId;if(state.cycle)g.PatternSliderInput.BetPerPattern=String(state.cycle.stake.betPerPattern);setBalance(g);state.ready=true;note(state.cycle?'resume-queued':'init');return init;}
+ function account(j){if(!Number.isFinite(j.tokens)||!Number.isInteger(j.nonce))throw Error('Invalid server account');lastNonce=j.nonce;state.balanceCents=Math.round(j.tokens*100);}
+ function setBalance(g){g.OutcomeDetail.Balance=credits(state.displayCents);g.Balances={'@totalBalance':credits(state.displayCents),Balance:{'@name':'FREE','#text':credits(state.displayCents)}};}
+ async function initialize(data){const j=await call('/api/sync/start?game=21-cash-eruption');account(j);state.cycle=j.resume||null;state.cursor=0;state.displayCents=state.cycle?Math.max(0,state.balanceCents-Math.round((Number(state.cycle.win)||0)*100)):state.balanceCents;const init=copy(data.init),g=init.RGSResponse.GameLogicResponse;g.OutcomeDetail.TransactionId=state.lastId;if(state.cycle)g.PatternSliderInput.BetPerPattern=String(state.cycle.stake.betPerPattern);setBalance(g);syncHeader(state.displayCents/100,lastNonce);state.ready=true;note(state.cycle?'resume-queued':'init');return init;}
  async function consume(req,data){
   if(state.failed||!state.ready)throw Error('Game is not ready');if(req.ActionInput?.Action!=='play')throw Error('Unsupported action');
   const bet=Number(req.PatternSliderInput?.BetPerPattern),lines=Number(req.PatternSliderInput?.PatternsBet),previous=String(req.TransactionId||'');
@@ -28,7 +34,9 @@
   if(index>=cycle.result.nativeReplies.length)throw Error('Native cycle exhausted');
   if(index>0){const j=await call('/api/sync/eruption/step',{id:cycle.id,step:index});account(j);}
   const g=copy(cycle.result.nativeReplies[index]);if(!g.OutcomeDetail)throw Error('Missing native outcome');
-  g.TransactionId=previous;state.lastId='LOCAL-'+(++state.replies);g.OutcomeDetail.TransactionId=state.lastId;setBalance(g);state.cursor++;
+  const lastStep=index===cycle.result.nativeReplies.length-1;
+  state.displayCents=lastStep?state.balanceCents:Math.max(0,state.balanceCents-Math.round((Number(cycle.win)||0)*100));
+  g.TransactionId=previous;state.lastId='LOCAL-'+(++state.replies);g.OutcomeDetail.TransactionId=state.lastId;setBalance(g);syncHeader(state.displayCents/100,lastNonce);state.cursor++;
   const o=g.OutcomeDetail;note('play:'+cycle.id+':'+index+':'+o.Stage+'>'+o.NextStage+':'+o.Payout);
   if(state.cursor===cycle.result.nativeReplies.length){if(o.NextStage!=='BaseGame')throw Error('Unclosed native cycle');state.lastWinCents=Math.round(cycle.win*100);state.cycle=null;state.cursor=0;}
   return {RGSResponse:{GameLogicResponse:g}};

@@ -6,15 +6,22 @@
  let balanceCents=0,displayCents=0,currentGame=clone(F.initial),cycle=null,cursor=0,ready=false,failed=false,spins=0,bootP=null,queue=Promise.resolve();const cache=new Map();
  function failure(e){if(failed)return;failed=true;const el=document.createElement('div');el.id='streak-server-error';el.setAttribute('role','alert');el.style.cssText='position:fixed;z-index:2147483647;inset:15%;padding:24px;background:#201018;color:#fff;font:18px sans-serif;';const text=document.createElement('p');text.textContent='Lucky Streak 3 could not complete the server request. No substitute outcome or token refill was used. Reload to restore any saved pending round.';const b=document.createElement('button');b.textContent='Reload saved round';b.onclick=()=>location.reload();el.append(text,b);document.body.append(el);console.error('Lucky Streak 3 server transport failed');}
  async function call(path,body){let last;for(let attempt=0;attempt<2;attempt++){try{const r=await send(site+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok){const e=Object.assign(Error('Server request rejected'),{status:r.status});if(r.status<500&&r.status!==429)throw e;last=e;}else return await r.json();}catch(e){if(e.status&&e.status<500&&e.status!==429)throw e;last=e;}if(!attempt)await new Promise(r=>setTimeout(r,400));}throw last||Error('No server response');}
+ function syncHeader(tokens,nonce){
+  try{
+   if(typeof window!=='undefined'&&typeof window.__AURUM_SYNC_HEADER==='function')window.__AURUM_SYNC_HEADER(tokens,nonce);
+   else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens),nonce},location.origin);
+  }catch(_){}
+ }
  function makeBalance(){return{'@type':'Balance',balance:(displayCents/100).toFixed(4),realBalance:null,bonusBalance:null,currency:'USD',spins:null,creditOptions:null,bonusWin:null};}
  function bind(o,resume=false){balanceCents=Math.round(o.balance*100);cycle=o;cursor=0;displayCents=balanceCents-Math.round(o.win*100);if(resume){currentGame=clone(F.initial);currentGame.betting_param=clone(o.result.nativeReplies[0].payload.data.betting_param);currentGame.status='FINISHED';}}
- async function boot(){if(!bootP)bootP=(async()=>{if(!token)throw Error('Open Lucky Streak 3 from the signed-in catalog');const o=await call('/api/sync/start?game='+gameId);balanceCents=Math.round(o.balance*100);displayCents=balanceCents;if(o.resume)bind(o.resume,true);else if(o.lastGame)currentGame=clone(o.lastGame);ready=true;})();return bootP;}
+ async function boot(){if(!bootP)bootP=(async()=>{if(!token)throw Error('Open Lucky Streak 3 from the signed-in catalog');const o=await call('/api/sync/start?game='+gameId);balanceCents=Math.round(o.balance*100);displayCents=balanceCents;if(o.resume)bind(o.resume,true);else if(o.lastGame)currentGame=clone(o.lastGame);syncHeader(displayCents/100,o.nonce);ready=true;})();return bootP;}
  function updateGame(p){if(p?.['@type']==='GameResponse')currentGame=clone(p.data);else if(p?.features)currentGame=clone(p);else if(p?.historyItem)currentGame=clone(p.historyItem);else if(p?.feature_id){const i=currentGame.features.findIndex(f=>f.id===p.id);if(i>=0)currentGame.features[i]=clone(p);}}
  async function consume(method,payload){if(!cycle)throw Error('No saved native cycle');const frames=cycle.result.nativeReplies,r=frames[cursor];if(!r||r.method!==method)throw Error('Unexpected native step');
   if(method==='START_FEATURE'||method==='STEP_FEATURE')throw Error('Demo gamble is disabled');
   if(cursor>0)await call('/api/sync/streak/step',{id:cycle.id,step:cursor});
   const p=clone(r.payload);updateGame(p);cursor++;
-  if(cursor===frames.length){await call('/api/sync/streak/finish',{id:cycle.id});displayCents=balanceCents;cycle=null;cursor=0;}
+  if(cursor===1)syncHeader(displayCents/100,cycle.nonce);
+  if(cursor===frames.length){const fin=await call('/api/sync/streak/finish',{id:cycle.id});displayCents=balanceCents;syncHeader(displayCents/100,fin?.nonce);cycle=null;cursor=0;}
   if(p?.['@type']==='GameResponse')p.balance=makeBalance();return p;
  }
  async function api(method,payload){if(failed)throw Error('Transport failed');switch(method){

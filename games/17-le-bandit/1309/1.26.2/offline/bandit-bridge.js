@@ -54,7 +54,9 @@
 
   function notifyBalance(tokens, nonce) {
     try {
-      if (window.parent && window.parent !== window && Number.isFinite(Number(tokens))) {
+      if (typeof window !== 'undefined' && typeof window.__AURUM_SYNC_HEADER === 'function') {
+        window.__AURUM_SYNC_HEADER(tokens, nonce);
+      } else if (typeof window !== 'undefined' && window.parent && window.parent !== window && Number.isFinite(Number(tokens))) {
         window.parent.postMessage({ type: 'sim-balance', tokens: Number(tokens), nonce }, location.origin);
       }
     } catch (_) {}
@@ -155,8 +157,10 @@
             buyBonusBetMultiplier: String(pending.stake.multiplier),
           },
         };
+        notifyBalance(preCreditCents / 100);
       } else {
         auth.accountBalance = { balance: String(balanceCents), currencyCode: CURRENCY };
+        notifyBalance(balanceCents / 100);
       }
       record('authenticate', { balanceCents, resuming: !!pending });
       return auth;
@@ -260,6 +264,7 @@
           stake: res.stake,
           events: r.events,
         };
+        notifyBalance(displayCents / 100, res.nonce);
       } else {
         pending = null;
         notifyBalance(res.tokens, res.nonce);

@@ -11,11 +11,16 @@ const WALKING_SYNC=(()=>{
 })();
 (() => {
  'use strict';
- const copy=x=>JSON.parse(JSON.stringify(x)),state={balance:0,spins:0,bonuses:0,pending:null,events:[],failures:[],blocked:[],sent:[],lastBet:0,lastWin:0,lastTotalWin:0};
+ const copy=x=>JSON.parse(JSON.stringify(x)),state={balance:0,displayBalance:0,spins:0,bonuses:0,pending:null,events:[],failures:[],blocked:[],sent:[],lastBet:0,lastWin:0,lastTotalWin:0};
  const nf=window.fetch.bind(window),fixtures=nf('/offline/walking-examples.json').then(r=>{if(!r.ok)throw Error('Missing local startup');return r.json()});
  const mark=()=>{const p=document.createElement('div');p.textContent='Калибровка95% · записанные циклы · не математика Playtech';p.style.cssText='position:fixed;z-index:2147483646;top:20px;left:0;padding:3px 6px;background:#161616d9;color:#ffd66b;font:11px sans-serif;pointer-events:none';document.body.append(p);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark,{once:true});else mark();
-
- const balance=()=>({_type:'com.pt.casino.platform.balance.BalanceNotification',balance:[{amount:state.balance,_type:'com.pt.casino.platform.balance.MonetaryBalanceData'}]});
+ function syncHeader(tokens,nonce){
+  try{
+   if(typeof window!=='undefined'&&typeof window.__AURUM_SYNC_HEADER==='function')window.__AURUM_SYNC_HEADER(tokens,nonce);
+   else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens),nonce},location.origin);
+  }catch(_){}
+ }
+ const balance=()=>({_type:'com.pt.casino.platform.balance.BalanceNotification',balance:[{amount:state.displayBalance,_type:'com.pt.casino.platform.balance.MonetaryBalanceData'}]});
  function showFailure(){if(document.getElementById('walking-sync-error'))return;const p=document.createElement('div');p.id='walking-sync-error';p.setAttribute('role','alert');p.style.cssText='position:fixed;z-index:2147483647;inset:20% 8%;padding:24px;background:#181818;color:white;border:2px solid #b74932;font:18px sans-serif';p.textContent='Тест Walking остановлен. Проверьте баланс тестовых жетонов или перезагрузите игру из каталога. Подменный исход не создан. Уже рассчитанный цикл оплачен сервером и не будет зачислен повторно.';document.body.append(p);}
  function nativeReply(raw,data){
   const result=copy(raw),g=result.gameData,template=data.losses[0].gameData;
@@ -34,7 +39,8 @@ const WALKING_SYNC=(()=>{
    // Full cycle is already credited. Reload releases the visual lock, never
    // charges or credits again. Continuation animation is not restored on reload.
    if(j.resume){j=await WALKING_SYNC.finish(j.resume.id);state.events.push('recovered-settled-cycle');}
-   state.balance=Math.round(j.balance*100);state.pending=null;state.events.push('init');
+   state.balance=Math.round(j.balance*100);state.displayBalance=state.balance;state.pending=null;state.events.push('init');
+   syncHeader(state.displayBalance/100,j.nonce);
    socket.reply(id,copy(data.init));
   }else if(type==='GetClientState'){
    socket.reply(id,copy(data.state));socket.notify(balance());
@@ -48,12 +54,16 @@ const WALKING_SYNC=(()=>{
     if(d.gameData?.parameters!=null||d.betType&&d.betType!=='default'||d.featureType&&d.featureType!=='default')throw Error('Unsupported Walking mode');
     const bet=Number(d.betCost),j=await WALKING_SYNC.spin(bet);if(!j.result?.nativeReplies?.length)throw Error('Missing authoritative Walking cycle');
     state.balance=Math.round(j.balance*100);state.lastBet=bet;state.spins++;raw=j.result.nativeReplies[0];
-    state.pending=j.pending?{id:j.id,step:0,steps:j.result.nativeReplies.length-1}:null;
+    state.pending=j.pending?{id:j.id,step:0,steps:j.result.nativeReplies.length-1,totalWinCents:Math.round((Number(j.win)||0)*100)}:null;
+    state.displayBalance=state.pending?Math.max(0,state.balance-state.pending.totalWinCents+(Number(raw.gameData?.totalWinAmount)||0)):state.balance;
+    syncHeader(state.displayBalance/100,j.nonce);
     if(state.pending){state.bonuses++;state.events.push('bonus-start:'+raw.gameData.nextRound);}
     state.events.push('spin:'+state.spins);
    }else if(command===48775&&state.pending){
     const p=state.pending,j=await WALKING_SYNC.step(p.id,p.step+1);raw=j.result.nativeReplies[p.step+1];if(!raw)throw Error('Missing Walking bonus step');
     state.balance=Math.round(j.balance*100);p.step++;state.events.push('bonus-step:'+p.step);
+    state.displayBalance=raw.gameRoundClosed?state.balance:Math.max(0,state.balance-p.totalWinCents+(Number(raw.gameData?.totalWinAmount)||0));
+    syncHeader(state.displayBalance/100,j.nonce);
     if(raw.gameRoundClosed){state.events.push('bonus-end');state.pending=null;}
    }else throw Error('Unexpected Walking command: '+command);
    const reply=nativeReply(raw,data);state.lastWin=reply.winAmount;state.lastTotalWin=reply.gameData.totalWinAmount;
