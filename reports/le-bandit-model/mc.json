@@ -1,0 +1,85 @@
+{
+  "version": "bandit-model-v1",
+  "targetRtp": {
+    "base": 96.34,
+    "mod_bonus": 96.28,
+    "mod_activator": 96.36,
+    "fs_consume": 96.3,
+    "fs_progressive": 96.4
+  },
+  "maxWinX": 10000,
+  "modes": {
+    "base": {
+      "label": "base",
+      "n": 300000,
+      "costX": 1,
+      "rtpPct": 95.316,
+      "sePct": 2.872,
+      "evX": 0.953,
+      "hitRatePct": 32.94,
+      "fsRatePct": 0.345,
+      "caps": 0,
+      "upgrades": 0
+    },
+    "mod_bonus": {
+      "label": "mod_bonus",
+      "n": 200000,
+      "costX": 3,
+      "rtpPct": 97.677,
+      "sePct": 2.359,
+      "evX": 2.93,
+      "hitRatePct": 29.52,
+      "fsRatePct": 1.766,
+      "caps": 0,
+      "upgrades": 0
+    },
+    "mod_activator": {
+      "label": "mod_activator",
+      "n": 200000,
+      "costX": 50,
+      "rtpPct": 96.087,
+      "sePct": 0.449,
+      "evX": 48.044,
+      "hitRatePct": 78.93,
+      "fsRatePct": 0,
+      "caps": 3,
+      "upgrades": 0
+    },
+    "fs_consume": {
+      "label": "fs_consume",
+      "n": 200000,
+      "costX": 100,
+      "rtpPct": 96.677,
+      "sePct": 0.276,
+      "evX": 96.677,
+      "hitRatePct": 99.94,
+      "fsRatePct": 100,
+      "caps": 2,
+      "upgrades": 0
+    },
+    "fs_progressive": {
+      "label": "fs_progressive",
+      "n": 150000,
+      "costX": 250,
+      "rtpPct": 96.696,
+      "sePct": 0.314,
+      "evX": 241.739,
+      "hitRatePct": 99.97,
+      "fsRatePct": 100,
+      "caps": 8,
+      "upgrades": 0
+    },
+    "fs_epic": {
+      "label": "fs_epic",
+      "n": 50000,
+      "costX": 1,
+      "rtpPct": 105637.192,
+      "sePct": 162.753,
+      "evX": 1056.372,
+      "hitRatePct": 100,
+      "fsRatePct": 100,
+      "caps": 0,
+      "upgrades": 0
+    }
+  }
+}

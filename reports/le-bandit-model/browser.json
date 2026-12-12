@@ -1,0 +1,304 @@
+{
+  "errors": [],
+  "httpErrors": [],
+  "external": [],
+  "scenarios": [
+    {
+      "label": "loss",
+      "bet": 2,
+      "win": 0,
+      "events": 1,
+      "fs": null,
+      "state": {
+        "balance": 9998,
+        "balanceCents": 999800,
+        "pending": false,
+        "roundId": null,
+        "spins": 1,
+        "events": [
+          "authenticate",
+          "spin"
+        ],
+        "failures": [],
+        "history": [
+          {
+            "event": "authenticate",
+            "balanceCents": 1000000,
+            "resuming": false
+          },
+          {
+            "event": "spin",
+            "spins": 1,
+            "betAmount": 200,
+            "buyBonus": null,
+            "totalCostCents": 200,
+            "winCents": 0,
+            "balanceCents": 999800,
+            "roundId": "1309050000001",
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    {
+      "label": "cascade-win",
+      "bet": 2,
+      "win": 0.4,
+      "events": 3,
+      "fs": null,
+      "state": {
+        "balance": 9996.4,
+        "balanceCents": 999640,
+        "pending": false,
+        "roundId": null,
+        "spins": 2,
+        "events": [
+          "authenticate",
+          "spin",
+          "spin",
+          "confirm"
+        ],
+        "failures": [],
+        "history": [
+          {
+            "event": "authenticate",
+            "balanceCents": 1000000,
+            "resuming": false
+          },
+          {
+            "event": "spin",
+            "spins": 1,
+            "betAmount": 200,
+            "buyBonus": null,
+            "totalCostCents": 200,
+            "winCents": 0,
+            "balanceCents": 999800,
+            "roundId": "1309050000001",
+            "status": "completed"
+          },
+          {
+            "event": "spin",
+            "spins": 2,
+            "betAmount": 200,
+            "buyBonus": null,
+            "totalCostCents": 200,
+            "winCents": 40,
+            "balanceCents": 999640,
+            "roundId": "1309050000002",
+            "status": "wfwpc"
+          },
+          {
+            "event": "confirm",
+            "roundId": "1309050000002",
+            "win": 40,
+            "balanceCents": 999640
+          }
+        ]
+      }
+    },
+    {
+      "label": "rainbow",
+      "bet": 2,
+      "win": 7.8,
+      "events": 2,
+      "fs": null,
+      "state": {
+        "balance": 10002.2,
+        "balanceCents": 1000220,
+        "pending": false,
+        "roundId": null,
+        "spins": 3,
+        "events": [
+          "authenticate",
+          "spin",
+          "spin",
+          "confirm",
+          "spin",
+          "confirm"
+        ],
+        "failures": [],
+        "history": [
+          {
+            "event": "authenticate",
+            "balanceCents": 1000000,
+            "resuming": false
+          },
+          {
+            "event": "spin",
+            "spins": 1,
+            "betAmount": 200,
+            "buyBonus": null,
+            "totalCostCents": 200,
+            "winCents": 0,
+            "balanceCents": 999800,
+            "roundId": "1309050000001",
+            "status": "completed"
+          },
+          {
+            "event": "spin",
+            "spins": 2,
+            "betAmount": 200,
+            "buyBonus": null,
+            "totalCostCents": 200,
+            "winCents": 40,
+            "balanceCents": 999640,
+            "roundId": "1309050000002",
+            "status": "wfwpc"
+          },
+          {
+            "event": "confirm",
+            "roundId": "1309050000002",
+            "win": 40,
+            "balanceCents": 999640
+          },
+          {
+            "event": "spin",
+            "spins": 3,
+            "betAmount": 200,
+            "buyBonus": null,
+            "totalCostCents": 200,
+            "winCents": 780,
+            "balanceCents": 1000220,
+            "roundId": "1309050000003",
+            "status": "wfwpc"
+          },
+          {
+            "event": "confirm",
+            "roundId": "1309050000003",
+            "win": 780,
+            "balanceCents": 1000220
+          }
+        ]
+      }
+    },
+    {
+      "label": "buy-free-spins",
+      "bet": 200,
+      "win": 378.6,
+      "events": 19,
+      "fs": {
+        "kind": "fs_consume",
+        "awarded": 8,
+        "played": 8
+      },
+      "state": {
+        "balance": 10180.8,
+        "balanceCents": 1018080,
+        "pending": false,
+        "roundId": null,
+        "spins": 4,
+        "events": [
+          "authenticate",
+          "spin",
+          "spin",
+          "confirm",
+          "spin",
+          "confirm",
+          "spin",
+          "confirm"
+        ],
+        "failures": [],
+        "history": [
+          {
+            "event": "authenticate",
+            "balanceCents": 1000000,
+            "resuming": false
+          },
+          {
+            "event": "spin",
+            "spins": 1,
+            "betAmount": 200,
+            "buyBonus": null,
+            "totalCostCents": 200,
+            "winCents": 0,
+            "balanceCents": 999800,
+            "roundId": "1309050000001",
+            "status": "completed"
+          },
+          {
+            "event": "spin",
+            "spins": 2,
+            "betAmount": 200,
+            "buyBonus": null,
+            "totalCostCents": 200,
+            "winCents": 40,
+            "balanceCents": 999640,
+            "roundId": "1309050000002",
+            "status": "wfwpc"
+          },
+          {
+            "event": "confirm",
+            "roundId": "1309050000002",
+            "win": 40,
+            "balanceCents": 999640
+          },
+          {
+            "event": "spin",
+            "spins": 3,
+            "betAmount": 200,
+            "buyBonus": null,
+            "totalCostCents": 200,
+            "winCents": 780,
+            "balanceCents": 1000220,
+            "roundId": "1309050000003",
+            "status": "wfwpc"
+          },
+          {
+            "event": "confirm",
+            "roundId": "1309050000003",
+            "win": 780,
+            "balanceCents": 1000220
+          },
+          {
+            "event": "spin",
+            "spins": 4,
+            "betAmount": 200,
+            "buyBonus": "fs_consume",
+            "totalCostCents": 20000,
+            "winCents": 37860,
+            "balanceCents": 1018080,
+            "roundId": "1309050000004",
+            "status": "wfwpc"
+          },
+          {
+            "event": "confirm",
+            "roundId": "1309050000004",
+            "win": 37860,
+            "balanceCents": 1018080
+          }
+        ]
+      }
+    },
+    {
+      "label": "pending-reload",
+      "bet": 2,
+      "win": 0.2,
+      "events": 2,
+      "fs": null,
+      "state": {
+        "balance": 10179,
+        "balanceCents": 1017900,
+        "pending": false,
+        "roundId": null,
+        "spins": 0,
+        "events": [
+          "authenticate"
+        ],
+        "failures": [],
+        "history": [
+          {
+            "event": "authenticate",
+            "balanceCents": 1017900,
+            "resuming": false
+          }
+        ]
+      }
+    }
+  ],
+  "pendingReload": {
+    "sameCycle": true,
+    "noNewDebit": true,
+    "sameBalance": true
+  },
+  "passed": true
+}

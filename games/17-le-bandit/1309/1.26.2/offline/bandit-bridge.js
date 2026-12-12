@@ -1,195 +1,398 @@
-/* AURUM sync: кошелёк сайта через /api/sync (демо-привязка баланса к игре). */
-const AURUM_MULT=100;
-const AURUM=(()=>{const AURUM_FETCH=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game=q.get('__game')||cfg.game||'';
-if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,FAIL=null,LIVE=false;
-const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
-const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
-const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
-async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
-async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
-async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
-return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
-async spin(bet){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet)},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
-async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
-/*
-  Le Bandit offline visual lab. Fixed examples only, with fictitious FUN.
-  This adapter is not Hacksaw Gaming's server, RNG, RTP or real-money game.
-*/
+/* Server-only Le Bandit adapter; no browser RNG, scene picking, payout scaling, or topup. */
 (() => {
   'use strict';
   const data = window.BANDIT_FIXTURES;
   if (!data) throw new Error('Local test fixtures are missing');
+
   const clone = x => JSON.parse(JSON.stringify(x));
-  const allowedBets = new Set(data.auth.betLevels.map(Number));
-  const currency = 'USD';
-  let balance = 1000000; // 10,000.00 fictitious FUN, stored in hundredths
-  let pending = null, spins = 0, automaticBonusIndex = 0, chosenBonus = null;
-  let syncP = null;
+  const BET_LEVELS = [
+    10, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200,
+    300, 400, 500, 600, 700, 800, 900, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 7500, 10000,
+    15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 75000, 100000, 125000, 150000, 175000, 200000,
+  ];
+  const ALLOWED_BETS = new Set(BET_LEVELS);
+  const BONUS_GAMES = [
+    { bonusGameId: 'mod_bonus', betCostMultiplier: '3', expectedRtp: 96.28 },
+    { bonusGameId: 'mod_activator', betCostMultiplier: '50', expectedRtp: 96.36 },
+    { bonusGameId: 'fs_consume', betCostMultiplier: '100', expectedRtp: 96.3 },
+    { bonusGameId: 'fs_progressive', betCostMultiplier: '250', expectedRtp: 96.4 },
+  ];
+  const BONUS_MULT = Object.fromEntries(BONUS_GAMES.map(b => [b.bonusGameId, Number(b.betCostMultiplier)]));
+  const CURRENCY = 'USD';
+
+  const cfg = window.__AURUM_GAME_CONFIG || {};
+  const q = new URLSearchParams(location.search);
+  const token = q.get('__token') || cfg.token || window.AURUM?.cfg?.token || '';
+  const site = q.get('__site') || cfg.site || window.AURUM?.cfg?.site || location.origin;
+  if (new URL(site, location.href).origin !== location.origin) {
+    throw Error('Le Bandit requires same-origin wallet');
+  }
+  const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token };
+  const storageKey = 'bandit.intent.v1.' + (token || 'none');
+
+  let balanceCents = 0;
+  let pending = null;
+  let spins = 0;
+  let boot = null;
+  let intent = null;
   const history = [];
+  const events = [];
+  const failures = [];
+
+  try { intent = JSON.parse(sessionStorage.getItem(storageKey) || 'null'); } catch (_) {}
+  const saveIntent = v => {
+    intent = v;
+    try { v ? sessionStorage.setItem(storageKey, JSON.stringify(v)) : sessionStorage.removeItem(storageKey); } catch (_) {}
+  };
+
   function record(event, details) {
     history.push({ event, ...details });
     if (history.length > 60) history.shift();
+    events.push(event);
+    if (events.length > 120) events.shift();
   }
-  function tellParent() {
-    if (window.parent !== window) window.parent.postMessage({type:'bandit:state', chosenBonus, spins}, location.origin);
-  }
-  function chooseBonus(index) {
-    if (index !== null && ![0, 1, 2].includes(index)) return false;
-    chosenBonus = index;
-    record('choose-next', {bonus:index});
-    tellParent();
-    return true;
-  }
-  window.addEventListener('message', event => {
-    if (event.origin !== location.origin || event.source !== window.parent || !event.data) return;
-    if (event.data.type === 'bandit:choose-next') chooseBonus(event.data.index);
-  });
-  // The fields below alone represent money. Masks, symbols, counts and multipliers are NOT scaled.
-  let spinScale=null;
-  const amount = (raw, stake) => String(Math.round(Number(raw) * stake / 100 * (spinScale!=null?spinScale:(AURUM?AURUM.k():1))));
-  function scaledEvents(source, stake) {
-    const events = clone(source);
-    for (const ev of events) {
-      for (const field of ['ba','bc','wa','wc','awa','awc']) if (ev[field] !== undefined) ev[field] = amount(ev[field], stake);
-      for (const action of ((ev.c && ev.c.actions) || [])) {
-        const d = action.data || {};
-        for (const field of ['winAmount','collectedCash']) if (d[field] !== undefined) d[field] = amount(d[field], stake);
-        if (Array.isArray(d.resultingWinAmounts)) d.resultingWinAmounts = d.resultingWinAmounts.map(x => amount(x, stake));
+
+  function notifyBalance(tokens, nonce) {
+    try {
+      if (window.parent && window.parent !== window && Number.isFinite(Number(tokens))) {
+        window.parent.postMessage({ type: 'sim-balance', tokens: Number(tokens), nonce }, location.origin);
       }
-    }
-    return events;
+    } catch (_) {}
   }
-  function insufficient() { return {statusCode:5,statusMessage:'Not enough test balance or invalid test bet'}; }
-  const rawWinOf=events=>{const last=events[events.length-1];return Number((last&&(last.awa!==undefined?last.awa:last.wa))||0);};
-  // Фаза C: сцену и деньги диктует серверный исход (AURUM.outcome()); показанный выигрыш == кошелёк.
-  function pickSceneServer(o){
-    if (chosenBonus !== null) {
-      const i=chosenBonus; chosenBonus=null;
-      return {name:'selected-bonus-'+(i+1), events:data.bonuses[i]};
-    }
-    if (o && o.fs) {
-      const i=(automaticBonusIndex++) % data.bonuses.length;
-      return {name:'server-bonus-'+(i+1), events:data.bonuses[i]};
-    }
-    if (o && o.win>0) {
-      const cands=[...data.smallWins.map((e,i)=>({name:'small-'+(i+1),events:e})),{name:'rainbow',events:data.rainbowWin},{name:'big-base',events:data.bigWin}];
-      let best=null,bd=Infinity;
-      for (const c of cands) { const w=rawWinOf(c.events)/100; if(!(w>0))continue; const d=Math.abs(Math.log(o.win/Math.max(1,stake0())/w)); if(d<bd){bd=d;best=c;} }
-      return best||{name:'loss-1',events:data.losses[0]};
-    }
-    return {name:'loss-'+((spins-1)%data.losses.length+1),events:data.losses[(spins-1)%data.losses.length]};
+
+  function showErrorPanel(msg) {
+    if (typeof document === 'undefined' || !document.body) return;
+    if (document.getElementById('bandit-server-error')) return;
+    const el = document.createElement('div');
+    el.id = 'bandit-server-error';
+    el.style = 'position:fixed;inset:20% 10%;z-index:99999;background:#211b1b;color:white;padding:32px;font:18px sans-serif';
+    el.textContent = 'Le Bandit: ' + String(msg || 'Server error') + ' — обновите страницу. Повторная ставка не списывается.';
+    document.body.append ? document.body.append(el) : document.body.appendChild(el);
   }
-  let lastStake=100; const stake0=()=>lastStake;
-  function outcome() {
-    if (chosenBonus !== null) {
-      const i=chosenBonus; chosenBonus=null;
-      return {name:'selected-bonus-'+(i+1), events:data.bonuses[i]};
+
+  async function call(path, body) {
+    if (!token) throw Error('Откройте игру из авторизованного каталога сайта.');
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let r;
+      try {
+        r = await fetch(site + path, { headers, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
+      } catch (e) {
+        if (attempt < 2) continue;
+        throw e;
+      }
+      if (r.status >= 500 || r.status === 429) {
+        if (attempt < 2) { await new Promise(res => setTimeout(res, 300)); continue; }
+      }
+      const j = await r.json();
+      if (!r.ok) throw Error(j.message || 'Le Bandit server ' + r.status);
+      return j;
     }
-    if (Math.random()<1/150) {
-      const i=(automaticBonusIndex++) % data.bonuses.length;
-      return {name:'automatic-bonus-'+(i+1), events:data.bonuses[i]};
-    }
-    if (Math.random()<1/90) return {name:'big-base',events:data.bigWin};
-    const pos = (r=>r<.14?2:r<.26?5:r<.34?7:r<.44?10:0)(Math.random());
-    if (pos === 2) return {name:'small-1',events:data.smallWins[0]};
-    if (pos === 5) return {name:'small-2',events:data.smallWins[1]};
-    if (pos === 7) return {name:'rainbow',events:data.rainbowWin};
-    if (pos === 9) return {name:'small-3',events:data.smallWins[2]};
-    return {name:'loss-'+((spins-1)%data.losses.length+1),events:data.losses[(spins-1)%data.losses.length]};
   }
+
+  async function start() {
+    if (!boot) {
+      boot = (async () => {
+        const j = await call('/api/sync/start?game=17-le-bandit');
+        balanceCents = Math.round((Number(j.balance) || 0) * 100);
+        if (j.resume) {
+          const res = j.resume;
+          pending = {
+            id: res.id,
+            roundId: res.roundId,
+            winCents: res.result.totalWinCents,
+            finalBalanceCents: res.balanceCents,
+            stake: res.stake,
+            events: res.result.events,
+          };
+          balanceCents = res.balanceCents;
+          saveIntent(null);
+        } else if (intent) {
+          const recovered = await call('/api/sync/spin', intent);
+          balanceCents = recovered.balanceCents;
+          if (recovered.pending) {
+            pending = {
+              id: recovered.id,
+              roundId: recovered.roundId,
+              winCents: recovered.result.totalWinCents,
+              finalBalanceCents: recovered.balanceCents,
+              stake: recovered.stake,
+              events: recovered.result.events,
+            };
+          }
+          saveIntent(null);
+        }
+        return j;
+      })();
+    }
+    return boot;
+  }
+
+  function insufficient() {
+    return { statusCode: 5, statusMessage: 'Not enough test balance or invalid test bet' };
+  }
+
   async function api(path, request) {
+    await start();
     if (path === '/play/authenticate') {
-      const auth=clone(data.auth);
-      auth.accountBalance.balance=String(balance);
-      record('authenticate',{});
+      const auth = clone(data.auth);
+      auth.betLevels = BET_LEVELS.map(String);
+      auth.defaultBetLevel = '200';
+      auth.bonusGames = clone(BONUS_GAMES);
+      auth.maxFeatureCost = '0';
+      auth.maxFeatureSpinCost = '0';
+      if (pending) {
+        const preCreditCents = Math.max(0, pending.finalBalanceCents - pending.winCents);
+        auth.accountBalance = { balance: String(preCreditCents), currencyCode: CURRENCY };
+        auth.roundId = String(pending.roundId);
+        auth.roundStatus = 'wfwpc';
+        auth.events = clone(pending.events);
+        auth.possibleActions = [];
+        auth.gameState = {
+          roundStatus: 'wfwpc',
+          bet: {
+            betAmount: String(pending.stake.betCents),
+            ...(pending.stake.buyBonus ? { buyBonus: pending.stake.buyBonus } : {}),
+            buyBonusBetMultiplier: String(pending.stake.multiplier),
+          },
+        };
+      } else {
+        auth.accountBalance = { balance: String(balanceCents), currencyCode: CURRENCY };
+      }
+      record('authenticate', { balanceCents, resuming: !!pending });
       return auth;
     }
-    if (path === '/meta/gameInfo') return clone(data.paytable);
-    if (path === '/play/balance') return {statusCode:0,statusMessage:'',accountBalance:{balance:String(balance),currencyCode:currency}};
-    if (path === '/play/gameLaunch' || path === '/play/gameError' || path === '/play/keepAlive' || path === '/play/timeCheck' || path === '/play/endSessionBeacon') {
-      return {statusCode:0,statusMessage:''};
+
+    if (path === '/meta/gameInfo') {
+      const info = clone(data.paytable);
+      info.rtp = 96.34;
+      info.hitFrequency = 32.47;
+      info.maximumWinMultiplier = '10000';
+      info.gameSpecificInfo = { maxWinMultiplier: 10000 };
+      return info;
     }
+
+    if (path === '/play/balance') {
+      const shown = pending ? Math.max(0, pending.finalBalanceCents - pending.winCents) : balanceCents;
+      return { statusCode: 0, statusMessage: '', accountBalance: { balance: String(shown), currencyCode: CURRENCY } };
+    }
+
+    if (
+      path === '/play/gameLaunch' ||
+      path === '/play/gameError' ||
+      path === '/play/keepAlive' ||
+      path === '/play/timeCheck' ||
+      path === '/play/endSessionBeacon'
+    ) {
+      return { statusCode: 0, statusMessage: '' };
+    }
+
     if (path === '/play/bet') {
-      const instruction=request.continueInstructions;
+      const instruction = request.continueInstructions;
       if (instruction && instruction.action === 'win_presentation_complete') {
-        if (!pending || String(request.roundId) !== String(pending.roundId)) return {statusCode:1,statusMessage:'No matching local round'};
-        balance+=pending.win;
-        if(AURUM)syncP=AURUM.settle(pending.win).then(_s=>{if(_s!=null)balance=_s;}).catch(()=>{});
-        const done=pending; pending=null;
-        record('confirm',{roundId:done.roundId,win:done.win,balance});
-        return {statusCode:0,statusMessage:'',accountBalance:{currencyCode:currency,balance:String(balance)},round:{status:'completed',jackpotWin:null,roundId:done.roundId,possibleActions:[],events:[]},offer:null};
+        if (!pending || String(request.roundId) !== String(pending.roundId)) {
+          return { statusCode: 1, statusMessage: 'No matching local round' };
+        }
+        const done = pending;
+        const finished = await call('/api/sync/bandit/finish', { id: done.id, roundId: String(done.roundId) });
+        balanceCents = finished.balanceCents;
+        pending = null;
+        notifyBalance(finished.tokens, finished.nonce);
+        record('confirm', { roundId: done.roundId, win: done.winCents, balanceCents });
+        return {
+          statusCode: 0,
+          statusMessage: '',
+          accountBalance: { currencyCode: CURRENCY, balance: String(balanceCents) },
+          round: { status: 'completed', jackpotWin: null, roundId: done.roundId, possibleActions: [], events: [] },
+          offer: null,
+        };
       }
-      if (instruction || pending || !Array.isArray(request.bets) || request.bets.length !== 1) return {statusCode:1,statusMessage:'Unsupported local action'};
-      const stake=Number(request.bets[0].betAmount);
-      if (!Number.isSafeInteger(stake) || !allowedBets.has(stake) || stake>balance) {
-        record('rejected-bet',{stake,balance});return insufficient();
+
+      if (instruction || pending || !Array.isArray(request.bets) || request.bets.length !== 1) {
+        return { statusCode: 1, statusMessage: 'Unsupported local action' };
       }
-      balance-=stake;spins++;lastStake=stake;spinScale=null;
-      const o=AURUM?AURUM.outcome():null;
-      let selected;
-      if(AURUM){
-        syncP=AURUM.spin(stake).then(_b=>{if(_b!=null)balance=_b;}).catch(()=>{});
-        try{await syncP}catch(_){}
-        syncP=null;
-        const so=AURUM.outcome();
-        selected=pickSceneServer(so);
-        const rw=rawWinOf(selected.events);
-        spinScale = (so.win>0 && rw>0) ? (so.win/rw)*(100/stake) : 0;
-      } else selected=outcome();
-      const events=scaledEvents(selected.events,stake);
-      const win=Number(events[events.length-1].awa),roundId=100000+spins;
-      if (!Number.isSafeInteger(win) || win < 0) throw Error('Invalid scaled test win');
-      pending={roundId,win,stake,scene:selected.name};
-      record('spin',{spins,stake,win,balance,scene:selected.name,roundId});
-      tellParent();
-      return {accountBalance:{balance:String(balance),currencyCode:currency},statusCode:0,statusMessage:'',offer:null,round:{status:'wfwpc',roundId,possibleActions:[],events}};
+
+      const rawBet = request.bets[0];
+      const betAmount = Number(rawBet.betAmount);
+      const buyBonus = rawBet.buyBonus || null;
+      if (!Number.isSafeInteger(betAmount) || !ALLOWED_BETS.has(betAmount)) {
+        record('rejected-bet', { betAmount, balanceCents });
+        return insufficient();
+      }
+      if (buyBonus !== null && BONUS_MULT[buyBonus] == null) {
+        record('rejected-bonus', { betAmount, buyBonus });
+        return insufficient();
+      }
+      const totalCostCents = betAmount * (buyBonus ? BONUS_MULT[buyBonus] : 1);
+      if (totalCostCents > balanceCents) {
+        record('rejected-bet', { totalCostCents, balanceCents });
+        return insufficient();
+      }
+
+      if (!intent) {
+        const requestId =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : 'bandit-' + Date.now().toString(36) + '-' + (++spins);
+        saveIntent({
+          game: '17-le-bandit',
+          betAmount,
+          ...(buyBonus ? { buyBonus } : {}),
+          requestId,
+        });
+      }
+
+      const res = await call('/api/sync/spin', intent);
+      saveIntent(null);
+      spins++;
+      balanceCents = res.balanceCents;
+      const r = res.result;
+      const winCents = r.totalWinCents;
+      const roundId = res.roundId;
+      const isWfwpc = r.roundStatus === 'wfwpc';
+      const displayCents = isWfwpc ? Math.max(0, balanceCents - winCents) : balanceCents;
+
+      if (isWfwpc) {
+        pending = {
+          id: res.id,
+          roundId,
+          winCents,
+          finalBalanceCents: balanceCents,
+          stake: res.stake,
+          events: r.events,
+        };
+      } else {
+        pending = null;
+        notifyBalance(res.tokens, res.nonce);
+      }
+
+      record('spin', { spins, betAmount, buyBonus, totalCostCents, winCents, balanceCents, roundId, status: r.roundStatus });
+      return {
+        accountBalance: { balance: String(displayCents), currencyCode: CURRENCY },
+        statusCode: 0,
+        statusMessage: '',
+        offer: null,
+        round: {
+          status: r.roundStatus,
+          roundId,
+          possibleActions: [],
+          events: r.events,
+        },
+      };
     }
-    record('unknown-endpoint',{path});
-    return {statusCode:1,statusMessage:'This feature is not implemented in the offline test'};
+
+    record('unknown-endpoint', { path });
+    return { statusCode: 1, statusMessage: 'This feature is not implemented in the offline test' };
   }
-  const apiPrefix = new URL('local-api/', location.href).pathname.replace(/\/$/,'');
-  const realOpen=XMLHttpRequest.prototype.open,realSend=XMLHttpRequest.prototype.send;
-  XMLHttpRequest.prototype.open=function(method,url,...rest) {
-    const target=new URL(String(url),location.href);
-    this.__banditApi=(target.origin===location.origin && target.pathname.startsWith(apiPrefix+'/')) ? {method:String(method).toUpperCase(),path:target.pathname.slice(apiPrefix.length)} : null;
-    return realOpen.call(this,method,url,...rest);
+
+  let responseQueue = Promise.resolve();
+  const apiPrefix = new URL('local-api/', location.href).pathname.replace(/\/$/, '');
+  const proto = XMLHttpRequest.prototype;
+  const realOpen = proto.open;
+  const realSend = proto.send;
+  const realAbort = proto.abort;
+  const simulatedProps = ['readyState', 'status', 'statusText', 'response', 'responseText', 'getAllResponseHeaders', 'getResponseHeader'];
+
+  proto.open = function(method, url, ...rest) {
+    if (this.__banditApi) {
+      for (const prop of simulatedProps) { try { delete this[prop]; } catch (_) {} }
+    }
+    this.__banditApi = null;
+    const target = new URL(String(url), location.href);
+    const localMatch = /(?:^|\/)local-api(\/(?:play|meta)\/.*)$/.exec(target.pathname);
+    if (target.origin === location.origin && (target.pathname.startsWith(apiPrefix + '/') || localMatch)) {
+      const apiPath = target.pathname.startsWith(apiPrefix + '/') ? target.pathname.slice(apiPrefix.length) : localMatch[1];
+      this.__banditApi = { method: String(method).toUpperCase(), path: apiPath, cancelled: false };
+      return realOpen.call(this, method, '/offline/no-network', ...rest);
+    }
+    return realOpen.call(this, method, url, ...rest);
   };
-  XMLHttpRequest.prototype.send=function(body) {
-    if (!this.__banditApi) return realSend.call(this,body);
-    const xhr=this,route=this.__banditApi;
-    const bodyText=body instanceof Blob?body.text():Promise.resolve(body==null?'':String(body));
-    Promise.resolve(bodyText).then(async text => {
-      let request={}; if (text) request=JSON.parse(text);
-      if(AURUM&&!AURUM.booted){AURUM.booted=true;const _b=await AURUM.start();if(_b!=null)balance=_b;}
-      if(syncP){try{await syncP}catch(_){}syncP=null;}
-      let result=await api(route.path,request);
-      if(syncP){try{await syncP}catch(_){}syncP=null;if(result&&result.accountBalance&&typeof result.accountBalance.balance==='string')result.accountBalance.balance=String(balance);}
-      let responseText=JSON.stringify(result), bytes=new TextEncoder().encode(responseText);
-      Object.defineProperties(xhr,{
-        readyState:{configurable:true,value:4},status:{configurable:true,value:200},statusText:{configurable:true,value:'OK'},
-        response:{configurable:true,value:bytes.buffer},responseText:{configurable:true,value:responseText},
-        getAllResponseHeaders:{configurable:true,value:()=> 'content-type: application/json; charset=utf-8\r\n'},
-        getResponseHeader:{configurable:true,value:header=>String(header).toLowerCase()==='content-type'?'application/json; charset=utf-8':null}
+
+  proto.abort = function() {
+    if (this.__banditApi) { this.__banditApi.cancelled = true; return; }
+    return realAbort.call(this);
+  };
+
+  function emitXhr(xhr, name) {
+    if (typeof xhr.dispatchEvent === 'function' && typeof Event === 'function') {
+      xhr.dispatchEvent(new Event(name));
+      return;
+    }
+    const fn = xhr['on' + name];
+    if (typeof fn === 'function') fn.call(xhr);
+  }
+
+  proto.send = function(body) {
+    if (!this.__banditApi) return realSend.call(this, body);
+    const xhr = this;
+    const route = this.__banditApi;
+    const bodyText = typeof Blob !== 'undefined' && body instanceof Blob ? body.text() : Promise.resolve(body == null ? '' : String(body));
+
+    const work = responseQueue.then(async () => {
+      const text = await bodyText;
+      const request = text ? JSON.parse(text) : {};
+      return api(route.path, request);
+    });
+    responseQueue = work.catch(() => {});
+
+    work.then(result => {
+      if (route.cancelled || xhr.__banditApi !== route) return;
+      const responseText = JSON.stringify(result);
+      const bytes = typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(responseText) : null;
+      Object.defineProperties(xhr, {
+        readyState: { configurable: true, value: 4 },
+        status: { configurable: true, value: 200 },
+        statusText: { configurable: true, value: 'OK' },
+        response: { configurable: true, value: xhr.responseType === 'arraybuffer' && bytes ? bytes.buffer : responseText },
+        responseText: { configurable: true, value: responseText },
+        getAllResponseHeaders: { configurable: true, value: () => 'content-type: application/json; charset=utf-8\r\n' },
+        getResponseHeader: { configurable: true, value: header => String(header).toLowerCase() === 'content-type' ? 'application/json; charset=utf-8' : null },
       });
-      xhr.dispatchEvent(new Event('readystatechange'));xhr.dispatchEvent(new Event('load'));xhr.dispatchEvent(new Event('loadend'));
+      emitXhr(xhr, 'readystatechange');
+      emitXhr(xhr, 'load');
+      emitXhr(xhr, 'loadend');
     }).catch(error => {
-      console.error('Offline test bridge:',error);
-      Object.defineProperties(xhr,{readyState:{configurable:true,value:4},status:{configurable:true,value:0},response:{configurable:true,value:null}});
-      xhr.dispatchEvent(new Event('readystatechange'));xhr.dispatchEvent(new Event('error'));xhr.dispatchEvent(new Event('loadend'));
+      if (route.cancelled) return;
+      const msg = String(error?.message || error);
+      failures.push(msg);
+      console.error('[Le Bandit server]', error);
+      showErrorPanel(msg);
+      Object.defineProperties(xhr, {
+        readyState: { configurable: true, value: 4 },
+        status: { configurable: true, value: 0 },
+        response: { configurable: true, value: null },
+      });
+      emitXhr(xhr, 'readystatechange');
+      emitXhr(xhr, 'error');
+      emitXhr(xhr, 'loadend');
     });
   };
-  if (navigator.sendBeacon) {
-    const sendBeacon=navigator.sendBeacon.bind(navigator);
-    navigator.sendBeacon=(url,body)=>{
-      try {const u=new URL(String(url),location.href);if (u.origin===location.origin && u.pathname.startsWith(apiPrefix+'/')) return true;} catch (_) {}
-      return sendBeacon(url,body);
+
+  if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+    const sendBeacon = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = (url, body) => {
+      try {
+        const u = new URL(String(url), location.href);
+        if (u.origin === location.origin && (u.pathname.startsWith(apiPrefix + '/') || /(?:^|\/)local-api\//.test(u.pathname))) {
+          return true;
+        }
+      } catch (_) {}
+      return sendBeacon(url, body);
     };
   }
-  Object.defineProperty(window,'__banditLab',{value:Object.freeze({
-    getState:()=>clone({balance,pending,spins,chosenBonus,automaticBonusIndex,history}),
-    chooseNextBonus:chooseBonus
-  })});
-  tellParent();
+
+  const labApi = Object.freeze({
+    getState: () => clone({
+      balance: balanceCents / 100,
+      balanceCents,
+      pending: !!pending,
+      roundId: pending?.roundId || null,
+      spins,
+      events,
+      failures,
+      history,
+    }),
+    note: 'Server virtual-token model; calibrated 6-mode cluster/rainbow/FS model (~96.34%), not provider RNG.',
+  });
+  Object.defineProperty(window, '__banditVisualLab', { value: labApi });
+  Object.defineProperty(window, '__banditLab', { value: labApi });
 })();
