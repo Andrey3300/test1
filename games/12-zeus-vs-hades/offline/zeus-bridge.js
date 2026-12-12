@@ -1,16 +1,19 @@
 /* AURUM sync: кошелёк сайта через /api/sync (демо-привязка баланса к игре). */
 const AURUM_MULT=1;
 const AURUM=(()=>{const AURUM_FETCH=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game=q.get('__game')||cfg.game||'';
-if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,FAIL=null,LIVE=false;
+if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,RES=null,FAIL=null,LIVE=false,retry=null,serial=0;
+const RKEY='aurum.retry.'+game;
+try{const s=sessionStorage.getItem(RKEY);if(s)retry=JSON.parse(s);}catch(_){}
+const saveRetry=v=>{retry=v;try{if(v)sessionStorage.setItem(RKEY,JSON.stringify(v));else sessionStorage.removeItem(RKEY);}catch(_){}};
 const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
 const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
 const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
-async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
+async function call(path,body){FAIL=null;try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
 async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
-async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
-return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs,rounds:Array.isArray(j.rounds)?j.rounds:null};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
-async spin(bet,buy,purchaseType=0,ind=0){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet),buy:buy?1:0,purchaseType,ind},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs,rounds:Array.isArray(j.rounds)?j.rounds:null};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&!j.error&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
+return{k:()=>K,outcome:()=>O,resume:()=>RES,
+async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;RES=j&&j.resume&&j.resume.id!=null?j.resume:null;if(RES)lastId=RES.id;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs,rounds:Array.isArray(j.rounds)?j.rounds:null};return j&&!j.error&&typeof j.balance==='number'?fromR(j.balance):null},
+async spin(bet,buy,purchaseType=0,ind=0){acc=0;let j=null;const signature=JSON.stringify({bet:toR(bet),buy:buy?1:0,purchaseType:Number(purchaseType||0),ind:Number(ind||0)});if(!retry||retry.signature!==signature)saveRetry({signature,requestId:'pg_'+Date.now().toString(36)+'_'+(++serial)+'_'+Math.random().toString(36).slice(2,10)});const requestId=retry.requestId;try{j=await callRetry('/api/sync/spin',Object.assign({game,bet:toR(bet),buy:buy?1:0,purchaseType,ind},{requestId}),false)}catch(e){FAIL='net'}if(j||(typeof FAIL==='number'&&FAIL>=400&&FAIL<500&&FAIL!==429))saveRetry(null);if(!j||j.error||!Number.isFinite(j.balance)||!Number.isFinite(j.win)||j.id==null){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}lastId=j.id;if(typeof j.k==='number'&&j.k>0)K=j.k;O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs,rounds:Array.isArray(j.rounds)?j.rounds:null};return fromR(j.balance)},
 async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
 async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
 /* Zeus vs Hades: synced mode renders only actual server rounds; recorded examples offline.
@@ -122,12 +125,26 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   if(!Number.isFinite(coin)||coin<0.01||coin>25||lines!==15||!['0','1'].includes(ind))throw new Error('Unsupported local test stake or volatility profile.');
   return {coin,ind};
  }
- async function gameService(body){try{return await gameServiceUnlocked(body)}catch(error){showFailure(error);throw error}}
+ function syncHeader(tokens){
+  try{
+   if(typeof window!=='undefined'&&typeof window.__AURUM_SYNC_HEADER==='function')window.__AURUM_SYNC_HEADER(tokens);
+   else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens)},location.origin);
+  }catch(_){}
+ }
+ let busy=false;
+ async function gameService(body){if(busy)throw new Error('Zeus request already in progress');busy=true;try{return await gameServiceUnlocked(body)}catch(error){showFailure(error);throw error}finally{busy=false}}
  async function gameServiceUnlocked(body){
   const q=new URLSearchParams(requestBody(body)),data=await fixtures,action=q.get('action');let reply;
   if(action==='doInit'){
+   if(state.pending)throw new Error('Complete the current Zeus cycle first');
    Object.assign(state,{balance:START_BALANCE,spins:0,purchases:0,rounds:0,pending:null,lastBet:0,lastStake:0,lastWin:0,events:[]});
-   if(AURUM){const _b=await AURUM.start();if(_b!=null)state.balance=_b;}
+   if(AURUM){
+    const _b=await AURUM.start();if(_b==null)throw new Error('Zeus server unavailable');
+    state.balance=_b;
+    const res=AURUM.resume();
+    if(res){const _s=await AURUM.settleAbs(round(Number(res.win)||0));if(_s==null)throw new Error('Zeus recovery settle failed');state.balance=_s;state.events.push('recovered-settled-cycle');}
+    syncHeader(state.balance);
+   }
    reply=copy(data.init);setCommon(reply,q);state.events.push('init');
   }else if(action==='doSpin'&&!state.pending){
    const {coin,ind}=spinParameters(q),pur=q.get('pur');
@@ -139,9 +156,12 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     if(state.balance<cost)throw new Error('Insufficient balance');
     const balance=await AURUM.spin(cost,pur!==null?1:0,Number(pur||0),Number(ind)),o=AURUM.outcome();
     if(balance==null||!o)throw new Error('Server spin failed; refusing a recorded fallback');
-    const list=serverSequence(o,coin,ind,pur);state.balance=balance;state.lastStake=stake;state.lastBet=cost;state.lastWin=0;state.rounds++;
+    const list=serverSequence(o,coin,ind,pur),payout=round(o.win);
+    state.balance=list.length>1?round(balance-payout):balance;
+    state.lastStake=stake;state.lastBet=cost;state.lastWin=0;state.rounds++;
     if(pur!==null)state.purchases++;else state.spins++;
-    state.pending=list.length>1?{list,scenario:'server-'+(pur??'natural'),phase:1,coin,ind,scale:1,roundId:state.rounds,nextAction:list[1].action,payout:round(o.win),server:true}:null;
+    state.pending=list.length>1?{list,scenario:'server-'+(pur??'natural'),phase:1,coin,ind,scale:1,roundId:state.rounds,nextAction:list[1].action,payout,server:true}:null;
+    syncHeader(state.balance);
     reply=copy(list[0].reply);setCommon(reply,q);return {type:'text/plain; charset=utf-8',body:encodeResponse(reply)};
    }
    if(state.balance<cost){state.balance=START_BALANCE;state.events.push('low-balance-reset')}
@@ -168,12 +188,16 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     const {coin,ind}=spinParameters(q);
     if(q.has('pur')||Math.abs(coin-pending.coin)>1e-9||ind!==pending.ind)throw new Error('Stake or profile changed during a local bonus.');
    }
+   if(action==='doCollect'){
+    if(pending.phase!==list.length-1)throw new Error('Unexpected early collect.');
+    if(AURUM){const _s=await AURUM.settleAbs(pending.payout);if(_s==null)throw new Error('Zeus collect failed; retry collect');state.balance=_s;syncHeader(state.balance);}
+    else if(!pending.server)state.balance=round(state.balance+pending.payout);
+   }
    reply=copy(step.reply);if(!pending.server)scaleReply(reply,pending.scale);
    if('c'in reply)reply.c=amount(pending.coin);if('l'in reply)reply.l='10';
    const phase=pending.phase++;pending.nextAction=list[pending.phase]?.action||null;
    if(action==='doCollect'){
-    if(pending.phase!==list.length)throw new Error('Unexpected early collect.');
-    if(!pending.server)state.balance=round(state.balance+pending.payout);if(AURUM){const _s=await AURUM.settle(pending.payout);if(_s!=null)state.balance=_s;}state.lastWin=pending.payout;state.pending=null;
+    state.lastWin=pending.payout;state.pending=null;
     state.events.push(`collect:${pending.roundId}:${pending.scenario}`);
    }else state.events.push(`step:${pending.roundId}:${pending.scenario}:${phase}`);
    setCommon(reply,q);

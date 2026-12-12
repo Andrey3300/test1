@@ -1,16 +1,19 @@
 /* AURUM sync: кошелёк сайта через /api/sync (демо-привязка баланса к игре). */
 const AURUM_MULT=1;
 const AURUM=(()=>{const AURUM_FETCH=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game=q.get('__game')||cfg.game||'';
-if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,FAIL=null,LIVE=false;
+if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,RES=null,FAIL=null,LIVE=false,retry=null,serial=0;
+const RKEY='aurum.retry.'+game;
+try{const s=sessionStorage.getItem(RKEY);if(s)retry=JSON.parse(s);}catch(_){}
+const saveRetry=v=>{retry=v;try{if(v)sessionStorage.setItem(RKEY,JSON.stringify(v));else sessionStorage.removeItem(RKEY);}catch(_){}};
 const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
 const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
 const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
-async function call(path,body){try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
+async function call(path,body){FAIL=null;try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
 async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
-async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
-return{k:()=>K,outcome:()=>O,async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&typeof j.balance==='number'?fromR(j.balance):null},
-async topup(def){try{const j=await call('/api/sync/topup',{amount:toR(def)});if(!j&&LIVE)console.warn('[offline-bridge] topup failed: '+String(FAIL));return j&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){return null}},
-async spin(bet,buy,purchaseType=0,ante=false){acc=0;let j=null;try{j=await callRetry('/api/sync/spin',{game,bet:toR(bet),buy:buy?1:0,purchaseType,ante},false)}catch(e){FAIL='net'}if(!j){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}if(j&&j.error)console.warn('[offline-bridge] sync error: '+(j.message||JSON.stringify(j.error)));lastId=j&&j.id!=null?j.id:null;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs,rounds:Array.isArray(j.rounds)?j.rounds:null};return j&&typeof j.balance==='number'?fromR(j.balance):null},
+async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&!j.error&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
+return{k:()=>K,outcome:()=>O,resume:()=>RES,
+async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;RES=j&&j.resume&&j.resume.id!=null?j.resume:null;if(RES)lastId=RES.id;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&!j.error&&typeof j.balance==='number'?fromR(j.balance):null},
+async spin(bet,buy,purchaseType=0,ante=false){acc=0;let j=null;const signature=JSON.stringify({bet:toR(bet),buy:buy?1:0,purchaseType:Number(purchaseType||0),ante:!!ante});if(!retry||retry.signature!==signature)saveRetry({signature,requestId:'pg_'+Date.now().toString(36)+'_'+(++serial)+'_'+Math.random().toString(36).slice(2,10)});const requestId=retry.requestId;try{j=await callRetry('/api/sync/spin',Object.assign({game,bet:toR(bet),buy:buy?1:0,purchaseType,ante},{requestId}),false)}catch(e){FAIL='net'}if(j||(typeof FAIL==='number'&&FAIL>=400&&FAIL<500&&FAIL!==429))saveRetry(null);if(!j||j.error||!Number.isFinite(j.balance)||!Number.isFinite(j.win)||j.id==null){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}lastId=j.id;if(typeof j.k==='number'&&j.k>0)K=j.k;O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs,rounds:Array.isArray(j.rounds)?j.rounds:null};return fromR(j.balance)},
 async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
 async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
 /* Gates of Olympus 1000: server-driven cascades in synced mode; recorded scenes offline.
@@ -161,10 +164,32 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   seq.push({na:'s'});
   return seq;
  }
- async function gameService(body) {
+ function syncHeader(tokens){
+  try{
+   if(typeof window!=='undefined'&&typeof window.__AURUM_SYNC_HEADER==='function')window.__AURUM_SYNC_HEADER(tokens);
+   else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens)},location.origin);
+  }catch(_){}
+ }
+ function showFailure(error){
+  if(typeof document==='undefined'||!document.body||document.getElementById('local-game-request-error'))return;
+  const panel=document.createElement('div');panel.id='local-game-request-error';panel.setAttribute('role','alert');
+  panel.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;box-sizing:border-box;background:rgba(12,10,30,.96);color:white;text-align:center;font:18px/1.5 sans-serif';
+  const title=document.createElement('strong');title.textContent='Не удалось завершить запрос игры';
+  const text=document.createElement('div');text.style.maxWidth='620px';text.textContent='Автоматического повтора покупки нет. Не повторяйте покупку до проверки баланса. Перезагрузка запросит сохранённый сервером баланс и сама по себе новую покупку не сделает.';
+  const detail=document.createElement('small');detail.textContent=String(error?.message||error).slice(0,300);
+  const reload=document.createElement('button');reload.type='button';reload.textContent='Перезагрузить игру и проверить баланс';reload.style.cssText='padding:12px 20px;cursor:pointer;font:inherit';reload.onclick=()=>location.reload();
+  panel.append(title,text,detail,reload);document.body.append(panel);reload.focus();
+ }
+ let busy=false;
+ async function gameService(body){if(busy)throw new Error('Gates request already in progress');busy=true;try{return await gameServiceUnlocked(body)}catch(error){showFailure(error);throw error}finally{busy=false}}
+ async function gameServiceUnlocked(body) {
   const q=new URLSearchParams(requestBody(body)),data=await fixtures,action=q.get('action');let reply;
   if(action==='doInit') {
-   state.balance=(AURUM?await AURUM.start():null)??START_BALANCE;state.spins=0;state.pending=null;state.lastBet=0;state.lastWin=0;
+   if(state.pending)throw new Error('Complete the current Gates cycle first');
+   const initial=AURUM?await AURUM.start():START_BALANCE;if(initial==null)throw new Error('Gates server unavailable');
+   state.balance=initial;state.spins=0;state.pending=null;state.lastBet=0;state.lastWin=0;
+   if(AURUM){const res=AURUM.resume();if(res){const s=await AURUM.settleAbs(round(Number(res.win)||0));if(s==null)throw new Error('Gates recovery settle failed');state.balance=s;state.events.push('recovered-settled-cycle');}}
+   syncHeader(state.balance);
    reply=copy(data.init);setCommon(reply,q);state.events.push('init');
   } else if(action==='doSpin') {
    let coin=Number(q.get('c')),lines=Number(q.get('l')),bl=Number(q.get('bl')||0);const purchase=q.has('pur'),purchaseType=purchase?q.get('pur'):null;
@@ -184,15 +209,22 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
     if(purchase&&bl!==0)throw new Error('Switch double chance off before starting a sample bonus.');
     const bet=round(coin*(purchase?2000:(bl===1?25:20)));
     const pickScene=(list,test)=>{const ok=list.filter(x=>!test||test(x[1]));let r=Math.random(),s=0;for(const x of ok){s+=x[0];if(r<s)return x[1]}return ok.length?ok[ok.length-1][1]:'loss'};
-    if(state.balance<bet){state.balance=(AURUM?await AURUM.topup(START_BALANCE):null)??START_BALANCE;state.events.push('low-balance-reset')}
-    state.balance=round(state.balance-bet);if(AURUM){const _b=await AURUM.spin(bet,purchase?1:0,Number(purchaseType||0),bl===1);if(_b!=null)state.balance=_b;}state.lastBet=bet;state.lastWin=0;
-    const count=++state.spins;const o=AURUM?AURUM.outcome():null;phase=0;
+    if(state.balance<bet)throw new Error('Insufficient Gates balance');
+    let o=null;phase=0;
     if(AURUM){
-     if(!o)throw new Error('Server spin failed; refusing a recorded fallback');
+     const _b=await AURUM.spin(bet,purchase?1:0,Number(purchaseType||0),bl===1);
+     o=AURUM.outcome();
+     if(_b==null||!o)throw new Error('Server spin failed; refusing a recorded fallback');
      const list=serverSequence(data,o,purchase?purchaseType:null,coin);
+     const payout=round(o.win);
+     state.spins++;state.lastBet=bet;state.lastWin=0;
+     state.balance=list.length>1?round(_b-payout):_b;
      scenario='server';scale=1;reply=copy(list[0]);
-     if(list.length>1)state.pending={scenario,list,phase:1,coin,bl,scale:1,waitingCollect:list.length===2,payout:round(o.win)};
+     if(list.length>1)state.pending={scenario,list,phase:1,coin,bl,scale:1,waitingCollect:list.length===2,payout};
+     syncHeader(state.balance);
     }else{
+     const count=++state.spins;state.lastBet=bet;state.lastWin=0;
+     state.balance=round(state.balance-bet);
      scenario=purchase?'bonus':pickScene([[1/150,'natural'],[.20,'single'],[.12,'double'],[.12,'single2'],[.06,'orb']],n=>!!data[n]);
      scale=coin/0.1;reply=copy(scenario==='loss'?data.losses[(count-1)%data.losses.length]:data[scenario][0]);
      if(scenario!=='loss')state.pending={scenario,phase:1,coin,bl,scale,waitingCollect:false,payout:round(numeric(data[scenario][data[scenario].length-2].tw)*scale)};
@@ -203,7 +235,9 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   } else if(action==='doCollect') {
    if(!state.pending||!state.pending.waitingCollect)throw new Error('Unexpected local test collect.');
    const pending=state.pending,list=pending.list||data[pending.scenario];reply=copy(list.at(-1));
-   state.balance=round(state.balance+pending.payout);if(AURUM){const _s=await AURUM.settle(pending.payout);if(_s!=null)state.balance=_s;}state.lastWin=pending.payout;state.pending=null;setCommon(reply,q);
+   if(AURUM){const _s=await AURUM.settleAbs(pending.payout);if(_s==null)throw new Error('Gates collect failed; retry collect');state.balance=_s;syncHeader(state.balance);}
+   else state.balance=round(state.balance+pending.payout);
+   state.lastWin=pending.payout;state.pending=null;setCommon(reply,q);
    state.events.push(`collect:${state.spins}:${pending.scenario}`);
   } else throw new Error('Unsupported local game action: '+String(action));
   return {type:'text/plain; charset=utf-8',body:encodeResponse(reply)};

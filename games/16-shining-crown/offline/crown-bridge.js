@@ -4,9 +4,15 @@
  'use strict';
  const frame=document.getElementById('game-frame'),status=document.getElementById('status'),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{};
  const token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game='16-shining-crown',nativeFetch=window.fetch.bind(window),copy=x=>JSON.parse(JSON.stringify(x));
- const state={ready:false,balance:0,spins:0,lastWin:0,lastId:null,events:[],failed:false};let fixture,pendingRequest=null,busy=false;
+ const state={ready:false,balance:0,displayBalance:0,spins:0,lastWin:0,lastId:null,events:[],failed:false};let fixture,pendingRequest=null,busy=false;
  const params=new URLSearchParams({gin:'831',engine:'SingleBaseSlot',fullHD:'undefined',buildTimestamp:'local',pixiVersion:'v4',supportTallDevice:'undefined',isUsingSingleCodeBase:'true',shouldNotUsePixiResolution:'false',shouldRoundPixels:'true'});
  const recent=(event,data)=>{state.events.push({event,data});if(state.events.length>30)state.events.shift();};
+ function syncHeader(tokens,nonce){
+  try{
+   if(typeof window!=='undefined'&&typeof window.__AURUM_SYNC_HEADER==='function')window.__AURUM_SYNC_HEADER(tokens,nonce);
+   else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens),nonce},location.origin);
+  }catch(_){}
+ }
  const send=data=>frame.contentWindow.postMessage({id:'EventForGame',data},location.origin);
  function fail(){state.failed=true;status.textContent='Ошибка Crown: исход не подменён. Перезапустите игру из каталога.';if(document.getElementById('crown-error'))return;const el=document.createElement('div');el.id='crown-error';el.setAttribute('role','alert');el.style.cssText='position:fixed;z-index:999999;inset:20% 8%;padding:24px;background:#221817;color:white;border:2px solid #ffad57;font:18px sans-serif';el.textContent='Не удалось получить результат Crown. Откройте игру из каталога и проверьте тестовый баланс. Случайный подменный исход не создан.';document.body.append(el);}
  async function call(path,body){const r=await nativeFetch(site+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error('Crown sync '+r.status);return r.json();}
@@ -18,14 +24,16 @@
    if(!pendingRequest)pendingRequest={game,bet:amount/100,lines:d.lines,denomination:d.denomination,requestId:'crown_'+crypto.randomUUID().replaceAll('-','')};
    const j=await retry('/api/sync/spin',pendingRequest);if(!j.result?.nativeFrames?.[0]||!Number.isFinite(j.balance))throw Error('Missing Crown scene');
    const out=copy(j.result.nativeFrames[0]);state.balance=Math.round(j.balance*100);state.spins++;state.lastWin=out.winAmount;state.lastId=j.id;pendingRequest=null;
-   send({...out,balance:state.balance,gameNumber:''});recent('spin',{spins:state.spins,cost:amount,win:out.winAmount});
+   state.displayBalance=out.state==='gamble'?Math.max(0,state.balance-out.winAmount):state.balance;
+   syncHeader(state.displayBalance/100,j.nonce);
+   send({...out,balance:state.displayBalance,gameNumber:''});recent('spin',{spins:state.spins,cost:amount,win:out.winAmount});
   }catch{fail();}finally{busy=false;}
  }
- async function collect(){if(busy||state.failed)return;busy=true;try{if(state.lastId!==null){const j=await retry('/api/sync/crown/collect',{id:state.lastId});state.balance=Math.round(j.balance*100);}send({command:'bet',complex:{gameCommand:'collect'},state:'idle',winAmount:state.lastWin,balance:state.balance,msg:'success',gameNumber:''});}catch{fail();}finally{busy=false;}}
+ async function collect(){if(busy||state.failed)return;busy=true;try{if(state.lastId!==null){const j=await retry('/api/sync/crown/collect',{id:state.lastId});state.balance=Math.round(j.balance*100);state.displayBalance=state.balance;syncHeader(state.displayBalance/100,j.nonce);}send({command:'bet',complex:{gameCommand:'collect'},state:'idle',winAmount:state.lastWin,balance:state.displayBalance,msg:'success',gameNumber:''});}catch{fail();}finally{busy=false;}}
  window.addEventListener('message',ev=>{
   if(ev.source!==frame.contentWindow||ev.origin!==location.origin||!ev.data||typeof ev.data!=='object')return;const m=ev.data;
   switch(m.event){
-   case 'IframeLoaded':{const show=copy(fixture.show);show.balance=state.balance;show.settings.jackpot=false;show.settings.isGambleDisabled=true;show.settings.bets=[1,2,3,5,10,20];show.complex.currentState.gambles=0;send(show);break;}
+   case 'IframeLoaded':{const show=copy(fixture.show);show.balance=state.displayBalance;show.settings.jackpot=false;show.settings.isGambleDisabled=true;show.settings.bets=[1,2,3,5,10,20];show.complex.currentState.gambles=0;send(show);break;}
    case 'CompleteIntegration':send({command:'start'});break;
    case 'GameReady':state.ready=true;status.textContent='Модель96,37% · записанные сцены · максимум×38 · без риска/джекпота · не математика Amusnet';break;
    case 'bet':bet(m);break;case 'collect':collect();break;
@@ -36,6 +44,6 @@
   }
  });
  Object.defineProperty(window,'__crownLab',{value:Object.freeze({getState:()=>copy(state)})});
- async function start(){try{if(!token||!site)throw Error('Launch from authenticated catalog');const r=await nativeFetch('offline/crown-fixtures.json');if(!r.ok)throw Error('Missing startup');fixture=await r.json();const j=await retry('/api/sync/start?game='+game);state.balance=Math.round(j.balance*100);frame.src='client/Mobile/game.html?'+params;}catch{fail();}}
+ async function start(){try{if(!token||!site)throw Error('Launch from authenticated catalog');const r=await nativeFetch('offline/crown-fixtures.json');if(!r.ok)throw Error('Missing startup');fixture=await r.json();const j=await retry('/api/sync/start?game='+game);state.balance=Math.round(j.balance*100);state.displayBalance=state.balance;syncHeader(state.displayBalance/100,j.nonce);frame.src='client/Mobile/game.html?'+params;}catch{fail();}}
  start();
 })();

@@ -114,6 +114,12 @@
     intent = v;
     try { v ? sessionStorage.setItem(storageKey, JSON.stringify(v)) : sessionStorage.removeItem(storageKey); } catch (_) {}
   };
+  function syncHeader(tokens, nonce) {
+    try {
+      if (typeof window !== 'undefined' && typeof window.__AURUM_SYNC_HEADER === 'function') window.__AURUM_SYNC_HEADER(tokens, nonce);
+      else if (typeof window !== 'undefined' && window.parent && window.parent !== window) window.parent.postMessage({ type: 'sim-balance', tokens: Number(tokens), nonce }, location.origin);
+    } catch (_) {}
+  }
   async function call(path, body) {
     if (!token) throw Error('Откройте игру из авторизованного каталога сайта.');
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -142,6 +148,7 @@
         saveIntent(null);
       }
       state.pending = cycle;
+      syncHeader(cycle?.result?.nativeReplies?.[0]?.fields?.[14] ?? state.balance, j.nonce);
       return j;
     })();
     return boot;
@@ -176,6 +183,7 @@
     state.replies++;
     state.events.push('reply:' + f[3] + '>' + f[4]);
     state.pending = cycle;
+    syncHeader(state.balance);
   }
   function infoReply(data, input) {
     const request = bodyBytes(input), key = request[17 % (request.length - 1)];

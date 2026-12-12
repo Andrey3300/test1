@@ -312,8 +312,20 @@
     $('#gp-back').addEventListener('click', () => { if (location.hash) location.hash = ''; else leaveGame(); });
     $('#gp-full').addEventListener('click', () => { const s = $('#gp-stage'); if (s && s.requestFullscreen) s.requestFullscreen().catch(() => showToast('Полный экран недоступен')); else showToast('Полный экран недоступен'); });
     window.addEventListener('message', event => {
-      if (event.origin !== location.origin || event.source !== frame.contentWindow || event.data?.type !== 'sim-balance' || !me) return;
-      me.tokens = Number(event.data.tokens) || 0; me.pf = { ...(me.pf || {}), nonce:Number(event.data.nonce) || me.pf?.nonce || 0 }; renderAuth();
+      if (event.origin !== location.origin || !frame || event.data?.type !== 'sim-balance' || !me) return;
+      let allowed = false;
+      try {
+        for (let w = event.source; w; w = w.parent) {
+          if (w === frame.contentWindow) { allowed = true; break; }
+          if (w === w.parent) break;
+        }
+      } catch {}
+      if (!allowed) return;
+      const tokens = Number(event.data.tokens);
+      if (!Number.isFinite(tokens) || tokens < 0) return;
+      me.tokens = tokens;
+      if (event.data.nonce != null) me.pf = { ...(me.pf || {}), nonce: Number(event.data.nonce) || me.pf?.nonce || 0 };
+      renderAuth();
     });
     window.addEventListener('hashchange', route);
     route();

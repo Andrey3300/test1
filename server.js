@@ -32,6 +32,7 @@ import { HOT,hotSchema,hotResume,hotPaid,hotCollect,hotProgress } from './lib/ho
 import { CROWN,crownSchema,crownResume,crownPaid,crownCollect } from './lib/crown-wallet21.js';
 import { ERUPTION,eruptionSchema,eruptionResume,eruptionPaid,eruptionCollect,eruptionProgress } from './lib/eruption-wallet21.js';
 import { COINS,coinsSchema,coinsResume,coinsPaid,coinsCollect,coinsProgress,coinsLast } from './lib/coins-wallet21.js';
+import { PRAGMATIC_GAMES, pragmaticSchema, pragmaticResume, pragmaticPaid, pragmaticSettle } from './lib/pragmatic-wallet21.js';
 import { tokenWalletSchema, addTestTokens, testTokenHistory, TOKEN_TOPUP_LIMITS } from './lib/token-wallet21.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -61,6 +62,7 @@ oxSchema(db);
 wbsSchema(db);
 banditSchema(db);
 rabbitSchema(db);
+pragmaticSchema(db);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8',
@@ -168,8 +170,11 @@ function gameBootstrap(id) {
     '[[window.HTMLScriptElement,"src"],[window.HTMLIFrameElement,"src"],[window.HTMLImageElement,"src"],[window.HTMLLinkElement,"href"],[window.HTMLSourceElement,"src"],[window.HTMLAudioElement,"src"],[window.HTMLVideoElement,"src"],[window.HTMLVideoElement,"poster"],[window.HTMLTrackElement,"src"],[window.HTMLInputElement,"src"],[window.HTMLFormElement,"action"],[window.HTMLObjectElement,"data"]].forEach(function(x){patchUrl(x[0]&&x[0].prototype,x[1])});',
     'function scopedSrcset(value){return String(value).replace(/(^|,\\s*)(\\/(?!\\/|api\\/|__game\\/)[^\\s,]+)/g,function(_,lead,url){return lead+prefix+url})}function patchSrcset(proto){if(!proto)return;var d=Object.getOwnPropertyDescriptor(proto,"srcset");if(!d||!d.set||!d.get)return;try{Object.defineProperty(proto,"srcset",{configurable:d.configurable,enumerable:d.enumerable,get:d.get,set:function(value){return d.set.call(this,scopedSrcset(value))}})}catch(e){}}[window.HTMLImageElement,window.HTMLSourceElement].forEach(function(x){patchSrcset(x&&x.prototype)});',
     'var nativeSetAttribute=Element.prototype.setAttribute;Element.prototype.setAttribute=function(name,value){if(String(name).toLowerCase()==="srcset")value=scopedSrcset(value);else if(/^(src|href|action|poster|data)$/i.test(name)){var u=scoped(value);value=u instanceof URL?u.href:u}return nativeSetAttribute.call(this,name,value)};',
-    'var nativeFetch=window.fetch.bind(window);window.fetch=function(input,init){var source=input instanceof Request?input.url:input,u=scoped(source);var p=Promise.resolve(nativeFetch(input instanceof Request?new Request(u,input):u,init));if(u instanceof URL&&u.pathname==="/api/sync/spin")p.then(function(r){return r.clone().json()}).then(function(j){if(window.parent!==window)window.parent.postMessage({type:"sim-balance",tokens:Number(j.tokens??j.balance),nonce:j.nonce,seedHash:j.seedHash},location.origin)}).catch(function(){});return p};',
-    'var nativeOpen=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(method,url){var args=Array.prototype.slice.call(arguments,2),u=scoped(url);return nativeOpen.apply(this,[method,u instanceof URL?u.href:u].concat(args))};',
+    'var __aurumSyncSeq=0;window.__AURUM_SYNC_HEADER=function(tokens,nonce,seedHash){__aurumSyncSeq++;try{var t=Number(tokens);if(!Number.isFinite(t))return;var msg={type:"sim-balance",tokens:t};if(nonce!=null)msg.nonce=nonce;if(seedHash!=null)msg.seedHash=seedHash;if(window.parent&&window.parent!==window)window.parent.postMessage(msg,location.origin);if(window.top&&window.top!==window&&window.top!==window.parent)window.top.postMessage(msg,location.origin)}catch(e){}};',
+    'function __aurumSyncFallback(path,j){if(!j||typeof j!=="object")return;var seq=__aurumSyncSeq;setTimeout(function(){if(__aurumSyncSeq!==seq)return;var raw=j.tokens!=null?j.tokens:j.balance;if(raw==null)return;var t=Number(raw);if(!Number.isFinite(t))return;if(path==="/api/sync/start"){if(j.resume&&j.resume.win!=null)t=Math.round((t-Number(j.resume.win||0))*100)/100}else if(path==="/api/sync/spin"){var hasPending=j.pending||(Array.isArray(j.rounds)&&j.rounds.length>1)||Number(j.win)>0;if(hasPending)t=Math.round((t-Number(j.win||0))*100)/100}else if(!/\\/api\\/sync\\/(settle|fallen\\/choice|[^/]+\\/(finish|collect))$/.test(path))return;window.__AURUM_SYNC_HEADER(t,j.nonce,j.seedHash)},0)}',
+    'var nativeFetch=window.fetch.bind(window);window.fetch=function(input,init){var source=input instanceof Request?input.url:input,u=scoped(source);var p=Promise.resolve(nativeFetch(input instanceof Request?new Request(u,input):u,init));if(u instanceof URL&&u.origin===location.origin&&u.pathname.startsWith("/api/sync/"))p.then(function(r){if(r.ok)return r.clone().json()}).then(function(j){if(j)__aurumSyncFallback(u.pathname,j)}).catch(function(){});return p};',
+    'var nativeOpen=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(method,url){var args=Array.prototype.slice.call(arguments,2),u=scoped(url);this.__aurumSyncPath=(u instanceof URL&&u.origin===location.origin&&u.pathname.startsWith("/api/sync/"))?u.pathname:null;return nativeOpen.apply(this,[method,u instanceof URL?u.href:u].concat(args))};',
+    'var nativeSend=XMLHttpRequest.prototype.send;XMLHttpRequest.prototype.send=function(){if(this.__aurumSyncPath&&!this.__aurumHooked){this.__aurumHooked=true;var xhr=this,path=this.__aurumSyncPath;xhr.addEventListener("load",function(){if(xhr.status>=200&&xhr.status<300){try{__aurumSyncFallback(path,JSON.parse(xhr.responseText))}catch(e){}}})}return nativeSend.apply(this,arguments)};',
     'if(navigator.serviceWorker){var register=navigator.serviceWorker.register.bind(navigator.serviceWorker);navigator.serviceWorker.register=function(url,options){var u=scoped(url);if(options&&options.scope){options=Object.assign({},options,{scope:scoped(options.scope).pathname})}return register(u,options)}}',
     '})();'
   ].join('');
@@ -310,15 +315,10 @@ async function handleApi(req, res, url) {
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
       if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
       const account = simAccount(u.id);
-      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false, ...(game.id===TIGER?{resume:tigerResume(db,u.id),lastGame:tigerLast(db,u.id)}:game.id===OX?{resume:oxResume(db,u.id),lastGame:oxLast(db,u.id)}:game.id===WBS?{resume:wbsResume(db,u.id),lastGame:wbsLast(db,u.id)}:game.id===BANDIT?{resume:banditResume(db,u.id),lastGame:banditLast(db,u.id)}:game.id===RABBIT?{resume:rabbitResume(db,u.id),lastGame:rabbitLast(db,u.id)}:game.id===FALLEN?{resume:fallenResume(db,u.id)}:game.id===BOOK?{resume:bookResume(db,u.id)}:game.id===WALKING?{resume:walkingResume(db,u.id)}:game.id===HOT?{resume:hotResume(db,u.id)}:game.id===CROWN?{resume:crownResume(db,u.id)}:game.id===ERUPTION?{resume:eruptionResume(db,u.id)}:game.id===STREAK?{resume:streakResume(db,u.id),lastGame:streakLast(db,u.id)}:game.id===COINS?{resume:coinsResume(db,u.id),lastGame:coinsLast(db,u.id)}:{}) });
+      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false, ...(game.id===TIGER?{resume:tigerResume(db,u.id),lastGame:tigerLast(db,u.id)}:game.id===OX?{resume:oxResume(db,u.id),lastGame:oxLast(db,u.id)}:game.id===WBS?{resume:wbsResume(db,u.id),lastGame:wbsLast(db,u.id)}:game.id===BANDIT?{resume:banditResume(db,u.id),lastGame:banditLast(db,u.id)}:game.id===RABBIT?{resume:rabbitResume(db,u.id),lastGame:rabbitLast(db,u.id)}:game.id===FALLEN?{resume:fallenResume(db,u.id)}:game.id===BOOK?{resume:bookResume(db,u.id)}:game.id===WALKING?{resume:walkingResume(db,u.id)}:game.id===HOT?{resume:hotResume(db,u.id)}:game.id===CROWN?{resume:crownResume(db,u.id)}:game.id===ERUPTION?{resume:eruptionResume(db,u.id)}:game.id===STREAK?{resume:streakResume(db,u.id),lastGame:streakLast(db,u.id)}:game.id===COINS?{resume:coinsResume(db,u.id),lastGame:coinsLast(db,u.id)}:PRAGMATIC_GAMES.has(game.id)?{resume:pragmaticResume(db,u.id,game.id)}:{}) });
     }
     if (p === '/api/sync/topup' && method === 'POST') {
-      if (!guardActive(u, res)) return;
-      // The native clients call this only when their in-game meter is empty.
-      // Treat it as the same local token reset exposed in the site account panel.
-      db.prepare('UPDATE sim_accounts SET tokens = 10000 WHERE user_id = ?').run(u.id);
-      const account = simAccount(u.id);
-      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce });
+      return json(res, 410, { error:'disabled', message:'Пополнение доступно через /api/sim/topup в кабинете.' });
     }
     if (['/api/sync/rabbit/finish','/api/sync/rabbit/step'].includes(p) && method==='POST') {
       if (!guardActive(u,res)) return;
@@ -458,6 +458,14 @@ async function handleApi(req, res, url) {
         try { return json(res, 200, fallenPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`fallen-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
         catch (err) { if (!err.status) console.error('Fallen spin failed',err); return json(res, err.status||500, {error:'fallen_spin',message:err.status?err.message:'Fallen settlement failed'}); }
       }
+      if (PRAGMATIC_GAMES.has(game.id)) {
+        simAccount(u.id);
+        try { return json(res, 200, pragmaticPaid(db, u, game, body, { fairRng, engine21Spin, bonus21Options, mathGrade })); }
+        catch (err) {
+          if (!err.status) console.error('Pragmatic spin failed', game.id, err);
+          return json(res, err.status || 500, { error: 'pragmatic_spin', message: err.status ? err.message : 'Не удалось рассчитать спин.' });
+        }
+      }
       // Покупка фичи: bet = полная стоимость покупки (может превышать обычный кап).
       const bought = Number(body.buy) > 0 || Number(body.purchase) > 0;
       // Блок 3.3: пошаговая выдача бонуса — {fs:true, fsIndex:n}: без ставки и без
@@ -519,19 +527,11 @@ async function handleApi(req, res, url) {
     }
     if (p === '/api/sync/settle' && method === 'POST') {
       if (!guardActive(u, res)) return;
-      // Выплата уже применена атомарно в /spin: здесь сверяем клиентский win с серверным
-      // и возвращаем авторитетные числа (двойного зачисления нет).
-      const account = simAccount(u.id);
-      const spinId = body.id != null ? Number(body.id) : null;
-      const clientWin = round2(Number(body.win));
-      let serverWin = null;
-      if (spinId) {
-        const row = db.prepare('SELECT win FROM sim_spins WHERE id = ? AND user_id = ?').get(spinId, u.id);
-        if (row) serverWin = round2(Number(row.win) || 0);
+      try { return json(res, 200, pragmaticSettle(db, u.id, body)); }
+      catch (err) {
+        if (!err.status) console.error('Settle failed', err);
+        return json(res, err.status || 500, { error: 'settle', message: err.status ? err.message : 'Settle failed' });
       }
-      if (serverWin != null && Number.isFinite(clientWin) && Math.abs(clientWin - serverWin) > 0.011)
-        console.log('settle win mismatch', { spinId, clientWin, serverWin });
-      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, id:spinId, win:serverWin, settled:true });
     }
     return json(res, 404, { error:'not_found' });
   }

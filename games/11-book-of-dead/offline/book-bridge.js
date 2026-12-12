@@ -3,19 +3,28 @@ const BOOK_SYNC=(()=>{
  const fetch=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game=q.get('__game')||cfg.game||'11-book-of-dead';
  if(!token||!site)return null;
  const H={'Content-Type':'application/json',Authorization:'Bearer '+token};let pendingRequest=null;
+ const RKEY='aurum.retry.'+game;
+ try{const saved=sessionStorage.getItem(RKEY);if(saved)pendingRequest=JSON.parse(saved);}catch(_){}
+ const setReq=v=>{pendingRequest=v;try{v?sessionStorage.setItem(RKEY,JSON.stringify(v)):sessionStorage.removeItem(RKEY);}catch(_){}};
  async function call(path,body){const r=await fetch(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok)throw Error('Book sync '+r.status);return r.json();}
  async function retry(path,body){try{return await call(path,body);}catch(e){if(!/sync 4\d\d/.test(e.message))return call(path,body);throw e;}}
  return {start:()=>retry('/api/sync/start?game='+encodeURIComponent(game)),
-  async spin(coin,lines,denom){if(!pendingRequest)pendingRequest={game,bet:coin*lines*denom/100,coin,lines,denom,requestId:'book_'+crypto.randomUUID().replaceAll('-','')};
-   const j=await retry('/api/sync/spin',pendingRequest);pendingRequest=null;return j;},
+  async spin(coin,lines,denom){if(!pendingRequest)setReq({game,bet:coin*lines*denom/100,coin,lines,denom,requestId:'book_'+crypto.randomUUID().replaceAll('-','')});
+   const j=await retry('/api/sync/spin',pendingRequest);setReq(null);return j;},
   collect:id=>retry('/api/sync/book/collect',{id}),progress:(id,step)=>retry('/api/sync/book/progress',{id,step})};
 })();
 (() => {
  'use strict';
  const nf=window.fetch.bind(window),load=path=>nf(path).then(r=>{if(!r.ok)throw Error('Missing local resource: '+path);return r.json()});
  const assets={pre:load('/offline/prelaunch.json'),config:load('/offline/configuration.json'),game:load('/offline/game.json'),samples:load('/offline/samples.json')};
- const state={balance:0,spins:0,pending:null,winCoins:0,winCents:0,lastBet:0,lastWin:0,events:[],failures:[],blocked:[],replies:0,serverGrid:null};
+ const state={balance:0,displayBalance:0,spins:0,pending:null,winCoins:0,winCents:0,lastBet:0,lastWin:0,events:[],failures:[],blocked:[],replies:0,serverGrid:null};
  const clone=x=>JSON.parse(JSON.stringify(x));
+ function syncHeader(tokens,nonce){
+  try{
+   if(typeof window!=='undefined'&&typeof window.__AURUM_SYNC_HEADER==='function')window.__AURUM_SYNC_HEADER(tokens,nonce);
+   else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens),nonce},location.origin);
+  }catch(_){}
+ }
  function showFailure(){if(document.getElementById('book-sync-error'))return;const panel=document.createElement('div');panel.id='book-sync-error';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;z-index:2147483647;inset:20% 8%;padding:24px;background:#20150f;color:#fff;border:2px solid #cfa850;font:18px sans-serif';const text=document.createElement('p');text.textContent='Book test session stopped. No replacement outcome was generated. Check your test-token balance or reload from the catalog. Any completed server cycle remains credited; reloading will not credit it twice.';const button=document.createElement('button');button.textContent='Reload session';button.onclick=()=>location.reload();panel.append(text,button);document.body.append(panel);}
 
  function localize(x){let s=JSON.stringify(x).replaceAll('__LOCAL_ORIGIN__',location.origin).replaceAll('__LOCAL_CDN__',location.origin+'/cdn/qacdn.playngonetwork.com');return JSON.parse(s)}
@@ -32,7 +41,8 @@ const BOOK_SYNC=(()=>{
    // The full server cycle was already credited atomically. A reload clears its
    // visual lock once, never charges/recredits it or invents a replacement spin.
    if(j.resume){j=await BOOK_SYNC.collect(j.resume.id);state.events.push('recovered-settled-cycle');}
-   state.balance=Math.round(j.balance*100);state.pending=null;outcome=null;state.events.push('init');
+   state.balance=Math.round(j.balance*100);state.displayBalance=state.balance;state.pending=null;outcome=null;state.events.push('init');
+   syncHeader(state.displayBalance/100,j.nonce);
    return data.init.replace(/^52 \d+ 0 0$/m,'52 '+state.balance+' 0 0');
   }
   if(op==='0'||op==='')return packet([]);
@@ -43,6 +53,8 @@ const BOOK_SYNC=(()=>{
    outcome=j;state.balance=Math.round(j.balance*100);state.lastBet=coin*lines*denom;state.lastWin=0;state.spins++;
    const r=j.result.rounds[0];state.serverGrid=r.grid;state.winCents=Math.round(r.win*100);state.winCoins=BookWire.context(j).coins(r.win);
    state.pending=j.pending?{kind:j.result.fs?'bonus':'win',ready:!j.result.fs,frames:j.result.fs?.played||0}:null;
+   state.displayBalance=state.pending?Math.max(0,state.balance-Math.round((Number(j.win)||0)*100)):state.balance;
+   syncHeader(state.displayBalance/100,j.nonce);
    state.events.push(`spin:${state.spins}:${j.result.fs?'bonus':r.win?'win':'loss'}`);return packet(BookWire.base(j));
   }
   if(op==='2'&&tokens[1]==='6'){
@@ -55,7 +67,8 @@ const BOOK_SYNC=(()=>{
   }
   if(op==='4'&&tokens[1]==='0'){
    if(!state.pending?.ready)throw Error('Collect before completed cycle');
-   const j=await BOOK_SYNC.collect(outcome.id);state.balance=Math.round(j.balance*100);state.lastWin=state.winCents;
+   const j=await BOOK_SYNC.collect(outcome.id);state.balance=Math.round(j.balance*100);state.displayBalance=state.balance;state.lastWin=state.winCents;
+   syncHeader(state.displayBalance/100,j.nonce);
    const ans=packet([`5 ${state.winCoins}`,`6 ${state.winCents}`,`52 ${state.balance} 0 0`]);state.events.push('collect:'+state.winCoins);state.pending=null;state.winCoins=state.winCents=0;return ans;
   }
   if(op==='4')throw Error('Gamble disabled for approximate Book model');

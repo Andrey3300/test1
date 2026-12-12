@@ -107,6 +107,12 @@
   const cache=new Map();
   try{intent=JSON.parse(sessionStorage.getItem(storageKey)||'null');}catch(_){}
   const saveIntent=v=>{intent=v;try{v?sessionStorage.setItem(storageKey,JSON.stringify(v)):sessionStorage.removeItem(storageKey);}catch(_){}};
+  function syncHeader(tokens,nonce){
+    try{
+      if(typeof window!=='undefined'&&typeof window.__AURUM_SYNC_HEADER==='function')window.__AURUM_SYNC_HEADER(tokens,nonce);
+      else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens),nonce},location.origin);
+    }catch(_){}
+  }
   async function call(path,body){
     if(!token)throw Error('Откройте игру из авторизованного каталога сайта.');
     for(let attempt=0;attempt<3;attempt++){
@@ -119,7 +125,9 @@
     const j=await call('/api/sync/start?game=01-fortune-tiger');state.balance=j.balance;lastGame=j.lastGame;
     if(j.resume){cycle=j.resume;cursor=1;saveIntent(null);}
     else if(intent){const recovered=await call('/api/sync/spin',intent);state.balance=recovered.balance;lastGame=recovered.result;if(recovered.pending){cycle=recovered;cursor=1;}saveIntent(null);}
-    state.pending=cycle;return j;
+    state.pending=cycle;
+    syncHeader(cycle?.result?.nativeReplies?.[0]?.fields?.[14]??state.balance,j.nonce);
+    return j;
   })();return boot;}
   function bodyBytes(body) {
     if (body instanceof ArrayBuffer) return new Uint8Array(body);
@@ -138,7 +146,7 @@
       else fields.push(scalar(n,doubles.has(n)?1:0,typeof v==='boolean'?Number(v):v));
     }return fields;
   }
-  function record(f){state.balance=f[14];state.id=f.sid;state.reels=f[53];state.lastBet=f[15]||0;state.lastWin=f[17]||0;state.replies++;state.events.push('reply:'+f[3]+'>'+f[4]);state.pending=cycle;}
+  function record(f){state.balance=f[14];state.id=f.sid;state.reels=f[53];state.lastBet=f[15]||0;state.lastWin=f[17]||0;state.replies++;state.events.push('reply:'+f[3]+'>'+f[4]);state.pending=cycle;syncHeader(state.balance);}
   function infoReply(data,input){
     const request=bodyBytes(input),key=request[9%(request.length-1)];if(key===undefined)throw Error('Empty game info');
     const original=parse(from64(data.gameInfo)),nested=parse(get(original,900).v);put(nested,1,1,f64(state.balance));
