@@ -1,0 +1,15 @@
+  {
+    id: '17-le-bandit', name: 'Le Bandit', provider: 'Hacksaw Gaming',
+    engine: 'cluster', grid: '6x5', clusterMin: 5, payBasis: 'bet',
+    bandLabels: ['5', '6', '7', '8', '9-10', '11-12', '13+'],
+    syms: [
+      L('HIGH_5 (топ)', [10, 15, 20, 30, 100, 300, 1000]),
+      L('HIGH_3/4', [5, 7, 10, 15, 50, 150, 500]),
+      L('HIGH_1/2', [3, 4, 5, 7, 25, 75, 250]),
+      L('LOW (5 видов)', [1, 2, 3, 5, 15, 50, 150]),
+    ],
+    scatter: { n: 'FS / ACTIVATOR (бонус-скаттеры)', pay: [], basis: 'bet' },
+    fs: 'Три бонуса по скаттерам: Luck of the Bandit (8 FS), All That Glitters Is Gold (12 FS, золотые множители), Treasure at the End of the Rainbow (12 FS, радужные линии множителей).',
+    specials: 'Кластеры 5+ с каскадами; символы CASH_2…CASH_1000 платят в бонусе; множители-«руки» бандита суммируются в каскаде. Базовые ленты и таблица выплат извлечены локально; частота бонуса и его распределение оценочные. 96.34% — справочный RTP из client-блока, не результат полной локальной модели.',
+    rtpPub: 96.34, hitFreq: 32.47, vol: 'Высокая', maxWinX: 10000, source: 'client paytable + base strips; bonus estimated',
+  },

@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { rabbitDraw } from '../lib/rabbit21.js';
 import { oxDraw } from '../lib/ox21.js';
 import { wbsDraw } from '../lib/wbs21.js';
+import { banditDraw } from '../lib/bandit21.js';
 import { mulberry32 } from '../lib/engines.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -168,6 +169,69 @@ function wbsMock(mock, pathname, body, send) {
   return new Response('{}', { status: 404 });
 }
 
+function banditMock(mock, pathname, body, send) {
+  const fail = (status, obj) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json' } });
+  if (pathname === '/api/sync/start') {
+    const p = mock.pending;
+    return send({
+      balance: mock.balance,
+      tokens: mock.balance,
+      balanceCents: Math.round(mock.balance * 100),
+      k: 1,
+      win: 0,
+      fs: false,
+      resume: p ? { id: p.id, roundId: p.roundId, balanceCents: Math.round(mock.balance * 100), result: p.result, stake: p.stake, pending: true } : null,
+    });
+  }
+  if (pathname === '/api/sync/spin') {
+    if (mock.pending) return fail(409, { error: 'pending', message: 'Complete the pending Le Bandit round first' });
+    const betAmount = Number(body.betAmount);
+    const buyBonus = body.buyBonus || null;
+    const result = banditDraw(mulberry32(13090 + mock.spinIndex++), { betAmount, ...(buyBonus ? { buyBonus } : {}) });
+    const id = ++mock.nonce;
+    const roundId = String(1309000000000n + BigInt(id));
+    mock.balance = r2(mock.balance - result.totalCost + result.totalWin);
+    const stake = {
+      betCents: betAmount,
+      totalCostCents: result.totalCostCents,
+      bet: betAmount / 100,
+      totalCost: result.totalCost,
+      buyBonus,
+      multiplier: result.totalCostCents / betAmount,
+    };
+    const isPending = result.roundStatus === 'wfwpc';
+    mock.pending = isPending ? { id, roundId, result, stake } : null;
+    return send({
+      id,
+      roundId,
+      balance: mock.balance,
+      tokens: mock.balance,
+      balanceCents: Math.round(mock.balance * 100),
+      nonce: mock.nonce,
+      bet: result.totalCost,
+      win: result.totalWin,
+      result,
+      stake,
+      pending: isPending,
+    });
+  }
+  if (pathname === '/api/sync/bandit/finish') {
+    const p = mock.pending;
+    if (!p || (body.id !== p.id && String(body.roundId) !== String(p.roundId))) return fail(404, { error: 'not_found' });
+    mock.pending = null;
+    return send({
+      id: p.id,
+      roundId: p.roundId,
+      balance: mock.balance,
+      tokens: mock.balance,
+      balanceCents: Math.round(mock.balance * 100),
+      nonce: mock.nonce,
+      pending: false,
+    });
+  }
+  return new Response('{}', { status: 404 });
+}
+
 /* ---------- сборка окружения ---------- */
 function makeEnv(gameId, mode /* 'mock' | 'real' */, opts = {}) {
   const dir = path.join(ROOT, 'games', gameId);
@@ -223,6 +287,7 @@ function makeEnv(gameId, mode /* 'mock' | 'real' */, opts = {}) {
     if (gameId === '07-fortune-rabbit-ka') return rabbitMock(mock, pathname, body, send);
     if (gameId === '14-fortune-ox') return oxMock(mock, pathname, body, send);
     if (gameId === '15-wild-bounty-showdown') return wbsMock(mock, pathname, body, send);
+    if (gameId === '17-le-bandit') return banditMock(mock, pathname, body, send);
     if (pathname === '/api/sync/start') return send({ balance: mock.balance, k: 1, win: 0, fs: false });
     if (pathname === '/api/sync/topup') { mock.balance = r2(mock.balance + 1000); return send({ balance: mock.balance }); }
     if (pathname === '/api/sync/settle') return send({ balance: mock.balance, win: Number(body.win) || 0 });
@@ -494,6 +559,10 @@ async function loadBridge(env, gameId) {
   const fixtures = cand[0].replace(/bridge\.js$/, 'mock-data.js');
   if (fixtures !== cand[0] && fs.existsSync(fixtures)) {
     vm.runInContext(fs.readFileSync(fixtures, 'utf8'), env.ctx, { filename: fixtures });
+  }
+  const altFixtures = cand[0].replace(/bridge\.js$/, 'fixtures.js');
+  if (altFixtures !== cand[0] && fs.existsSync(altFixtures)) {
+    vm.runInContext(fs.readFileSync(altFixtures, 'utf8'), env.ctx, { filename: altFixtures });
   }
   const code = fs.readFileSync(cand[0], 'utf8');
   vm.runInContext(code, env.ctx, { filename: cand[0] });
@@ -808,7 +877,13 @@ async function banditDriver(env, gameId, targetSpins, issues) {
   const stake = bets.length ? Math.min(...bets) : 20;
   let spins = 0;
   while (spins < targetSpins) {
-    const rep = await xhr('local-api/play/bet', { bets: [{ betAmount: stake }] });
+    const betReq =
+      targetSpins >= 100 && spins === 2
+        ? { betAmount: stake, buyBonus: 'mod_bonus' }
+        : targetSpins >= 100 && spins === 3
+          ? { betAmount: stake, buyBonus: 'fs_consume' }
+          : { betAmount: stake };
+    const rep = await xhr('local-api/play/bet', { bets: [betReq] });
     if (rep.statusCode && rep.statusCode !== 0) { issues.push(`spin#${spins}: ${rep.statusMessage}`); break; }
     balance = r2(Number(rep.accountBalance.balance));
     spins++;
@@ -1139,7 +1214,7 @@ async function runGame(gameId, family) {
         return r2(d.balance);
       };
       const beforeBal = await getBal();
-      const target = family === 'pragmatic' || family === 'pg' || family === 'ox' || family === 'wbs' ? 10 : 5;
+      const target = family === 'pragmatic' || family === 'pg' || family === 'ox' || family === 'wbs' || family === 'bandit' ? 10 : 5;
       const res = await DRIVERS[family](envB, gameId, target, issues);
       const afterBal = await getBal();
       phaseB = { spins: res.spins, before: beforeBal, after: afterBal };

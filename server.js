@@ -2,6 +2,7 @@
 import { TIGER,tigerSchema,tigerResume,tigerPaid,tigerCollect,tigerProgress,tigerLast } from './lib/tiger-wallet21.js';
 import { OX,oxSchema,oxResume,oxPaid,oxCollect,oxProgress,oxLast } from './lib/ox-wallet21.js';
 import { WBS,wbsSchema,wbsResume,wbsPaid,wbsCollect,wbsProgress,wbsLast } from './lib/wbs-wallet21.js';
+import { BANDIT,banditSchema,banditResume,banditPaid,banditFinish,banditLast } from './lib/bandit-wallet21.js';
 import { RABBIT,rabbitSchema,rabbitResume,rabbitPaid,rabbitCollect,rabbitProgress,rabbitLast } from './lib/rabbit-wallet21.js';
 import { STREAK,streakSchema,streakResume,streakPaid,streakCollect,streakProgress,streakLast } from './lib/streak-wallet21.js';
 /* AURUM PlayDemo — локальный каталог и серверный симулятор.
@@ -58,6 +59,7 @@ streakSchema(db);
 tigerSchema(db);
 oxSchema(db);
 wbsSchema(db);
+banditSchema(db);
 rabbitSchema(db);
 
 const MIME = {
@@ -308,7 +310,7 @@ async function handleApi(req, res, url) {
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
       if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
       const account = simAccount(u.id);
-      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false, ...(game.id===TIGER?{resume:tigerResume(db,u.id),lastGame:tigerLast(db,u.id)}:game.id===OX?{resume:oxResume(db,u.id),lastGame:oxLast(db,u.id)}:game.id===WBS?{resume:wbsResume(db,u.id),lastGame:wbsLast(db,u.id)}:game.id===RABBIT?{resume:rabbitResume(db,u.id),lastGame:rabbitLast(db,u.id)}:game.id===FALLEN?{resume:fallenResume(db,u.id)}:game.id===BOOK?{resume:bookResume(db,u.id)}:game.id===WALKING?{resume:walkingResume(db,u.id)}:game.id===HOT?{resume:hotResume(db,u.id)}:game.id===CROWN?{resume:crownResume(db,u.id)}:game.id===ERUPTION?{resume:eruptionResume(db,u.id)}:game.id===STREAK?{resume:streakResume(db,u.id),lastGame:streakLast(db,u.id)}:game.id===COINS?{resume:coinsResume(db,u.id),lastGame:coinsLast(db,u.id)}:{}) });
+      return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false, ...(game.id===TIGER?{resume:tigerResume(db,u.id),lastGame:tigerLast(db,u.id)}:game.id===OX?{resume:oxResume(db,u.id),lastGame:oxLast(db,u.id)}:game.id===WBS?{resume:wbsResume(db,u.id),lastGame:wbsLast(db,u.id)}:game.id===BANDIT?{resume:banditResume(db,u.id),lastGame:banditLast(db,u.id)}:game.id===RABBIT?{resume:rabbitResume(db,u.id),lastGame:rabbitLast(db,u.id)}:game.id===FALLEN?{resume:fallenResume(db,u.id)}:game.id===BOOK?{resume:bookResume(db,u.id)}:game.id===WALKING?{resume:walkingResume(db,u.id)}:game.id===HOT?{resume:hotResume(db,u.id)}:game.id===CROWN?{resume:crownResume(db,u.id)}:game.id===ERUPTION?{resume:eruptionResume(db,u.id)}:game.id===STREAK?{resume:streakResume(db,u.id),lastGame:streakLast(db,u.id)}:game.id===COINS?{resume:coinsResume(db,u.id),lastGame:coinsLast(db,u.id)}:{}) });
     }
     if (p === '/api/sync/topup' && method === 'POST') {
       if (!guardActive(u, res)) return;
@@ -337,6 +339,11 @@ async function handleApi(req, res, url) {
       if (!guardActive(u,res)) return;
       try { return json(res,200,p.endsWith('finish')?wbsCollect(db,u.id,body):wbsProgress(db,u.id,body)); }
       catch(err){if(!err.status)console.error('Wild Bounty Showdown cycle failed',err);return json(res,err.status||500,{error:'wbs_cycle',message:err.status?err.message:'Wild Bounty Showdown cycle failed'});}
+    }
+    if (p === '/api/sync/bandit/finish' && method === 'POST') {
+      if (!guardActive(u,res)) return;
+      try { return json(res,200,banditFinish(db,u.id,body)); }
+      catch(err){if(!err.status)console.error('Le Bandit finish failed',err);return json(res,err.status||500,{error:'bandit_cycle',message:err.status?err.message:'Le Bandit finish failed'});}
     }
     if (['/api/sync/streak/finish','/api/sync/streak/step'].includes(p) && method==='POST') {
       if (!guardActive(u,res)) return;
@@ -400,6 +407,11 @@ async function handleApi(req, res, url) {
         simAccount(u.id);
         try { return json(res,200,wbsPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`wbs-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
         catch(err){if(!err.status)console.error('Wild Bounty Showdown paid failed',err);return json(res,err.status||500,{error:'wbs_spin',message:err.status?err.message:'Wild Bounty Showdown spin failed'});}
+      }
+      if (game.id===BANDIT) {
+        simAccount(u.id);
+        try { return json(res,200,banditPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`bandit-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
+        catch(err){if(!err.status)console.error('Le Bandit paid failed',err);return json(res,err.status||500,{error:'bandit_spin',message:err.status?err.message:'Le Bandit spin failed'});}
       }
       if (game.id===RABBIT) {
         simAccount(u.id);
@@ -570,6 +582,11 @@ async function handleApi(req, res, url) {
       simAccount(u.id);
       try { return json(res,200,wbsPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`wbs-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
       catch(err){if(!err.status)console.error('Wild Bounty Showdown paid failed',err);return json(res,err.status||500,{error:'wbs_spin',message:err.status?err.message:'Wild Bounty Showdown spin failed'});}
+    }
+    if (game.id===BANDIT) {
+      simAccount(u.id);
+      try { return json(res,200,banditPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`bandit-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
+      catch(err){if(!err.status)console.error('Le Bandit paid failed',err);return json(res,err.status||500,{error:'bandit_spin',message:err.status?err.message:'Le Bandit spin failed'});}
     }
     if (game.id===RABBIT) {
       simAccount(u.id);
