@@ -3,6 +3,8 @@ const CUR = 'жет.';
 let ME = null;
 let CUR_SEC = 'dash';
 let GAMES_META = null;
+let LAB_CFG = null;
+let LAB_RUNS = [];
 const SEC_PARAMS = {};
 
 const SECTIONS = [
@@ -101,12 +103,21 @@ async function api(path, body, method = 'POST') {
   return j;
 }
 
-async function gamesMeta() {
-  if (GAMES_META) return GAMES_META;
+async function gamesMeta(force = false) {
+  if (GAMES_META && !force) return GAMES_META;
   try { const r = await api('/api/admin/games', null, 'GET'); GAMES_META = r.games; }
   catch { GAMES_META = []; }
   return GAMES_META;
 }
+async function labConfigLoad() {
+  const r = await api('/api/admin/lab/config', null, 'GET');
+  LAB_CFG = r.configs || {};
+  LAB_RUNS = r.runs || [];
+  return r;
+}
+const getGameCfg = id => LAB_CFG?.[id] || GAMES_META?.find(g => g.id === id)?.labConfig || {
+  bets: [1], defaultBet: 1, modes: [{ id: 'normal', label: 'Обычный спин', mult: 1 }],
+};
 const gameName = id => GAMES_META?.find(g => g.id === id)?.name || id;
 
 /* ================= auth / shell ================= */
@@ -190,8 +201,9 @@ async function go(sec, params = {}) {
 async function pageDash(main) {
   const s = await api('/api/admin/stats', null, 'GET');
   await gamesMeta();
-  const tile = (val, label, color, sub = '') => `<div class="stat" style="--sc:${color}"><b>${val}</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
-  const spinRows = s.recentSpins.map(x => `<tr><td class="mono">${fmtDate(x.created_at)}</td><td>${esc(x.username || '#' + x.user_id)}</td><td>${esc(gameName(x.game_id))}</td><td class="num">${fmt(x.bet)}</td><td class="num ${x.win > 0 ? 'pos' : ''}">${fmt(x.win)}</td><td>${x.fs ? '<span class="tag gold">FS</span>' : '—'}</td></tr>`).join('');
+  const canSpins = can('spins');
+  const tile = (val, label, color, sub = '') => `<div class="stat" style="--sc:${color}"><b>${val}</b><span>${label}</span>${sub ? `<small>${sub}</small></div>` : '</div>'}`;
+  const spinRows = s.recentSpins.map(x => `<tr><td class="mono">${fmtDate(x.created_at)}</td><td>${esc(x.username || '#' + x.user_id)}</td><td>${esc(gameName(x.game_id))}</td><td class="num">${fmt(x.bet)}</td><td class="num ${x.win > 0 ? 'pos' : ''}">${fmt(x.win)}</td><td>${x.fs ? '<span class="tag gold">FS</span>' : '—'}</td>${canSpins ? `<td><button class="btn btn-ghost btn-sm" data-dspin="${x.id}" title="Проверить спин по сиду">${icon('shield', 13)}</button></td>` : ''}</tr>`).join('');
   const userRows = s.recentUsers.map(u => `<tr><td>${esc(u.username)}</td><td class="mono">${esc(u.email || '—')}</td><td class="num gold-t">${fmt(u.tokens)}</td><td>${u.blocked ? '<span class="tag bad">блок</span>' : '<span class="tag ok">активен</span>'}</td><td class="mono">${fmtDate(u.created_at)}</td></tr>`).join('');
   const topRows = s.topGames.map(g => {
     const ggr = g.b - g.w;
@@ -210,8 +222,8 @@ async function pageDash(main) {
   </div>
   <div class="grid-2">
     <div class="card"><div class="card-h">${icon('history', 15)} Последние спины</div>
-      <div class="table-wrap"><table class="tbl"><thead><tr><th>Время</th><th>Игрок</th><th>Игра</th><th class="num">Ставка</th><th class="num">Выигрыш</th><th>FS</th></tr></thead>
-      <tbody>${spinRows || '<tr><td colspan="6" class="empty">Пока нет спинов</td></tr>'}</tbody></table></div></div>
+      <div class="table-wrap"><table class="tbl"><thead><tr><th>Время</th><th>Игрок</th><th>Игра</th><th class="num">Ставка</th><th class="num">Выигрыш</th><th>FS</th>${canSpins ? '<th></th>' : ''}</tr></thead>
+      <tbody>${spinRows || `<tr><td colspan="${canSpins ? 7 : 6}" class="empty">Пока нет спинов</td></tr>`}</tbody></table></div></div>
     <div class="card"><div class="card-h">${icon('users', 15)} Новые игроки</div>
       <div class="table-wrap"><table class="tbl"><thead><tr><th>Логин</th><th>Email</th><th class="num">Жетоны</th><th>Статус</th><th>Создан</th></tr></thead>
       <tbody>${userRows || '<tr><td colspan="5" class="empty">Пока нет игроков</td></tr>'}</tbody></table></div></div>
@@ -220,6 +232,10 @@ async function pageDash(main) {
     <div class="table-wrap"><table class="tbl"><thead><tr><th>Игра</th><th class="num">Спины</th><th class="num">Оборот</th><th class="num">GGR</th><th class="num">Факт. RTP</th></tr></thead>
     <tbody>${topRows || '<tr><td colspan="5" class="empty">Пока нет данных</td></tr>'}</tbody></table></div></div>`;
   main.querySelector('#dash-refresh').addEventListener('click', () => go('dash'));
+  main.querySelectorAll('[data-dspin]').forEach(btn => btn.addEventListener('click', () => {
+    const x = s.recentSpins.find(sp => sp.id === Number(btn.dataset.dspin));
+    if (x) openVerifyModal({ ...x, spinId: x.id });
+  }));
 }
 
 /* ================= users ================= */
@@ -296,6 +312,7 @@ async function pageGames(main) {
       <div style="color:var(--faint)">Волатильность: ${esc(g.vol)} · макс ×${g.maxWinX}${g.hitFreq ? ' · hit ' + g.hitFreq + '%' : ''} · источник: ${esc(g.source)}</div>
       </div></details>`;
   };
+  const canLab = can('lab');
   const rows = r.games.map(g => {
     const rtpCls = g.simRtp == null ? '' : Math.abs(g.simRtp - g.rtpPub) <= 3 ? 'pos' : 'neg';
     return `<tr data-g="${g.id}">
@@ -306,20 +323,22 @@ async function pageGames(main) {
     <td class="num">${fmtInt(g.simSpins)}</td>
     <td class="num">${g.rtpPub}%</td>
     <td>${g.enabled ? '<span class="tag ok">в каталоге</span>' : '<span class="tag bad">скрыта</span>'}</td>
+    <td>${canLab ? `<button class="btn btn-ghost btn-sm" data-lab="${g.id}" title="Открыть в Лаборатории RTP">${icon('flask', 13)} Лаб</button>` : ''}</td>
   </tr>`;
   }).join('');
   main.innerHTML = `
-  <div class="page-head"><h1>Игры и RTP</h1><p>RTP в таблице — фактический результат жетонной выборки и на короткой дистанции может быть выше 100%. Публичный теоретический RTP — справочный ориентир (${r.target}% в настройках).</p></div>
+  <div class="page-head"><h1>Игры и RTP</h1><p>Все ${r.games.length} игр каталога подключены к серверной математике и Лаборатории RTP. Публичный теоретический RTP — справочный ориентир (${r.target}% в настройках).</p></div>
   ${act ? '' : '<div class="banner info">' + icon('eye', 15) + ' Режим просмотра — изменения недоступны с вашими правами.</div>'}
   <div class="card"><div class="table-wrap"><table class="tbl">
-    <thead><tr><th>Игра</th><th>Движок</th><th>Вкл</th><th class="num">RTP выборки</th><th class="num">Спинов</th><th class="num">Публ. ориентир</th><th>Статус</th></tr></thead>
+    <thead><tr><th>Игра</th><th>Движок</th><th>Вкл</th><th class="num">RTP выборки</th><th class="num">Спинов</th><th class="num">Публ. ориентир</th><th>Статус</th><th></th></tr></thead>
     <tbody>${rows}</tbody></table></div></div>
   <div class="card"><div class="card-b" style="font-size:12px;color:var(--dim);line-height:1.6">
     ${icon('info', 14)} <b>Как это работает:</b> выключенная игра скрывается из каталога. RTP выборки и спины считаются только по виртуальным жетонам. Каждый исход определяет серверная модель; целевой ориентир не меняет результат. Источники и правила модели раскрываются в строке игры.
   </div></div>`;
+  main.querySelectorAll('[data-lab]').forEach(b => b.addEventListener('click', () => go('lab', { gameId: b.dataset.lab })));
   if (!act) return;
   const save = async (id, patch) => {
-    try { await api('/api/admin/games/' + id, patch); toast('Сохранено: ' + gameName(id), 'success'); go('games'); }
+    try { await api('/api/admin/games/' + id, patch); toast('Сохранено: ' + gameName(id), 'success'); GAMES_META = null; go('games'); }
     catch (e) { toast(e.message, 'error'); }
   };
   main.querySelectorAll('[data-en]').forEach(sw => sw.addEventListener('click', () => {
@@ -330,119 +349,373 @@ async function pageGames(main) {
 
 /* ================= lab ================= */
 
-const LAB = { gameId: '01-fortune-tiger', spins: 10000, bet: 1, seed: '', result: null };
+const LAB = { gameId: '01-fortune-tiger', spins: 10000, bet: 1, mode: 'normal', seed: '', result: null };
 
-async function pageLab(main) {
+function syncLabFormOptions(main, state, ids) {
+  const cfg = getGameCfg(state.gameId);
+  const betSel = main.querySelector(ids.bet);
+  const modeSel = main.querySelector(ids.mode);
+  if (!cfg.bets.some(b => Math.abs(b - Number(state.bet)) < 1e-8)) state.bet = cfg.defaultBet;
+  if (!cfg.modes.some(m => m.id === state.mode)) state.mode = cfg.modes[0].id;
+  betSel.innerHTML = cfg.bets.map(b => `<option value="${b}" ${Math.abs(b - state.bet) < 1e-8 ? 'selected' : ''}>${b} ${CUR}</option>`).join('');
+  modeSel.innerHTML = cfg.modes.map(m => `<option value="${esc(m.id)}" ${m.id === state.mode ? 'selected' : ''}>${esc(m.label)}</option>`).join('');
+  return cfg;
+}
+
+function renderReplayViewer(box, r, expectedWin = null) {
+  if (!r || r.unsupported) {
+    box.innerHTML = `<div class="banner info" style="margin:0">${icon('info', 14)} ${esc(r?.message || 'Данные недоступны')}</div>`;
+    return;
+  }
+  const rounds = Array.isArray(r.rounds) && r.rounds.length ? r.rounds : [{ index: 1, mode: 'base', win: r.totalWin, grid: r.grid || [], wins: r.hits || [], stepsCount: 1 }];
+  let matchBadge = `<span class="tag info" style="font-size:11.5px;padding:6px 11px">${icon('shield', 14)} Детерминированно воспроизведено (${esc(r.replayKind || 'seed')})</span>`;
+  const targetWin = expectedWin != null ? expectedWin : (r.dbSpin ? r.dbSpin.win : null);
+  if (targetWin != null) {
+    const ok = r.matched !== null ? r.matched : Math.abs(r.totalWin - targetWin) < 0.011;
+    matchBadge = ok
+      ? `<span class="tag ok" style="font-size:11.5px;padding:6px 11px">${icon('check', 14)} Совпадает с записью (${fmt(targetWin)} ${CUR}) — спин честный</span>`
+      : `<span class="tag bad" style="font-size:11.5px;padding:6px 11px">${icon('x', 14)} Расхождение! Запись: ${fmt(targetWin)} ${CUR}, пересчёт: ${fmt(r.totalWin)} ${CUR}</span>`;
+  }
+
+  box.innerHTML = `
+    <div style="margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      ${matchBadge}
+      ${r.dbSpin ? `<span class="tag dim">Журнал #${r.dbSpin.id} · ${esc(r.dbSpin.username)} · nonce ${r.dbSpin.nonce}</span>` : ''}
+      ${r.maxWinReached ? `<span class="tag gold">MAX WIN CAP</span>` : ''}
+    </div>
+    <div class="stat-cards" style="margin:0 0 12px">
+      <div class="stat-card"><b class="gold-t">${fmt(r.totalWin)} ${CUR}</b><span>итого (${r.bet > 0 ? (r.totalWin / r.bet).toFixed(2) : '0.00'}× от стоимости ${fmt(r.bet)})</span></div>
+      <div class="stat-card"><b>${fmt(r.baseWin)} / ${fmt(r.featureWin)}</b><span>база / бонус · ${r.roundsCount} ${r.truncatedRounds ? '(показаны первые 60)' : 'раунд(ов)'}</span></div>
+      <div class="stat-card"><b class="mono" style="font-size:11px;word-break:break-all">${esc((r.seedHash || '').slice(0, 20))}…</b><span>хэш серверного сида</span></div>
+    </div>
+    ${rounds.length > 1 ? `<div class="round-pills" id="rv-pills"></div>` : ''}
+    <div id="rv-stage"></div>
+    <div class="hint" style="margin-top:8px">${esc(r.note || '')} · seed: <span class="mono">${esc(r.seed || '')}</span></div>
+  `;
+
+  const symName = sym => {
+    const s = String(sym ?? '');
+    const mapped = r.symbolNames?.[s];
+    return mapped || s;
+  };
+  const renderRound = idx => {
+    const rd = rounds[idx] || rounds[0];
+    const winCells = new Set();
+    for (const h of (rd.wins || [])) {
+      for (const c of (h.cells || [])) {
+        if (Array.isArray(c) && c.length >= 2) winCells.add(`${c[0]}:${c[1]}`);
+      }
+    }
+    const grid = Array.isArray(rd.grid) ? rd.grid : [];
+    const gridHtml = grid.length
+      ? `<div class="reel-board">${grid.map((col, ci) => `<div class="reel-col">${(Array.isArray(col) ? col : []).map((cell, ri) => {
+          const isWin = winCells.has(`${ci}:${ri}`);
+          const lbl = symName(cell);
+          return `<div class="reel-cell ${isWin ? 'win' : ''}" title="${esc(cell)} → ${esc(lbl)}">${esc(lbl)}</div>`;
+        }).join('')}</div>`).join('')}</div>`
+      : '<div class="hint">Сетка не сформирована для этого шага</div>';
+    const hitsHtml = (rd.wins && rd.wins.length)
+      ? `<div class="hit-list">${rd.wins.map(h => {
+          const desc = h.label
+            ? esc(h.label)
+            : `${h.line === 0 ? 'Полный экран' : (h.line != null ? 'Линия ' + h.line : 'Комбинация')}${h.symbol != null ? ' · ' + esc(symName(h.symbol)) : ''}${h.count ? ' ×' + h.count : ''}`;
+          return `<div class="hit-item"><span>${desc}</span><b class="pos">+${fmt(h.pay)} ${CUR}</b></div>`;
+        }).join('')}</div>`
+      : `<div class="hint">В этом раунде выигрышных линий нет (${fmt(rd.win)} ${CUR}).</div>`;
+    const orbsHtml = rd.orbs && rd.orbs.length
+      ? `<div class="hint" style="margin-top:6px">Множители/сферы: ${rd.orbs.map(o => `<span class="tag gold">${o.mult || o}×</span>`).join(' ')}</div>`
+      : '';
+    box.querySelector('#rv-stage').innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin-top:4px">
+        <b>${rd.mode === 'base' ? 'Базовый раунд' : `Бонус / Free Spin #${rd.fsIndex || rd.index}`}</b>
+        <span class="${rd.win > 0 ? 'pos' : ''}" style="font-weight:700">${fmt(rd.win)} ${CUR}${rd.stepsCount > 1 ? ` · каскадов: ${rd.stepsCount}` : ''}</span>
+      </div>
+      ${gridHtml}${hitsHtml}${orbsHtml}
+    `;
+    box.querySelectorAll('.round-pill').forEach((p, pi) => p.classList.toggle('active', pi === idx));
+  };
+
+  if (rounds.length > 1) {
+    const pillsEl = box.querySelector('#rv-pills');
+    pillsEl.innerHTML = rounds.map((rd, i) => `
+      <button type="button" class="round-pill ${i === 0 ? 'active' : ''} ${rd.win > 0 ? 'has-win' : ''}" data-r="${i}">
+        ${rd.mode === 'base' ? 'База' : `FS ${rd.fsIndex || i}`}
+        ${rd.win > 0 ? `<b>+${fmt(rd.win)}</b>` : ''}
+      </button>
+    `).join('');
+    pillsEl.querySelectorAll('.round-pill').forEach(btn => btn.addEventListener('click', () => renderRound(Number(btn.dataset.r))));
+  }
+  renderRound(0);
+}
+
+async function pageLab(main, params = {}) {
   const games = await gamesMeta();
   if (!games.length) { main.innerHTML = '<div class="card"><div class="empty">Список игр недоступен</div></div>'; return; }
+  await labConfigLoad();
+  if (params.gameId && games.some(g => g.id === params.gameId)) {
+    LAB.gameId = params.gameId;
+    LAB.result = null;
+  }
   if (!games.find(g => g.id === LAB.gameId)) LAB.gameId = games[0].id;
   const act = can('lab', 2);
   const gameOpts = games.map(g => `<option value="${g.id}" ${LAB.gameId === g.id ? 'selected' : ''}>${esc(g.name)} · ${g.engine}${g.enabled ? '' : ' (выкл)'}</option>`).join('');
   main.innerHTML = `
-  <div class="page-head"><h1>Лаборатория RTP</h1><p>Симуляция использует тот же серверный расчёт, что и тестовый аккаунт. Для 17/18/19 доступны извлечённые локальные ленты; у остальных восстановлены правила и выплаты, но частоты лент приблизительны. Публичный RTP — только ориентир. Настройка цели и баланс игрока не подкручивают отдельные результаты.</p></div>
-  <div class="card"><div class="card-h">${icon('flask', 15)} Симуляция</div><div class="card-b">
+  <div class="page-head"><h1>Лаборатория RTP</h1><p>Прямой запуск серверной математики для любой из ${games.length} игр на X спинов с детерминированным сидом и воспроизведением каждого спина.</p></div>
+  <div class="card"><div class="card-h">${icon('flask', 15)} Симуляция игры</div><div class="card-b">
     <div class="lab-controls">
       <div>
         <div class="fld"><label>Игра</label><select class="inp" id="lab-game" ${act ? '' : 'disabled'}>${gameOpts}</select></div>
-        <div class="fld"><label>Ставка, жетоны</label><select class="inp" id="lab-bet" ${act ? '' : 'disabled'}>${[0.2, 0.5, 1, 2, 5, 10, 20, 50, 100].map(b => `<option value="${b}" ${LAB.bet === b ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
+        <div class="set-grid">
+          <div class="fld"><label>Базовая ставка</label><select class="inp" id="lab-bet" ${act ? '' : 'disabled'}></select></div>
+          <div class="fld"><label>Режим / покупка бонуса</label><select class="inp" id="lab-mode" ${act ? '' : 'disabled'}></select></div>
+        </div>
+        <div class="hint" id="lab-cost-hint" style="margin:-6px 0 12px"></div>
         <div class="fld"><label>Seed (пусто = случайный)</label>
           <div style="display:flex;gap:8px"><input class="inp mono" id="lab-seed" value="${esc(LAB.seed)}" placeholder="random" ${act ? '' : 'disabled'}><button class="btn btn-ghost" id="lab-rand" style="flex:none" ${act ? '' : 'disabled'}>${icon('refresh', 14)}</button></div>
         </div>
       </div>
       <div>
-        <div class="fld"><label>Количество спинов: <b class="gold-t" id="lab-spins-lbl">${fmtInt(LAB.spins)}</b></label>
-          <input type="range" id="lab-spins" min="1000" max="20000" step="1000" value="${Math.min(20000,LAB.spins)}" ${act ? '' : 'disabled'}>
-          <div class="hint">Больше спинов сужают случайный разброс; время зависит от числа каскадов и бонусов.</div>
+        <div class="fld">
+          <label>Количество спинов (X): <b class="gold-t" id="lab-spins-lbl">${fmtInt(LAB.spins)}</b></label>
+          <div style="display:flex;gap:10px;align-items:center">
+            <input type="range" id="lab-spins" min="100" max="100000" step="100" value="${Math.min(100000, Math.max(100, LAB.spins))}" ${act ? '' : 'disabled'}>
+            <input type="number" class="inp mono" id="lab-spins-num" min="100" max="100000" step="100" value="${LAB.spins}" style="width:110px;flex:none" ${act ? '' : 'disabled'}>
+          </div>
+          <div class="preset-row" id="lab-presets">
+            ${[1000, 5000, 10000, 25000, 50000, 100000].map(n => `<button type="button" class="preset-btn ${LAB.spins === n ? 'active' : ''}" data-preset="${n}" ${act ? '' : 'disabled'}>${fmtInt(n)}</button>`).join('')}
+          </div>
+          <div class="hint" id="lab-spins-hint">Для обычных/анте спинов доступно до 100 000 за прогон; для покупок бонуса — до 25 000.</div>
         </div>
-        <button class="btn btn-gold btn-block" id="lab-run" style="margin-top:14px" ${act ? '' : 'disabled'}>${icon('flask', 16)} Запустить симуляцию</button>
-        <div id="lab-status" style="margin-top:12px;font-size:12px;color:var(--dim)"></div>
+        <button class="btn btn-gold btn-block" id="lab-run" style="margin-top:12px" ${act ? '' : 'disabled'}>${icon('flask', 16)} Запустить симуляцию</button>
+        <div id="lab-status" style="margin-top:10px;font-size:12px;color:var(--dim)"></div>
       </div>
     </div>
   </div></div>
   <div id="lab-result"></div>
-  <div class="card"><div class="card-h">${icon('shield', 15)} Проверка спина по сиду <span class="sub">полное воспроизведение результата</span></div><div class="card-b">
+  <div class="card"><div class="card-h">${icon('shield', 15)} Проверка и воспроизведение спина по сиду <span class="sub">журнал, лаборатория или #id</span></div><div class="card-b">
     <div class="set-grid">
       <div class="fld"><label>Игра</label><select class="inp" id="vf-game">${gameOpts}</select></div>
-      <div class="fld"><label>Ставка</label><input class="inp" id="vf-bet" type="number" step="0.1" value="1"></div>
-      <div class="fld"><label>Режим FS</label><select class="inp" id="vf-mode"><option value="">обычный</option><option value="olympus">olympus</option><option value="underworld">underworld</option></select></div>
+      <div class="fld"><label>Базовая ставка</label><select class="inp" id="vf-bet"></select></div>
+      <div class="fld"><label>Режим</label><select class="inp" id="vf-mode"></select></div>
     </div>
-    <div class="fld"><label>Seed (server:client:nonce)</label><input class="inp mono" id="vf-seed" placeholder="serverSeed:clientSeed:nonce"></div>
-    <button class="btn btn-acc" id="vf-run">${icon('shield', 15)} Пересчитать спин</button>
+    <div class="fld"><label>Seed (server:client:nonce, lab:seed:index:mode или #id спина)</label><input class="inp mono" id="vf-seed" value="${esc(params.seed || '')}" placeholder="serverSeed:clientSeed:nonce или lab:abc123:42:normal или #125"></div>
+    <button class="btn btn-acc" id="vf-run">${icon('shield', 15)} Воспроизвести спин</button>
     <div id="vf-result" style="margin-top:14px"></div>
-  </div></div>`;
-  main.querySelector('#lab-game').addEventListener('change', e => LAB.gameId = e.target.value);
-  main.querySelector('#lab-bet').addEventListener('change', e => LAB.bet = Number(e.target.value));
+  </div></div>
+  <div class="card"><div class="card-h">${icon('history', 15)} История запусков Лаборатории <span class="sub">сохранённые прогоны в базе</span></div><div id="lab-runs-wrap"></div></div>`;
+
+  const vfState = { gameId: LAB.gameId, bet: LAB.bet, mode: LAB.mode };
+  const updateLabControls = () => {
+    const cfg = syncLabFormOptions(main, LAB, { bet: '#lab-bet', mode: '#lab-mode' });
+    const modeObj = cfg.modes.find(m => m.id === LAB.mode) || cfg.modes[0];
+    const maxSp = modeObj?.buy ? 25000 : 100000;
+    const cost = Math.round((Number(LAB.bet) * (modeObj?.mult || 1)) * 100) / 100;
+    main.querySelector('#lab-cost-hint').innerHTML = modeObj?.mult && modeObj.mult !== 1
+      ? `Стоимость 1 спина в этом режиме: <b class="gold-t">${fmt(cost)} ${CUR}</b> (×${modeObj.mult} от базовой ставки)`
+      : `Стоимость 1 спина: <b>${fmt(cost)} ${CUR}</b>`;
+    const slider = main.querySelector('#lab-spins');
+    const numInp = main.querySelector('#lab-spins-num');
+    slider.max = String(maxSp);
+    numInp.max = String(maxSp);
+    if (LAB.spins > maxSp) LAB.spins = maxSp;
+    slider.value = String(LAB.spins);
+    numInp.value = String(LAB.spins);
+    main.querySelector('#lab-spins-lbl').textContent = fmtInt(LAB.spins);
+    main.querySelectorAll('#lab-presets .preset-btn').forEach(b => {
+      const n = Number(b.dataset.preset);
+      b.disabled = !act || n > maxSp;
+      b.classList.toggle('active', LAB.spins === n);
+    });
+  };
+  const updateVfControls = () => {
+    syncLabFormOptions(main, vfState, { bet: '#vf-bet', mode: '#vf-mode' });
+  };
+  const setSpins = val => {
+    const maxSp = Number(main.querySelector('#lab-spins').max) || 100000;
+    LAB.spins = Math.max(100, Math.min(maxSp, Math.floor(Number(val) || 10000)));
+    main.querySelector('#lab-spins').value = String(LAB.spins);
+    main.querySelector('#lab-spins-num').value = String(LAB.spins);
+    main.querySelector('#lab-spins-lbl').textContent = fmtInt(LAB.spins);
+    main.querySelectorAll('#lab-presets .preset-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.preset) === LAB.spins));
+  };
+
+  updateLabControls();
+  updateVfControls();
+
+  const renderRunsTable = () => {
+    const wrap = main.querySelector('#lab-runs-wrap');
+    if (!LAB_RUNS.length) {
+      wrap.innerHTML = '<div class="empty">Сохранённых прогонов пока нет — запустите первую симуляцию выше.</div>';
+      return;
+    }
+    const rows = LAB_RUNS.map((run, idx) => `<tr>
+      <td class="mono">${fmtDate(run.createdAt)}</td>
+      <td><b>${esc(gameName(run.gameId))}</b><div style="font-size:10.5px;color:var(--faint)">${esc(run.mode)} · ставка ${run.bet} (${fmt(run.costPerSpin)})</div></td>
+      <td class="num">${fmtInt(run.spins)}</td>
+      <td class="num gold-t"><b>${run.totalRtp.toFixed(2)}%</b></td>
+      <td class="num">${run.hitPct.toFixed(1)}% / ${run.fsPct.toFixed(2)}%</td>
+      <td class="num">${run.maxWinX.toFixed(1)}×</td>
+      <td class="mono">${esc(run.seed)}</td>
+      <td><div class="acts">
+        <button class="btn btn-ghost btn-sm" data-run-load="${idx}">Открыть</button>
+        ${run.notableSpins?.[0] ? `<button class="btn btn-ghost btn-sm" data-run-top="${idx}" title="Воспроизвести макс. спин">${icon('shield', 13)}</button>` : ''}
+      </div></td>
+    </tr>`).join('');
+    wrap.innerHTML = `<div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Время</th><th>Игра / режим</th><th class="num">Спины</th><th class="num">RTP</th><th class="num">Hit / FS</th><th class="num">Макс</th><th>Seed</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+    wrap.querySelectorAll('[data-run-load]').forEach(b => b.addEventListener('click', () => {
+      const run = LAB_RUNS[Number(b.dataset.runLoad)];
+      const g = games.find(x => x.id === run.gameId);
+      LAB.gameId = run.gameId;
+      LAB.bet = run.bet;
+      LAB.mode = run.mode || 'normal';
+      LAB.spins = run.spins;
+      LAB.seed = run.seed;
+      main.querySelector('#lab-game').value = LAB.gameId;
+      main.querySelector('#lab-seed').value = LAB.seed;
+      updateLabControls();
+      const loaded = {
+        ...run,
+        engine21: true,
+        gameName: g?.name || run.gameId,
+        engine: g?.engine || '',
+        grade: g?.grade || 'approx',
+        rtpPub: g?.rtpPub || 96,
+        maxWinStakeX: run.bet > 0 ? Math.round((run.maxWinX * run.costPerSpin / run.bet) * 100) / 100 : run.maxWinX,
+        measured: { spins: g?.simSpins || 0, rtp: g?.simRtp ?? null },
+        modeLabel: getGameCfg(run.gameId).modes.find(m => m.id === run.mode)?.label || run.mode,
+      };
+      LAB.result = loaded;
+      drawLabResult(main.querySelector('#lab-result'), loaded, main);
+      main.querySelector('#lab-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }));
+    wrap.querySelectorAll('[data-run-top]').forEach(b => b.addEventListener('click', () => {
+      const run = LAB_RUNS[Number(b.dataset.runTop)];
+      const top = run.notableSpins?.[0];
+      if (!top) return;
+      openVerifyModal({ game_id: run.gameId, seed: top.seed, bet: run.bet, mode: run.mode, win: top.win, nonce: top.index });
+    }));
+  };
+  renderRunsTable();
+
+  main.querySelector('#lab-game').addEventListener('change', e => {
+    LAB.gameId = e.target.value;
+    updateLabControls();
+    vfState.gameId = LAB.gameId;
+    vfState.bet = LAB.bet;
+    vfState.mode = LAB.mode;
+    main.querySelector('#vf-game').value = vfState.gameId;
+    updateVfControls();
+  });
+  main.querySelector('#lab-bet').addEventListener('change', e => { LAB.bet = Number(e.target.value); updateLabControls(); });
+  main.querySelector('#lab-mode').addEventListener('change', e => { LAB.mode = e.target.value; updateLabControls(); });
   main.querySelector('#lab-seed').addEventListener('input', e => LAB.seed = e.target.value);
   main.querySelector('#lab-rand').addEventListener('click', () => { LAB.seed = Math.random().toString(36).slice(2, 10); main.querySelector('#lab-seed').value = LAB.seed; });
-  main.querySelector('#lab-spins').addEventListener('input', e => { LAB.spins = Number(e.target.value); main.querySelector('#lab-spins-lbl').textContent = fmtInt(LAB.spins); });
+  main.querySelector('#lab-spins').addEventListener('input', e => setSpins(e.target.value));
+  main.querySelector('#lab-spins-num').addEventListener('change', e => setSpins(e.target.value));
+  main.querySelectorAll('#lab-presets .preset-btn').forEach(b => b.addEventListener('click', () => setSpins(b.dataset.preset)));
+
   main.querySelector('#lab-run').addEventListener('click', async () => {
     const btn = main.querySelector('#lab-run'); const status = main.querySelector('#lab-status');
     btn.disabled = true; status.innerHTML = '<div class="spinner" style="margin:0"></div>';
     main.querySelector('#lab-result').innerHTML = '';
     try {
-      const r = await api('/api/admin/lab/simulate', { gameId: LAB.gameId, spins: LAB.spins, bet: LAB.bet, seed: LAB.seed });
+      const r = await api('/api/admin/lab/simulate', { gameId: LAB.gameId, spins: LAB.spins, bet: LAB.bet, mode: LAB.mode, seed: LAB.seed });
       LAB.result = r; LAB.seed = r.seed;
       main.querySelector('#lab-seed').value = r.seed;
-      status.innerHTML = r.unsupported ? `${icon('info', 14)} серверная математика недоступна для этой игры` : `${icon('check', 14)} ${r.exact ? fmtInt(r.combos) + ' комбинаций (полный перебор)' : fmtInt(r.spins) + ' спинов'} за ${r.ms} мс · seed <span class="mono">${esc(r.seed)}</span>`;
-      drawLabResult(main.querySelector('#lab-result'), r);
-    } catch (e) { status.textContent = e.message; }
+      status.innerHTML = `${icon('check', 14)} ${fmtInt(r.spins)} спинов (${esc(r.modeLabel || r.mode)}) за <b>${r.ms} мс</b> · seed <span class="mono">${esc(r.seed)}</span>`;
+      drawLabResult(main.querySelector('#lab-result'), r, main);
+      await labConfigLoad();
+      renderRunsTable();
+    } catch (e) { status.textContent = e.message; toast(e.message, 'error'); }
     btn.disabled = false;
   });
-  if (LAB.result) drawLabResult(main.querySelector('#lab-result'), LAB.result);
-  main.querySelector('#vf-run').addEventListener('click', async () => {
+  if (LAB.result) drawLabResult(main.querySelector('#lab-result'), LAB.result, main);
+
+  main.querySelector('#vf-game').addEventListener('change', e => { vfState.gameId = e.target.value; updateVfControls(); });
+  main.querySelector('#vf-bet').addEventListener('change', e => { vfState.bet = Number(e.target.value); });
+  main.querySelector('#vf-mode').addEventListener('change', e => { vfState.mode = e.target.value; });
+
+  const runVerify = async () => {
     const box = main.querySelector('#vf-result');
+    const rawSeed = main.querySelector('#vf-seed').value.trim();
+    if (!rawSeed) { toast('Укажите seed или #id спина', 'error'); return; }
     box.innerHTML = '<div class="spinner" style="margin:8px 0"></div>';
     try {
-      const r = await api('/api/admin/lab/verify', {
-        gameId: main.querySelector('#vf-game').value, seed: main.querySelector('#vf-seed').value.trim(),
-        bet: Number(main.querySelector('#vf-bet').value), mode: main.querySelector('#vf-mode').value,
-      });
-      if (r.unsupported) { box.innerHTML = `<div class="banner info" style="margin:0">${icon('info', 14)} ${esc(r.message)}</div>`; return; }
-      const gridHtml = r.grid.map(col => `<div style="display:flex;flex-direction:column;gap:3px">${col.map(v => `<div style="width:34px;height:34px;border-radius:6px;background:rgba(245,185,33,.12);border:1px solid rgba(245,185,33,.35);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700" class="mono">${v}</div>`).join('')}</div>`).join('');
-      box.innerHTML = `<div class="stat-cards" style="margin:0 0 12px">
-        <div class="stat-card"><b class="gold-t">${fmt(r.totalWin)} жет.</b><span>всего · база ${fmt(r.baseWin)} жет.</span></div>
-        <div class="stat-card"><b>${r.hits ? r.hits.length : '—'}</b><span>выигрышных групп/линий · бонус ${fmt(r.featureWin)} жет.</span></div>
-        <div class="stat-card"><b class="mono" style="font-size:11px;word-break:break-all">${esc(r.seedHash.slice(0, 16))}…</b><span>хэш серверного сида</span></div>
-      </div>
-      <div style="display:flex;gap:6px;margin-bottom:8px">${gridHtml}</div>
-      <div style="font-size:11.5px;color:var(--dim)">${esc(r.note)} · ${r.roundsCount} рассчитанных сцен${r.hits && r.hits.length ? ' · ' + r.hits.map(h => (h.line === 0 ? 'полный экран' : 'линия ' + h.line) + ': символ ' + (h.label||h.sym||h.symbol) + ' = ' + fmt(h.pay??h.win)).join(', ') : ''}</div>`;
+      const idMatch = rawSeed.match(/^#(\d+)$/);
+      const payload = idMatch
+        ? { spinId: Number(idMatch[1]) }
+        : {
+            gameId: main.querySelector('#vf-game').value,
+            seed: rawSeed,
+            bet: Number(main.querySelector('#vf-bet').value),
+            mode: main.querySelector('#vf-mode').value,
+          };
+      const r = await api('/api/admin/lab/verify', payload);
+      renderReplayViewer(box, r);
     } catch (e) { box.innerHTML = `<div class="banner warn" style="margin:0">${icon('x', 14)} ${esc(e.message)}</div>`; }
-  });
+  };
+  main.querySelector('#vf-run').addEventListener('click', runVerify);
+  main.querySelector('#vf-seed').addEventListener('keydown', e => { if (e.key === 'Enter') runVerify(); });
+  if (params.seed) runVerify();
 }
 
-function drawLabResult(box, r) {
+function drawLabResult(box, r, main) {
   if (r.engine21) {
-    const entries=Object.entries(r.buckets||{});
-    const total=entries.reduce((s,[,n])=>s+Number(n||0),0)||1;
-    const distribution=entries.map(([name,n])=>`<div style="display:grid;grid-template-columns:90px 1fr 72px;gap:10px;align-items:center;margin:8px 0;font-size:12px"><span>${esc(name)}</span><div style="height:10px;background:#0c1524;border-radius:8px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(0,Math.min(100,Number(n||0)/total*100))}%;background:var(--blue);border-radius:8px"></i></div><b style="text-align:right">${(Number(n||0)/total*100).toFixed(2)}%</b></div>`).join('');
-    box.innerHTML = `<div class="card"><div class="card-h">${icon('chart', 15)} Результат симуляции <span class="sub">${esc(r.gameName)} · ${esc(r.engine)}</span></div><div class="card-b">
+    const entries = Object.entries(r.buckets || {});
+    const total = entries.reduce((s, [, n]) => s + Number(n || 0), 0) || 1;
+    const distribution = entries.map(([name, n]) => `<div style="display:grid;grid-template-columns:90px 1fr 72px;gap:10px;align-items:center;margin:8px 0;font-size:12px"><span>${esc(name)}</span><div style="height:10px;background:#0c1524;border-radius:8px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(0, Math.min(100, Number(n || 0) / total * 100))}%;background:var(--blue);border-radius:8px"></i></div><b style="text-align:right">${(Number(n || 0) / total * 100).toFixed(2)}%</b></div>`).join('');
+    const notableHtml = Array.isArray(r.notableSpins) && r.notableSpins.length
+      ? `<div class="card" style="margin-top:14px"><div class="card-h">${icon('sparkles', 14)} Характерные спины выборки <span class="sub">нажмите для воспроизведения по сиду</span></div>
+          <div class="table-wrap"><table class="tbl"><thead><tr><th># спина</th><th>Метка</th><th class="num">Выигрыш</th><th class="num">Множитель</th><th>FS</th><th>Seed</th><th></th></tr></thead>
+          <tbody>${r.notableSpins.map((ns, idx) => `<tr>
+            <td class="mono">#${fmtInt(ns.index)}</td>
+            <td><span class="tag ${ns.win > 0 ? 'gold' : 'dim'}">${esc(ns.tag || 'Спин')}</span></td>
+            <td class="num ${ns.win > 0 ? 'pos' : ''}"><b>${fmt(ns.win)} ${CUR}</b></td>
+            <td class="num">${Number(ns.x || 0).toFixed(2)}×</td>
+            <td>${ns.fs ? '<span class="tag gold">FS</span>' : '—'}</td>
+            <td class="mono" style="max-width:220px;overflow:hidden;text-overflow:ellipsis" title="${esc(ns.seed)}">${esc(ns.seed)}</td>
+            <td><div class="acts">
+              <button type="button" class="btn btn-ghost btn-sm" data-ns-ver="${idx}">${icon('shield', 13)} Проверить</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-ns-fill="${idx}" title="Подставить в форму проверки">↓</button>
+            </div></td>
+          </tr>`).join('')}</tbody></table></div></div>`
+      : '';
+    box.innerHTML = `<div class="card"><div class="card-h">${icon('chart', 15)} Результат симуляции <span class="sub">${esc(r.gameName)} · ${esc(r.modeLabel || r.mode || '')} · ставка ${r.bet} (${fmt(r.costPerSpin || r.bet)} ${CUR}/спин)</span></div><div class="card-b">
       <div class="rtp-dial">
         <div class="rtp-big gold-t">${r.totalRtp.toFixed(2)}<small>%</small></div>
-        <div><div style="font-size:14px;font-weight:700">RTP этой выборки (выплаты / ставки)</div>
-        <div style="color:var(--dim);font-size:12px">Это результат данного числа спинов, а не теоретический RTP игры: выборка может превысить 100% даже при меньшем долгосрочном RTP. Приблизительный 95% интервал: <b>${r.ci95?.[0] ?? '—'}%–${r.ci95?.[1] ?? '—'}%</b>; редкие крупные выигрыши могут расширить разброс. Публичный теоретический ориентир: <b class="gold-t">${r.rtpPub}%</b>; он не меняет спины.</div></div>
+        <div><div style="font-size:14px;font-weight:700">RTP этой выборки (выплаты / стоимость спинов)</div>
+        <div style="color:var(--dim);font-size:12px">95% доверительный интервал: <b>${r.ci95?.[0] ?? '—'}%–${r.ci95?.[1] ?? '—'}%</b>. Публичный теоретический ориентир: <b class="gold-t">${r.rtpPub}%</b>. Время расчёта: <b>${r.ms} мс</b>.</div></div>
       </div>
       <div class="stat-cards">
         <div class="stat-card"><b>${r.hitPct.toFixed(2)}%</b><span>частота выигрышей</span></div>
-        <div class="stat-card"><b>${r.fsPct.toFixed(2)}%</b><span>триггер бонуса (≈ 1 из ${Math.round(100 / Math.max(r.fsPct, 0.01))})</span></div>
+        <div class="stat-card"><b>${r.fsPct.toFixed(2)}%</b><span>частота бонуса${r.fsPct > 0 ? ` (≈ 1 из ${Math.max(1, Math.round(100 / r.fsPct))})` : ''}</span></div>
         <div class="stat-card"><b>${fmtInt(r.spins)}</b><span>спинов симуляции</span></div>
-        <div class="stat-card"><b>${r.maxWinX.toFixed(2)}×</b><span>максимальный выигрыш в выборке</span></div>
-        <div class="stat-card"><b>${r.measured.rtp == null ? '—' : r.measured.rtp + '%'}</b><span>RTP жетонных спинов (${fmtInt(r.measured.spins)})</span></div>
+        <div class="stat-card"><b>${r.maxWinX.toFixed(2)}×</b><span>макс. от стоимости${r.maxWinStakeX && Math.abs(r.maxWinStakeX - r.maxWinX) > 0.01 ? ` (${r.maxWinStakeX.toFixed(1)}× от базы)` : ''}</span></div>
+        <div class="stat-card"><b>${r.measured?.rtp == null ? '—' : r.measured.rtp + '%'}</b><span>RTP живых спинов (${fmtInt(r.measured?.spins || 0)})</span></div>
       </div>
-      <div class="card" style="margin-top:14px"><div class="card-h">Распределение выигрыша за один спин <span class="sub">доля всех спинов по выплате относительно ставки</span></div><div class="card-b">${distribution}</div></div>
-      <div style="font-size:12px;color:var(--dim);line-height:1.6;margin-top:10px">Метка модели: <b>${r.grade==='exact'?'извлечённые данные':r.grade==='web'?'публичные выплаты':'приближённые данные'}</b>. У приближённых профилей оценка RTP может заметно отличаться от оригинала. ${r.featureRateEstimated?'Частота бонуса оценена по базовым лентам и публичному RTP; исходная бонусная лента не извлечена.':''} Детали источника показаны в списке игр.</div>
+      <div class="card" style="margin-top:14px"><div class="card-h">Распределение выигрыша за спин <span class="sub">относительно стоимости спина</span></div><div class="card-b">${distribution}</div></div>
+      ${notableHtml}
+      <div style="font-size:12px;color:var(--dim);line-height:1.6;margin-top:10px">Метка модели: <b>${r.grade === 'exact' ? 'извлечённые данные' : r.grade === 'web' ? 'публичные выплаты' : 'приближённые данные'}</b>. ${r.featureRateEstimated ? 'Частота бонуса оценена по базовым лентам и публичному RTP.' : ''}</div>
       </div></div>`;
+    box.querySelectorAll('[data-ns-ver]').forEach(btn => btn.addEventListener('click', () => {
+      const ns = r.notableSpins[Number(btn.dataset.nsVer)];
+      openVerifyModal({ game_id: r.gameId, seed: ns.seed, bet: r.bet, mode: r.mode, win: ns.win, nonce: ns.index });
+    }));
+    box.querySelectorAll('[data-ns-fill]').forEach(btn => btn.addEventListener('click', () => {
+      const ns = r.notableSpins[Number(btn.dataset.nsFill)];
+      if (!main) return;
+      main.querySelector('#vf-game').value = r.gameId;
+      main.querySelector('#vf-game').dispatchEvent(new Event('change'));
+      main.querySelector('#vf-bet').value = String(r.bet);
+      main.querySelector('#vf-mode').value = r.mode || 'normal';
+      main.querySelector('#vf-seed').value = ns.seed;
+      main.querySelector('#vf-run').click();
+      main.querySelector('#vf-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }));
     return;
   }
-  if (r.unsupported) {
-    box.innerHTML = `<div class="card"><div class="card-h">${icon('info', 15)} ${esc(r.gameName)}</div><div class="card-b">
-      <div class="banner info" style="margin:0 0 12px">${icon('info', 14)} ${esc(r.message)}</div>
-      <div class="stat-cards" style="margin:0">
-        <div class="stat-card"><b class="gold-t">${r.rtpPub}%</b><span>публичный RTP провайдера</span></div>
-        <div class="stat-card"><b>${r.measured.rtp == null ? '—' : r.measured.rtp + '%'}</b><span>факт. RTP (${fmtInt(r.measured.spins)} синхр. спинов)</span></div>
-      </div></div></div>`;
-    return;
-  }
-
 }
 
 /* ================= spins ================= */
@@ -451,61 +724,82 @@ async function pageSpins(main, params) {
   const games = await gamesMeta();
   const gid = params.gameId || '';
   const uid = params.userId || '';
+  const seed = params.seed || '';
   const limit = params.limit || 60;
   const qs = new URLSearchParams({ limit });
   if (gid) qs.set('gameId', gid);
   if (uid) qs.set('userId', uid);
+  if (seed) qs.set('seed', seed);
   const r = await api('/api/admin/spins?' + qs, null, 'GET');
   const rows = r.spins.map(s => {
     const net = s.win - s.bet;
+    const modeTag = s.replayMeta?.buyBonus
+      ? `<span class="tag violet">${esc(s.replayMeta.buyBonus)}</span>`
+      : s.replayMeta?.options?.forceFs
+        ? '<span class="tag violet">buy FS</span>'
+        : s.replayMeta?.options?.ante
+          ? '<span class="tag info">ante</span>'
+          : s.replayMeta?.options?.enhanced
+            ? '<span class="tag info">super ante</span>'
+            : '';
     return `<tr>
     <td class="mono">#${s.id}</td>
     <td class="mono">${fmtDate(s.created_at)}</td>
     <td>${esc(s.username || '#' + s.user_id)}</td>
-    <td>${esc(gameName(s.game_id))}</td>
+    <td>${esc(gameName(s.game_id))} ${modeTag}</td>
     <td class="num">${fmt(s.bet)}</td>
     <td class="num ${s.win > 0 ? 'pos' : ''}">${fmt(s.win)}</td>
     <td class="num ${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${fmt(net)}</td>
     <td>${s.fs ? '<span class="tag gold">FS</span>' : '—'}</td>
     <td><span class="tag ${s.model_grade==='exact'||s.model_grade==='native'?'ok':'warn'}">${s.model_grade==='exact'?'извлечённая':s.model_grade==='native'?'ленты игры':s.model_grade==='web'?'публичная':'приближённая'}</span></td>
-    <td class="mono">${s.nonce}</td>
+    <td class="mono" title="${esc(s.seed)}">${esc((s.seed || '').slice(0, 18))}${(s.seed || '').length > 18 ? '…' : ''} ${s.seedRecorded ? '<span class="tag ok" style="padding:1px 5px;font-size:9.5px">записан</span>' : ''}</td>
+    <td><button class="btn btn-ghost btn-sm" data-verify="${s.id}" title="Воспроизвести и проверить">${icon('shield', 13)} Проверить</button></td>
   </tr>`;
   }).join('');
   main.innerHTML = `
-  <div class="page-head"><h1>Спины</h1><p>Журнал всех вращений на сервере</p></div>
+  <div class="page-head"><h1>Спины</h1><p>Журнал всех вращений с записанными сидами и точной проверкой</p></div>
   <div class="toolbar">
-    <select class="inp" id="sp-game" style="max-width:240px"><option value="">Все игры</option>${games.map(g => `<option value="${g.id}" ${gid === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
-    <input class="inp" id="sp-uid" type="number" placeholder="ID игрока" value="${esc(uid)}" style="width:120px">
+    <select class="inp" id="sp-game" style="max-width:230px"><option value="">Все игры</option>${games.map(g => `<option value="${g.id}" ${gid === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
+    <input class="inp" id="sp-uid" type="number" placeholder="ID игрока" value="${esc(uid)}" style="width:110px">
+    <input class="inp mono grow" id="sp-seed" placeholder="Поиск по seed…" value="${esc(seed)}" style="max-width:280px">
     <select class="inp" id="sp-limit">${[30, 60, 100, 200].map(n => `<option value="${n}" ${Number(limit) === n ? 'selected' : ''}>${n} записей</option>`).join('')}</select>
     <button class="btn btn-acc btn-sm" id="sp-apply">${icon('search', 14)} Применить</button>
   </div>
   <div class="card"><div class="table-wrap"><table class="tbl">
-    <thead><tr><th>ID</th><th>Время</th><th>Игрок</th><th>Игра</th><th class="num">Ставка, жет.</th><th class="num">Выигрыш, жет.</th><th class="num">Итог</th><th>Бонус</th><th>Модель</th><th>Nonce</th></tr></thead>
-    <tbody>${rows || '<tr><td colspan="10" class="empty">Спинов не найдено</td></tr>'}</tbody></table></div></div>`;
-  const apply = () => go('spins', { gameId: main.querySelector('#sp-game').value, userId: main.querySelector('#sp-uid').value.trim(), limit: main.querySelector('#sp-limit').value });
+    <thead><tr><th>ID</th><th>Время</th><th>Игрок</th><th>Игра</th><th class="num">Ставка, жет.</th><th class="num">Выигрыш, жет.</th><th class="num">Итог</th><th>Бонус</th><th>Модель</th><th>Seed</th><th></th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="11" class="empty">Спинов не найдено</td></tr>'}</tbody></table></div></div>`;
+  const apply = () => go('spins', {
+    gameId: main.querySelector('#sp-game').value,
+    userId: main.querySelector('#sp-uid').value.trim(),
+    seed: main.querySelector('#sp-seed').value.trim(),
+    limit: main.querySelector('#sp-limit').value,
+  });
   main.querySelector('#sp-apply').addEventListener('click', apply);
   main.querySelector('#sp-uid').addEventListener('keydown', e => { if (e.key === 'Enter') apply(); });
+  main.querySelector('#sp-seed').addEventListener('keydown', e => { if (e.key === 'Enter') apply(); });
+  main.querySelectorAll('[data-verify]').forEach(btn => btn.addEventListener('click', () => {
+    const s = r.spins.find(x => x.id === Number(btn.dataset.verify));
+    if (s) openVerifyModal({ ...s, spinId: s.id });
+  }));
 }
 
 function openVerifyModal(s) {
-  const m = openModal(`<h3>Проверка спина #${s.id} · nonce ${s.nonce}</h3>
-    <div class="fld"><label>Игрок / игра</label><div style="font-size:12.5px">${esc(s.username || '#' + s.user_id)} · ${esc(gameName(s.game_id))}</div></div>
-    <div class="fld"><label>Seed (server:client:nonce)</label><input class="inp mono" readonly value="${esc(s.seed)}"></div>
-    <div class="fld"><label>Записанный выигрыш</label><div class="gold-t" style="font-size:16px;font-weight:800">${fmt(s.win)} ${CUR}</div></div>
+  const titleId = s.spinId ? `#${s.spinId}` : (s.nonce != null ? `#${s.nonce}` : '');
+  const m = openModal(`<h3>Воспроизведение спина ${titleId} · ${esc(gameName(s.game_id))}</h3>
+    <div class="set-grid" style="margin-bottom:10px">
+      ${s.username ? `<div class="fld" style="margin:0"><label>Игрок</label><div style="font-size:12.5px">${esc(s.username)}</div></div>` : ''}
+      ${s.bet != null ? `<div class="fld" style="margin:0"><label>Ставка</label><div style="font-size:12.5px">${fmt(s.bet)} ${CUR}${s.mode && s.mode !== 'normal' ? ` (${esc(s.mode)})` : ''}</div></div>` : ''}
+      ${s.win != null ? `<div class="fld" style="margin:0"><label>Ожидаемый выигрыш</label><div class="gold-t" style="font-size:14px;font-weight:800">${fmt(s.win)} ${CUR}</div></div>` : ''}
+    </div>
+    ${s.seed ? `<div class="fld"><label>Seed</label><input class="inp mono" readonly value="${esc(s.seed)}"></div>` : ''}
     <div id="svm-res"><div class="spinner" style="margin:10px 0"></div></div>
-    <div class="row-btns"><button class="btn btn-ghost" data-close>Закрыть</button></div>`, { wide: false });
-  api('/api/admin/lab/verify', { gameId: s.game_id, seed: s.seed, bet: s.bet, mode: s.mode || '' }).then(r => {
-    if (r.unsupported) { m.querySelector('#svm-res').innerHTML = `<div class="banner info" style="margin:0">${icon('info', 14)} ${esc(r.message)}</div>`; return; }
-    const ok = Math.abs(r.totalWin - s.win) < 0.01;
-    m.querySelector('#svm-res').innerHTML = `
-      <div class="stat-cards" style="margin-bottom:12px">
-        <div class="stat-card"><b>${fmt(r.totalWin)} ${CUR}</b><span>пересчитано по сиду</span></div>
-        <div class="stat-card"><b>${r.roundsCount}</b><span>сцен результата${r.fs ? ' · бонус +'+fmt(r.featureWin)+' жет.' : ''}</span></div>
-      </div>
-      ${ok ? '<span class="tag ok" style="font-size:12px;padding:7px 12px">' + icon('check', 14) + ' Совпадает — спин честный</span>'
-        : '<span class="tag bad" style="font-size:12px;padding:7px 12px">' + icon('x', 14) + ' Расхождение!</span>'}
-      <div class="hint" style="margin-top:10px">Хэш серверного сида: <span class="mono">${esc(r.seedHash)}</span></div>`;
-  }).catch(e => { m.querySelector('#svm-res').innerHTML = `<div class="banner warn" style="margin:0">${esc(e.message)}</div>`; });
+    <div class="row-btns"><button class="btn btn-ghost" data-close>Закрыть</button></div>`, { wide: true });
+  const payload = s.spinId ? { spinId: s.spinId } : { gameId: s.game_id, seed: s.seed, bet: s.bet, mode: s.mode || '' };
+  api('/api/admin/lab/verify', payload).then(r => {
+    renderReplayViewer(m.querySelector('#svm-res'), r, s.win ?? null);
+  }).catch(e => {
+    m.querySelector('#svm-res').innerHTML = `<div class="banner warn" style="margin:0">${icon('x', 14)} ${esc(e.message)}</div>`;
+  });
 }
 
 /* ================= settings ================= */

@@ -25,6 +25,8 @@ import { engine21Spin } from './lib/engine21.js';
 import { normRounds } from './lib/protocol21.js';
 import { bonus21Options } from './lib/bonus21.js';
 import { handleAdmin } from './lib/admin.js';
+import { handleLabAdmin } from './lib/lab-admin.js';
+import { ensureSpinSeedSchema, recordSpinSeed } from './lib/spin-seeds.js';
 import { FALLEN, fallenSchema, fallenResume, fallenPaid, fallenChoose } from './lib/fallen-wallet21.js';
 import { BOOK,bookSchema,bookResume,bookPaid,bookCollect,bookProgress } from './lib/book-wallet21.js';
 import { WALKING,walkingSchema,walkingResume,walkingPaid,walkingCollect,walkingProgress } from './lib/walking-wallet21.js';
@@ -48,6 +50,7 @@ const round2 = x => Math.round(x * 100) / 100;
 
 seed();
 seedRoot();
+ensureSpinSeedSchema(db);
 fallenSchema(db);
 tokenWalletSchema(db);
 bookSchema(db);
@@ -382,7 +385,18 @@ async function handleApi(req, res, url) {
     }
     if (p === '/api/sync/fallen/choice' && method === 'POST') {
       if (!guardActive(u, res)) return;
-      try { return json(res, 200, fallenChoose(db,u.id,body)); }
+      try {
+        const out = fallenChoose(db, u.id, body);
+        try {
+          const cyc = db.prepare('SELECT seed, stake, options_json, choice FROM fallen_cycles WHERE user_id=? AND spin_id=?').get(u.id, out.id);
+          if (cyc && cyc.choice !== null && cyc.choice !== undefined) {
+            const opts = JSON.parse(cyc.options_json || '{}');
+            opts.fsSymbol = Number(cyc.choice) + 3;
+            recordSpinSeed(db, { spinId: out.id, userId: u.id, gameId: FALLEN, nonce: out.nonce, tag: 'fallen-v1', derivedSeed: cyc.seed, stake: cyc.stake, bet: out.bet, options: opts });
+          }
+        } catch {}
+        return json(res, 200, out);
+      }
       catch (err) { if (!err.status) console.error('Fallen choice failed',err); return json(res, err.status||500, {error:'fallen_choice',message:err.status?err.message:'Fallen settlement failed'}); }
     }
     if (p === '/api/sync/spin' && method === 'POST') {
@@ -455,7 +469,19 @@ async function handleApi(req, res, url) {
       }
       if (game.id===FALLEN) {
         simAccount(u.id);
-        try { return json(res, 200, fallenPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`fallen-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
+        try {
+          const out = fallenPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`fallen-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'));
+          try {
+            const cyc = db.prepare('SELECT seed, stake, options_json, choice FROM fallen_cycles WHERE user_id=? AND spin_id=?').get(u.id, out.id);
+            if (cyc) {
+              const opts = JSON.parse(cyc.options_json || '{}');
+              if (cyc.choice !== null && cyc.choice !== undefined) opts.fsSymbol = Number(cyc.choice) + 3;
+              else if (out.result?.pendingChoice) opts.deferChoice = true;
+              recordSpinSeed(db, { spinId: out.id, userId: u.id, gameId: FALLEN, nonce: out.nonce, tag: 'fallen-v1', derivedSeed: cyc.seed, stake: cyc.stake, bet: out.bet, options: opts });
+            }
+          } catch {}
+          return json(res, 200, out);
+        }
         catch (err) { if (!err.status) console.error('Fallen spin failed',err); return json(res, err.status||500, {error:'fallen_spin',message:err.status?err.message:'Fallen settlement failed'}); }
       }
       if (PRAGMATIC_GAMES.has(game.id)) {
@@ -516,8 +542,9 @@ async function handleApi(req, res, url) {
         } else db.prepare('DELETE FROM fs_sessions WHERE user_id = ?').run(u.id);
         db.prepare('INSERT OR IGNORE INTO games (id, plays) VALUES (?, 0)').run(game.id);
         db.prepare('UPDATE games SET plays = plays + 1 WHERE id = ?').run(game.id);
-        db.exec('COMMIT');
         const id = Number(row.lastInsertRowid);
+        recordSpinSeed(db, { spinId: id, userId: u.id, gameId: game.id, nonce, serverSeed: u.server_seed, clientSeed: u.client_seed, stake: purchase.stake, bet, options: purchase.options });
+        db.exec('COMMIT');
         return json(res, 200, { id, balance:tokens, tokens, bet, win, k:bet > 0 ? win / bet : 1, fs:!!result.fs, buy:bought, nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, result, rounds:normRounds(result), replay:{ bet, win, fs:!!result.fs, buy:bought, grade: result.modelGrade || mathGrade(game) } });
       } catch (err) {
         db.exec('ROLLBACK');
@@ -632,8 +659,10 @@ async function handleApi(req, res, url) {
         .run(u.id, game.id, bet, win, nonce, result.fs ? 1 : 0, result.modelGrade || mathGrade(game), JSON.stringify(result), now);
       db.prepare('INSERT OR IGNORE INTO games (id, plays) VALUES (?, 0)').run(game.id);
       db.prepare('UPDATE games SET plays = plays + 1 WHERE id = ?').run(game.id);
+      const id = Number(row.lastInsertRowid);
+      recordSpinSeed(db, { spinId: id, userId: u.id, gameId: game.id, nonce, serverSeed: u.server_seed, clientSeed: u.client_seed, stake: bet, bet, options: simOptions });
       db.exec('COMMIT');
-      return json(res, 200, { id:Number(row.lastInsertRowid), tokens, bet, win, nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, game:{id:game.id,name:game.name,grade:result.modelGrade || mathGrade(game),source:game.source}, result });
+      return json(res, 200, { id, tokens, bet, win, nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, game:{id:game.id,name:game.name,grade:result.modelGrade || mathGrade(game),source:game.source}, result });
     } catch (err) {
       db.exec('ROLLBACK');
       console.error('sim spin settlement failed', game.id, err);
@@ -756,7 +785,10 @@ function openBrowser(url) {
     try {
       const url = new URL(req.url, 'http://localhost');
       const p = url.pathname;
-      if (p.startsWith('/api/admin/')) return await handleAdmin(req, res, url, { json, readBody, createSession, getUser });
+      if (p.startsWith('/api/admin/')) {
+        if (await handleLabAdmin(req, res, url, { json, readBody, getUser })) return;
+        return await handleAdmin(req, res, url, { json, readBody, createSession, getUser });
+      }
       if (p.startsWith('/api/')) return await handleApi(req, res, url);
       if (p === '/__game-bootstrap.js') {
         const id = url.searchParams.get('game') || '';
