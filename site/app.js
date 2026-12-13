@@ -1,4 +1,4 @@
-/* AURUM PlayDemo — catalog + server-backed virtual-credit simulations. */
+/* AURUM PlayDemo — catalog + server-backed virtual-dollar (USD) simulations. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -27,7 +27,10 @@
   const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const icon = n => `<svg aria-hidden="true"><use href="#i-${n}"></use></svg>`;
   const money = n => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
-  const CUR = 'CR';
+  const usd = n => {
+    const v = Math.round((Number(n) || 0) * 100) / 100;
+    return (v < 0 ? '-$' : '$') + money(Math.abs(v));
+  };
   const drawer = $('#side-menu'), menuOpen = $('#menu-open'), search = $('#search'), grid = $('#game-grid');
   const gamePage = $('#game-page'), modalRoot = $('#modal-root');
   let frame = $('#game-frame');
@@ -114,11 +117,11 @@
       ha.innerHTML = html; da.innerHTML = `<div class="drawer-auth-row">${html}</div>`;
     } else {
       const staff = me.role && me.role !== 'user';
-      ha.innerHTML = `<button class="bal-chip" type="button" data-account title="Virtual credits"><span>CREDITS · TOP UP</span><strong>${money(me.tokens)} ${CUR}</strong></button>`
+      ha.innerHTML = `<button class="bal-chip" type="button" data-account title="Virtual USD balance"><span>USD · TOP UP</span><strong>${usd(me.tokens)}</strong></button>`
         + `<div class="user-chip"><button class="user-btn" type="button" data-account>${icon('user')}<span>Logged as <b>${esc(me.username)}</b></span></button>`
         + (staff ? `<a class="user-admin" href="/admin" target="_blank" rel="noopener" title="Admin Panel">${icon('shield')}</a>` : '')
         + `<button class="user-logout" type="button" data-logout title="Sign Out">${icon('logout')}</button></div>`;
-      da.innerHTML = `<div class="drawer-auth-row in"><button class="auth-btn solid" type="button" data-account>${icon('wallet')} ${money(me.tokens)} ${CUR}</button><button class="auth-btn ghost" type="button" data-logout>${icon('logout')} Sign Out</button></div>`;
+      da.innerHTML = `<div class="drawer-auth-row in"><button class="auth-btn solid" type="button" data-account>${icon('wallet')} ${usd(me.tokens)}</button><button class="auth-btn ghost" type="button" data-logout>${icon('logout')} Sign Out</button></div>`;
     }
   }
   async function loadMe() {
@@ -149,7 +152,7 @@
         <label class="reg-only"${reg ? '' : ' hidden'}>Email<input name="email" type="email" autocomplete="email" placeholder="you@mail.com"></label>
         <label>Password<input name="password" type="password" required minlength="6" autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="••••••"></label>
         <button class="auth-submit" type="submit">${reg ? 'Create Account' : 'Sign In'}</button>
-        <p class="auth-note">${reg ? 'New accounts start with 10,000 virtual credits for local play.' : 'No account yet? Switch to the Sign Up tab.'}</p>
+        <p class="auth-note">${reg ? 'New accounts start with $10,000.00 in virtual dollars for local play.' : 'No account yet? Switch to the Sign Up tab.'}</p>
       </form>`);
     box.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => openAuth(b.dataset.tab)));
     box.querySelector('#auth-form').addEventListener('submit', async e => {
@@ -171,23 +174,23 @@
     if (!me) { openAuth('login'); return; }
     const box = openModal(`
       <div class="acc-head"><h2>Account</h2><span class="acc-user">Logged as <b>${esc(me.username)}</b></span></div>
-      <div class="acc-bal"><span>VIRTUAL CREDITS</span><strong id="acc-bal">${money(me.tokens)} ${CUR}</strong></div>
-      <div class="acc-tabs"><button type="button" data-atab="wallet" class="on">Add Credits</button><button type="button" data-atab="profile">Profile</button></div>
+      <div class="acc-bal"><span>VIRTUAL DOLLARS (USD)</span><strong id="acc-bal">${usd(me.tokens)}</strong></div>
+      <div class="acc-tabs"><button type="button" data-atab="wallet" class="on">Add Dollars</button><button type="button" data-atab="profile">Profile</button></div>
       <div class="acc-pane" id="pane-wallet">
-        <p class="acc-sub">Local test balance. Credits cannot be purchased, withdrawn, or exchanged.</p>
+        <p class="acc-sub">Local test balance in USD. Virtual dollars cannot be purchased, withdrawn, or exchanged.</p>
         <form id="token-topup-form" class="money-form">
-          <label for="token-amount">Top-up amount (add to balance)</label>
+          <label for="token-amount">Top-up amount in USD (add to balance)</label>
           <div class="token-presets" aria-label="Quick amount presets">
-            <button type="button" data-token-amount="10000">+10,000</button>
-            <button type="button" data-token-amount="100000">+100,000</button>
-            <button type="button" data-token-amount="1000000">+1,000,000</button>
+            <button type="button" data-token-amount="10000">+$10,000</button>
+            <button type="button" data-token-amount="100000">+$100,000</button>
+            <button type="button" data-token-amount="1000000">+$1,000,000</button>
           </div>
           <div class="money-row"><input id="token-amount" name="amount" type="number" min="1" max="100000000" step="0.01" value="100000" inputmode="decimal" required aria-describedby="token-limits"></div>
-          <p id="token-limits" class="token-hint">From 1 to 100,000,000 per request. Maximum balance is 1,000,000,000 credits. Free, no payment.</p>
-          <button class="acc-btn green" type="submit">Add Credits</button>
+          <p id="token-limits" class="token-hint">From $1 to $100,000,000 per request. Maximum balance is $1,000,000,000. Free, no payment.</p>
+          <button class="acc-btn green" type="submit">Add Dollars</button>
         </form>
         <p class="token-hint">If a game is already open, finish the current round and reopen it to refresh the in-game counter.</p>
-        <details class="token-reset"><summary>Reset test balance</summary><button class="acc-btn" type="button" id="reset-tokens">Reset balance to 10,000 credits</button></details>
+        <details class="token-reset"><summary>Reset test balance</summary><button class="acc-btn" type="button" id="reset-tokens">Reset balance to $10,000</button></details>
         <div class="acc-msg" id="wallet-msg" role="status" aria-live="polite" hidden></div>
         <h3 class="acc-sub">Recent top-ups</h3><div id="token-history" class="tx-list"><p class="tx-empty">Loading…</p></div>
         <p class="acc-sub">Seed: <span class="mono">${esc(me.pf?.clientSeed || '—')}</span> · nonce: ${Number(me.pf?.nonce || 0)}</p>
@@ -207,13 +210,13 @@
       box.querySelector('#pane-profile').hidden = b.dataset.atab !== 'profile';
     }));
     const accountOwner=me.id;
-    const setBal = v => { if(me?.id!==accountOwner)return; me.tokens = v; box.querySelector('#acc-bal').textContent = money(v) + ' ' + CUR; renderAuth(); };
+    const setBal = v => { if(me?.id!==accountOwner)return; me.tokens = v; box.querySelector('#acc-bal').textContent = usd(v); renderAuth(); };
     const msg = (el, text, ok) => { el.textContent = text; el.className = 'acc-msg' + (ok ? ' ok' : ' bad'); el.hidden = false; };
     const balanceReady=api('/api/sim/account',null,'GET').then(j=>setBal(j.tokens)).catch(()=>{});
     const history = async () => {
       try {
         const j = await api('/api/sim/topup', null, 'GET');
-        box.querySelector('#token-history').innerHTML = j.history.length ? j.history.map(row => `<div class="tx"><span>Free Credits</span><time>${esc(new Date(row.created_at).toLocaleString('en-US'))}</time><strong class="tx-amt">+${money(row.amount)}</strong></div>`).join('') : '<p class="tx-empty">No top-ups yet</p>';
+        box.querySelector('#token-history').innerHTML = j.history.length ? j.history.map(row => `<div class="tx"><span>Free Dollars</span><time>${esc(new Date(row.created_at).toLocaleString('en-US'))}</time><strong class="tx-amt">+${usd(row.amount)}</strong></div>`).join('') : '<p class="tx-empty">No top-ups yet</p>';
       } catch { box.querySelector('#token-history').textContent = 'History unavailable. Reopen Account to try again.'; }
     };
     history();
@@ -231,13 +234,13 @@
       try {
         await balanceReady;
         const j=await api('/api/sim/topup',pendingTopup);pendingTopup=null;setBal(j.tokens);
-        msg(box.querySelector('#wallet-msg'),`Added ${money(j.amount)} virtual credits.`,true);history();
+        msg(box.querySelector('#wallet-msg'),`Added ${usd(j.amount)} in virtual dollars.`,true);history();
       } catch(er) { msg(box.querySelector('#wallet-msg'),er.message+' If the response was lost, retry the same amount without closing Account.',false); }
       finally { button.disabled=false;reset.disabled=false; }
     });
     box.querySelector('#reset-tokens').addEventListener('click', async () => {
       const button=box.querySelector('#reset-tokens'),topupButton=topupForm.querySelector('[type="submit"]'); button.disabled=true;topupButton.disabled=true;
-      try { await balanceReady; const j=await api('/api/sim/reset', {}); setBal(j.tokens); msg(box.querySelector('#wallet-msg'),'Balance reset to 10,000 credits.',true); }
+      try { await balanceReady; const j=await api('/api/sim/reset', {}); setBal(j.tokens); msg(box.querySelector('#wallet-msg'),'Balance reset to $10,000.00.',true); }
       catch(er) { msg(box.querySelector('#wallet-msg'),er.message,false); }
       finally { button.disabled=false;topupButton.disabled=false; }
     });

@@ -1,5 +1,5 @@
 const TOKEN_KEY = 'aurum_admin_token';
-const CUR = 'CR';
+const CUR = '$';
 let ME = null;
 let CUR_SEC = 'dash';
 let GAMES_META = null;
@@ -22,6 +22,8 @@ const SEC_LABEL = Object.fromEntries(SECTIONS.map(([id, l]) => [id, l]));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const usd = n => { const v = Math.round((Number(n) || 0) * 100) / 100; return (v < 0 ? '-$' : '$') + fmt(Math.abs(v)); };
+const signedUsd = n => { const v = Math.round((Number(n) || 0) * 100) / 100; return (v > 0 ? '+$' : v < 0 ? '-$' : '$') + fmt(Math.abs(v)); };
 const fmtInt = n => (Number(n) || 0).toLocaleString('en-US');
 const fmtDate = ts => new Date(ts).toLocaleString('en-US', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
 const can = (sec, lvl = 1) => !!ME && (ME.role === 'admin' || (Number(ME.perms?.[sec]) || 0) >= lvl);
@@ -203,21 +205,21 @@ async function pageDash(main) {
   await gamesMeta();
   const canSpins = can('spins');
   const tile = (val, label, color, sub = '') => `<div class="stat" style="--sc:${color}"><b>${val}</b><span>${label}</span>${sub ? `<small>${sub}</small></div>` : '</div>'}`;
-  const spinRows = s.recentSpins.map(x => `<tr><td class="mono">${fmtDate(x.created_at)}</td><td>${esc(x.username || '#' + x.user_id)}</td><td>${esc(gameName(x.game_id))}</td><td class="num">${fmt(x.bet)}</td><td class="num ${x.win > 0 ? 'pos' : ''}">${fmt(x.win)}</td><td>${x.fs ? '<span class="tag gold">FS</span>' : '—'}</td>${canSpins ? `<td><button class="btn btn-ghost btn-sm" data-dspin="${x.id}" title="Verify spin by seed">${icon('shield', 13)}</button></td>` : ''}</tr>`).join('');
-  const userRows = s.recentUsers.map(u => `<tr><td>${esc(u.username)}</td><td class="mono">${esc(u.email || '—')}</td><td class="num gold-t">${fmt(u.tokens)}</td><td>${u.blocked ? '<span class="tag bad">blocked</span>' : '<span class="tag ok">active</span>'}</td><td class="mono">${fmtDate(u.created_at)}</td></tr>`).join('');
+  const spinRows = s.recentSpins.map(x => `<tr><td class="mono">${fmtDate(x.created_at)}</td><td>${esc(x.username || '#' + x.user_id)}</td><td>${esc(gameName(x.game_id))}</td><td class="num">${usd(x.bet)}</td><td class="num ${x.win > 0 ? 'pos' : ''}">${usd(x.win)}</td><td>${x.fs ? '<span class="tag gold">FS</span>' : '—'}</td>${canSpins ? `<td><button class="btn btn-ghost btn-sm" data-dspin="${x.id}" title="Verify spin by seed">${icon('shield', 13)}</button></td>` : ''}</tr>`).join('');
+  const userRows = s.recentUsers.map(u => `<tr><td>${esc(u.username)}</td><td class="mono">${esc(u.email || '—')}</td><td class="num gold-t">${usd(u.tokens)}</td><td>${u.blocked ? '<span class="tag bad">blocked</span>' : '<span class="tag ok">active</span>'}</td><td class="mono">${fmtDate(u.created_at)}</td></tr>`).join('');
   const topRows = s.topGames.map(g => {
     const ggr = g.b - g.w;
-    return `<tr><td>${esc(gameName(g.game_id))}</td><td class="num">${fmtInt(g.c)}</td><td class="num">${fmt(g.b)}</td><td class="num ${ggr >= 0 ? 'pos' : 'neg'}">${fmt(ggr)}</td><td class="num">${g.b > 0 ? (g.w / g.b * 100).toFixed(1) + '%' : '—'}</td></tr>`;
+    return `<tr><td>${esc(gameName(g.game_id))}</td><td class="num">${fmtInt(g.c)}</td><td class="num">${usd(g.b)}</td><td class="num ${ggr >= 0 ? 'pos' : 'neg'}">${usd(ggr)}</td><td class="num">${g.b > 0 ? (g.w / g.b * 100).toFixed(1) + '%' : '—'}</td></tr>`;
   }).join('');
   main.innerHTML = `
-  <div class="page-head"><h1>Simulator Dashboard</h1><p>Spins and virtual credits overview</p>
+  <div class="page-head"><h1>Simulator Dashboard</h1><p>Spins and virtual USD overview</p>
     <button class="btn btn-ghost btn-sm" id="dash-refresh" style="margin-left:auto">${icon('refresh', 14)} Refresh</button></div>
   <div class="stat-grid">
     ${tile(fmtInt(s.users), 'Players', 'var(--accent)')}
     ${tile(fmtInt(s.spins), 'Total Spins', 'var(--violet)', `today: ${fmtInt(s.todaySpins)}`)}
-    ${tile(fmt(s.turnover) + ' ' + CUR, 'Total Credits Wagered', 'var(--gold)')}
-    ${tile(fmt(s.ggr) + ' ' + CUR, 'Net Bets − Payouts', s.ggr >= 0 ? 'var(--green)' : 'var(--red)', `today: ${fmt(s.todayGgr)} ${CUR}`)}
-    ${tile(fmt(s.biggest) + ' ' + CUR, 'Max Win', 'var(--gold)')}
+    ${tile(usd(s.turnover), 'Total USD Wagered', 'var(--gold)')}
+    ${tile(usd(s.ggr), 'Net Bets − Payouts', s.ggr >= 0 ? 'var(--green)' : 'var(--red)', `today: ${usd(s.todayGgr)}`)}
+    ${tile(usd(s.biggest), 'Max Win', 'var(--gold)')}
     ${tile(fmtInt(s.staff), 'Staff', 'var(--violet)')}
   </div>
   <div class="grid-2">
@@ -225,10 +227,10 @@ async function pageDash(main) {
       <div class="table-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Player</th><th>Game</th><th class="num">Bet</th><th class="num">Win</th><th>FS</th>${canSpins ? '<th></th>' : ''}</tr></thead>
       <tbody>${spinRows || `<tr><td colspan="${canSpins ? 7 : 6}" class="empty">No spins yet</td></tr>`}</tbody></table></div></div>
     <div class="card"><div class="card-h">${icon('users', 15)} New Players</div>
-      <div class="table-wrap"><table class="tbl"><thead><tr><th>Username</th><th>Email</th><th class="num">Credits</th><th>Status</th><th>Created</th></tr></thead>
+      <div class="table-wrap"><table class="tbl"><thead><tr><th>Username</th><th>Email</th><th class="num">Balance</th><th>Status</th><th>Created</th></tr></thead>
       <tbody>${userRows || '<tr><td colspan="5" class="empty">No players yet</td></tr>'}</tbody></table></div></div>
   </div>
-  <div class="card"><div class="card-h">${icon('chart', 15)} Top Games by Spins <span class="sub">amounts shown in virtual credits</span></div>
+  <div class="card"><div class="card-h">${icon('chart', 15)} Top Games by Spins <span class="sub">amounts shown in virtual USD</span></div>
     <div class="table-wrap"><table class="tbl"><thead><tr><th>Game</th><th class="num">Spins</th><th class="num">Turnover</th><th class="num">GGR</th><th class="num">Observed RTP</th></tr></thead>
     <tbody>${topRows || '<tr><td colspan="5" class="empty">No data yet</td></tr>'}</tbody></table></div></div>`;
   main.querySelector('#dash-refresh').addEventListener('click', () => go('dash'));
@@ -247,10 +249,10 @@ async function pageUsers(main, params) {
   const rows = r.users.map(u => `<tr>
     <td class="mono">#${u.id}</td>
     <td><b>${esc(u.username)}</b><div style="font-size:10.5px;color:var(--faint)">${esc(u.email || 'no email set')}</div></td>
-    <td class="num gold-t"><b>${fmt(u.tokens)}</b></td>
+    <td class="num gold-t"><b>${usd(u.tokens)}</b></td>
     <td class="num">${fmtInt(u.spins)}</td>
-    <td class="num">${fmt(u.turnover)}</td>
-    <td class="num ${u.net >= 0 ? 'pos' : 'neg'}">${u.net >= 0 ? '+' : ''}${fmt(u.net)}</td>
+    <td class="num">${usd(u.turnover)}</td>
+    <td class="num ${u.net >= 0 ? 'pos' : 'neg'}">${signedUsd(u.net)}</td>
     <td>${u.verified ? '<span class="tag ok">yes</span>' : '<span class="tag dim">no</span>'}</td>
     <td>${u.blocked ? '<span class="tag bad">blocked</span>' : '<span class="tag ok">active</span>'}</td>
     <td class="mono">${fmtDate(u.createdAt)}</td>
@@ -268,7 +270,7 @@ async function pageUsers(main, params) {
     <button class="btn btn-ghost btn-sm" id="u-refresh">${icon('refresh', 14)} Refresh</button>
   </div>
   <div class="card"><div class="table-wrap"><table class="tbl">
-    <thead><tr><th>ID</th><th>Player</th><th class="num">Credits</th><th class="num">Spins</th><th class="num">Wagered</th><th class="num">Win − Bet</th><th>Verified</th><th>Status</th><th>Created</th><th></th></tr></thead>
+    <thead><tr><th>ID</th><th>Player</th><th class="num">Balance</th><th class="num">Spins</th><th class="num">Wagered</th><th class="num">Win − Bet</th><th>Verified</th><th>Status</th><th>Created</th><th></th></tr></thead>
     <tbody>${rows || '<tr><td colspan="10" class="empty">No matching players</td></tr>'}</tbody></table></div></div>`;
   const search = () => go('users', { q: main.querySelector('#u-q').value.trim() });
   main.querySelector('#u-search').addEventListener('click', search);
@@ -333,7 +335,7 @@ async function pageGames(main) {
     <thead><tr><th>Game</th><th>Engine</th><th>On</th><th class="num">Sample RTP</th><th class="num">Spins</th><th class="num">Pub. Ref</th><th>Status</th><th></th></tr></thead>
     <tbody>${rows}</tbody></table></div></div>
   <div class="card"><div class="card-b" style="font-size:12px;color:var(--dim);line-height:1.6">
-    ${icon('info', 14)} <b>How it works:</b> disabled games are hidden from the player catalog. Sample RTP and spin counts reflect virtual-credit sessions. Outcomes come directly from the server model; the reference target setting does not alter spin results. Expand any game row for rules and source details.
+    ${icon('info', 14)} <b>How it works:</b> disabled games are hidden from the player catalog. Sample RTP and spin counts reflect virtual-USD sessions. Outcomes come directly from the server model; the reference target setting does not alter spin results. Expand any game row for rules and source details.
   </div></div>`;
   main.querySelectorAll('[data-lab]').forEach(b => b.addEventListener('click', () => go('lab', { gameId: b.dataset.lab })));
   if (!act) return;
@@ -357,7 +359,7 @@ function syncLabFormOptions(main, state, ids) {
   const modeSel = main.querySelector(ids.mode);
   if (!cfg.bets.some(b => Math.abs(b - Number(state.bet)) < 1e-8)) state.bet = cfg.defaultBet;
   if (!cfg.modes.some(m => m.id === state.mode)) state.mode = cfg.modes[0].id;
-  betSel.innerHTML = cfg.bets.map(b => `<option value="${b}" ${Math.abs(b - state.bet) < 1e-8 ? 'selected' : ''}>${b} ${CUR}</option>`).join('');
+  betSel.innerHTML = cfg.bets.map(b => `<option value="${b}" ${Math.abs(b - state.bet) < 1e-8 ? 'selected' : ''}>${usd(b)}</option>`).join('');
   modeSel.innerHTML = cfg.modes.map(m => `<option value="${esc(m.id)}" ${m.id === state.mode ? 'selected' : ''}>${esc(m.label)}</option>`).join('');
   return cfg;
 }
@@ -373,8 +375,8 @@ function renderReplayViewer(box, r, expectedWin = null) {
   if (targetWin != null) {
     const ok = r.matched !== null ? r.matched : Math.abs(r.totalWin - targetWin) < 0.011;
     matchBadge = ok
-      ? `<span class="tag ok" style="font-size:11.5px;padding:6px 11px">${icon('check', 14)} Matches recorded spin (${fmt(targetWin)} ${CUR}) — verified</span>`
-      : `<span class="tag bad" style="font-size:11.5px;padding:6px 11px">${icon('x', 14)} Mismatch! Recorded: ${fmt(targetWin)} ${CUR}, replayed: ${fmt(r.totalWin)} ${CUR}</span>`;
+      ? `<span class="tag ok" style="font-size:11.5px;padding:6px 11px">${icon('check', 14)} Matches recorded spin (${usd(targetWin)}) — verified</span>`
+      : `<span class="tag bad" style="font-size:11.5px;padding:6px 11px">${icon('x', 14)} Mismatch! Recorded: ${usd(targetWin)}, replayed: ${usd(r.totalWin)}</span>`;
   }
 
   box.innerHTML = `
@@ -384,8 +386,8 @@ function renderReplayViewer(box, r, expectedWin = null) {
       ${r.maxWinReached ? `<span class="tag gold">MAX WIN CAP</span>` : ''}
     </div>
     <div class="stat-cards" style="margin:0 0 12px">
-      <div class="stat-card"><b class="gold-t">${fmt(r.totalWin)} ${CUR}</b><span>total (${r.bet > 0 ? (r.totalWin / r.bet).toFixed(2) : '0.00'}× of cost ${fmt(r.bet)})</span></div>
-      <div class="stat-card"><b>${fmt(r.baseWin)} / ${fmt(r.featureWin)}</b><span>base / bonus · ${r.roundsCount} ${r.truncatedRounds ? '(showing first 60)' : 'round(s)'}</span></div>
+      <div class="stat-card"><b class="gold-t">${usd(r.totalWin)}</b><span>total (${r.bet > 0 ? (r.totalWin / r.bet).toFixed(2) : '0.00'}× of cost ${usd(r.bet)})</span></div>
+      <div class="stat-card"><b>${usd(r.baseWin)} / ${usd(r.featureWin)}</b><span>base / bonus · ${r.roundsCount} ${r.truncatedRounds ? '(showing first 60)' : 'round(s)'}</span></div>
       <div class="stat-card"><b class="mono" style="font-size:11px;word-break:break-all">${esc((r.seedHash || '').slice(0, 20))}…</b><span>server seed hash</span></div>
     </div>
     ${rounds.length > 1 ? `<div class="round-pills" id="rv-pills"></div>` : ''}
@@ -419,16 +421,16 @@ function renderReplayViewer(box, r, expectedWin = null) {
           const desc = h.label
             ? esc(h.label)
             : `${h.line === 0 ? 'Full Screen' : (h.line != null ? 'Line ' + h.line : 'Combination')}${h.symbol != null ? ' · ' + esc(symName(h.symbol)) : ''}${h.count ? ' ×' + h.count : ''}`;
-          return `<div class="hit-item"><span>${desc}</span><b class="pos">+${fmt(h.pay)} ${CUR}</b></div>`;
+          return `<div class="hit-item"><span>${desc}</span><b class="pos">+${usd(h.pay)}</b></div>`;
         }).join('')}</div>`
-      : `<div class="hint">No winning lines in this round (${fmt(rd.win)} ${CUR}).</div>`;
+      : `<div class="hint">No winning lines in this round (${usd(rd.win)}).</div>`;
     const orbsHtml = rd.orbs && rd.orbs.length
       ? `<div class="hint" style="margin-top:6px">Multipliers/orbs: ${rd.orbs.map(o => `<span class="tag gold">${o.mult || o}×</span>`).join(' ')}</div>`
       : '';
     box.querySelector('#rv-stage').innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin-top:4px">
         <b>${rd.mode === 'base' ? 'Base Round' : `Bonus / Free Spin #${rd.fsIndex || rd.index}`}</b>
-        <span class="${rd.win > 0 ? 'pos' : ''}" style="font-weight:700">${fmt(rd.win)} ${CUR}${rd.stepsCount > 1 ? ` · cascades: ${rd.stepsCount}` : ''}</span>
+        <span class="${rd.win > 0 ? 'pos' : ''}" style="font-weight:700">${usd(rd.win)}${rd.stepsCount > 1 ? ` · cascades: ${rd.stepsCount}` : ''}</span>
       </div>
       ${gridHtml}${hitsHtml}${orbsHtml}
     `;
@@ -511,8 +513,8 @@ async function pageLab(main, params = {}) {
     const maxSp = modeObj?.buy ? 25000 : 100000;
     const cost = Math.round((Number(LAB.bet) * (modeObj?.mult || 1)) * 100) / 100;
     main.querySelector('#lab-cost-hint').innerHTML = modeObj?.mult && modeObj.mult !== 1
-      ? `Cost per spin in this mode: <b class="gold-t">${fmt(cost)} ${CUR}</b> (×${modeObj.mult} of base bet)`
-      : `Cost per spin: <b>${fmt(cost)} ${CUR}</b>`;
+      ? `Cost per spin in this mode: <b class="gold-t">${usd(cost)}</b> (×${modeObj.mult} of base bet)`
+      : `Cost per spin: <b>${usd(cost)}</b>`;
     const slider = main.querySelector('#lab-spins');
     const numInp = main.querySelector('#lab-spins-num');
     slider.max = String(maxSp);
@@ -550,7 +552,7 @@ async function pageLab(main, params = {}) {
     }
     const rows = LAB_RUNS.map((run, idx) => `<tr>
       <td class="mono">${fmtDate(run.createdAt)}</td>
-      <td><b>${esc(gameName(run.gameId))}</b><div style="font-size:10.5px;color:var(--faint)">${esc(run.mode)} · bet ${run.bet} (${fmt(run.costPerSpin)})</div></td>
+      <td><b>${esc(gameName(run.gameId))}</b><div style="font-size:10.5px;color:var(--faint)">${esc(run.mode)} · bet ${usd(run.bet)} (${usd(run.costPerSpin)})</div></td>
       <td class="num">${fmtInt(run.spins)}</td>
       <td class="num gold-t"><b>${run.totalRtp.toFixed(2)}%</b></td>
       <td class="num">${run.hitPct.toFixed(1)}% / ${run.fsPct.toFixed(2)}%</td>
@@ -672,7 +674,7 @@ function drawLabResult(box, r, main) {
           <tbody>${r.notableSpins.map((ns, idx) => `<tr>
             <td class="mono">#${fmtInt(ns.index)}</td>
             <td><span class="tag ${ns.win > 0 ? 'gold' : 'dim'}">${esc(ns.tag || 'Spin')}</span></td>
-            <td class="num ${ns.win > 0 ? 'pos' : ''}"><b>${fmt(ns.win)} ${CUR}</b></td>
+            <td class="num ${ns.win > 0 ? 'pos' : ''}"><b>${usd(ns.win)}</b></td>
             <td class="num">${Number(ns.x || 0).toFixed(2)}×</td>
             <td>${ns.fs ? '<span class="tag gold">FS</span>' : '—'}</td>
             <td class="mono" style="max-width:220px;overflow:hidden;text-overflow:ellipsis" title="${esc(ns.seed)}">${esc(ns.seed)}</td>
@@ -682,7 +684,7 @@ function drawLabResult(box, r, main) {
             </div></td>
           </tr>`).join('')}</tbody></table></div></div>`
       : '';
-    box.innerHTML = `<div class="card"><div class="card-h">${icon('chart', 15)} Simulation Result <span class="sub">${esc(r.gameName)} · ${esc(r.modeLabel || r.mode || '')} · bet ${r.bet} (${fmt(r.costPerSpin || r.bet)} ${CUR}/spin)</span></div><div class="card-b">
+    box.innerHTML = `<div class="card"><div class="card-h">${icon('chart', 15)} Simulation Result <span class="sub">${esc(r.gameName)} · ${esc(r.modeLabel || r.mode || '')} · bet ${usd(r.bet)} (${usd(r.costPerSpin || r.bet)}/spin)</span></div><div class="card-b">
       <div class="rtp-dial">
         <div class="rtp-big gold-t">${r.totalRtp.toFixed(2)}<small>%</small></div>
         <div><div style="font-size:14px;font-weight:700">Sample RTP (total payout / total spin cost)</div>
@@ -747,9 +749,9 @@ async function pageSpins(main, params) {
     <td class="mono">${fmtDate(s.created_at)}</td>
     <td>${esc(s.username || '#' + s.user_id)}</td>
     <td>${esc(gameName(s.game_id))} ${modeTag}</td>
-    <td class="num">${fmt(s.bet)}</td>
-    <td class="num ${s.win > 0 ? 'pos' : ''}">${fmt(s.win)}</td>
-    <td class="num ${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${fmt(net)}</td>
+    <td class="num">${usd(s.bet)}</td>
+    <td class="num ${s.win > 0 ? 'pos' : ''}">${usd(s.win)}</td>
+    <td class="num ${net >= 0 ? 'pos' : 'neg'}">${signedUsd(net)}</td>
     <td>${s.fs ? '<span class="tag gold">FS</span>' : '—'}</td>
     <td><span class="tag ${s.model_grade==='exact'||s.model_grade==='native'?'ok':'warn'}">${s.model_grade==='exact'?'extracted':s.model_grade==='native'?'native reels':s.model_grade==='web'?'public':'approx'}</span></td>
     <td class="mono" title="${esc(s.seed)}">${esc((s.seed || '').slice(0, 18))}${(s.seed || '').length > 18 ? '…' : ''} ${s.seedRecorded ? '<span class="tag ok" style="padding:1px 5px;font-size:9.5px">saved</span>' : ''}</td>
@@ -766,7 +768,7 @@ async function pageSpins(main, params) {
     <button class="btn btn-acc btn-sm" id="sp-apply">${icon('search', 14)} Apply</button>
   </div>
   <div class="card"><div class="table-wrap"><table class="tbl">
-    <thead><tr><th>ID</th><th>Time</th><th>Player</th><th>Game</th><th class="num">Bet, CR</th><th class="num">Win, CR</th><th class="num">Net</th><th>Bonus</th><th>Model</th><th>Seed</th><th></th></tr></thead>
+    <thead><tr><th>ID</th><th>Time</th><th>Player</th><th>Game</th><th class="num">Bet, USD</th><th class="num">Win, USD</th><th class="num">Net</th><th>Bonus</th><th>Model</th><th>Seed</th><th></th></tr></thead>
     <tbody>${rows || '<tr><td colspan="11" class="empty">No spins found</td></tr>'}</tbody></table></div></div>`;
   const apply = () => go('spins', {
     gameId: main.querySelector('#sp-game').value,
@@ -788,8 +790,8 @@ function openVerifyModal(s) {
   const m = openModal(`<h3>Spin Replay ${titleId} · ${esc(gameName(s.game_id))}</h3>
     <div class="set-grid" style="margin-bottom:10px">
       ${s.username ? `<div class="fld" style="margin:0"><label>Player</label><div style="font-size:12.5px">${esc(s.username)}</div></div>` : ''}
-      ${s.bet != null ? `<div class="fld" style="margin:0"><label>Bet</label><div style="font-size:12.5px">${fmt(s.bet)} ${CUR}${s.mode && s.mode !== 'normal' ? ` (${esc(s.mode)})` : ''}</div></div>` : ''}
-      ${s.win != null ? `<div class="fld" style="margin:0"><label>Expected Win</label><div class="gold-t" style="font-size:14px;font-weight:800">${fmt(s.win)} ${CUR}</div></div>` : ''}
+      ${s.bet != null ? `<div class="fld" style="margin:0"><label>Bet</label><div style="font-size:12.5px">${usd(s.bet)}${s.mode && s.mode !== 'normal' ? ` (${esc(s.mode)})` : ''}</div></div>` : ''}
+      ${s.win != null ? `<div class="fld" style="margin:0"><label>Expected Win</label><div class="gold-t" style="font-size:14px;font-weight:800">${usd(s.win)}</div></div>` : ''}
     </div>
     ${s.seed ? `<div class="fld"><label>Seed</label><input class="inp mono" readonly value="${esc(s.seed)}"></div>` : ''}
     <div id="svm-res"><div class="spinner" style="margin:10px 0"></div></div>

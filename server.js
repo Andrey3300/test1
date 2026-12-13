@@ -6,7 +6,7 @@ import { BANDIT,banditSchema,banditResume,banditPaid,banditFinish,banditLast } f
 import { RABBIT,rabbitSchema,rabbitResume,rabbitPaid,rabbitCollect,rabbitProgress,rabbitLast } from './lib/rabbit-wallet21.js';
 import { STREAK,streakSchema,streakResume,streakPaid,streakCollect,streakProgress,streakLast } from './lib/streak-wallet21.js';
 /* AURUM PlayDemo — local catalog and server simulator.
- * Site, admin console, virtual credits, and game engines run from a single
+ * Site, admin console, virtual USD balance, and game engines run from a single
  * process. Local state is stored in data/casino.db.
  * Run: node server.js
  */
@@ -251,7 +251,7 @@ async function serveGameAsset(req, res, url) {
 
 // ============================ BACKEND (auth / wallet / admin) ============================
 const LOCKED_ERR_EN = new Map([
-  ['Кассовые функции отключены; здесь используются только виртуальные жетоны.', 'Cashier features are disabled; only virtual credits are used here.'],
+  ['Кассовые функции отключены; здесь используются только виртуальные жетоны.', 'Cashier features are disabled; only virtual dollars (USD) are used here.'],
   ['Неверный логин или пароль', 'Invalid username or password'],
   ['Аккаунт заблокирован', 'Account is blocked'],
   ['Недостаточно прав в этом разделе', 'Insufficient permissions for this section'],
@@ -267,10 +267,11 @@ const LOCKED_ERR_EN = new Map([
   ['Нельзя заблокировать последнего администратора', 'Cannot block the last administrator'],
   ['Нельзя удалить себя', 'Cannot delete your own account'],
   ['Нельзя удалить последнего администратора', 'Cannot delete the last administrator'],
-  ['Введите от 1 до 100 000 000 жетонов, не более двух знаков после запятой.', 'Enter between 1 and 100,000,000 credits, with up to two decimal places.'],
+  ['Введите от 1 до 100 000 000 жетонов, не более двух знаков после запятой.', 'Enter between $1 and $100,000,000, with up to two decimal places.'],
   ['Нужен корректный идентификатор запроса пополнения.', 'A valid top-up request ID is required.'],
   ['Этот запрос уже использован для другой суммы.', 'This request ID has already been used for a different amount.'],
-  ['Лимит тестового баланса — 1 000 000 000 жетонов.', 'Maximum balance limit is 1,000,000,000 credits.'],
+  ['Лимит тестового баланса — 1 000 000 000 жетонов.', 'Maximum balance limit is $1,000,000,000.'],
+  ['Insufficient Fallen credits', 'Insufficient balance. Top up or reset your balance in Account.'],
   ['серверная модель', 'server model'],
 ]);
 function localizeApiPayload(data) {
@@ -339,7 +340,7 @@ async function handleApi(req, res, url) {
   // Native game visuals call this compatibility API. It uses the same isolated
   // virtual-token ledger and engine as the catalog simulator; cash endpoints stay disabled.
   if (/^\/api\/games\/[a-z0-9-]+\/spin$/.test(p) || ['/api/wallet/deposit','/api/wallet/withdraw','/api/transactions','/api/spins','/api/stats'].includes(p)) {
-    return json(res, 410, { error: 'disabled', message: 'Game actions are only available in local mode with virtual credits.' });
+    return json(res, 410, { error: 'disabled', message: 'Game actions are only available in local mode with virtual USD.' });
   }
 
   if (p.startsWith('/api/sync/')) {
@@ -547,9 +548,9 @@ async function handleApi(req, res, url) {
         db.prepare('UPDATE fs_sessions SET fs_index = ? WHERE user_id = ?').run(n + 1, u.id);
         return json(res, 200, { balance:account.tokens, tokens:account.tokens, bet:0, win:0, fs:true, fsIndex:n, fsTotal, total:cum, round, rounds:[round], done:false, nonce:account.nonce });
       }
-      if (!(bet >= 0.1) || bet > (bought ? 1000000 : 1000)) return json(res, 400, { error:'bad bet', message:bought ? 'Purchase cost must not exceed 1,000,000 credits.' : 'Bet must be between 0.1 and 1,000 credits.' });
+      if (!(bet >= 0.1) || bet > (bought ? 1000000 : 1000)) return json(res, 400, { error:'bad bet', message:bought ? 'Purchase cost must not exceed $1,000,000.' : 'Bet must be between $0.10 and $1,000.' });
       const account = simAccount(u.id);
-      if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Insufficient credits. Top up or reset your balance in Account.' });
+      if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Insufficient balance. Top up or reset your balance in Account.' });
       const nonce = account.nonce + 1;
       const rng = fairRng(u.server_seed, u.client_seed, nonce);
       let purchase;
@@ -612,7 +613,7 @@ async function handleApi(req, res, url) {
     if (method === 'GET') return json(res, 200, { history:testTokenHistory(db,u.id), limits:TOKEN_TOPUP_LIMITS });
     if (!rateLimit(`topup:${u.id}`, 30, 60000)) return json(res, 429, { error:'rate', message:'Too many top-ups. Please wait a minute.' });
     try { return json(res, 200, addTestTokens(db,u.id,body)); }
-    catch(err) { if (!err.status) console.error('Token top-up failed',err); return json(res,err.status||500,{error:'token_topup',message:err.status?err.message:'Failed to add credits. Please retry the same request.'}); }
+    catch(err) { if (!err.status) console.error('Token top-up failed',err); return json(res,err.status||500,{error:'token_topup',message:err.status?err.message:'Failed to add funds. Please retry the same request.'}); }
   }
   if (method === 'POST' && p === '/api/sim/reset') {
     if (!needAuth()) return;
@@ -669,9 +670,9 @@ async function handleApi(req, res, url) {
       try { return json(res,200,eruptionPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`eruption-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
       catch(err){if(!err.status)console.error('Cash Eruption paid failed',err);return json(res,err.status||500,{error:'eruption_spin',message:err.status?err.message:'Cash Eruption spin failed'});}
     }
-    if (!(bet >= 0.1) || bet > 1000) return json(res, 400, { error:'bad bet', message:'Bet must be between 0.1 and 1,000 credits.' });
+    if (!(bet >= 0.1) || bet > 1000) return json(res, 400, { error:'bad bet', message:'Bet must be between $0.10 and $1,000.' });
     const account = simAccount(u.id);
-    if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Insufficient credits. Top up or reset your balance in Account.' });
+    if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Insufficient balance. Top up or reset your balance in Account.' });
     const nonce = account.nonce + 1;
     // Per-draw HMAC stream: same server/client seeds and nonce reproduce the same server result.
     const rng = fairRng(u.server_seed, u.client_seed, nonce);
@@ -866,7 +867,7 @@ function openBrowser(url) {
   const url = `http://${dispHost()}:${sitePort}/`;
   console.log(`\n  Ready. Site: ${url}`);
   console.log(`  Admin: ${url}admin · superadmin@admin.com / 654321`);
-  console.log('  The catalog launches game clients; outcomes and virtual credits are computed by the server.\n');
+  console.log('  The catalog launches game clients; outcomes and virtual USD balances are computed by the server.\n');
   if (AUTO_OPEN) openBrowser(url);
 })().catch((err) => {
   console.error('Startup error:', err.message);

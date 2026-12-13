@@ -6,6 +6,8 @@
   const TOKEN_KEY = 'aurum_token';
   const token = () => localStorage.getItem(TOKEN_KEY);
   const fmt = n => (Math.round((Number(n)||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const usd = n => { const v = Math.round((Number(n)||0)*100)/100; return (v<0?'-$':'$')+fmt(Math.abs(v)); };
+  const signedUsd = n => { const v = Math.round((Number(n)||0)*100)/100; return (v>0?'+$':v<0?'-$':'$')+fmt(Math.abs(v)); };
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const message = (text, info=false) => { const el=$('#message'); el.textContent=text; el.className='message'+(info?' info':''); el.hidden=false; };
   async function api(path, body) {
@@ -51,7 +53,7 @@
     }
     if(!shown.length && result.rounds?.[0]?.grid) renderGrid(result.rounds[0].grid,result.symbolNames);
     if(result.featureWin>0 && !frames.some(f=>f.round.mode==='fs')){
-      $('#round-label').textContent=`Bonus outcome · +${fmt(result.featureWin)} CR`;
+      $('#round-label').textContent=`Bonus outcome · +${usd(result.featureWin)}`;
       await new Promise(r=>setTimeout(r,650));
     }
   }
@@ -65,7 +67,7 @@
     $('#model-note').innerHTML=`<span class="grade ${esc(grade)}">${esc(gradeLabel)}</span> · ${esc(game.source||'Source not specified')}.${esc(reference+extra)} Settings target RTP does not alter individual spins.`;
   }
   async function init(){
-    if(!token()){message('Sign in through the catalog window first. Credits are available only in local test mode.');return;}
+    if(!token()){message('Sign in through the catalog window first. Virtual dollars are available only in local test mode.');return;}
     try{
       const [catalog,account]=await Promise.all([api('/api/sim/games'),api('/api/sim/account')]);
       const game=(catalog.games||[]).find(g=>g.id===gameId);
@@ -74,7 +76,7 @@
       $('#game-name').textContent=game.name;
       $('#game-meta').textContent=`${game.provider} · ${game.grid} · ${game.engine}`;
       $('#grid-size').textContent=game.grid;
-      $('#tokens').textContent=fmt(account.tokens);
+      $('#tokens').textContent=usd(account.tokens);
       $('#nonce-info').textContent=`nonce ${account.nonce} · seed hash ${String(account.seedHash||'').slice(0,12)}…`;
       modelNote(game,null);
       $('#spin').addEventListener('click',async()=>{
@@ -82,13 +84,13 @@
         $('#message').hidden=true; button.disabled=true; $('#result-line').textContent='Server is computing outcome…';
         try{
           const data=await api('/api/sim/spin',{game:gameId,bet});
-          $('#tokens').textContent=fmt(data.tokens); $('#nonce-info').textContent=`nonce ${data.nonce} · seed hash ${String(account.seedHash||'').slice(0,12)}…`;
-          $('#last-bet').textContent=fmt(data.bet); $('#last-win').textContent=fmt(data.win);
-          const net=data.win-data.bet; $('#last-net').textContent=(net>0?'+':'')+fmt(net); $('#last-net').style.color=net>=0?'var(--green)':'var(--red)';
+          $('#tokens').textContent=usd(data.tokens); $('#nonce-info').textContent=`nonce ${data.nonce} · seed hash ${String(account.seedHash||'').slice(0,12)}…`;
+          $('#last-bet').textContent=usd(data.bet); $('#last-win').textContent=usd(data.win);
+          const net=data.win-data.bet; $('#last-net').textContent=signedUsd(net); $('#last-net').style.color=net>=0?'var(--green)':'var(--red)';
           await animate(data.result);
           const featureWin=Number(data.result?.featureWin||data.result?.fs?.win||0);
-          const bonus=featureWin>0?` · bonus added ${fmt(featureWin)} CR`:'';
-          $('#result-line').textContent=data.win>0?`Win ${fmt(data.win)} CR${bonus} · balance change ${(net>0?'+':'')+fmt(net)}`:`No win · balance change -${fmt(data.bet)}`;
+          const bonus=featureWin>0?` · bonus added ${usd(featureWin)}`:'';
+          $('#result-line').textContent=data.win>0?`Win ${usd(data.win)}${bonus} · balance change ${signedUsd(net)}`:`No win · balance change -${usd(data.bet)}`;
           $('#result-line').classList.toggle('win',data.win>0);
           modelNote(game,data.result);
           if(window.parent!==window) window.parent.postMessage({type:'sim-balance',tokens:data.tokens,nonce:data.nonce},location.origin);
@@ -97,7 +99,7 @@
       });
       $('#reset').addEventListener('click',async()=>{
         const button=$('#reset');button.disabled=true;
-        try{const data=await api('/api/sim/reset',{});$('#tokens').textContent=fmt(data.tokens);$('#nonce-info').textContent=`nonce ${data.nonce} · seed hash ${String(account.seedHash||'').slice(0,12)}…`;message('Balance reset to 10,000 credits.',true);if(window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:data.tokens,nonce:data.nonce},location.origin);}
+        try{const data=await api('/api/sim/reset',{});$('#tokens').textContent=usd(data.tokens);$('#nonce-info').textContent=`nonce ${data.nonce} · seed hash ${String(account.seedHash||'').slice(0,12)}…`;message('Balance reset to $10,000.00.',true);if(window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:data.tokens,nonce:data.nonce},location.origin);}
         catch(err){message(err.message);}
         finally{button.disabled=false;}
       });
