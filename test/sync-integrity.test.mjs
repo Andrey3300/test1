@@ -215,7 +215,7 @@ for (const spec of PRAGMATIC_BRIDGES) {
 
     const math = bonus21Options(spec.gameId, spec.bet, spec.buy, spec.purchaseType, false, spec.profile);
     let outcome;
-    for (let i = 1; i < 600; i++) {
+    for (let i = 1; i < 2000; i++) {
       const r = engine21Spin(spec.gameId, mulberry32(i), math.stake, math.options);
       if (r.totalWin > 0 && (spec.buy || r.fs)) { outcome = r; break; }
     }

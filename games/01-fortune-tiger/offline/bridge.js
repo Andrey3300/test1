@@ -114,7 +114,7 @@
     }catch(_){}
   }
   async function call(path,body){
-    if(!token)throw Error('Откройте игру из авторизованного каталога сайта.');
+    if(!token)throw Error('Open the game from the authorized catalog.');
     for(let attempt=0;attempt<3;attempt++){
       let r;try{r=await fetch(path,{headers,...(body?{method:'POST',body:JSON.stringify(body)}:{})});}catch(e){if(attempt<2)continue;throw e;}
       if(r.status>=500||r.status===429){if(attempt<2){await new Promise(r=>setTimeout(r,300));continue;}}
@@ -266,7 +266,7 @@
       if (m.cancelled) return;
       state.failures.push(String(error?.message || error));
       console.error('[Tiger server]', error);
-      if(!document.getElementById('tiger-server-error')){const el=document.createElement('div');el.id='tiger-server-error';el.style='position:fixed;inset:20% 10%;z-index:99999;background:#211b1b;color:white;padding:32px;font:18px sans-serif';el.textContent='Fortune Tiger: '+String(error.message||error)+' — обновите страницу. Повторная ставка не списывается.';document.body.append(el);}
+      if(!document.getElementById('tiger-server-error')){const el=document.createElement('div');el.id='tiger-server-error';el.style='position:fixed;inset:20% 10%;z-index:99999;background:#211b1b;color:white;padding:32px;font:18px sans-serif';el.textContent='Fortune Tiger: '+String(error.message||error)+' — please refresh the page. Your bet will not be charged twice.';document.body.append(el);}
       xhr.dispatchEvent(new ProgressEvent('error'));
       xhr.dispatchEvent(new ProgressEvent('loadend'));
     });

@@ -5,7 +5,7 @@
     backend: '1',
     gameid: '1309',
     currency: 'USD',
-    language: 'RU',
+    language: 'EN',
     channel: 'desktop',
     mode: '2',
     partner: 'local',

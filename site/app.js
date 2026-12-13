@@ -1,4 +1,4 @@
-/* AURUM PlayDemo — каталог + локальные серверные симуляции на виртуальных жетонах. */
+/* AURUM PlayDemo — catalog + server-backed virtual-credit simulations. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -18,7 +18,7 @@
     popular: ['04-gates-olympus','10-big-bass-bonanza','05-sugar-rush-1000','01-fortune-tiger','09-sweet-bonanza-1000','12-zeus-vs-hades','07-fortune-rabbit-ka','06-big-bass-splash','11-book-of-dead','08-gates-super-scatter','17-le-bandit','14-fortune-ox']
   };
   const SECTION_LABEL = { featured:'Featured', new:'New', popular:'Popular' };
-  const titles = { all:'Все игры', featured:'Интересные игры', new:'Новинки', popular:'Популярные игры', favorites:'Избранное' };
+  const titles = { all:'All Games', featured:'Featured Games', new:'New Releases', popular:'Popular Games', favorites:'Favorites' };
   const keys = { favorites:'aurum.favorites.v1' };
   const safeRead = (k, f) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch { return f; } };
   const safeWrite = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -26,8 +26,8 @@
   let filter = 'all', toastTimer = null, searchTimer = null;
   const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const icon = n => `<svg aria-hidden="true"><use href="#i-${n}"></use></svg>`;
-  const money = n => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('ru-RU', { minimumFractionDigits:2, maximumFractionDigits:2 });
-  const CUR = 'жет.';
+  const money = n => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  const CUR = 'CR';
   const drawer = $('#side-menu'), menuOpen = $('#menu-open'), search = $('#search'), grid = $('#game-grid');
   const gamePage = $('#game-page'), modalRoot = $('#modal-root');
   let frame = $('#game-frame');
@@ -43,7 +43,7 @@
     const t = getToken(); if (t) headers.Authorization = 'Bearer ' + t;
     const r = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
     let j = {}; try { j = await r.json(); } catch {}
-    if (!r.ok) { const e = new Error(j.message || j.error || 'Ошибка запроса'); e.status = r.status; throw e; }
+    if (!r.ok) { const e = new Error(j.message || j.error || 'Request failed'); e.status = r.status; throw e; }
     return j;
   }
   function showToast(text) { const el = $('#toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800); }
@@ -75,7 +75,7 @@
     const id = esc(game.id), name = esc(game.name), marked = favorites.has(game.id);
     const sec = group || primaryGroup(game.id);
     const badge = sec ? `<span class="tag tag-${sec}">${SECTION_LABEL[sec]}</span>` : '';
-    return `<article class="game-card" data-card="${id}"><a class="card-main" href="#/game/${id}" aria-label="Открыть ${name}"><img src="assets/covers/${id}.webp" alt="" decoding="async"><span class="card-name">${name}</span><span class="card-labels">${badge}</span></a><button class="card-heart${marked ? ' is-favorite' : ''}" type="button" data-favorite="${id}" aria-label="${marked ? 'Убрать из избранного' : 'Добавить в избранное'}: ${name}" aria-pressed="${marked}">${icon('heart')}</button></article>`;
+    return `<article class="game-card" data-card="${id}"><a class="card-main" href="#/game/${id}" aria-label="Open ${name}"><img src="assets/covers/${id}.webp" alt="" decoding="async"><span class="card-name">${name}</span><span class="card-labels">${badge}</span></a><button class="card-heart${marked ? ' is-favorite' : ''}" type="button" data-favorite="${id}" aria-label="${marked ? 'Remove from favorites' : 'Add to favorites'}: ${name}" aria-pressed="${marked}">${icon('heart')}</button></article>`;
   }
   function renderRails() { Object.entries(groups).forEach(([n, ids]) => { const el = $(`#rail-${n}`); if (el) el.innerHTML = ids.map(id => gameById.get(id)).filter(Boolean).map(g => card(g, n)).join(''); }); }
   function matchingGames() {
@@ -90,12 +90,12 @@
     const m = matchingGames();
     grid.innerHTML = m.map(g => card(g)).join('');
     $('#all-title').textContent = titles[filter] || titles.all;
-    $('#result-count').textContent = `Показано ${m.length} из ${catalog.length} · Нажмите на карточку, чтобы открыть`;
+    $('#result-count').textContent = `Showing ${m.length} of ${catalog.length} · Click a card to open`;
     const empty = $('#empty-state'); empty.hidden = m.length > 0;
     if (!m.length) {
-      if (search.value.trim()) { $('#empty-title').textContent = 'Ничего не найдено'; $('#empty-text').textContent = 'Попробуйте другое название игры или провайдера.'; }
-      else if (filter === 'favorites') { $('#empty-title').textContent = 'Пока нет избранных игр'; $('#empty-text').textContent = 'Нажмите сердечко на карточке игры, чтобы добавить её сюда.'; }
-      else { $('#empty-title').textContent = 'Игр пока нет'; $('#empty-text').textContent = 'Попробуйте изменить поиск или фильтр.'; }
+      if (search.value.trim()) { $('#empty-title').textContent = 'No matches found'; $('#empty-text').textContent = 'Try a different game title or provider.'; }
+      else if (filter === 'favorites') { $('#empty-title').textContent = 'No favorite games yet'; $('#empty-text').textContent = 'Click the heart icon on a game card to add it here.'; }
+      else { $('#empty-title').textContent = 'No games available'; $('#empty-text').textContent = 'Try adjusting your search or filter.'; }
     }
     $$('[data-filter]').forEach(b => { const a = b.dataset.filter === filter; b.classList.toggle('active', a); if (b.classList.contains('category-button')) b.setAttribute('aria-pressed', String(a)); });
     $('#clear-search').hidden = !search.value;
@@ -110,15 +110,15 @@
   function renderAuth() {
     const ha = $('#header-auth'), da = $('#drawer-auth');
     if (!me) {
-      const html = `<button class="auth-btn ghost" type="button" data-auth="login">Войти</button><button class="auth-btn solid" type="button" data-auth="register">Регистрация</button>`;
+      const html = `<button class="auth-btn ghost" type="button" data-auth="login">Sign In</button><button class="auth-btn solid" type="button" data-auth="register">Sign Up</button>`;
       ha.innerHTML = html; da.innerHTML = `<div class="drawer-auth-row">${html}</div>`;
     } else {
       const staff = me.role && me.role !== 'user';
-      ha.innerHTML = `<button class="bal-chip" type="button" data-account title="Виртуальные жетоны"><span>ЖЕТОНЫ · ПОПОЛНИТЬ</span><strong>${money(me.tokens)} ${CUR}</strong></button>`
+      ha.innerHTML = `<button class="bal-chip" type="button" data-account title="Virtual credits"><span>CREDITS · TOP UP</span><strong>${money(me.tokens)} ${CUR}</strong></button>`
         + `<div class="user-chip"><button class="user-btn" type="button" data-account>${icon('user')}<span>Logged as <b>${esc(me.username)}</b></span></button>`
-        + (staff ? `<a class="user-admin" href="/admin" target="_blank" rel="noopener" title="Панель управления">${icon('shield')}</a>` : '')
-        + `<button class="user-logout" type="button" data-logout title="Выйти">${icon('logout')}</button></div>`;
-      da.innerHTML = `<div class="drawer-auth-row in"><button class="auth-btn solid" type="button" data-account>${icon('wallet')} ${money(me.tokens)} ${CUR}</button><button class="auth-btn ghost" type="button" data-logout>${icon('logout')} Выйти</button></div>`;
+        + (staff ? `<a class="user-admin" href="/admin" target="_blank" rel="noopener" title="Admin Panel">${icon('shield')}</a>` : '')
+        + `<button class="user-logout" type="button" data-logout title="Sign Out">${icon('logout')}</button></div>`;
+      da.innerHTML = `<div class="drawer-auth-row in"><button class="auth-btn solid" type="button" data-account>${icon('wallet')} ${money(me.tokens)} ${CUR}</button><button class="auth-btn ghost" type="button" data-logout>${icon('logout')} Sign Out</button></div>`;
     }
   }
   async function loadMe() {
@@ -130,7 +130,7 @@
 
   // ---- modals ----
   function openModal(html, wide) {
-    modalRoot.innerHTML = `<div class="modal-scrim"><div class="modal-box${wide ? ' wide' : ''}"><button class="modal-x" type="button" data-close aria-label="Закрыть">×</button>${html}</div></div>`;
+    modalRoot.innerHTML = `<div class="modal-scrim"><div class="modal-box${wide ? ' wide' : ''}"><button class="modal-x" type="button" data-close aria-label="Close">×</button>${html}</div></div>`;
     const scrim = modalRoot.firstElementChild;
     requestAnimationFrame(() => scrim.classList.add('show'));
     scrim.addEventListener('click', e => { if (e.target === scrim || e.target.closest('[data-close]')) closeModal(); });
@@ -141,15 +141,15 @@
   function openAuth(mode) {
     const reg = mode === 'register';
     const box = openModal(`
-      <div class="auth-head"><span class="auth-logo">AURUM</span><h2>${reg ? 'Создать аккаунт' : 'Вход в аккаунт'}</h2></div>
-      <div class="auth-tabs"><button type="button" data-tab="login" class="${reg ? '' : 'on'}">Вход</button><button type="button" data-tab="register" class="${reg ? 'on' : ''}">Регистрация</button></div>
+      <div class="auth-head"><span class="auth-logo">AURUM</span><h2>${reg ? 'Create Account' : 'Sign In'}</h2></div>
+      <div class="auth-tabs"><button type="button" data-tab="login" class="${reg ? '' : 'on'}">Sign In</button><button type="button" data-tab="register" class="${reg ? 'on' : ''}">Sign Up</button></div>
       <form class="auth-form" id="auth-form" novalidate>
         <div class="auth-err" id="auth-err" hidden></div>
-        <label>Логин<input name="username" required minlength="3" maxlength="20" autocomplete="username" placeholder="player"></label>
+        <label>Username<input name="username" required minlength="3" maxlength="20" autocomplete="username" placeholder="player"></label>
         <label class="reg-only"${reg ? '' : ' hidden'}>Email<input name="email" type="email" autocomplete="email" placeholder="you@mail.com"></label>
-        <label>Пароль<input name="password" type="password" required minlength="6" autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="••••••"></label>
-        <button class="auth-submit" type="submit">${reg ? 'Зарегистрироваться' : 'Войти'}</button>
-        <p class="auth-note">${reg ? 'Аккаунт получит 10 000 виртуальных жетонов для локальных тестов.' : 'Нет аккаунта? Переключитесь на вкладку «Регистрация».'}</p>
+        <label>Password<input name="password" type="password" required minlength="6" autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="••••••"></label>
+        <button class="auth-submit" type="submit">${reg ? 'Create Account' : 'Sign In'}</button>
+        <p class="auth-note">${reg ? 'New accounts start with 10,000 virtual credits for local play.' : 'No account yet? Switch to the Sign Up tab.'}</p>
       </form>`);
     box.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => openAuth(b.dataset.tab)));
     box.querySelector('#auth-form').addEventListener('submit', async e => {
@@ -161,7 +161,7 @@
       try {
         const j = await api(reg ? '/api/auth/register' : '/api/auth/login', payload);
         setToken(j.token); me = j.user; renderAuth(); closeModal();
-        showToast(reg ? `Аккаунт создан. Добро пожаловать, ${me.username}!` : `С возвращением, ${me.username}!`);
+        showToast(reg ? `Account created. Welcome, ${me.username}!` : `Welcome back, ${me.username}!`);
         route();
       } catch (er) { err.textContent = er.message; err.hidden = false; btn.disabled = false; }
     });
@@ -170,36 +170,36 @@
   async function openAccount() {
     if (!me) { openAuth('login'); return; }
     const box = openModal(`
-      <div class="acc-head"><h2>Кабинет</h2><span class="acc-user">Logged as <b>${esc(me.username)}</b></span></div>
-      <div class="acc-bal"><span>ВИРТУАЛЬНЫЕ ЖЕТОНЫ</span><strong id="acc-bal">${money(me.tokens)} ${CUR}</strong></div>
-      <div class="acc-tabs"><button type="button" data-atab="wallet" class="on">Пополнить жетоны</button><button type="button" data-atab="profile">Профиль</button></div>
+      <div class="acc-head"><h2>Account</h2><span class="acc-user">Logged as <b>${esc(me.username)}</b></span></div>
+      <div class="acc-bal"><span>VIRTUAL CREDITS</span><strong id="acc-bal">${money(me.tokens)} ${CUR}</strong></div>
+      <div class="acc-tabs"><button type="button" data-atab="wallet" class="on">Add Credits</button><button type="button" data-atab="profile">Profile</button></div>
       <div class="acc-pane" id="pane-wallet">
-        <p class="acc-sub">Локальный тестовый баланс. Жетоны нельзя купить, вывести или обменять.</p>
+        <p class="acc-sub">Local test balance. Credits cannot be purchased, withdrawn, or exchanged.</p>
         <form id="token-topup-form" class="money-form">
-          <label for="token-amount">Сумма пополнения (добавить к балансу)</label>
-          <div class="token-presets" aria-label="Быстрый выбор суммы">
-            <button type="button" data-token-amount="10000">+10 000</button>
-            <button type="button" data-token-amount="100000">+100 000</button>
-            <button type="button" data-token-amount="1000000">+1 000 000</button>
+          <label for="token-amount">Top-up amount (add to balance)</label>
+          <div class="token-presets" aria-label="Quick amount presets">
+            <button type="button" data-token-amount="10000">+10,000</button>
+            <button type="button" data-token-amount="100000">+100,000</button>
+            <button type="button" data-token-amount="1000000">+1,000,000</button>
           </div>
           <div class="money-row"><input id="token-amount" name="amount" type="number" min="1" max="100000000" step="0.01" value="100000" inputmode="decimal" required aria-describedby="token-limits"></div>
-          <p id="token-limits" class="token-hint">От 1 до 100 000 000 за раз. Максимальный баланс — 1 000 000 000 жетонов. Бесплатно, без оплаты.</p>
-          <button class="acc-btn green" type="submit">Добавить жетоны</button>
+          <p id="token-limits" class="token-hint">From 1 to 100,000,000 per request. Maximum balance is 1,000,000,000 credits. Free, no payment.</p>
+          <button class="acc-btn green" type="submit">Add Credits</button>
         </form>
-        <p class="token-hint">Если игра уже открыта, завершите текущий раунд и откройте её заново, чтобы обновить игровой счётчик.</p>
-        <details class="token-reset"><summary>Сброс тестового баланса</summary><button class="acc-btn" type="button" id="reset-tokens">Сбросить баланс до 10 000 жетонов</button></details>
+        <p class="token-hint">If a game is already open, finish the current round and reopen it to refresh the in-game counter.</p>
+        <details class="token-reset"><summary>Reset test balance</summary><button class="acc-btn" type="button" id="reset-tokens">Reset balance to 10,000 credits</button></details>
         <div class="acc-msg" id="wallet-msg" role="status" aria-live="polite" hidden></div>
-        <h3 class="acc-sub">Последние пополнения</h3><div id="token-history" class="tx-list"><p class="tx-empty">Загрузка…</p></div>
+        <h3 class="acc-sub">Recent top-ups</h3><div id="token-history" class="tx-list"><p class="tx-empty">Loading…</p></div>
         <p class="acc-sub">Seed: <span class="mono">${esc(me.pf?.clientSeed || '—')}</span> · nonce: ${Number(me.pf?.nonce || 0)}</p>
       </div>
       <div class="acc-pane" id="pane-profile" hidden>
         <form id="prof-form" class="prof-form">
           <label>Email<input name="email" type="email" value="${esc(me.email || '')}" placeholder="you@mail.com"></label>
-          <div class="prof-toggles"><label class="tgl"><input name="sound" type="checkbox"${me.sound ? ' checked' : ''}> Звук</label><label class="tgl"><input name="turbo" type="checkbox"${me.turbo ? ' checked' : ''}> Турбо</label></div>
-          <button class="acc-btn" type="submit">Сохранить профиль</button>
+          <div class="prof-toggles"><label class="tgl"><input name="sound" type="checkbox"${me.sound ? ' checked' : ''}> Sound</label><label class="tgl"><input name="turbo" type="checkbox"${me.turbo ? ' checked' : ''}> Turbo</label></div>
+          <button class="acc-btn" type="submit">Save Profile</button>
         </form>
         <div class="acc-msg" id="prof-msg" hidden></div>
-        <button class="acc-logout" type="button" data-logout>${icon('logout')} Выйти из аккаунта</button>
+        <button class="acc-logout" type="button" data-logout>${icon('logout')} Sign Out</button>
       </div>`, true);
     box.querySelectorAll('[data-atab]').forEach(b => b.addEventListener('click', () => {
       box.querySelectorAll('[data-atab]').forEach(x => x.classList.toggle('on', x === b));
@@ -213,8 +213,8 @@
     const history = async () => {
       try {
         const j = await api('/api/sim/topup', null, 'GET');
-        box.querySelector('#token-history').innerHTML = j.history.length ? j.history.map(row => `<div class="tx"><span>Бесплатные жетоны</span><time>${esc(new Date(row.created_at).toLocaleString('ru-RU'))}</time><strong class="tx-amt">+${money(row.amount)}</strong></div>`).join('') : '<p class="tx-empty">Пополнений пока нет</p>';
-      } catch { box.querySelector('#token-history').textContent = 'История недоступна. Откройте кабинет заново.'; }
+        box.querySelector('#token-history').innerHTML = j.history.length ? j.history.map(row => `<div class="tx"><span>Free Credits</span><time>${esc(new Date(row.created_at).toLocaleString('en-US'))}</time><strong class="tx-amt">+${money(row.amount)}</strong></div>`).join('') : '<p class="tx-empty">No top-ups yet</p>';
+      } catch { box.querySelector('#token-history').textContent = 'History unavailable. Reopen Account to try again.'; }
     };
     history();
     const topupForm=box.querySelector('#token-topup-form'), amountInput=box.querySelector('#token-amount');
@@ -231,26 +231,29 @@
       try {
         await balanceReady;
         const j=await api('/api/sim/topup',pendingTopup);pendingTopup=null;setBal(j.tokens);
-        msg(box.querySelector('#wallet-msg'),`Добавлено ${money(j.amount)} виртуальных жетонов.`,true);history();
-      } catch(er) { msg(box.querySelector('#wallet-msg'),er.message+' При потере ответа повторите ту же сумму, не закрывая кабинет.',false); }
+        msg(box.querySelector('#wallet-msg'),`Added ${money(j.amount)} virtual credits.`,true);history();
+      } catch(er) { msg(box.querySelector('#wallet-msg'),er.message+' If the response was lost, retry the same amount without closing Account.',false); }
       finally { button.disabled=false;reset.disabled=false; }
     });
     box.querySelector('#reset-tokens').addEventListener('click', async () => {
       const button=box.querySelector('#reset-tokens'),topupButton=topupForm.querySelector('[type="submit"]'); button.disabled=true;topupButton.disabled=true;
-      try { await balanceReady; const j=await api('/api/sim/reset', {}); setBal(j.tokens); msg(box.querySelector('#wallet-msg'),'Баланс жетонов сброшен.',true); }
+      try { await balanceReady; const j=await api('/api/sim/reset', {}); setBal(j.tokens); msg(box.querySelector('#wallet-msg'),'Balance reset to 10,000 credits.',true); }
       catch(er) { msg(box.querySelector('#wallet-msg'),er.message,false); }
       finally { button.disabled=false;topupButton.disabled=false; }
     });
     box.querySelector('#prof-form').addEventListener('submit', async e => {
       e.preventDefault(); const f = e.target, m = box.querySelector('#prof-msg');
-      try { const j = await api('/api/profile', { email: f.email.value.trim(), sound: f.sound.checked, turbo: f.turbo.checked }); me = j.user; renderAuth(); msg(m, 'Профиль сохранён', true); }
+      try { const j = await api('/api/profile', { email: f.email.value.trim(), sound: f.sound.checked, turbo: f.turbo.checked }); me = j.user; renderAuth(); msg(m, 'Profile saved', true); }
       catch (er) { msg(m, er.message, false); }
     });
   }
 
   async function logout() {
     try { await api('/api/auth/logout', {}, 'POST'); } catch {}
-    setToken(null); me = null; renderAuth(); closeModal(); showToast('Вы вышли из аккаунта');
+    setToken(null); me = null; renderAuth(); closeModal();
+    if (location.hash.startsWith('#/game/')) location.hash = '';
+    else if (!gamePage.hidden) leaveGame();
+    showToast('Signed out');
   }
 
   // ---- game page router ----
@@ -262,7 +265,7 @@
     const url = gameUrl(game.id), sep = $('#gp-separate');
     if (url) sep.href = url; else sep.removeAttribute('href');
     stopFrame(); frame.src = url || 'about:blank';
-    if (!url) showToast('Игра недоступна: проверьте, что сервер запущен');
+    if (!url) showToast('Game unavailable: verify that the server is running');
     window.scrollTo(0, 0);
   }
   function leaveGame() { document.body.classList.remove('playing'); gamePage.hidden = true; stopFrame(); loadMe(); }
@@ -278,7 +281,7 @@
   }
 
   function init() {
-    if (!catalog.length) { grid.innerHTML = '<p>Каталог не загружен. Проверьте файл catalog.js.</p>'; return; }
+    if (!catalog.length) { grid.innerHTML = '<p>Catalog failed to load. Check catalog.js.</p>'; return; }
     renderAll(); renderAuth(); loadMe();
 
     document.addEventListener('click', event => {
@@ -290,7 +293,7 @@
         favorites.has(id) ? favorites.delete(id) : favorites.add(id);
         safeWrite(keys.favorites, [...favorites]); renderAll();
         const f = document.querySelector(`[data-favorite="${CSS.escape(id)}"]`); if (f) f.focus({ preventScroll:true });
-        showToast(favorites.has(id) ? 'Добавлено в избранное' : 'Убрано из избранного'); return;
+        showToast(favorites.has(id) ? 'Added to favorites' : 'Removed from favorites'); return;
       }
       if (event.target.closest('[data-logout]')) { logout(); return; }
       if (event.target.closest('[data-account]')) { openAccount(); return; }
@@ -310,7 +313,7 @@
     $('#clear-search').addEventListener('click', () => { search.value = ''; renderGrid(); search.focus(); });
     $('#empty-reset').addEventListener('click', () => { search.value = ''; applyFilter('all', false); });
     $('#gp-back').addEventListener('click', () => { if (location.hash) location.hash = ''; else leaveGame(); });
-    $('#gp-full').addEventListener('click', () => { const s = $('#gp-stage'); if (s && s.requestFullscreen) s.requestFullscreen().catch(() => showToast('Полный экран недоступен')); else showToast('Полный экран недоступен'); });
+    $('#gp-full').addEventListener('click', () => { const s = $('#gp-stage'); if (s && s.requestFullscreen) s.requestFullscreen().catch(() => showToast('Fullscreen unavailable')); else showToast('Fullscreen unavailable'); });
     window.addEventListener('message', event => {
       if (event.origin !== location.origin || !frame || event.data?.type !== 'sim-balance' || !me) return;
       let allowed = false;

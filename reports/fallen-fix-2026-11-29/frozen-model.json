@@ -10,8 +10,8 @@
     "Medium / 96.5% are advertised only, not reproduced."
   ],
   "files": {
-    "lib/fallen21.js": "34208ba96e264fb6c5b3cf5bd9ccce67b5c4d76c33b257945f7b7e34ac4daa7e",
-    "lib/fallen-data21.json": "938113eeaf7cba65a6c203a544ee4f8733fabae9d14360815a8d82d647c9049f",
+    "lib/fallen21.js": "e1f5dce86ed08c3047bfb90cb5f9eaf5d95253a066bfebc64eaca5540b5eca20",
+    "lib/fallen-data21.json": "1aecadee315c8967de78cc453ead34d8f8ac0f81571b66772820292a6d99559a",
     "tools/extract-fallen-model.mjs": "7a5e30932816a6767710c83744078fdada97c29de1456008416952ca9ed1f625"
   }
 }

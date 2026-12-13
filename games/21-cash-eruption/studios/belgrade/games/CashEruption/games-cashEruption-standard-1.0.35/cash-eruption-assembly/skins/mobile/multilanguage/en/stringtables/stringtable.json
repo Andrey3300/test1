@@ -1,6 +1,8 @@
 {
   "messages": {
     "LinesTitle": "LINES",
+    "BetPerLineTitle": "COIN VALUE",
+    "ComponentTitle": "TOTAL BET",
     "ComponentTitleLabel": "TOTAL BET",
     "TotalBetPerLineTitle": "TOTAL BET",
     "TotalBetPreviewLabel": ""

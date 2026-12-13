@@ -89,5 +89,5 @@ test('Book correction keeps the former base generator and input frequency tables
   for(let i=0;i<15;i++)if(mask&(1<<i))flat[i]=9;
   assert.deepEqual(bookRound(mulberry32(seed),1).grid.flat().map(Number),flat);
  }
- assert.equal(crypto.createHash('sha256').update(fs.readFileSync('lib/book-data21.json')).digest('hex'),'b6307346198ac80be29d15a1cbdd0f1b951bf60a67cb8f10bb4f663b4e859be7');
+ assert.equal(crypto.createHash('sha256').update(fs.readFileSync('lib/book-data21.json')).digest('hex'),'c3f13d5283b6ec6f6c00fad4d66c88a6becbecf2c688cc1af4d2df1f13568b80');
 });

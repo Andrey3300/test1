@@ -90,7 +90,7 @@ async function settleIfPending(base, token, gameId, spinData) {
     assert.equal(ch.status, 200, 'fallen choice failed: ' + JSON.stringify(ch.data));
     return ch.data;
   }
-  if (spinData.needsCollect) {
+  if (spinData.needsCollect || (spinData.pending && !stepFinishMap[gameId] && gameId !== '20-book-of-the-fallen')) {
     const st = await reqJson(base, '/api/sync/settle', {
       method: 'POST', token, body: { id: spinData.id },
     });
@@ -150,7 +150,7 @@ test('Admin Lab + 21-game Spin Seed Recording & Replay Verification', { timeout:
     const timer = setTimeout(() => reject(new Error('Server start timeout: ' + out)), 15000);
     srv.stdout.on('data', chunk => {
       out += chunk.toString();
-      if (out.includes('Готово. Сайт:')) { clearTimeout(timer); resolve(); }
+      if (out.includes('Ready. Site:')) { clearTimeout(timer); resolve(); }
     });
     srv.stderr.on('data', chunk => { out += chunk.toString(); });
     srv.on('exit', code => { clearTimeout(timer); reject(new Error(`Server exited early (${code}): ${out}`)); });

@@ -77,11 +77,17 @@
     },    
     "BetPerLineTitle": {
       "extendStyle": "betpanel_title_style",
-      "align": "LEFT"
+      "fontFamily": "Oswald-Regular",
+      "fontSize": 42,
+      "width": 360,
+      "align": "CENTER"
     },
     "LinesTitle": {
       "extendStyle": "betpanel_title_style",
-      "align": "LEFT"
+      "fontFamily": "Oswald-Regular",
+      "fontSize": 42,
+      "width": 210,
+      "align": "CENTER"
     },
     "TotalBetPerLineTitle": {
       "extendStyle": "betpanel_title_style",
@@ -89,41 +95,64 @@
     },
     "StepperValueLabel": {
       "extendStyle": "betpanel_value_style",
-      "align": "RIGHT"
+      "fontFamily": "Oswald-Regular",
+      "fontSize": 44,
+      "width": 210,
+      "align": "CENTER"
     },
     "TotalBetPreviewLabel": {
       "extendStyle": "betpanel_value_style",
       "fontColor": "#FFFF00",
       "align": "RIGHT"
     },
+    "ComponentTitle": {
+      "extendStyle": "betpanel_title_style",
+      "fontFamily": "Oswald-Regular",
+      "fontSize": 42,
+      "width": 270,
+      "align": "CENTER"
+    },
     "ComponentTitleLabel": {
       "extendStyle": "betpanel_title_style",
       "fontFamily": "Oswald-Regular",
-      "fontSize": 45,
-      "width": 300
+      "fontSize": 42,
+      "width": 270,
+      "align": "CENTER"
+    },
+    "ComponentLabel": {
+      "extendStyle": "betpanel_value_style",
+      "fontFamily": "Oswald-Regular",
+      "fontSize": 44,
+      "width": 270,
+      "align": "CENTER"
     },
     "TotalBetValue": {
       "extendStyle": "betpanel_value_style",
-      "fontSize": 40,
-      "width": 300
+      "fontFamily": "Oswald-Regular",
+      "fontSize": 44,
+      "width": 270,
+      "align": "CENTER"
     },
     "BalanceTitle": {
       "extendStyle": "betpanel_title_style",
       "fontFamily": "Oswald-Regular",
-      "fontSize": 45,
-      "width": 326
+      "fontSize": 42,
+      "width": 251,
+      "align": "CENTER"
     },
     "BalanceValue": {
       "extendStyle": "betpanel_value_style",
       "fontFamily": "Oswald-Regular",
-      "fontSize": 40,
-      "width": 326
+      "fontSize": 44,
+      "width": 251,
+      "align": "CENTER"
     },
     "WinDisplayTitleLabel": {
       "extendStyle": "Betpanel_value_style",
       "fontFamily":"Oswald-Bold",
-      "fontSize": 50,
-      "width": 350,
+      "fontSize": 44,
+      "width": 255,
+      "align": "CENTER",
       "fontColor":"#FFFFFF",
       "textfillDef": {
         "stroke": {
@@ -166,12 +195,18 @@
 	"winMeterLabel": {
       "extendStyle": "winMeter_style",
       "monospaceLetters": "0123456789",
-      "top": -1,
-	  "height": 88
+      "fontSize": 52,
+      "width": 250,
+      "lineHeight": 86,
+      "top": 2,
+	  "height": 84
     },
     "winMeterLabelBottom": {
       "extendStyle": "winMeter_style",
-      "top": -1
+      "fontSize": 52,
+      "width": 250,
+      "lineHeight": 86,
+      "top": 2
     },
     "freespin_panel_win_amount":{
       "extendStyle": "winMeter_style",

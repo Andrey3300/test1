@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="AURUM — локальный симулятор игровых механик на виртуальных жетонах.">
+  <meta name="description" content="AURUM — local slot game simulator using virtual credits.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1322'/%3E%3Ctext x='16' y='22' font-size='16' font-weight='bold' text-anchor='middle' fill='%23f5b921' font-family='Arial'%3EA%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261129-wallet">
+  <link rel="stylesheet" href="styles.css?v=20261210-en">
   <script src="catalog.js" defer></script>
-  <script src="app.js?v=20261129-wallet" defer></script>
-  <title>AURUM — локальный игровой симулятор</title>
+  <script src="app.js?v=20261210-en" defer></script>
+  <title>AURUM — Local Game Simulator</title>
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -34,90 +34,90 @@
 
 <header class="site-header">
   <div class="header-inner shell">
-    <button class="icon-button menu-button" id="menu-open" type="button" aria-label="Открыть меню" aria-controls="side-menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
-    <a class="brand" href="#top" aria-label="AURUM — на главную"><span><b>AURUM</b></span><small>локальный симулятор</small></a>
+    <button class="icon-button menu-button" id="menu-open" type="button" aria-label="Open menu" aria-controls="side-menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+    <a class="brand" href="#top" aria-label="AURUM — Home"><span><b>AURUM</b></span><small>local simulator</small></a>
     <form class="search" id="search-form" role="search">
       <svg><use href="#i-search"/></svg>
-      <input id="search" type="search" placeholder="Найти игру или провайдера" autocomplete="off" aria-label="Поиск игры или провайдера">
-      <button id="clear-search" class="clear-search" type="button" aria-label="Очистить поиск" hidden>×</button>
+      <input id="search" type="search" placeholder="Search games or providers" autocomplete="off" aria-label="Search games or providers">
+      <button id="clear-search" class="clear-search" type="button" aria-label="Clear search" hidden>×</button>
     </form>
     <div class="header-auth" id="header-auth"></div>
   </div>
 </header>
 
 <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
-<aside id="side-menu" class="drawer" aria-label="Меню" aria-hidden="true" inert>
-  <div class="drawer-top"><span class="drawer-brand">AURUM</span><button id="menu-close" class="round-button" type="button" aria-label="Закрыть меню"><svg><use href="#i-close"/></svg></button></div>
-  <p>Ваш аккаунт и коллекция игр</p>
-  <button class="drawer-link" data-drawer-view="all"><svg><use href="#i-grid"/></svg> Все игры <span>›</span></button>
-  <button class="drawer-link" data-drawer-view="featured"><svg><use href="#i-spark"/></svg> Интересное <span>›</span></button>
-  <button class="drawer-link" data-drawer-view="new"><svg><use href="#i-star"/></svg> Новинки <span>›</span></button>
-  <button class="drawer-link" data-drawer-view="popular"><svg><use href="#i-play"/></svg> Популярные <span>›</span></button>
-  <button class="drawer-link" data-drawer-view="favorites"><svg><use href="#i-heart"/></svg> Избранное <span>›</span></button>
+<aside id="side-menu" class="drawer" aria-label="Menu" aria-hidden="true" inert>
+  <div class="drawer-top"><span class="drawer-brand">AURUM</span><button id="menu-close" class="round-button" type="button" aria-label="Close menu"><svg><use href="#i-close"/></svg></button></div>
+  <p>Your account and game collection</p>
+  <button class="drawer-link" data-drawer-view="all"><svg><use href="#i-grid"/></svg> All Games <span>›</span></button>
+  <button class="drawer-link" data-drawer-view="featured"><svg><use href="#i-spark"/></svg> Featured <span>›</span></button>
+  <button class="drawer-link" data-drawer-view="new"><svg><use href="#i-star"/></svg> New Releases <span>›</span></button>
+  <button class="drawer-link" data-drawer-view="popular"><svg><use href="#i-play"/></svg> Popular <span>›</span></button>
+  <button class="drawer-link" data-drawer-view="favorites"><svg><use href="#i-heart"/></svg> Favorites <span>›</span></button>
   <div class="drawer-auth" id="drawer-auth"></div>
-  <div class="drawer-note">Локальные тесты игровых моделей на виртуальных жетонах.</div>
+  <div class="drawer-note">Local slot game simulator powered by virtual credits.</div>
 </aside>
 
 <main id="top" class="shell main-content">
-  <section class="hero" aria-label="Коллекция игр">
+  <section class="hero" aria-label="Game collection">
     <div class="hero-inner">
       <div class="hero-copy">
-        <div class="hero-kicker"><span class="sparkle">✦</span> AURUM · ЛАБОРАТОРИЯ ИГРОВЫХ МОДЕЛЕЙ</div>
-        <h1>Больше игр.<br><em>Больше веселья.</em></h1>
-        <p>Слоты, рулетка и live-игры от ведущих провайдеров — в одном месте.</p>
-        <a class="hero-button" href="#all-games">СМОТРЕТЬ ИГРЫ <span>→</span></a>
+        <div class="hero-kicker"><span class="sparkle">✦</span> AURUM · GAME ENGINE LAB</div>
+        <h1>More games.<br><em>More fun.</em></h1>
+        <p>Slots, classics, and cascading titles from top providers — all in one place.</p>
+        <a class="hero-button" href="#all-games">BROWSE GAMES <span>→</span></a>
       </div>
       <div class="hero-indicator" aria-hidden="true"><span></span><span></span><span></span></div>
     </div>
-    <div class="hero-bottom">ЛОКАЛЬНЫЙ РЕЖИМ &nbsp; · &nbsp; ВИРТУАЛЬНЫЕ ЖЕТОНЫ &nbsp; · &nbsp; БЕЗ ПОКУПКИ И ВЫВОДА</div>
+    <div class="hero-bottom">LOCAL MODE &nbsp; · &nbsp; VIRTUAL CREDITS &nbsp; · &nbsp; NO REAL-MONEY PURCHASES OR WITHDRAWALS</div>
   </section>
 
-  <nav class="category-nav" aria-label="Разделы каталога">
-    <button class="category-button active" type="button" data-filter="all" aria-pressed="true"><svg><use href="#i-grid"/></svg><span>ВСЕ ИГРЫ</span></button>
-    <button class="category-button" type="button" data-filter="featured" aria-pressed="false"><svg><use href="#i-spark"/></svg><span>ИНТЕРЕСНОЕ</span></button>
-    <button class="category-button" type="button" data-filter="new" aria-pressed="false"><svg><use href="#i-star"/></svg><span>НОВИНКИ</span></button>
-    <button class="category-button" type="button" data-filter="popular" aria-pressed="false"><svg><use href="#i-play"/></svg><span>ПОПУЛЯРНЫЕ</span></button>
-    <button class="category-button" type="button" data-filter="favorites" aria-pressed="false"><svg><use href="#i-heart"/></svg><span>ИЗБРАННОЕ</span></button>
+  <nav class="category-nav" aria-label="Catalog categories">
+    <button class="category-button active" type="button" data-filter="all" aria-pressed="true"><svg><use href="#i-grid"/></svg><span>ALL GAMES</span></button>
+    <button class="category-button" type="button" data-filter="featured" aria-pressed="false"><svg><use href="#i-spark"/></svg><span>FEATURED</span></button>
+    <button class="category-button" type="button" data-filter="new" aria-pressed="false"><svg><use href="#i-star"/></svg><span>NEW</span></button>
+    <button class="category-button" type="button" data-filter="popular" aria-pressed="false"><svg><use href="#i-play"/></svg><span>POPULAR</span></button>
+    <button class="category-button" type="button" data-filter="favorites" aria-pressed="false"><svg><use href="#i-heart"/></svg><span>FAVORITES</span></button>
   </nav>
 
   <section class="game-section" aria-labelledby="featured-title">
-    <div class="section-top"><div><h2 id="featured-title">Featured</h2><span class="section-subtitle">Интересные игры</span></div><div class="rail-controls"><button type="button" class="view-all" data-see="featured">СМОТРЕТЬ ВСЕ</button><button type="button" class="round-button" data-rail="featured" data-dir="-1" aria-label="Листать интересные игры назад"><svg><use href="#i-left"/></svg></button><button type="button" class="round-button" data-rail="featured" data-dir="1" aria-label="Листать интересные игры вперёд"><svg><use href="#i-right"/></svg></button></div></div>
-    <div class="game-rail" id="rail-featured" aria-label="Интересные игры"></div>
+    <div class="section-top"><div><h2 id="featured-title">Featured</h2><span class="section-subtitle">Curated selection</span></div><div class="rail-controls"><button type="button" class="view-all" data-see="featured">VIEW ALL</button><button type="button" class="round-button" data-rail="featured" data-dir="-1" aria-label="Scroll featured games left"><svg><use href="#i-left"/></svg></button><button type="button" class="round-button" data-rail="featured" data-dir="1" aria-label="Scroll featured games right"><svg><use href="#i-right"/></svg></button></div></div>
+    <div class="game-rail" id="rail-featured" aria-label="Featured games"></div>
   </section>
 
   <section class="game-section" aria-labelledby="new-title">
-    <div class="section-top"><div><h2 id="new-title">New</h2><span class="section-subtitle">Новинки коллекции</span></div><div class="rail-controls"><button type="button" class="view-all" data-see="new">СМОТРЕТЬ ВСЕ</button><button type="button" class="round-button" data-rail="new" data-dir="-1" aria-label="Листать новинки назад"><svg><use href="#i-left"/></svg></button><button type="button" class="round-button" data-rail="new" data-dir="1" aria-label="Листать новинки вперёд"><svg><use href="#i-right"/></svg></button></div></div>
-    <div class="game-rail" id="rail-new" aria-label="Новинки"></div>
+    <div class="section-top"><div><h2 id="new-title">New</h2><span class="section-subtitle">Latest releases</span></div><div class="rail-controls"><button type="button" class="view-all" data-see="new">VIEW ALL</button><button type="button" class="round-button" data-rail="new" data-dir="-1" aria-label="Scroll new games left"><svg><use href="#i-left"/></svg></button><button type="button" class="round-button" data-rail="new" data-dir="1" aria-label="Scroll new games right"><svg><use href="#i-right"/></svg></button></div></div>
+    <div class="game-rail" id="rail-new" aria-label="New games"></div>
   </section>
 
   <section class="game-section" aria-labelledby="popular-title">
-    <div class="section-top"><div><h2 id="popular-title">Popular near you</h2><span class="section-subtitle">Популярное в коллекции</span></div><div class="rail-controls"><button type="button" class="view-all" data-see="popular">СМОТРЕТЬ ВСЕ</button><button type="button" class="round-button" data-rail="popular" data-dir="-1" aria-label="Листать популярные игры назад"><svg><use href="#i-left"/></svg></button><button type="button" class="round-button" data-rail="popular" data-dir="1" aria-label="Листать популярные игры вперёд"><svg><use href="#i-right"/></svg></button></div></div>
-    <div class="game-rail" id="rail-popular" aria-label="Популярные игры"></div>
+    <div class="section-top"><div><h2 id="popular-title">Popular near you</h2><span class="section-subtitle">Collection favorites</span></div><div class="rail-controls"><button type="button" class="view-all" data-see="popular">VIEW ALL</button><button type="button" class="round-button" data-rail="popular" data-dir="-1" aria-label="Scroll popular games left"><svg><use href="#i-left"/></svg></button><button type="button" class="round-button" data-rail="popular" data-dir="1" aria-label="Scroll popular games right"><svg><use href="#i-right"/></svg></button></div></div>
+    <div class="game-rail" id="rail-popular" aria-label="Popular games"></div>
   </section>
 
   <section class="all-section" id="all-games" aria-labelledby="all-title">
-    <div class="all-heading"><div><div class="eyebrow">КАТАЛОГ ИГР</div><h2 id="all-title">Все игры</h2><p id="result-count" aria-live="polite"></p></div></div>
-    <div class="filter-row" id="filter-row" aria-label="Фильтры"><button class="filter-chip active" type="button" data-filter="all">Все</button><button class="filter-chip" type="button" data-filter="featured">Интересное</button><button class="filter-chip" type="button" data-filter="new">Новинки</button><button class="filter-chip" type="button" data-filter="popular">Популярные</button><button class="filter-chip" type="button" data-filter="favorites">Избранное</button></div>
+    <div class="all-heading"><div><div class="eyebrow">GAME CATALOG</div><h2 id="all-title">All Games</h2><p id="result-count" aria-live="polite"></p></div></div>
+    <div class="filter-row" id="filter-row" aria-label="Filters"><button class="filter-chip active" type="button" data-filter="all">All</button><button class="filter-chip" type="button" data-filter="featured">Featured</button><button class="filter-chip" type="button" data-filter="new">New</button><button class="filter-chip" type="button" data-filter="popular">Popular</button><button class="filter-chip" type="button" data-filter="favorites">Favorites</button></div>
     <div class="game-grid" id="game-grid"></div>
-    <div class="empty-state" id="empty-state" hidden><span>✦</span><h3 id="empty-title">Игр пока нет</h3><p id="empty-text">Попробуйте изменить поиск или фильтр.</p><button class="outline-button" id="empty-reset" type="button">Показать все игры</button></div>
+    <div class="empty-state" id="empty-state" hidden><span>✦</span><h3 id="empty-title">No games found</h3><p id="empty-text">Try adjusting your search or filter.</p><button class="outline-button" id="empty-reset" type="button">Show all games</button></div>
   </section>
 </main>
 
 <footer class="footer shell">
-  <div class="footer-grid"><div class="footer-about"><a class="footer-brand" href="#top">AURUM</a><p>Локальный симулятор игровых моделей. Баланс состоит только из виртуальных жетонов.</p></div><div><h3>КАТАЛОГ</h3><a href="#all-games" data-footer-view="all">Все игры</a><a href="#all-games" data-footer-view="featured">Интересное</a><a href="#all-games" data-footer-view="new">Новинки</a><a href="#all-games" data-footer-view="popular">Популярные</a><a href="#all-games" data-footer-view="favorites">Избранное</a></div><div><h3>АККАУНТ</h3><button type="button" data-auth="login">Войти</button><button type="button" data-auth="register">Регистрация</button><button type="button" data-account>Жетоны</button></div></div>
-  <div class="footer-bottom"><p>Локальный учебный проект: виртуальные жетоны не имеют денежной ценности.</p><span>AURUM ✦</span></div>
+  <div class="footer-grid"><div class="footer-about"><a class="footer-brand" href="#top">AURUM</a><p>Local slot simulator. Account balance consists solely of virtual credits.</p></div><div><h3>CATALOG</h3><a href="#all-games" data-footer-view="all">All Games</a><a href="#all-games" data-footer-view="featured">Featured</a><a href="#all-games" data-footer-view="new">New</a><a href="#all-games" data-footer-view="popular">Popular</a><a href="#all-games" data-footer-view="favorites">Favorites</a></div><div><h3>ACCOUNT</h3><button type="button" data-auth="login">Sign In</button><button type="button" data-auth="register">Sign Up</button><button type="button" data-account>Credits</button></div></div>
+  <div class="footer-bottom"><p>Local educational project: virtual credits have no monetary value.</p><span>AURUM ✦</span></div>
 </footer>
 
 <section id="game-page" class="game-page" hidden>
   <div class="gp-bar">
-    <button class="gp-back" id="gp-back" type="button"><svg><use href="#i-left"/></svg> Каталог</button>
-    <div class="gp-title"><h1 id="gp-title">Игра</h1><span id="gp-provider"></span></div>
+    <button class="gp-back" id="gp-back" type="button"><svg><use href="#i-left"/></svg> Catalog</button>
+    <div class="gp-title"><h1 id="gp-title">Game</h1><span id="gp-provider"></span></div>
     <div class="gp-actions">
-      <a class="gp-link" id="gp-separate" target="_blank" rel="noopener noreferrer" title="Открыть отдельно" aria-label="Открыть игру отдельно"><svg><use href="#i-external"/></svg></a>
-      <button class="gp-link" id="gp-full" type="button" title="На полный экран" aria-label="На полный экран"><svg><use href="#i-full"/></svg></button>
+      <a class="gp-link" id="gp-separate" target="_blank" rel="noopener noreferrer" title="Open in new tab" aria-label="Open game in new tab"><svg><use href="#i-external"/></svg></a>
+      <button class="gp-link" id="gp-full" type="button" title="Fullscreen" aria-label="Fullscreen"><svg><use href="#i-full"/></svg></button>
     </div>
   </div>
-  <div class="gp-stage" id="gp-stage"><iframe id="game-frame" title="Игра" allow="autoplay; fullscreen; gamepad" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
+  <div class="gp-stage" id="gp-stage"><iframe id="game-frame" title="Game" allow="autoplay; fullscreen; gamepad" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
 </section>
 
 <div id="modal-root"></div>

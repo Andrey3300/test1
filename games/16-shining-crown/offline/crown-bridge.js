@@ -14,7 +14,7 @@
   }catch(_){}
  }
  const send=data=>frame.contentWindow.postMessage({id:'EventForGame',data},location.origin);
- function fail(){state.failed=true;status.textContent='Ошибка Crown: исход не подменён. Перезапустите игру из каталога.';if(document.getElementById('crown-error'))return;const el=document.createElement('div');el.id='crown-error';el.setAttribute('role','alert');el.style.cssText='position:fixed;z-index:999999;inset:20% 8%;padding:24px;background:#221817;color:white;border:2px solid #ffad57;font:18px sans-serif';el.textContent='Не удалось получить результат Crown. Откройте игру из каталога и проверьте тестовый баланс. Случайный подменный исход не создан.';document.body.append(el);}
+ function fail(){state.failed=true;status.textContent='Shining Crown request failed. Please reload the game from the catalog.';if(document.getElementById('crown-error'))return;const el=document.createElement('div');el.id='crown-error';el.setAttribute('role','alert');el.style.cssText='position:fixed;z-index:999999;inset:20% 8%;padding:24px;background:#221817;color:white;border:2px solid #ffad57;font:18px sans-serif';el.textContent='Unable to complete the Shining Crown request. Open the game from the catalog and check your credit balance.';document.body.append(el);}
  async function call(path,body){const r=await nativeFetch(site+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error('Crown sync '+r.status);return r.json();}
  async function retry(path,body){try{return await call(path,body);}catch(e){if(!/sync 4\d\d/.test(e.message))return call(path,body);throw e;}}
  async function bet(m){
@@ -33,9 +33,9 @@
  window.addEventListener('message',ev=>{
   if(ev.source!==frame.contentWindow||ev.origin!==location.origin||!ev.data||typeof ev.data!=='object')return;const m=ev.data;
   switch(m.event){
-   case 'IframeLoaded':{const show=copy(fixture.show);show.balance=state.displayBalance;show.settings.jackpot=false;show.settings.isGambleDisabled=true;show.settings.bets=[1,2,3,5,10,20];show.complex.currentState.gambles=0;send(show);break;}
+   case 'IframeLoaded':{const show=copy(fixture.show);show.language='en';show.balance=state.displayBalance;show.settings.jackpot=false;show.settings.isGambleDisabled=true;show.settings.bets=[1,2,3,5,10,20];show.complex.currentState.gambles=0;send(show);break;}
    case 'CompleteIntegration':send({command:'start'});break;
-   case 'GameReady':state.ready=true;status.textContent='Модель96,37% · записанные сцены · максимум×38 · без риска/джекпота · не математика Amusnet';break;
+   case 'GameReady':state.ready=true;status.textContent='Ready';break;
    case 'bet':bet(m);break;case 'collect':collect();break;
    case 'gamble':fail();break;
    case 'FailIntegration':fail();break;

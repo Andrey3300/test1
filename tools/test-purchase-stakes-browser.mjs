@@ -39,7 +39,7 @@ try{
   report.final=await page.evaluate(lab=>window[lab].getState(),lab);report.wallet=account().tokens;
   if(scenario==='baseline'){assert.match(report.final.failures[0],/Unsupported local test stake/);assert.equal(rows().length,0);assert.equal(report.requests.filter(r=>r.path==='/api/sync/spin').length,0);report.reproduced=true;}
   else{
-   report.visibleError=await page.locator('#local-game-request-error').innerText();assert.match(report.visibleError,/Не повторяйте покупку/);assert.equal(report.requests.filter(r=>r.path==='/api/sync/spin').length,1);
+   report.visibleError=await page.locator('#local-game-request-error').innerText();assert.match(report.visibleError,/Do not buy again before checking your balance/);assert.equal(report.requests.filter(r=>r.path==='/api/sync/spin').length,1);
    if(scenario==='declined'){assert.equal(rows().length,0);assert.equal(account().nonce,before.nonce);assert.equal(report.wallet,0);}
    else{assert.equal(rows().length,1);assert.equal(rows()[0].bet,cost);assert.equal(report.wallet,Math.round((initial-cost+rows()[0].win)*100)/100);}
    await page.screenshot({path:output.replace('.json','-error.png')});await page.locator('#local-game-request-error button').click();await page.waitForFunction(lab=>window[lab]?.getState().replies>0,lab,{timeout:30000});

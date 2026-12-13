@@ -1,6 +1,6 @@
-/* Локальный каталог: добавляйте и редактируйте записи в этом файле.
-   Поле "port" — порт, на котором сервер проекта отдаёт папку games/<id>/.
-   Сайт открывает игру в iframe по адресу http://<текущий-хост>:<port>/. */
+/* Local catalog: add and edit entries in this file.
+   The "port" field was used when each games/<id>/ directory ran on its own port;
+   the unified server mounts games at /__game/<id>/. */
 window.PLAYDEMO_CATALOG = [
   {
     "id": "01-fortune-tiger",

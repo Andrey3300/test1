@@ -5,10 +5,10 @@ import { WBS,wbsSchema,wbsResume,wbsPaid,wbsCollect,wbsProgress,wbsLast } from '
 import { BANDIT,banditSchema,banditResume,banditPaid,banditFinish,banditLast } from './lib/bandit-wallet21.js';
 import { RABBIT,rabbitSchema,rabbitResume,rabbitPaid,rabbitCollect,rabbitProgress,rabbitLast } from './lib/rabbit-wallet21.js';
 import { STREAK,streakSchema,streakResume,streakPaid,streakCollect,streakProgress,streakLast } from './lib/streak-wallet21.js';
-/* AURUM PlayDemo — локальный каталог и серверный симулятор.
- * Сайт, админка, виртуальные жетоны и игровые расчёты работают из одного
- * процесса. Данные локального режима хранятся в data/casino.db.
- * Запуск: node server.js
+/* AURUM PlayDemo — local catalog and server simulator.
+ * Site, admin console, virtual credits, and game engines run from a single
+ * process. Local state is stored in data/casino.db.
+ * Run: node server.js
  */
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -91,7 +91,7 @@ const MIME = {
 };
 const mimeOf = (name) => MIME[path.extname(name).toLowerCase()] || 'application/octet-stream';
 
-// --- Статический обработчик для одного корня ---
+// --- Static file handler for a single root directory ---
 function makeHandler(rootDir) {
   return async function handle(req, res) {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -142,7 +142,7 @@ function makeHandler(rootDir) {
         'X-Content-Type-Options': 'nosniff',
       };
       if (status === 206) headers['Content-Range'] = `bytes ${startByte}-${endByte}/${total}`;
-      // Намеренно НЕ шлём X-Frame-Options / frame-ancestors — сайт показывает игры в iframe.
+      // Intentionally omit X-Frame-Options / frame-ancestors so the site can embed games in an iframe.
       res.writeHead(status, headers);
       if (req.method === 'HEAD') { res.end(); return; }
       const stream = createReadStream(filePath, { start: startByte, end: endByte });
@@ -250,8 +250,42 @@ async function serveGameAsset(req, res, url) {
 }
 
 // ============================ BACKEND (auth / wallet / admin) ============================
+const LOCKED_ERR_EN = new Map([
+  ['Кассовые функции отключены; здесь используются только виртуальные жетоны.', 'Cashier features are disabled; only virtual credits are used here.'],
+  ['Неверный логин или пароль', 'Invalid username or password'],
+  ['Аккаунт заблокирован', 'Account is blocked'],
+  ['Недостаточно прав в этом разделе', 'Insufficient permissions for this section'],
+  ['Только для администраторов', 'Administrators only'],
+  ['Только обычные игроки управляются здесь', 'Only regular player accounts can be managed here'],
+  ['Логин: 3–20 символов', 'Username must be 3–20 characters'],
+  ['Пароль: минимум 6 символов', 'Password must be at least 6 characters'],
+  ['Логин занят', 'Username is already taken'],
+  ['Email занят', 'Email is already in use'],
+  ['Root-аккаунт защищён', 'Root account is protected'],
+  ['Нельзя разжаловать последнего администратора', 'Cannot demote the last administrator'],
+  ['Нельзя заблокировать себя', 'Cannot block your own account'],
+  ['Нельзя заблокировать последнего администратора', 'Cannot block the last administrator'],
+  ['Нельзя удалить себя', 'Cannot delete your own account'],
+  ['Нельзя удалить последнего администратора', 'Cannot delete the last administrator'],
+  ['Введите от 1 до 100 000 000 жетонов, не более двух знаков после запятой.', 'Enter between 1 and 100,000,000 credits, with up to two decimal places.'],
+  ['Нужен корректный идентификатор запроса пополнения.', 'A valid top-up request ID is required.'],
+  ['Этот запрос уже использован для другой суммы.', 'This request ID has already been used for a different amount.'],
+  ['Лимит тестового баланса — 1 000 000 000 жетонов.', 'Maximum balance limit is 1,000,000,000 credits.'],
+  ['серверная модель', 'server model'],
+]);
+function localizeApiPayload(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return data;
+  let copy = null;
+  for (const k of ['error', 'message', 'engine']) {
+    if (typeof data[k] === 'string' && LOCKED_ERR_EN.has(data[k])) {
+      if (!copy) copy = { ...data };
+      copy[k] = LOCKED_ERR_EN.get(data[k]);
+    }
+  }
+  return copy || data;
+}
 function json(res, code, data) {
-  const body = JSON.stringify(data);
+  const body = JSON.stringify(localizeApiPayload(data));
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(body);
 }
@@ -288,9 +322,9 @@ function getUser(req) {
 }
 function guardActive(u, res) {
   if (isStaff(u)) return true;
-  if (u.blocked) { json(res, 403, { error: 'blocked', message: 'Аккаунт заблокирован' }); return false; }
+  if (u.blocked) { json(res, 403, { error: 'blocked', message: 'Account is blocked' }); return false; }
   if (u.self_excluded_until > Date.now()) { json(res, 403, { error: 'self_excluded', until: u.self_excluded_until }); return false; }
-  if (getSettings().maintenance) { json(res, 503, { error: 'maintenance', message: 'Технические работы, загляните позже' }); return false; }
+  if (getSettings().maintenance) { json(res, 503, { error: 'maintenance', message: 'Site is under maintenance, please check back later' }); return false; }
   return true;
 }
 
@@ -305,7 +339,7 @@ async function handleApi(req, res, url) {
   // Native game visuals call this compatibility API. It uses the same isolated
   // virtual-token ledger and engine as the catalog simulator; cash endpoints stay disabled.
   if (/^\/api\/games\/[a-z0-9-]+\/spin$/.test(p) || ['/api/wallet/deposit','/api/wallet/withdraw','/api/transactions','/api/spins','/api/stats'].includes(p)) {
-    return json(res, 410, { error: 'disabled', message: 'Игровые действия доступны только в локальном режиме с виртуальными жетонами.' });
+    return json(res, 410, { error: 'disabled', message: 'Game actions are only available in local mode with virtual credits.' });
   }
 
   if (p.startsWith('/api/sync/')) {
@@ -314,14 +348,14 @@ async function handleApi(req, res, url) {
       if (!guardActive(u, res)) return;
       const gameId = String(url.searchParams.get('game') || '');
       const game = MATH21.find(g => g.id === gameId);
-      if (!game) return json(res, 404, { error:'game', message:'Игра не найдена.' });
+      if (!game) return json(res, 404, { error:'game', message:'Game not found.' });
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
-      if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
+      if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Game is disabled by administrator.' });
       const account = simAccount(u.id);
       return json(res, 200, { balance:account.tokens, tokens:account.tokens, nonce:account.nonce, seedHash:u.seed_hash, clientSeed:u.client_seed, k:1, win:0, fs:false, ...(game.id===TIGER?{resume:tigerResume(db,u.id),lastGame:tigerLast(db,u.id)}:game.id===OX?{resume:oxResume(db,u.id),lastGame:oxLast(db,u.id)}:game.id===WBS?{resume:wbsResume(db,u.id),lastGame:wbsLast(db,u.id)}:game.id===BANDIT?{resume:banditResume(db,u.id),lastGame:banditLast(db,u.id)}:game.id===RABBIT?{resume:rabbitResume(db,u.id),lastGame:rabbitLast(db,u.id)}:game.id===FALLEN?{resume:fallenResume(db,u.id)}:game.id===BOOK?{resume:bookResume(db,u.id)}:game.id===WALKING?{resume:walkingResume(db,u.id)}:game.id===HOT?{resume:hotResume(db,u.id)}:game.id===CROWN?{resume:crownResume(db,u.id)}:game.id===ERUPTION?{resume:eruptionResume(db,u.id)}:game.id===STREAK?{resume:streakResume(db,u.id),lastGame:streakLast(db,u.id)}:game.id===COINS?{resume:coinsResume(db,u.id),lastGame:coinsLast(db,u.id)}:PRAGMATIC_GAMES.has(game.id)?{resume:pragmaticResume(db,u.id,game.id)}:{}) });
     }
     if (p === '/api/sync/topup' && method === 'POST') {
-      return json(res, 410, { error:'disabled', message:'Пополнение доступно через /api/sim/topup в кабинете.' });
+      return json(res, 410, { error:'disabled', message:'Top-ups are available via /api/sim/topup in your Account.' });
     }
     if (['/api/sync/rabbit/finish','/api/sync/rabbit/step'].includes(p) && method==='POST') {
       if (!guardActive(u,res)) return;
@@ -401,12 +435,12 @@ async function handleApi(req, res, url) {
     }
     if (p === '/api/sync/spin' && method === 'POST') {
       if (!guardActive(u, res)) return;
-      if (!rateLimit(`sim:${u.id}`, 400, 60000)) return json(res, 429, { error:'rate', message:'Слишком частые спины, подожди немного.' });
+      if (!rateLimit(`sim:${u.id}`, 400, 60000)) return json(res, 429, { error:'rate', message:'Too many spins, please wait a moment.' });
       const game = MATH21.find(g => g.id === String(body.game || ''));
       const bet = round2(Number(body.bet));
-      if (!game) return json(res, 404, { error:'game', message:'Игра не найдена.' });
+      if (!game) return json(res, 404, { error:'game', message:'Game not found.' });
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
-      if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
+      if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Game is disabled by administrator.' });
       if (game.id===TIGER) {
         simAccount(u.id);
         try { return json(res,200,tigerPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`tiger-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
@@ -489,16 +523,16 @@ async function handleApi(req, res, url) {
         try { return json(res, 200, pragmaticPaid(db, u, game, body, { fairRng, engine21Spin, bonus21Options, mathGrade })); }
         catch (err) {
           if (!err.status) console.error('Pragmatic spin failed', game.id, err);
-          return json(res, err.status || 500, { error: 'pragmatic_spin', message: err.status ? err.message : 'Не удалось рассчитать спин.' });
+          return json(res, err.status || 500, { error: 'pragmatic_spin', message: err.status ? err.message : 'Failed to calculate spin.' });
         }
       }
-      // Покупка фичи: bet = полная стоимость покупки (может превышать обычный кап).
+      // Feature buy: bet = full purchase cost (may exceed the normal spin cap).
       const bought = Number(body.buy) > 0 || Number(body.purchase) > 0;
-      // Блок 3.3: пошаговая выдача бонуса — {fs:true, fsIndex:n}: без ставки и без
-      // изменения баланса (весь бонус уже зачислен инициирующим спином).
+      // Step-by-step bonus delivery — {fs:true, fsIndex:n}: zero bet and no balance
+      // change (total bonus payout was already credited by the initiating spin).
       if (body.fs) {
         const sess = db.prepare('SELECT * FROM fs_sessions WHERE user_id = ?').get(u.id);
-        if (!sess || sess.game_id !== game.id) return json(res, 409, { error:'no_fs_session', message:'Нет активной бонусной сессии для этой игры.' });
+        if (!sess || sess.game_id !== game.id) return json(res, 409, { error:'no_fs_session', message:'No active bonus session for this game.' });
         const account = simAccount(u.id);
         let rounds = [];
         try { rounds = JSON.parse(sess.rounds_json) || []; } catch {}
@@ -513,17 +547,17 @@ async function handleApi(req, res, url) {
         db.prepare('UPDATE fs_sessions SET fs_index = ? WHERE user_id = ?').run(n + 1, u.id);
         return json(res, 200, { balance:account.tokens, tokens:account.tokens, bet:0, win:0, fs:true, fsIndex:n, fsTotal, total:cum, round, rounds:[round], done:false, nonce:account.nonce });
       }
-      if (!(bet >= 0.1) || bet > (bought ? 1000000 : 1000)) return json(res, 400, { error:'bad bet', message:bought ? 'Стоимость покупки должна быть до 1 000 000 жетонов.' : 'Ставка должна быть от 0,1 до 1000 жетонов.' });
+      if (!(bet >= 0.1) || bet > (bought ? 1000000 : 1000)) return json(res, 400, { error:'bad bet', message:bought ? 'Purchase cost must not exceed 1,000,000 credits.' : 'Bet must be between 0.1 and 1,000 credits.' });
       const account = simAccount(u.id);
-      if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Не хватает жетонов. Сбрось баланс в кабинете.' });
+      if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Insufficient credits. Top up or reset your balance in Account.' });
       const nonce = account.nonce + 1;
       const rng = fairRng(u.server_seed, u.client_seed, nonce);
       let purchase;
       try { purchase = bonus21Options(game.id, bet, bought, body.purchaseType ?? 0, body.ante ?? false, body.ind); }
-      catch { return json(res, 400, { error:'bad_purchase', message:'Неизвестный вариант ставки или покупки бонуса.' }); }
+      catch { return json(res, 400, { error:'bad_purchase', message:'Unknown bet or bonus purchase option.' }); }
       let result;
       try { result = engine21Spin(game.id, rng, purchase.stake, purchase.options); }
-      catch (err) { console.error('sim spin failed', game.id, err); return json(res, 500, { error:'simulation', message:'Не удалось рассчитать спин.' }); }
+      catch (err) { console.error('sim spin failed', game.id, err); return json(res, 500, { error:'simulation', message:'Failed to calculate spin.' }); }
       const win = round2(Math.max(0, Number(result.totalWin) || 0));
       const tokens = round2(account.tokens - bet + win);
       const now = Date.now();
@@ -532,7 +566,7 @@ async function handleApi(req, res, url) {
         db.prepare('UPDATE sim_accounts SET tokens = ?, nonce = ? WHERE user_id = ?').run(tokens, nonce, u.id);
         const row = db.prepare('INSERT INTO sim_spins (user_id, game_id, bet, win, nonce, feature, model_grade, result_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .run(u.id, game.id, bet, win, nonce, result.fs ? 1 : 0, result.modelGrade || mathGrade(game), JSON.stringify(result), now);
-        // Блок 3.3: запоминаем бонусную сессию (или закрываем предыдущую).
+        // Track active bonus session (or clear the previous one).
         if (result.fs && Number(result.fs.played ?? result.fs.awarded ?? 0) > 0) {
           const rounds = normRounds(result);
           const baseWin = round2(Number(rounds[0]?.win) || 0);
@@ -549,7 +583,7 @@ async function handleApi(req, res, url) {
       } catch (err) {
         db.exec('ROLLBACK');
         console.error('sim spin settlement failed', game.id, err);
-        return json(res, 500, { error:'settlement', message:'Не удалось записать результат спина.' });
+        return json(res, 500, { error:'settlement', message:'Failed to save spin result.' });
       }
     }
     if (p === '/api/sync/settle' && method === 'POST') {
@@ -576,9 +610,9 @@ async function handleApi(req, res, url) {
     if (!needAuth()) return;
     if (!guardActive(u, res)) return;
     if (method === 'GET') return json(res, 200, { history:testTokenHistory(db,u.id), limits:TOKEN_TOPUP_LIMITS });
-    if (!rateLimit(`topup:${u.id}`, 30, 60000)) return json(res, 429, { error:'rate', message:'Слишком частые пополнения. Подождите минуту.' });
+    if (!rateLimit(`topup:${u.id}`, 30, 60000)) return json(res, 429, { error:'rate', message:'Too many top-ups. Please wait a minute.' });
     try { return json(res, 200, addTestTokens(db,u.id,body)); }
-    catch(err) { if (!err.status) console.error('Token top-up failed',err); return json(res,err.status||500,{error:'token_topup',message:err.status?err.message:'Не удалось пополнить жетоны. Повторите тот же запрос.'}); }
+    catch(err) { if (!err.status) console.error('Token top-up failed',err); return json(res,err.status||500,{error:'token_topup',message:err.status?err.message:'Failed to add credits. Please retry the same request.'}); }
   }
   if (method === 'POST' && p === '/api/sim/reset') {
     if (!needAuth()) return;
@@ -589,12 +623,12 @@ async function handleApi(req, res, url) {
   if (method === 'POST' && p === '/api/sim/spin') {
     if (!needAuth()) return;
     if (!guardActive(u, res)) return;
-    if (!rateLimit(`sim:${u.id}`, 120, 60000)) return json(res, 429, { error:'rate', message:'Слишком частые спины, подожди немного.' });
+    if (!rateLimit(`sim:${u.id}`, 120, 60000)) return json(res, 429, { error:'rate', message:'Too many spins, please wait a moment.' });
     const game = MATH21.find(g => g.id === String(body.game || ''));
     const bet = round2(Number(body.bet));
-    if (!game) return json(res, 404, { error:'game', message:'Игра не найдена.' });
+    if (!game) return json(res, 404, { error:'game', message:'Game not found.' });
     const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
-    if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Игра отключена в админке.' });
+    if (gameStatus && !gameStatus.enabled) return json(res, 403, { error:'disabled', message:'Game is disabled by administrator.' });
     if (game.id===TIGER) {
       simAccount(u.id);
       try { return json(res,200,tigerPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`tiger-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
@@ -635,20 +669,20 @@ async function handleApi(req, res, url) {
       try { return json(res,200,eruptionPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`eruption-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
       catch(err){if(!err.status)console.error('Cash Eruption paid failed',err);return json(res,err.status||500,{error:'eruption_spin',message:err.status?err.message:'Cash Eruption spin failed'});}
     }
-    if (!(bet >= 0.1) || bet > 1000) return json(res, 400, { error:'bad bet', message:'Ставка должна быть от 0,1 до 1000 жетонов.' });
+    if (!(bet >= 0.1) || bet > 1000) return json(res, 400, { error:'bad bet', message:'Bet must be between 0.1 and 1,000 credits.' });
     const account = simAccount(u.id);
-    if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Не хватает жетонов. Сбрось баланс в кабинете.' });
+    if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Insufficient credits. Top up or reset your balance in Account.' });
     const nonce = account.nonce + 1;
     // Per-draw HMAC stream: same server/client seeds and nonce reproduce the same server result.
     const rng = fairRng(u.server_seed, u.client_seed, nonce);
     let simOptions = {};
     if (game.id === '12-zeus-vs-hades') {
       try { simOptions = bonus21Options(game.id, bet, false, 0, false, body.ind).options; }
-      catch { return json(res, 400, { error:'bad_bet', message:'Неизвестная ставка или сторона Zeus/Hades.' }); }
+      catch { return json(res, 400, { error:'bad_bet', message:'Unknown bet or Zeus/Hades side.' }); }
     }
     let result;
     try { result = engine21Spin(game.id, rng, bet, simOptions); }
-    catch (err) { console.error('sim spin failed', game.id, err); return json(res, 500, { error:'simulation', message:'Не удалось рассчитать спин.' }); }
+    catch (err) { console.error('sim spin failed', game.id, err); return json(res, 500, { error:'simulation', message:'Failed to calculate spin.' }); }
     const win = round2(Math.max(0, Number(result.totalWin) || 0));
     const tokens = round2(account.tokens - bet + win);
     const now = Date.now();
@@ -666,19 +700,19 @@ async function handleApi(req, res, url) {
     } catch (err) {
       db.exec('ROLLBACK');
       console.error('sim spin settlement failed', game.id, err);
-      return json(res, 500, { error:'settlement', message:'Не удалось записать результат спина.' });
+      return json(res, 500, { error:'settlement', message:'Failed to save spin result.' });
     }
   }
 
   if (method === 'POST' && p === '/api/auth/register') {
     if (!rateLimit('reg:' + ip, 10, 60000)) return json(res, 429, { error: 'rate' });
     const st = getSettings();
-    if (!st.registrationOpen) return json(res, 403, { error: 'Регистрация временно закрыта' });
+    if (!st.registrationOpen) return json(res, 403, { error: 'Registration is currently closed' });
     const username = String(body.username || '').trim();
     const password = String(body.password || '');
-    if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return json(res, 400, { error: 'Логин: 3–20 символов, буквы/цифры/_' });
-    if (password.length < 6 || password.length > 64) return json(res, 400, { error: 'Пароль: минимум 6 символов' });
-    if (db.prepare('SELECT id FROM users WHERE username = ?').get(username)) return json(res, 409, { error: 'Логин занят' });
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return json(res, 400, { error: 'Username: 3–20 characters (letters, digits, _)' });
+    if (password.length < 6 || password.length > 64) return json(res, 400, { error: 'Password: minimum 6 characters' });
+    if (db.prepare('SELECT id FROM users WHERE username = ?').get(username)) return json(res, 409, { error: 'Username is already taken' });
     const uid = createUser(username, password, 0);
     if (body.email) db.prepare('UPDATE users SET email = ? WHERE id = ?').run(String(body.email).slice(0, 80), uid);
     const token = createSession(uid);
@@ -686,13 +720,13 @@ async function handleApi(req, res, url) {
   }
 
   if (method === 'POST' && p === '/api/auth/login') {
-    if (!rateLimit('login:' + ip, 15, 60000)) return json(res, 429, { error: 'Слишком много попыток, подожди минуту' });
+    if (!rateLimit('login:' + ip, 15, 60000)) return json(res, 429, { error: 'Too many attempts, please wait a minute' });
     const ident = String(body.username || body.email || '').trim().toLowerCase();
     const row = db.prepare('SELECT * FROM users WHERE lower(username) = ? OR lower(email) = ?').get(ident, ident);
-    if (!row) return json(res, 401, { error: 'Неверный логин или пароль' });
+    if (!row) return json(res, 401, { error: 'Invalid username or password' });
     const hash = hashPassword(String(body.password || ''), row.pass_salt);
-    if (!crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(row.pass_hash))) return json(res, 401, { error: 'Неверный логин или пароль' });
-    if (row.blocked && !isRoot(row)) return json(res, 403, { error: 'Аккаунт заблокирован' });
+    if (!crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(row.pass_hash))) return json(res, 401, { error: 'Invalid username or password' });
+    if (row.blocked && !isRoot(row)) return json(res, 403, { error: 'Account is blocked' });
     const token = createSession(row.id);
     return json(res, 200, { token, user: publicUser(row) });
   }
@@ -759,11 +793,11 @@ function listen(handler, startPort, label, fallbackBase) {
         server.listen(port, HOST);
         return;
       }
-      console.warn(`  [!] ${label}: не удалось занять порт (${err.code}) — пропуск.`);
+      console.warn(`  [!] ${label}: failed to bind port (${err.code}) — skipping.`);
       resolve(null);
     });
     server.listen(port, HOST, () => {
-      const shifted = port !== startPort ? `  (порт ${startPort} занят → ${port})` : '';
+      const shifted = port !== startPort ? `  (port ${startPort} busy → ${port})` : '';
       console.log(`  [ok] ${label.padEnd(28)} http://${dispHost()}:${port}/${shifted}`);
       resolve({ server, port });
     });
@@ -826,15 +860,15 @@ function openBrowser(url) {
     }
   }
 
-  console.log('\n  AURUM PlayDemo — локальная лаборатория игровых моделей\n');
-  const siteRes = await listen(siteHandler, SITE_PORT, 'САЙТ + АДМИНКА', SITE_PORT + 1);
+  console.log('\n  AURUM PlayDemo — Local Game Engine Lab\n');
+  const siteRes = await listen(siteHandler, SITE_PORT, 'SITE + ADMIN', SITE_PORT + 1);
   const sitePort = siteRes ? siteRes.port : SITE_PORT;
   const url = `http://${dispHost()}:${sitePort}/`;
-  console.log(`\n  Готово. Сайт: ${url}`);
-  console.log(`  Админка: ${url}admin · superadmin@admin.com / 654321`);
-  console.log('  Каталог открывает игровые визуалы; исходы и виртуальные жетоны рассчитываются сервером.\n');
+  console.log(`\n  Ready. Site: ${url}`);
+  console.log(`  Admin: ${url}admin · superadmin@admin.com / 654321`);
+  console.log('  The catalog launches game clients; outcomes and virtual credits are computed by the server.\n');
   if (AUTO_OPEN) openBrowser(url);
 })().catch((err) => {
-  console.error('Ошибка запуска:', err.message);
+  console.error('Startup error:', err.message);
   process.exit(1);
 });

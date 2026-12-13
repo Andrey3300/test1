@@ -20,15 +20,15 @@ export async function api(path, body, method = 'POST') {
   const r = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
   let j = {};
   try { j = await r.json(); } catch {}
-  if (!r.ok) { const e = new Error(j.message || j.error || 'Ошибка запроса'); e.code = j.error; e.status = r.status; throw e; }
+  if (!r.ok) { const e = new Error(j.message || j.error || 'Request failed'); e.code = j.error; e.status = r.status; throw e; }
   return j;
 }
 
-export const fmt = n => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const fmtInt = n => (Number(n) || 0).toLocaleString('ru-RU');
-export const fmtX = n => '×' + (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+export const fmt = n => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const fmtInt = n => (Number(n) || 0).toLocaleString('en-US');
+export const fmtX = n => '×' + (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const fmtDate = ts => new Date(ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+export const fmtDate = ts => new Date(ts).toLocaleString('en-US', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 const ICONS = {
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
@@ -106,7 +106,7 @@ export function countUp(el, to, { prefix = '', suffix = '', dur = 700, decimals 
   const from = Number(el.dataset.val || 0);
   const t0 = Date.now();
   if (el._cuTimer) clearTimeout(el._cuTimer);
-  const render = v => { el.textContent = prefix + v.toLocaleString('ru-RU', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix; };
+  const render = v => { el.textContent = prefix + v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix; };
   function step() {
     const p = Math.min(1, (Date.now() - t0) / dur);
     const e = 1 - Math.pow(1 - p, 3);
