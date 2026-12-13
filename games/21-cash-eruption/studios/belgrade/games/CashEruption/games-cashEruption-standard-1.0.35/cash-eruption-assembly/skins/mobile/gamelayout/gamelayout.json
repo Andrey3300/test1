@@ -615,7 +615,7 @@
                   "width": 1918,
                   "height": 235.15,
                   "left": 1,
-                  "top": 2030,
+                  "top": 2046,
                   "stage": 0,
                   "stageZIndex": 99,
                   "zindex": 59
@@ -1004,10 +1004,10 @@
               "containers": [
                 {
                   "id": "bp_bar",
-                  "width": 1440,
-                  "height": 176.55,
-                  "left": 192.5,
-                  "top": 963,
+                  "width": 1483.5,
+                  "height": 181.88,
+                  "left": 170.75,
+                  "top": 966.5,
                   "stage": 0,
                   "stageZIndex": 99,
                   "zindex": 59
@@ -1400,7 +1400,7 @@
                   "width": 1918,
                   "height": 235.15,
                   "left": 1,
-                  "top": 1875,
+                  "top": 1888,
                   "stage": 0,
                   "stageZIndex": 99,
                   "zindex": 59
@@ -1789,10 +1789,10 @@
               "containers": [
                 {
                   "id": "bp_bar",
-                  "width": 1560,
-                  "height": 191.26,
-                  "left": 33.5,
-                  "top": 1125,
+                  "width": 1619.4,
+                  "height": 198.54,
+                  "left": 3.8,
+                  "top": 1131.7,
                   "stage": 0,
                   "stageZIndex": 99,
                   "zindex": 59
@@ -2185,7 +2185,7 @@
                   "width": 1908,
                   "height": 233.93,
                   "left": 3,
-                  "top": 1535,
+                  "top": 1547,
                   "stage": 0,
                   "stageZIndex": 99,
                   "zindex": 59
@@ -2574,10 +2574,10 @@
               "containers": [
                 {
                   "id": "bp_bar",
-                  "width": 1117.8,
-                  "height": 137.05,
-                  "left": 396.6,
-                  "top": 693,
+                  "width": 1004.68,
+                  "height": 123.18,
+                  "left": 453.16,
+                  "top": 685.05,
                   "stage": 0,
                   "stageZIndex": 99,
                   "zindex": 59

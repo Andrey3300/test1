@@ -195,18 +195,19 @@
 	"winMeterLabel": {
       "extendStyle": "winMeter_style",
       "monospaceLetters": "0123456789",
-      "fontSize": 52,
+      "fontSize": 48,
       "width": 250,
       "lineHeight": 86,
-      "top": 2,
+      "top": 15,
 	  "height": 84
     },
     "winMeterLabelBottom": {
       "extendStyle": "winMeter_style",
-      "fontSize": 52,
+      "fontSize": 48,
       "width": 250,
       "lineHeight": 86,
-      "top": 2
+      "top": -1,
+      "height": 84
     },
     "freespin_panel_win_amount":{
       "extendStyle": "winMeter_style",

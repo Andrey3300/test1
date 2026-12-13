@@ -5,8 +5,8 @@
     "LOW" : [1]
   },
   "defaultLabelProperties":{
-    "winMeterLabel":{"x":965, "y":794, "scaleX":1, "scaleY":1, "alpha":1},
-    "winMeterLabelBottom":{"x":965, "y":794, "scaleX":1, "scaleY":1,"alpha":0},
+    "winMeterLabel":{"x":969, "y":797, "scaleX":1, "scaleY":1, "alpha":1},
+    "winMeterLabelBottom":{"x":969, "y":797, "scaleX":1, "scaleY":1,"alpha":0},
     "WinMeterLabelStatic":{"alpha":0}
   },
   "counter_properties":[
@@ -55,7 +55,7 @@
         "globalBkg":{"alpha":0.8, "time":500}
       },
       "OUTRO":{
-        "label":{"x":965, "y":794, "delay":500, "scaleX":1, "scaleY":1, "time":1000},
+        "label":{"x":969, "y":797, "delay":500, "scaleX":1, "scaleY":1, "time":1000},
         "bkg":{"alpha":0, "scaleX":1, "scaleY":1, "time":300},
         "globalBkg":{"alpha":0, "time":400}
       }
@@ -67,17 +67,17 @@
         "globalBkg":{"alpha":0.6, "time":1000}
       },
       "OUTRO":{
-        "label":{"x":965, "y":794, "delay":500, "scaleX":1, "scaleY":1, "time":1000},
+        "label":{"x":969, "y":797, "delay":500, "scaleX":1, "scaleY":1, "time":1000},
         "bkg":{"alpha":0,"scaleX":1, "scaleY":1, "time":500},
         "globalBkg":{"alpha":0, "time":400}
       }
     },
     "LOW":{
       "INTRO":{
-        "label":{"alpha":1, "x":965, "y":794, "scaleX":1, "scaleY":1, "time":100}
+        "label":{"alpha":1, "x":969, "y":797, "scaleX":1, "scaleY":1, "time":100}
       },
       "OUTRO":{
-        "label":{"alpha":1, "x":965, "y":794, "scaleX":1, "scaleY":1, "time":100}
+        "label":{"alpha":1, "x":969, "y":797, "scaleX":1, "scaleY":1, "time":100}
       }
     }
   },
