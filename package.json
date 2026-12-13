@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Локальный каталог PlayDemo: сайт + 21 оригинальный игровой клиент, каждый на своём порту. Без зависимостей.",
+  "description": "Local PlayDemo catalog: site + 21 slot game clients. Zero external dependencies.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

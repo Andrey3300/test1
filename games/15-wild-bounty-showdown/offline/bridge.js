@@ -121,7 +121,7 @@
     } catch (_) {}
   }
   async function call(path, body) {
-    if (!token) throw Error('Откройте игру из авторизованного каталога сайта.');
+    if (!token) throw Error('Open the game from the authorized catalog.');
     for (let attempt = 0; attempt < 3; attempt++) {
       let r;
       try { r = await fetch(path, { headers, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) }); }
@@ -409,7 +409,7 @@
         const el = document.createElement('div');
         el.id = 'wbs-server-error';
         el.style = 'position:fixed;inset:20% 10%;z-index:99999;background:#211b1b;color:white;padding:32px;font:18px sans-serif';
-        el.textContent = 'Wild Bounty Showdown: ' + String(error.message || error) + ' — обновите страницу. Повторная ставка не списывается.';
+        el.textContent = 'Wild Bounty Showdown: ' + String(error.message || error) + ' — please refresh the page. Your bet will not be charged twice.';
         document.body.append ? document.body.append(el) : document.body.appendChild(el);
       }
       xhr.dispatchEvent(new ProgressEvent('error'));

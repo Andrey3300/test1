@@ -57,7 +57,7 @@ test('Visible error panel for failed native request: no fake result, auto-debit 
  const p=sugarProbe();await p.call('doInit');let panel,reloaded=0;
  p.sandbox.document={body:{append:p=>{panel=p}},getElementById:()=>panel,createElement:()=>({style:{},children:[],setAttribute(){},append(...els){this.children.push(...els)},focus(){}})};
  p.sandbox.location.reload=()=>reloaded++;p.failSpin(true);await assert.rejects(()=>p.call('doSpin'),/server spin failed/);
- assert.equal(p.state().spins,0);assert.equal(p.balance(),1000000);assert.ok(panel);assert.match(panel.children[1].textContent,/Не повторяйте покупку/);assert.equal(reloaded,0);
+ assert.equal(p.state().spins,0);assert.equal(p.balance(),1000000);assert.ok(panel);assert.match(panel.children[1].textContent,/Do not buy again before checking your balance/);assert.equal(reloaded,0);
  assert.equal(p.requests.filter(r=>r.url.includes('/spin')).length,1);panel.children.at(-1).onclick();assert.equal(reloaded,1);assert.equal(p.requests.filter(r=>r.url.includes('/spin')).length,1);
 });
 test('Historical stake fix: protected math unchanged except authorized Book/Walking/Hot/Crown/Cash/Lucky/Tiger integrations',()=>{
@@ -87,6 +87,11 @@ test('Historical stake fix: protected math unchanged except authorized Book/Walk
   // Authorised Wild Bounty Showdown integration (15): native 3-4-5-5-4-3 3600-ways model, own wallet and routes.
   if(file==='lib/engine21.js')bytes=Buffer.from(bytes.toString().replace("import { wbsSpin } from './wbs21.js';\n",'').replace("  if (id==='15-wild-bounty-showdown') return wbsSpin(rng,bet,opts);\n",''));
   if(file==='lib/games21.js'){const text=bytes.toString(),start=text.lastIndexOf('  {',text.indexOf("id: '15-wild-bounty-showdown'")),end=text.indexOf('  {',text.indexOf("id: '15-wild-bounty-showdown'")+5);bytes=Buffer.from(text.slice(0,start)+fs.readFileSync(new URL('../reports/wild-bounty-model/metadata-before.txt',import.meta.url),'utf8')+text.slice(end));}
+  // Authorised per-game Gates alpha calibration.
+  if(file==='lib/engine21.js')bytes=Buffer.from(bytes.toString().replace(
+    "  // Paid ante has more scatters and per-game calibrated strip alphas.\n  const anteAlpha = GATES_FREQUENCIES.anteAlpha?.[game.id] ?? (game.id==='08-gates-super-scatter'?GATES_FREQUENCIES.superAnteAlpha:0.13);\n  const naturalAlpha = GATES_FREQUENCIES.naturalAlpha?.[game.id] ?? GATES_BASE_ALPHA;\n  const alpha = naturalGatesBase ? (anteGates?anteAlpha:naturalAlpha) : model.alpha;\n",
+    "  // Paid ante has more scatters and its own offline frequency estimate.\n  const anteAlpha = game.id==='08-gates-super-scatter'?GATES_FREQUENCIES.superAnteAlpha:0.13;\n  const alpha = naturalGatesBase ? (anteGates?anteAlpha:GATES_BASE_ALPHA) : model.alpha;\n"
+  ));
   // Authorised Le Bandit integration (17): native 6x5 Super Cascade / Rainbow / FS model, own wallet and routes.
   if(file==='lib/engine21.js')bytes=Buffer.from(bytes.toString().replace("import { banditSpin } from './bandit21.js';\n",'').replace("  if (id==='17-le-bandit') return banditSpin(rng,bet,opts);\n",''));
   if(file==='lib/games21.js'){const text=bytes.toString(),start=text.lastIndexOf('  {',text.indexOf("id: '17-le-bandit'")),end=text.indexOf('  {',text.indexOf("id: '17-le-bandit'")+5);bytes=Buffer.from(text.slice(0,start)+fs.readFileSync(new URL('../reports/le-bandit-model/metadata-before.txt',import.meta.url),'utf8')+text.slice(end));}

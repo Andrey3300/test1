@@ -1,4 +1,4 @@
-/* AURUM sync: кошелёк сайта через /api/sync (демо-привязка баланса к игре). */
+/* AURUM sync: wallet balance integration via /api/sync. */
 const AURUM_MULT=1;
 const AURUM=(()=>{const AURUM_FETCH=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game=q.get('__game')||cfg.game||'';
 if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,RES=null,FAIL=null,LIVE=false,retry=null,serial=0;
@@ -174,10 +174,10 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   if(typeof document==='undefined'||!document.body||document.getElementById('local-game-request-error'))return;
   const panel=document.createElement('div');panel.id='local-game-request-error';panel.setAttribute('role','alert');
   panel.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;box-sizing:border-box;background:rgba(12,10,30,.96);color:white;text-align:center;font:18px/1.5 sans-serif';
-  const title=document.createElement('strong');title.textContent='Не удалось завершить запрос игры';
-  const text=document.createElement('div');text.style.maxWidth='620px';text.textContent='Автоматического повтора покупки нет. Не повторяйте покупку до проверки баланса. Перезагрузка запросит сохранённый сервером баланс и сама по себе новую покупку не сделает.';
+  const title=document.createElement('strong');title.textContent='Unable to complete the game request';
+  const text=document.createElement('div');text.style.maxWidth='620px';text.textContent='Purchases are not retried automatically. Do not buy again before checking your balance. Reloading retrieves the saved server balance and does not make a new purchase.';
   const detail=document.createElement('small');detail.textContent=String(error?.message||error).slice(0,300);
-  const reload=document.createElement('button');reload.type='button';reload.textContent='Перезагрузить игру и проверить баланс';reload.style.cssText='padding:12px 20px;cursor:pointer;font:inherit';reload.onclick=()=>location.reload();
+  const reload=document.createElement('button');reload.type='button';reload.textContent='Reload game and check balance';reload.style.cssText='padding:12px 20px;cursor:pointer;font:inherit';reload.onclick=()=>location.reload();
   panel.append(title,text,detail,reload);document.body.append(panel);reload.focus();
  }
  let busy=false;

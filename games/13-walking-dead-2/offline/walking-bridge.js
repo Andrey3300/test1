@@ -13,7 +13,6 @@ const WALKING_SYNC=(()=>{
  'use strict';
  const copy=x=>JSON.parse(JSON.stringify(x)),state={balance:0,displayBalance:0,spins:0,bonuses:0,pending:null,events:[],failures:[],blocked:[],sent:[],lastBet:0,lastWin:0,lastTotalWin:0};
  const nf=window.fetch.bind(window),fixtures=nf('/offline/walking-examples.json').then(r=>{if(!r.ok)throw Error('Missing local startup');return r.json()});
- const mark=()=>{const p=document.createElement('div');p.textContent='Калибровка95% · записанные циклы · не математика Playtech';p.style.cssText='position:fixed;z-index:2147483646;top:20px;left:0;padding:3px 6px;background:#161616d9;color:#ffd66b;font:11px sans-serif;pointer-events:none';document.body.append(p);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark,{once:true});else mark();
  function syncHeader(tokens,nonce){
   try{
    if(typeof window!=='undefined'&&typeof window.__AURUM_SYNC_HEADER==='function')window.__AURUM_SYNC_HEADER(tokens,nonce);
@@ -21,7 +20,7 @@ const WALKING_SYNC=(()=>{
   }catch(_){}
  }
  const balance=()=>({_type:'com.pt.casino.platform.balance.BalanceNotification',balance:[{amount:state.displayBalance,_type:'com.pt.casino.platform.balance.MonetaryBalanceData'}]});
- function showFailure(){if(document.getElementById('walking-sync-error'))return;const p=document.createElement('div');p.id='walking-sync-error';p.setAttribute('role','alert');p.style.cssText='position:fixed;z-index:2147483647;inset:20% 8%;padding:24px;background:#181818;color:white;border:2px solid #b74932;font:18px sans-serif';p.textContent='Тест Walking остановлен. Проверьте баланс тестовых жетонов или перезагрузите игру из каталога. Подменный исход не создан. Уже рассчитанный цикл оплачен сервером и не будет зачислен повторно.';document.body.append(p);}
+ function showFailure(){if(document.getElementById('walking-sync-error'))return;const p=document.createElement('div');p.id='walking-sync-error';p.setAttribute('role','alert');p.style.cssText='position:fixed;z-index:2147483647;inset:20% 8%;padding:24px;background:#181818;color:white;border:2px solid #b74932;font:18px sans-serif';p.textContent='The Walking Dead 2 session stopped. Check your balance or reload the game from the catalog. Any settled round is stored on the server and will not be charged again.';document.body.append(p);}
  function nativeReply(raw,data){
   const result=copy(raw),g=result.gameData,template=data.losses[0].gameData;
   // Cleaner replaces identifiers and excludes non-reviewed strings. Restore only

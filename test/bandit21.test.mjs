@@ -487,7 +487,7 @@ test('Le Bandit bridge: fail-closed on network/server failure, same-origin check
     assert.equal(f2.status, 200);
   }
 
-  // Server failure -> fail-closed XHR error + visible Russian error overlay + preserved idempotency intent, NO fake fallback spin!
+  // Server failure -> fail-closed XHR error + visible error overlay + preserved idempotency intent, NO fake fallback spin!
   serverDown = true;
   const prevSpins = spinCount;
   const failed = await xhrCall('local-api/play/bet', { bets: [{ betAmount: 200 }] });
@@ -495,6 +495,6 @@ test('Le Bandit bridge: fail-closed on network/server failure, same-origin check
   assert.equal(failed.status, 0);
   assert.equal(spinCount, prevSpins);
   assert.equal(panelElements.length, 1);
-  assert.match(panelElements[0].textContent, /Повторная ставка не списывается/);
+  assert.match(panelElements[0].textContent, /Your stake will not be charged twice/);
   assert.ok(store.size >= 1);
 });

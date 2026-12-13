@@ -12,7 +12,7 @@ const browser=await pw.launch({executablePath:await chromium.executablePath(),ar
 try{
  const page=await browser.newPage({viewport:{width:1280,height:900}});page.on('pageerror',e=>report.errors.push(e.message));
  await page.goto(site);await page.evaluate(t=>localStorage.setItem('aurum_token',t),token);await page.reload();
- await page.locator('.bal-chip').click();await page.locator('#token-history').getByText('Пополнений пока нет').waitFor();
+ await page.locator('.bal-chip').click();await page.locator('#token-history').getByText('No top-ups yet').waitFor();
  await page.locator('[data-token-amount="1000000"]').click();assert.equal(await page.locator('#token-amount').inputValue(),'1000000');
  await page.locator('#token-amount').fill('100000.25');await page.locator('#token-topup-form [type="submit"]').click();await page.locator('#wallet-msg.ok').waitFor();
  assert.equal((await api('/api/sim/account',undefined,token)).tokens,110000.25);await page.screenshot({path:folder+'funding-desktop.png'});

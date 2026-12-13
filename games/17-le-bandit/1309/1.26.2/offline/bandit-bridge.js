@@ -68,12 +68,12 @@
     const el = document.createElement('div');
     el.id = 'bandit-server-error';
     el.style = 'position:fixed;inset:20% 10%;z-index:99999;background:#211b1b;color:white;padding:32px;font:18px sans-serif';
-    el.textContent = 'Le Bandit: ' + String(msg || 'Server error') + ' — обновите страницу. Повторная ставка не списывается.';
+    el.textContent = 'Le Bandit: ' + String(msg || 'Server error') + ' — refresh the page. Your stake will not be charged twice.';
     document.body.append ? document.body.append(el) : document.body.appendChild(el);
   }
 
   async function call(path, body) {
-    if (!token) throw Error('Откройте игру из авторизованного каталога сайта.');
+    if (!token) throw Error('Open the game from the authorized catalog.');
     for (let attempt = 0; attempt < 3; attempt++) {
       let r;
       try {
@@ -137,6 +137,7 @@
     await start();
     if (path === '/play/authenticate') {
       const auth = clone(data.auth);
+      auth.languageCode = 'en';
       auth.betLevels = BET_LEVELS.map(String);
       auth.defaultBetLevel = '200';
       auth.bonusGames = clone(BONUS_GAMES);
