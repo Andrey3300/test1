@@ -5,6 +5,15 @@
   const gameId = query.get('game') || '';
   const TOKEN_KEY = 'aurum_token';
   const token = () => localStorage.getItem(TOKEN_KEY);
+  const simTabId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  let walletChannel = null;
+  try { if (typeof BroadcastChannel === 'function') walletChannel = new BroadcastChannel('aurum-wallet-sync'); } catch {}
+  function broadcastSimBalance(tokens, nonce) {
+    const msg = { type: 'sim-balance', tokens: Number(tokens), ...(nonce != null ? { nonce } : {}), source: simTabId };
+    try { if (walletChannel) walletChannel.postMessage(msg); } catch {}
+    try { localStorage.setItem('aurum.wallet.sync.v1', JSON.stringify({ ...msg, ts: Date.now() })); } catch {}
+    if (window.parent !== window) window.parent.postMessage({ type: 'sim-balance', tokens: Number(tokens), nonce }, location.origin);
+  }
   const fmt = n => (Math.round((Number(n)||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const usd = n => { const v = Math.round((Number(n)||0)*100)/100; return (v<0?'-$':'$')+fmt(Math.abs(v)); };
   const signedUsd = n => { const v = Math.round((Number(n)||0)*100)/100; return (v>0?'+$':v<0?'-$':'$')+fmt(Math.abs(v)); };
@@ -78,13 +87,20 @@
       $('#grid-size').textContent=game.grid;
       $('#tokens').textContent=usd(account.tokens);
       $('#nonce-info').textContent=`nonce ${account.nonce} · seed hash ${String(account.seedHash||'').slice(0,12)}…`;
+      const applySimBalance=(tokens,nonce)=>{
+        if(!Number.isFinite(Number(tokens)))return;
+        $('#tokens').textContent=usd(tokens);
+        if(nonce!=null)$('#nonce-info').textContent=`nonce ${nonce} · seed hash ${String(account.seedHash||'').slice(0,12)}…`;
+      };
+      if(walletChannel)walletChannel.addEventListener('message',ev=>{const d=ev?.data;if(d?.type==='sim-balance'&&d.source!==simTabId)applySimBalance(d.tokens,d.nonce);});
+      window.addEventListener('storage',ev=>{if(ev.key==='aurum.wallet.sync.v1'&&ev.newValue){try{const d=JSON.parse(ev.newValue);if(d?.type==='sim-balance'&&d.source!==simTabId)applySimBalance(d.tokens,d.nonce);}catch{}}});
       modelNote(game,null);
       $('#spin').addEventListener('click',async()=>{
         const button=$('#spin'), bet=Number($('#bet').value);
         $('#message').hidden=true; button.disabled=true; $('#result-line').textContent='Server is computing outcome…';
         try{
           const data=await api('/api/sim/spin',{game:gameId,bet});
-          $('#tokens').textContent=usd(data.tokens); $('#nonce-info').textContent=`nonce ${data.nonce} · seed hash ${String(account.seedHash||'').slice(0,12)}…`;
+          applySimBalance(data.tokens,data.nonce);
           $('#last-bet').textContent=usd(data.bet); $('#last-win').textContent=usd(data.win);
           const net=data.win-data.bet; $('#last-net').textContent=signedUsd(net); $('#last-net').style.color=net>=0?'var(--green)':'var(--red)';
           await animate(data.result);
@@ -93,13 +109,13 @@
           $('#result-line').textContent=data.win>0?`Win ${usd(data.win)}${bonus} · balance change ${signedUsd(net)}`:`No win · balance change -${usd(data.bet)}`;
           $('#result-line').classList.toggle('win',data.win>0);
           modelNote(game,data.result);
-          if(window.parent!==window) window.parent.postMessage({type:'sim-balance',tokens:data.tokens,nonce:data.nonce},location.origin);
-        }catch(err){$('#result-line').textContent='';message(err.message);}
+          broadcastSimBalance(data.tokens,data.nonce);
+        }catch(err){$('#result-line').textContent='';message(err.message);try{const acc=await api('/api/sim/account');applySimBalance(acc.tokens,acc.nonce);broadcastSimBalance(acc.tokens,acc.nonce);}catch{}}
         finally{button.disabled=false;}
       });
       $('#reset').addEventListener('click',async()=>{
         const button=$('#reset');button.disabled=true;
-        try{const data=await api('/api/sim/reset',{});$('#tokens').textContent=usd(data.tokens);$('#nonce-info').textContent=`nonce ${data.nonce} · seed hash ${String(account.seedHash||'').slice(0,12)}…`;message('Balance reset to $10,000.00.',true);if(window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:data.tokens,nonce:data.nonce},location.origin);}
+        try{const data=await api('/api/sim/reset',{});applySimBalance(data.tokens,data.nonce);message('Balance reset to $10,000.00.',true);broadcastSimBalance(data.tokens,data.nonce);}
         catch(err){message(err.message);}
         finally{button.disabled=false;}
       });

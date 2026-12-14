@@ -62,6 +62,14 @@
     } catch (_) {}
   }
 
+  if (typeof window !== 'undefined' && typeof window.__AURUM_ON_BALANCE_SYNC === 'function') {
+    window.__AURUM_ON_BALANCE_SYNC(msg => {
+      const bal = Number(msg && typeof msg === 'object' ? (msg.tokens ?? msg.balance) : msg);
+      if (pending || !Number.isFinite(bal)) return;
+      balanceCents = Math.round(bal * 100);
+    });
+  }
+
   function showErrorPanel(msg) {
     if (typeof document === 'undefined' || !document.body) return;
     if (document.getElementById('bandit-server-error')) return;
@@ -83,10 +91,10 @@
         throw e;
       }
       if (r.status >= 500 || r.status === 429) {
-        if (attempt < 2) { await new Promise(res => setTimeout(res, 300)); continue; }
+        if (attempt < 2) { await new Promise(res => setTimeout(res, r.status === 429 ? (600 + attempt * 500) : 300)); continue; }
       }
-      const j = await r.json();
-      if (!r.ok) throw Error(j.message || 'Le Bandit server ' + r.status);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(Error(j.message || 'Le Bandit server ' + r.status), { status: r.status, code: j.error, balance: j.balance });
       return j;
     }
   }
@@ -109,19 +117,24 @@
           balanceCents = res.balanceCents;
           saveIntent(null);
         } else if (intent) {
-          const recovered = await call('/api/sync/spin', intent);
-          balanceCents = recovered.balanceCents;
-          if (recovered.pending) {
-            pending = {
-              id: recovered.id,
-              roundId: recovered.roundId,
-              winCents: recovered.result.totalWinCents,
-              finalBalanceCents: recovered.balanceCents,
-              stake: recovered.stake,
-              events: recovered.result.events,
-            };
+          try {
+            const recovered = await call('/api/sync/spin', intent);
+            balanceCents = recovered.balanceCents;
+            if (recovered.pending) {
+              pending = {
+                id: recovered.id,
+                roundId: recovered.roundId,
+                winCents: recovered.result.totalWinCents,
+                finalBalanceCents: recovered.balanceCents,
+                stake: recovered.stake,
+                events: recovered.result.events,
+              };
+            }
+            saveIntent(null);
+          } catch (e) {
+            if (e && (e.code === 'insufficient_balance' || (e.status >= 400 && e.status < 500 && e.status !== 409 && e.status !== 429))) saveIntent(null);
+            else throw e;
           }
-          saveIntent(null);
         }
         return j;
       })();
@@ -129,8 +142,20 @@
     return boot;
   }
 
-  function insufficient() {
-    return { statusCode: 5, statusMessage: 'Not enough test balance or invalid test bet' };
+  function insufficient(msg) {
+    return { statusCode: 5, statusMessage: msg || 'Not enough test balance or invalid test bet', accountBalance: { balance: String(balanceCents), currencyCode: CURRENCY } };
+  }
+  function showLowBalanceUI(betCents, msg) {
+    notifyBalance(balanceCents / 100);
+    if (typeof window !== 'undefined' && typeof window.__AURUM_SHOW_LOW_BALANCE === 'function') {
+      window.__AURUM_SHOW_LOW_BALANCE({
+        game: '17-le-bandit',
+        balance: balanceCents / 100,
+        bet: betCents / 100,
+        message: msg,
+        onTopup: b => { balanceCents = Math.round(Number(b) * 100); notifyBalance(balanceCents / 100); },
+      });
+    }
   }
 
   async function api(path, request) {
@@ -230,6 +255,7 @@
       const totalCostCents = betAmount * (buyBonus ? BONUS_MULT[buyBonus] : 1);
       if (totalCostCents > balanceCents) {
         record('rejected-bet', { totalCostCents, balanceCents });
+        showLowBalanceUI(totalCostCents);
         return insufficient();
       }
 
@@ -246,7 +272,18 @@
         });
       }
 
-      const res = await call('/api/sync/spin', intent);
+      let res;
+      try {
+        res = await call('/api/sync/spin', intent);
+      } catch (e) {
+        if (e && (e.code === 'insufficient_balance' || (e.status >= 400 && e.status < 500 && e.status !== 409 && e.status !== 429))) saveIntent(null);
+        if (e && e.code === 'insufficient_balance' && Number.isFinite(Number(e.balance))) {
+          balanceCents = Math.round(Number(e.balance) * 100);
+          showLowBalanceUI(totalCostCents, e.message);
+          return insufficient(e.message);
+        }
+        throw e;
+      }
       saveIntent(null);
       spins++;
       balanceCents = res.balanceCents;

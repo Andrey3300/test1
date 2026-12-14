@@ -14,15 +14,40 @@
   }catch(_){}
  }
  const send=data=>frame.contentWindow.postMessage({id:'EventForGame',data},location.origin);
+ if(typeof window!=='undefined'&&typeof window.__AURUM_ON_BALANCE_SYNC==='function'){
+  window.__AURUM_ON_BALANCE_SYNC(msg=>{
+   const bal=Number(msg&&typeof msg==='object'?(msg.tokens??msg.balance):msg);
+   if(state.failed||busy||!Number.isFinite(bal))return;
+   state.balance=Math.round(bal*100);state.displayBalance=state.balance;
+   if(state.ready&&frame?.contentWindow)send({command:'balance',balance:state.displayBalance});
+  });
+ }
  function fail(){state.failed=true;status.textContent='Shining Crown request failed. Please reload the game from the catalog.';if(document.getElementById('crown-error'))return;const el=document.createElement('div');el.id='crown-error';el.setAttribute('role','alert');el.style.cssText='position:fixed;z-index:999999;inset:20% 8%;padding:24px;background:#221817;color:white;border:2px solid #ffad57;font:18px sans-serif';el.textContent='Unable to complete the Shining Crown request. Open the game from the catalog and check your credit balance.';document.body.append(el);}
- async function call(path,body){const r=await nativeFetch(site+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error('Crown sync '+r.status);return r.json();}
- async function retry(path,body){try{return await call(path,body);}catch(e){if(!/sync 4\d\d/.test(e.message))return call(path,body);throw e;}}
+ async function call(path,body){const r=await nativeFetch(site+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok){const j=await r.json().catch(()=>({}));throw Object.assign(Error('Crown sync '+r.status),{status:r.status,code:j.error,balance:j.balance,serverMessage:j.message});}return r.json();}
+ async function retry(path,body){for(let a=0;a<3;a++){try{return await call(path,body);}catch(e){if(a<2&&(!e.status||e.status===429||e.status>=500)){if(e.status===429)await new Promise(res=>setTimeout(res,600+a*500));continue;}throw e;}}}
  async function bet(m){
   if(busy||state.failed)return;busy=true;
   try{
    const amount=m.bet,d=m.data||{};if(typeof amount!=='number'||!Number.isSafeInteger(amount)||amount<=0||d.lines!==10||!Number.isSafeInteger(d.denomination))throw Error('Invalid native Crown bet');
+   const hasLowUI=typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function';
+   const crownLow=msg=>{
+    syncHeader(state.displayBalance/100);
+    send({command:'bet',msg:'insufficientFunds',state:'idle',balance:state.displayBalance,gameNumber:''});
+    if(hasLowUI)window.__AURUM_SHOW_LOW_BALANCE({game,balance:state.displayBalance/100,bet:amount/100,message:msg,onTopup:'reload'});
+   };
+   if(hasLowUI&&amount>state.displayBalance){crownLow();return;}
    if(!pendingRequest)pendingRequest={game,bet:amount/100,lines:d.lines,denomination:d.denomination,requestId:'crown_'+crypto.randomUUID().replaceAll('-','')};
-   const j=await retry('/api/sync/spin',pendingRequest);if(!j.result?.nativeFrames?.[0]||!Number.isFinite(j.balance))throw Error('Missing Crown scene');
+   let j;
+   try{j=await retry('/api/sync/spin',pendingRequest);}
+   catch(e){
+    if(e&&(e.code==='insufficient_balance'||(e.status>=400&&e.status<500&&e.status!==409&&e.status!==429)))pendingRequest=null;
+    if(e&&e.code==='insufficient_balance'&&Number.isFinite(Number(e.balance))){
+     state.balance=Math.round(Number(e.balance)*100);state.displayBalance=state.balance;
+     if(hasLowUI){crownLow(e.serverMessage);return;}
+    }
+    throw e;
+   }
+   if(!j.result?.nativeFrames?.[0]||!Number.isFinite(j.balance))throw Error('Missing Crown scene');
    const out=copy(j.result.nativeFrames[0]);state.balance=Math.round(j.balance*100);state.spins++;state.lastWin=out.winAmount;state.lastId=j.id;pendingRequest=null;
    state.displayBalance=out.state==='gamble'?Math.max(0,state.balance-out.winAmount):state.balance;
    syncHeader(state.displayBalance/100,j.nonce);

@@ -1,19 +1,19 @@
 /* AURUM sync: wallet balance integration via /api/sync. */
 const AURUM_MULT=1;
 const AURUM=(()=>{const AURUM_FETCH=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game=q.get('__game')||cfg.game||'';
-if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,RES=null,FAIL=null,LIVE=false,retry=null,serial=0;
+if(!token||!site)return null;let lastId=null,acc=0,K=1,O=null,RES=null,FAIL=null,LOW=null,LIVE=false,retry=null,serial=0;
 const RKEY='aurum.retry.'+game;
 try{const s=sessionStorage.getItem(RKEY);if(s)retry=JSON.parse(s);}catch(_){}
 const saveRetry=v=>{retry=v;try{if(v)sessionStorage.setItem(RKEY,JSON.stringify(v));else sessionStorage.removeItem(RKEY);}catch(_){}};
 const H={'Content-Type':'application/json','Authorization':'Bearer '+token};
 const toR=v=>Math.round((v/AURUM_MULT+Number.EPSILON)*100)/100;
 const fromR=v=>Math.round(v*AURUM_MULT*100)/100;
-async function call(path,body){FAIL=null;try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;return null}return await r.json()}catch(e){FAIL='net';return null}}
-async function callRetry(path,body,retryNet=true){let j=await call(path,body);if(j==null&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?1000:400));j=await call(path,body)}return j}
+async function call(path,body){FAIL=null;LOW=null;try{const r=await AURUM_FETCH(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){FAIL=r.status;if(r.status===409){try{const ej=await r.json();if(ej&&ej.error==='insufficient_balance'&&Number.isFinite(Number(ej.balance)))LOW={balance:fromR(Number(ej.balance)),message:ej.message};}catch(_){}}return null}return await r.json()}catch(e){FAIL='net';return null}}
+async function callRetry(path,body,retryNet=true){for(let a=0;a<3;a++){const j=await call(path,body);if(j!=null)return j;if(a<2&&((retryNet&&FAIL==='net')||FAIL===429)){await new Promise(r=>setTimeout(r,FAIL===429?(600+a*500):400));continue}return null}}
 async function send(id,win){try{const j=await callRetry('/api/sync/settle',{id,win:toR(win)});if(!j&&LIVE)console.warn('[offline-bridge] settle failed: '+String(FAIL));return j&&!j.error&&typeof j.balance==='number'?fromR(j.balance):null}catch(e){console.warn('[offline-bridge] settle error: '+(e&&e.message||e));return null}}
-return{k:()=>K,outcome:()=>O,resume:()=>RES,
+return{k:()=>K,outcome:()=>O,resume:()=>RES,insufficient:()=>LOW,
 async start(){const j=await callRetry('/api/sync/start?game='+encodeURIComponent(game));if(j)LIVE=true;if(j&&typeof j.k==='number'&&j.k>0)K=j.k;RES=j&&j.resume&&j.resume.id!=null?j.resume:null;if(RES)lastId=RES.id;if(j)O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs};return j&&!j.error&&typeof j.balance==='number'?fromR(j.balance):null},
-async spin(bet,buy,purchaseType=0,ante=false){acc=0;let j=null;const signature=JSON.stringify({bet:toR(bet),buy:buy?1:0,purchaseType:Number(purchaseType||0),ante:!!ante});if(!retry||retry.signature!==signature)saveRetry({signature,requestId:'pg_'+Date.now().toString(36)+'_'+(++serial)+'_'+Math.random().toString(36).slice(2,10)});const requestId=retry.requestId;try{j=await callRetry('/api/sync/spin',Object.assign({game,bet:toR(bet),buy:buy?1:0,purchaseType,ante},{requestId}),false)}catch(e){FAIL='net'}if(j||(typeof FAIL==='number'&&FAIL>=400&&FAIL<500&&FAIL!==429))saveRetry(null);if(!j||j.error||!Number.isFinite(j.balance)||!Number.isFinite(j.win)||j.id==null){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}lastId=j.id;if(typeof j.k==='number'&&j.k>0)K=j.k;O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs,rounds:Array.isArray(j.rounds)?j.rounds:null};return fromR(j.balance)},
+async spin(bet,buy,purchaseType=0,ante=false){acc=0;LOW=null;let j=null;const signature=JSON.stringify({bet:toR(bet),buy:buy?1:0,purchaseType:Number(purchaseType||0),ante:!!ante});if(!retry||retry.signature!==signature)saveRetry({signature,requestId:'pg_'+Date.now().toString(36)+'_'+(++serial)+'_'+Math.random().toString(36).slice(2,10)});const requestId=retry.requestId;try{j=await callRetry('/api/sync/spin',Object.assign({game,bet:toR(bet),buy:buy?1:0,purchaseType,ante},{requestId}),false)}catch(e){FAIL='net'}if(j||(typeof FAIL==='number'&&FAIL>=400&&FAIL<500&&FAIL!==429))saveRetry(null);if(!j||j.error||!Number.isFinite(j.balance)||!Number.isFinite(j.win)||j.id==null){O=null;if(LIVE)console.warn('[offline-bridge] spin failed: '+String(FAIL));return null}lastId=j.id;if(typeof j.k==='number'&&j.k>0)K=j.k;O={win:j.win!=null?fromR(j.win):0,fs:!!j.fs,rounds:Array.isArray(j.rounds)?j.rounds:null};return fromR(j.balance)},
 async settle(win){if(lastId==null)return null;acc=Math.round((acc+win)*100)/100;return send(lastId,acc)},
 async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)}}})();
 /* Sugar Rush 1000: server grids/steps when synced; recorded examples offline only.
@@ -139,6 +139,21 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens)},location.origin);
   }catch(_){}
  }
+ if(typeof window!=='undefined'&&typeof window.__AURUM_ON_BALANCE_SYNC==='function'){window.__AURUM_ON_BALANCE_SYNC(msg=>{const bal=Number(msg&&typeof msg==='object'?(msg.tokens??msg.balance):msg);if(!AURUM||state.pending||!Number.isFinite(bal))return;state.balance=round(bal);try{window.postMessage('updateBalance','*');}catch(_){}});}
+ function lowBalanceReply(bet,q,coin,linesStr,msg){
+  syncHeader(state.balance);
+  try{window.globalMustStopAutoplay=true;}catch(_){}
+  window.__AURUM_SHOW_LOW_BALANCE({
+   game:((window.__AURUM_GAME_CONFIG||{}).game)||'05-sugar-rush-1000',
+   balance:state.balance,
+   bet,
+   message:msg,
+   onTopup:b=>{state.balance=round(Number(b));syncHeader(state.balance);try{window.postMessage('updateBalance','*');}catch(_){}}
+  });
+  const r={error_type:'i',nomoney:'1',c:amount(coin),l:linesStr};
+  setCommon(r,q);
+  return {type:'text/plain; charset=utf-8',body:encodeResponse(r)};
+ }
  let busy=false;
  async function gameService(body){if(busy)throw new Error('Sugar request already in progress');busy=true;try{return await gameServiceUnlocked(body)}catch(error){showFailure(error);throw error}finally{busy=false}}
  async function gameServiceUnlocked(body) {
@@ -167,10 +182,13 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    } else {
     const bet=round(coin*(purchase?(purchaseType==='0'?2000:10000):20));
     const pickScene=(list,test)=>{const ok=list.filter(x=>!test||test(x[1]));let r=Math.random(),s=0;for(const x of ok){s+=x[0];if(r<s)return x[1]}return ok.length?ok[ok.length-1][1]:'loss'};
-    if(state.balance<bet)throw new Error('Insufficient Sugar balance');
+    const hasLowUI=typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function';
+    if(state.balance<bet){if(hasLowUI)return lowBalanceReply(bet,q,coin,'20');throw new Error('Insufficient Sugar balance');}
     let o=null;phase=0;
     if(AURUM){
      const b=await AURUM.spin(bet,purchase?1:0,Number(purchaseType||0),false);
+     const low=AURUM.insufficient&&AURUM.insufficient();
+     if(b==null&&low&&hasLowUI){state.balance=low.balance;return lowBalanceReply(bet,q,coin,'20',low.message);}
      o=AURUM.outcome();
      if(b==null||!o)throw new Error('Sugar server spin failed; refusing recorded fallback');
      const list=serverSequence(data,o,purchase?purchaseType:null);
@@ -208,6 +226,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   }
   if(/\/announcements\/unread\/?$/i.test(path))return {type:'application/xml; charset=utf-8',body:'<EmptyGetUnreadAnnouncementsResponseDTO><error>0</error><description>OK</description><announcements/></EmptyGetUnreadAnnouncementsResponseDTO>'};
   if(/\/promo\/frb\/available\/?$/i.test(path))return {type:'application/xml; charset=utf-8',body:'<PromoDisabledResponse><error>4</error><description>Promo system is disabled</description></PromoDisabledResponse>'};
+  if(/\/reloadBalance\.do$/i.test(path)){const b=amount(state.balance);return {type:'text/plain; charset=utf-8',body:'stime='+Date.now()+'&balance='+b+'&balance_cash='+b+'&balance_bonus=0.00&currency=USD'};}
   if(/\/(stats\.do|stats|regulation|clientLog\.do|reloadBalance\.do)/i.test(path))return {type:'application/json; charset=utf-8',body:'{"error":0,"description":"OK"}'};
   return {type:'text/plain; charset=utf-8',body:''};
  }

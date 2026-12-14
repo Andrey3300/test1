@@ -13,12 +13,19 @@
    else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens),nonce},location.origin);
   }catch(_){}
  }
+ if(typeof window!=='undefined'&&typeof window.__AURUM_ON_BALANCE_SYNC==='function'){
+  window.__AURUM_ON_BALANCE_SYNC(msg=>{
+   const bal=Number(msg&&typeof msg==='object'?(msg.tokens??msg.balance):msg);
+   if(state.failed||state.cycle||!Number.isFinite(bal))return;
+   state.balanceCents=Math.round(bal*100);state.displayCents=state.balanceCents;
+  });
+ }
  function note(s){state.events.push(s);if(state.events.length>200)state.events.shift();}
  function fail(error){state.failed=true;const message=String(error?.message||'Connection failed');state.failures.push(message);console.error('[Cash Eruption]',message);if(document.getElementById('eruption-error'))return;const panel=document.createElement('div');panel.id='eruption-error';Object.assign(panel.style,{position:'fixed',inset:'20%',padding:'24px',background:'#25150f',color:'#fff',zIndex:2147483647,border:'2px solid #dbad58',font:'16px sans-serif'});const text=document.createElement('p');text.textContent='Unable to confirm the game step. Do not repeat the bet: your balance and any unfinished bonus are saved on the server. Reload the game to restore. '+message;const button=document.createElement('button');button.textContent='Reload';button.onclick=()=>location.reload();panel.append(text,button);document.body.append(panel);}
  async function call(path,body){if(!token)throw Error('Open Cash Eruption from the catalog after signing in.');const init={headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(body?{method:'POST',body:JSON.stringify(body)}:{})};
-  // Retry exactly the same idempotent request after a lost response, never a new spin.
-  let r;for(let i=0;i<2;i++){try{r=await nativeFetch(path,init);break;}catch(e){if(i===1)throw e;}}
-  if(!r?.ok)throw Error('Server rejected the request ('+(r?.status||'network')+').');return r.json();
+  // Retry exactly the same idempotent request after a lost response or 429, never a new spin.
+  let r;for(let i=0;i<3;i++){try{r=await nativeFetch(path,init);if(r.status===429&&i<2){await new Promise(res=>setTimeout(res,600+i*500));continue;}break;}catch(e){if(i===2)throw e;}}
+  if(!r?.ok){const j=await r?.json?.().catch(()=>({}))||{};throw Object.assign(Error(j.message||'Server rejected the request ('+(r?.status||'network')+').'),{status:r?.status,code:j.error,balance:j.balance,serverMessage:j.message});}return r.json();
  }
  function bodyText(b){if(typeof b==='string')return b;if(b instanceof URLSearchParams)return b.toString();if(b instanceof ArrayBuffer||ArrayBuffer.isView(b))return new TextDecoder().decode(b);if(b==null)return '';throw Error('Unsupported request body');}
  function parse(body){const text=bodyText(body);let v;try{v=JSON.parse(text);}catch{const p=new URLSearchParams(text);v={gamePayload:JSON.parse(p.get('gamePayload'))};}if(typeof v.gamePayload==='string')v.gamePayload=JSON.parse(v.gamePayload);return v.gamePayload?.GameLogicRequest||v.GameLogicRequest||v;}
@@ -29,7 +36,25 @@
   if(state.failed||!state.ready)throw Error('Game is not ready');if(req.ActionInput?.Action!=='play')throw Error('Unsupported action');
   const bet=Number(req.PatternSliderInput?.BetPerPattern),lines=Number(req.PatternSliderInput?.PatternsBet),previous=String(req.TransactionId||'');
   if(!Number.isInteger(bet)||!data.bets.includes(bet)||lines!==20)throw Error('Invalid native stake');if(previous!==state.lastId)throw Error('Out-of-sequence native transaction');
-  if(!state.cycle){const j=await call('/api/sync/spin',{game:'21-cash-eruption',requestId:crypto.randomUUID(),bet:bet/5,betPerPattern:bet,lines:20});account(j);if(!j.result?.nativeReplies?.length)throw Error('Missing native cycle');state.cycle=j;state.cursor=0;state.spins++;state.lastBetCents=bet*20;}
+  if(!state.cycle){
+   const betCents=bet*20,hasLowUI=typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function';
+   const lowEx=msg=>{
+    syncHeader(state.displayCents/100,lastNonce);
+    if(hasLowUI)window.__AURUM_SHOW_LOW_BALANCE({game:'21-cash-eruption',balance:state.displayCents/100,bet:betCents/100,message:msg,onTopup:'reload'});
+    return {RGSResponse:{Exception:{'@notification':'Y','@type':'InsufficientFound',Id:'9050',Message:msg||'Insufficient balance',Buttons:{Button:[{Text:'abort',Cmd:{'@name':'abort',Param:{value:''}}}]}}}};
+   };
+   if(hasLowUI&&betCents>state.displayCents)return lowEx();
+   let j;
+   try{j=await call('/api/sync/spin',{game:'21-cash-eruption',requestId:crypto.randomUUID(),bet:bet/5,betPerPattern:bet,lines:20});}
+   catch(e){
+    if(e&&e.code==='insufficient_balance'&&Number.isFinite(Number(e.balance))){
+     state.balanceCents=Math.round(Number(e.balance)*100);state.displayCents=state.balanceCents;
+     if(hasLowUI)return lowEx(e.serverMessage);
+    }
+    throw e;
+   }
+   account(j);if(!j.result?.nativeReplies?.length)throw Error('Missing native cycle');state.cycle=j;state.cursor=0;state.spins++;state.lastBetCents=betCents;
+  }
   const cycle=state.cycle;if(cycle.stake.betPerPattern!==bet)throw Error('Stake locked during bonus');const index=state.cursor;
   if(index>=cycle.result.nativeReplies.length)throw Error('Native cycle exhausted');
   if(index>0){const j=await call('/api/sync/eruption/step',{id:cycle.id,step:index});account(j);}
@@ -41,7 +66,7 @@
   if(state.cursor===cycle.result.nativeReplies.length){if(o.NextStage!=='BaseGame')throw Error('Unclosed native cycle');state.lastWinCents=Math.round(cycle.win*100);state.cycle=null;state.cursor=0;}
   return {RGSResponse:{GameLogicResponse:g}};
  }
- async function play(req,data){const sig=JSON.stringify(req);if(sig===cachedSig)return copy(cachedReply);if(inFlight){if(sig===inFlightSig)return copy(await inFlight);throw Error('Overlapping native requests');}inFlightSig=sig;inFlight=consume(req,data);try{const r=await inFlight;cachedSig=sig;cachedReply=copy(r);return r;}finally{inFlight=null;inFlightSig=null;}}
+ async function play(req,data){const sig=JSON.stringify(req);if(sig===cachedSig)return copy(cachedReply);if(inFlight){if(sig===inFlightSig)return copy(await inFlight);throw Error('Overlapping native requests');}inFlightSig=sig;inFlight=consume(req,data);try{const r=await inFlight;if(r?.RGSResponse?.GameLogicResponse){cachedSig=sig;cachedReply=copy(r);}return r;}finally{inFlight=null;inFlightSig=null;}}
  async function handle(method,path,body){const data=await fixtures,ep=path.split(';')[0].replace(/\/$/,'');if(/^\/extern\/v1\/competitions\/(?:visibleCpt|publishCpt)$/.test(ep))return {status:'DISABLED',competitions:[]};if(String(method).toUpperCase()!=='POST')throw Error('Unsupported service method');
   if(ep==='/skb/authenticate')return copy(data.auth);if(ep==='/skb/currency')return copy(data.currency);
   if(ep==='/skb/initstate'){if(!initPromise)initPromise=initialize(data);return copy(await initPromise);}
