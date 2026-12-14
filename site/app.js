@@ -40,6 +40,35 @@
   const getToken = () => localStorage.getItem(TOKEN_KEY);
   const setToken = t => { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); };
   let me = null;
+  const walletTabId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  let walletChannel = null;
+  try { if (typeof BroadcastChannel === 'function') walletChannel = new BroadcastChannel('aurum-wallet-sync'); } catch {}
+  function applySyncedBalance(tokens, nonce) {
+    if (!me) return;
+    const t = Number(tokens);
+    if (!Number.isFinite(t) || t < 0) return;
+    me.tokens = t;
+    if (nonce != null) me.pf = { ...(me.pf || {}), nonce: Number(nonce) || me.pf?.nonce || 0 };
+    renderAuth();
+    const accBal = document.querySelector('#acc-bal');
+    if (accBal) accBal.textContent = usd(t);
+  }
+  function broadcastBalance(tokens, nonce) {
+    const msg = { type: 'sim-balance', tokens: Number(tokens), ...(nonce != null ? { nonce } : {}), source: walletTabId };
+    try { if (walletChannel) walletChannel.postMessage(msg); } catch {}
+    try { localStorage.setItem('aurum.wallet.sync.v1', JSON.stringify({ ...msg, ts: Date.now() })); } catch {}
+  }
+  if (walletChannel) {
+    walletChannel.addEventListener('message', ev => {
+      const d = ev?.data;
+      if (d?.type === 'sim-balance' && d.source !== walletTabId) applySyncedBalance(d.tokens, d.nonce);
+    });
+  }
+  window.addEventListener('storage', ev => {
+    if (ev.key === 'aurum.wallet.sync.v1' && ev.newValue) {
+      try { const d = JSON.parse(ev.newValue); if (d?.type === 'sim-balance' && d.source !== walletTabId) applySyncedBalance(d.tokens, d.nonce); } catch {}
+    }
+  });
   async function api(path, body, method) {
     method = method || (body ? 'POST' : 'GET');
     const headers = { 'Content-Type':'application/json' };
@@ -210,9 +239,9 @@
       box.querySelector('#pane-profile').hidden = b.dataset.atab !== 'profile';
     }));
     const accountOwner=me.id;
-    const setBal = v => { if(me?.id!==accountOwner)return; me.tokens = v; box.querySelector('#acc-bal').textContent = usd(v); renderAuth(); };
+    const setBal = (v, nonce) => { if(me?.id!==accountOwner)return; applySyncedBalance(v, nonce); broadcastBalance(v, nonce); };
     const msg = (el, text, ok) => { el.textContent = text; el.className = 'acc-msg' + (ok ? ' ok' : ' bad'); el.hidden = false; };
-    const balanceReady=api('/api/sim/account',null,'GET').then(j=>setBal(j.tokens)).catch(()=>{});
+    const balanceReady=api('/api/sim/account',null,'GET').then(j=>applySyncedBalance(j.tokens,j.nonce)).catch(()=>{});
     const history = async () => {
       try {
         const j = await api('/api/sim/topup', null, 'GET');
@@ -233,14 +262,14 @@
       button.disabled=true;reset.disabled=true;
       try {
         await balanceReady;
-        const j=await api('/api/sim/topup',pendingTopup);pendingTopup=null;setBal(j.tokens);
+        const j=await api('/api/sim/topup',pendingTopup);pendingTopup=null;setBal(j.tokens,j.nonce);
         msg(box.querySelector('#wallet-msg'),`Added ${usd(j.amount)} in virtual dollars.`,true);history();
       } catch(er) { msg(box.querySelector('#wallet-msg'),er.message+' If the response was lost, retry the same amount without closing Account.',false); }
       finally { button.disabled=false;reset.disabled=false; }
     });
     box.querySelector('#reset-tokens').addEventListener('click', async () => {
       const button=box.querySelector('#reset-tokens'),topupButton=topupForm.querySelector('[type="submit"]'); button.disabled=true;topupButton.disabled=true;
-      try { await balanceReady; const j=await api('/api/sim/reset', {}); setBal(j.tokens); msg(box.querySelector('#wallet-msg'),'Balance reset to $10,000.00.',true); }
+      try { await balanceReady; const j=await api('/api/sim/reset', {}); setBal(j.tokens,j.nonce); msg(box.querySelector('#wallet-msg'),'Balance reset to $10,000.00.',true); }
       catch(er) { msg(box.querySelector('#wallet-msg'),er.message,false); }
       finally { button.disabled=false;topupButton.disabled=false; }
     });
@@ -329,9 +358,7 @@
       if (!allowed) return;
       const tokens = Number(event.data.tokens);
       if (!Number.isFinite(tokens) || tokens < 0) return;
-      me.tokens = tokens;
-      if (event.data.nonce != null) me.pf = { ...(me.pf || {}), nonce: Number(event.data.nonce) || me.pf?.nonce || 0 };
-      renderAuth();
+      applySyncedBalance(tokens, event.data.nonce);
     });
     window.addEventListener('hashchange', route);
     route();

@@ -2,10 +2,10 @@
    Habanero RNG/tails. No payout fitting, implicit top-up or paid free steps. */
 const HOT_SYNC=(()=>{
  const nf=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game='02-hot-hot-fruit';if(!token||!site)return null;let pendingRequest=null;
- async function call(path,body){const r=await nf(site+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error('Hot sync '+r.status);return r.json();}
- async function retry(path,body){try{return await call(path,body);}catch(e){if(!/sync 4\d\d/.test(e.message))return call(path,body);throw e;}}
+ async function call(path,body){const r=await nf(site+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok){const j=await r.json().catch(()=>({}));throw Object.assign(Error('Hot sync '+r.status),{status:r.status,code:j.error,balance:j.balance,serverMessage:j.message});}return r.json();}
+ async function retry(path,body){for(let a=0;a<3;a++){try{return await call(path,body);}catch(e){if(a<2&&(!e.status||e.status===429||e.status>=500)){if(e.status===429)await new Promise(res=>setTimeout(res,600+a*500));continue;}throw e;}}}
  return {start:()=>retry('/api/sync/start?game='+game),
-  async spin(p){if(!pendingRequest)pendingRequest={game,coinValue:p.coinValue,betLevel:p.betLevel,numLines:p.numLines,bet:Math.round(p.coinValue*p.betLevel*p.numLines*100)/100,requestId:'hot_'+crypto.randomUUID().replaceAll('-','')};const j=await retry('/api/sync/spin',pendingRequest);pendingRequest=null;return j;},
+  async spin(p){if(!pendingRequest)pendingRequest={game,coinValue:p.coinValue,betLevel:p.betLevel,numLines:p.numLines,bet:Math.round(p.coinValue*p.betLevel*p.numLines*100)/100,requestId:'hot_'+crypto.randomUUID().replaceAll('-','')};try{const j=await retry('/api/sync/spin',pendingRequest);pendingRequest=null;return j;}catch(e){if(e&&(e.code==='insufficient_balance'||(e.status>=400&&e.status<500&&e.status!==409&&e.status!==429)))pendingRequest=null;throw e;}},
   step:(id,step)=>retry('/api/sync/hot/step',{id,step}),finish:id=>retry('/api/sync/hot/finish',{id})};
 })();
 (() => {
@@ -25,10 +25,32 @@ const HOT_SYNC=(()=>{
    else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens),nonce},location.origin);
   }catch(_){}
  }
+ if(typeof window!=='undefined'&&typeof window.__AURUM_ON_BALANCE_SYNC==='function'){
+  window.__AURUM_ON_BALANCE_SYNC(msg=>{
+   const bal=Number(msg&&typeof msg==='object'?(msg.tokens??msg.balance):msg);
+   if(!HOT_SYNC||state.pending||!Number.isFinite(bal))return;
+   state.balance=bal;state.displayBalance=bal;
+   try{if(window._B?.bG?.a)window._B.bG.a().callRefreshBalance(true);}catch(_){}
+  });
+ }
+ function hotLowReply(req,bet,msg){
+  syncHeader(state.displayBalance);
+  if(typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function'){
+   window.__AURUM_SHOW_LOW_BALANCE({
+    game:'02-hot-hot-fruit',balance:state.displayBalance,bet,message:msg,
+    onTopup:b=>{state.balance=Number(b);state.displayBalance=state.balance;syncHeader(state.displayBalance);try{if(window._B?.bG?.a)window._B.bG.a().callRefreshBalance(true);}catch(_){}}
+   });
+  }
+  return {header:{st:new Date().toISOString(),player:{gamesymbol:'$',displaybalance:state.displayBalance,realbalance:0}},error:{message:msg||'Insufficient balance',code:'GAMEERROR_NOFUNDS',type:0},game:{dts:new Date().toISOString()},grid:typeof req.grid==='string'?req.grid:'offline-test'};
+ }
  function showFailure(){if(document.getElementById('hot-sync-error'))return;const p=document.createElement('div');p.id='hot-sync-error';p.setAttribute('role','alert');p.style.cssText='position:fixed;z-index:2147483647;inset:20% 8%;padding:24px;background:#221817;color:#fff;border:2px solid #ffad57;font:18px sans-serif';p.textContent='Hot Hot Fruit session paused. Check your balance or reload the game from the catalog. Any settled round is stored on the server and will not be charged again.';document.body.append(p);}
  function parseBody(body){if(typeof body==='string')return JSON.parse(body);if(body instanceof ArrayBuffer||ArrayBuffer.isView(body))return JSON.parse(textDecoder.decode(body));throw Error('Unsupported local game request format');}
  async function handle(body){
-  const req=parseBody(body),data=await templates;if(!req?.game||!['init','game'].includes(req.game.action))throw Error('Unsupported Hot command');if(!HOT_SYNC)throw Error('Launch Hot from authenticated catalog');let reply;
+  const req=parseBody(body),data=await templates;if(!req?.game||!['init','game','balance'].includes(req.game.action))throw Error('Unsupported Hot command');if(!HOT_SYNC)throw Error('Launch Hot from authenticated catalog');let reply;
+  if(req.game.action==='balance'){
+   try{const j=await HOT_SYNC.start();if(Number.isFinite(Number(j?.balance))&&!state.pending){state.balance=Number(j.balance);state.displayBalance=state.balance;syncHeader(state.displayBalance,j.nonce);}}catch(_){}
+   return {header:{st:new Date().toISOString(),player:{gamesymbol:'$',displaybalance:state.displayBalance,realbalance:0}},game:{dts:new Date().toISOString()},grid:typeof req.grid==='string'?req.grid:'offline-test'};
+  }
   if(req.game.action==='init'){
    let j=await HOT_SYNC.start();if(j.resume){j=await HOT_SYNC.finish(j.resume.id);state.events.push('recovered-settled-cycle');}
    state.balance=j.balance;state.displayBalance=j.balance;state.pending=null;state.lastWin=state.lastTotalWin=0;state.events.push('init');reply=clone(data.init);
@@ -37,7 +59,19 @@ const HOT_SYNC=(()=>{
    const p=typeof req.portmessage==='string'?JSON.parse(req.portmessage):req.portmessage;let frame;
    if(p?.gameMode==='base'&&!state.pending){
     if(p.featureBuy||p.superBet)throw Error('Hot has no purchase or superBet');
-    const j=await HOT_SYNC.spin(p);if(!j.result?.nativeFrames?.length)throw Error('Missing authoritative Hot cycle');
+    const bet=Math.round(Number(p.coinValue)*Number(p.betLevel)*Number(p.numLines)*100)/100;
+    const hasLowUI=typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function';
+    if(hasLowUI&&Number.isFinite(bet)&&state.displayBalance<bet)return hotLowReply(req,bet);
+    let j;
+    try{j=await HOT_SYNC.spin(p);}
+    catch(e){
+     if(e&&e.code==='insufficient_balance'&&Number.isFinite(Number(e.balance))){
+      state.balance=Number(e.balance);state.displayBalance=state.balance;
+      if(hasLowUI)return hotLowReply(req,bet,e.serverMessage);
+     }
+     throw e;
+    }
+    if(!j.result?.nativeFrames?.length)throw Error('Missing authoritative Hot cycle');
     const totalWin=Number(j.result.totalWin??j.win??0);
     state.balance=j.balance;state.lastBet=j.bet;state.spins++;frame=j.result.nativeFrames[0];
     state.pending=j.pending?{id:j.id,step:0,steps:j.result.nativeFrames.length-1,totalWin}:null;

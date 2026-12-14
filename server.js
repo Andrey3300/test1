@@ -36,6 +36,7 @@ import { ERUPTION,eruptionSchema,eruptionResume,eruptionPaid,eruptionCollect,eru
 import { COINS,coinsSchema,coinsResume,coinsPaid,coinsCollect,coinsProgress,coinsLast } from './lib/coins-wallet21.js';
 import { PRAGMATIC_GAMES, pragmaticSchema, pragmaticResume, pragmaticPaid, pragmaticSettle } from './lib/pragmatic-wallet21.js';
 import { tokenWalletSchema, addTestTokens, testTokenHistory, TOKEN_TOPUP_LIMITS } from './lib/token-wallet21.js';
+import { gameBootstrap } from './lib/game-bootstrap.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
@@ -158,31 +159,6 @@ function makeHandler(rootDir) {
 
 const GAME_IDS = new Set(MATH21.map(g => g.id));
 
-function gameBootstrap(id) {
-  return [
-    '(function(){',
-    "var key='aurum.game.config.v1',q=new URLSearchParams(location.search),prior={},parentCfg={};",
-    "try{prior=JSON.parse(sessionStorage.getItem(key)||'{}')}catch(e){}",
-    "try{parentCfg=window.parent!==window?window.parent.__AURUM_GAME_CONFIG||{}:{}}catch(e){}",
-    "var cfg={token:q.get('__token')||parentCfg.token||prior.token||'',site:q.get('__site')||parentCfg.site||prior.site||location.origin,game:q.get('__game')||parentCfg.game||prior.game||'" + id + "'};",
-    'window.__AURUM_GAME_CONFIG=cfg;try{sessionStorage.setItem(key,JSON.stringify(cfg))}catch(e){}',
-    "var prefix='/__game/" + id + "';",
-    'try{var logical=location.pathname,params=new URLSearchParams(location.search),changed=false;if(logical.indexOf(prefix+"/")===0){logical=logical.slice(prefix.length)||"/";changed=true}if(!params.has("__game")){params.set("__game",cfg.game);changed=true}if(changed)history.replaceState(history.state,"",logical+"?"+params.toString()+location.hash)}catch(e){}',
-    "function scoped(value){try{var u=new URL(value,document.baseURI||location.href);if(u.origin===location.origin&&u.pathname.charAt(0)==='/'&&!u.pathname.startsWith('/api/')&&!u.pathname.startsWith(prefix+'/')&&u.pathname!==prefix)u.pathname=prefix+u.pathname;return u}catch(e){return value}}",
-    'function patchUrl(proto,key){if(!proto)return;var d=Object.getOwnPropertyDescriptor(proto,key);if(!d||!d.set||!d.get)return;try{Object.defineProperty(proto,key,{configurable:d.configurable,enumerable:d.enumerable,get:d.get,set:function(value){var u=scoped(value);return d.set.call(this,u instanceof URL?u.href:u)}})}catch(e){}}',
-    '[[window.HTMLScriptElement,"src"],[window.HTMLIFrameElement,"src"],[window.HTMLImageElement,"src"],[window.HTMLLinkElement,"href"],[window.HTMLSourceElement,"src"],[window.HTMLAudioElement,"src"],[window.HTMLVideoElement,"src"],[window.HTMLVideoElement,"poster"],[window.HTMLTrackElement,"src"],[window.HTMLInputElement,"src"],[window.HTMLFormElement,"action"],[window.HTMLObjectElement,"data"]].forEach(function(x){patchUrl(x[0]&&x[0].prototype,x[1])});',
-    'function scopedSrcset(value){return String(value).replace(/(^|,\\s*)(\\/(?!\\/|api\\/|__game\\/)[^\\s,]+)/g,function(_,lead,url){return lead+prefix+url})}function patchSrcset(proto){if(!proto)return;var d=Object.getOwnPropertyDescriptor(proto,"srcset");if(!d||!d.set||!d.get)return;try{Object.defineProperty(proto,"srcset",{configurable:d.configurable,enumerable:d.enumerable,get:d.get,set:function(value){return d.set.call(this,scopedSrcset(value))}})}catch(e){}}[window.HTMLImageElement,window.HTMLSourceElement].forEach(function(x){patchSrcset(x&&x.prototype)});',
-    'var nativeSetAttribute=Element.prototype.setAttribute;Element.prototype.setAttribute=function(name,value){if(String(name).toLowerCase()==="srcset")value=scopedSrcset(value);else if(/^(src|href|action|poster|data)$/i.test(name)){var u=scoped(value);value=u instanceof URL?u.href:u}return nativeSetAttribute.call(this,name,value)};',
-    'var __aurumSyncSeq=0;window.__AURUM_SYNC_HEADER=function(tokens,nonce,seedHash){__aurumSyncSeq++;try{var t=Number(tokens);if(!Number.isFinite(t))return;var msg={type:"sim-balance",tokens:t};if(nonce!=null)msg.nonce=nonce;if(seedHash!=null)msg.seedHash=seedHash;if(window.parent&&window.parent!==window)window.parent.postMessage(msg,location.origin);if(window.top&&window.top!==window&&window.top!==window.parent)window.top.postMessage(msg,location.origin)}catch(e){}};',
-    'function __aurumSyncFallback(path,j){if(!j||typeof j!=="object")return;var seq=__aurumSyncSeq;setTimeout(function(){if(__aurumSyncSeq!==seq)return;var raw=j.tokens!=null?j.tokens:j.balance;if(raw==null)return;var t=Number(raw);if(!Number.isFinite(t))return;if(path==="/api/sync/start"){if(j.resume&&j.resume.win!=null)t=Math.round((t-Number(j.resume.win||0))*100)/100}else if(path==="/api/sync/spin"){var hasPending=j.pending||(Array.isArray(j.rounds)&&j.rounds.length>1)||Number(j.win)>0;if(hasPending)t=Math.round((t-Number(j.win||0))*100)/100}else if(!/\\/api\\/sync\\/(settle|fallen\\/choice|[^/]+\\/(finish|collect))$/.test(path))return;window.__AURUM_SYNC_HEADER(t,j.nonce,j.seedHash)},0)}',
-    'var nativeFetch=window.fetch.bind(window);window.fetch=function(input,init){var source=input instanceof Request?input.url:input,u=scoped(source);var p=Promise.resolve(nativeFetch(input instanceof Request?new Request(u,input):u,init));if(u instanceof URL&&u.origin===location.origin&&u.pathname.startsWith("/api/sync/"))p.then(function(r){if(r.ok)return r.clone().json()}).then(function(j){if(j)__aurumSyncFallback(u.pathname,j)}).catch(function(){});return p};',
-    'var nativeOpen=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(method,url){var args=Array.prototype.slice.call(arguments,2),u=scoped(url);this.__aurumSyncPath=(u instanceof URL&&u.origin===location.origin&&u.pathname.startsWith("/api/sync/"))?u.pathname:null;return nativeOpen.apply(this,[method,u instanceof URL?u.href:u].concat(args))};',
-    'var nativeSend=XMLHttpRequest.prototype.send;XMLHttpRequest.prototype.send=function(){if(this.__aurumSyncPath&&!this.__aurumHooked){this.__aurumHooked=true;var xhr=this,path=this.__aurumSyncPath;xhr.addEventListener("load",function(){if(xhr.status>=200&&xhr.status<300){try{__aurumSyncFallback(path,JSON.parse(xhr.responseText))}catch(e){}}})}return nativeSend.apply(this,arguments)};',
-    'if(navigator.serviceWorker){var register=navigator.serviceWorker.register.bind(navigator.serviceWorker);navigator.serviceWorker.register=function(url,options){var u=scoped(url);if(options&&options.scope){options=Object.assign({},options,{scope:scoped(options.scope).pathname})}return register(u,options)}}',
-    '})();'
-  ].join('');
-}
-
 async function serveGameAsset(req, res, url) {
   const match = url.pathname.match(/^\/__game\/([a-z0-9-]+)(\/.*)?$/i);
   if (!match || !GAME_IDS.has(match[1])) { res.writeHead(404); res.end('Not Found'); return; }
@@ -285,6 +261,23 @@ function localizeApiPayload(data) {
   }
   return copy || data;
 }
+function sendSyncSpinError(res, u, err, code, fallbackMsg) {
+  if (err?.status === 409 && /insufficient|not enough|no credit|low balance/i.test(String(err.message || ''))) {
+    const acc = simAccount(u.id);
+    return json(res, 409, {
+      error: 'insufficient_balance',
+      code: 'INSUFFICIENT_BALANCE',
+      message: 'Insufficient balance. Top up your balance or lower the bet.',
+      balance: acc.tokens,
+      tokens: acc.tokens,
+      balanceCents: Math.round(acc.tokens * 100),
+      nonce: acc.nonce,
+    });
+  }
+  if (!err?.status) console.error(fallbackMsg, err);
+  return json(res, err?.status || 500, { error: code, message: err?.status ? err.message : fallbackMsg });
+}
+
 function json(res, code, data) {
   const body = JSON.stringify(localizeApiPayload(data));
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -436,8 +429,9 @@ async function handleApi(req, res, url) {
     }
     if (p === '/api/sync/spin' && method === 'POST') {
       if (!guardActive(u, res)) return;
-      if (!rateLimit(`sim:${u.id}`, 400, 60000)) return json(res, 429, { error:'rate', message:'Too many spins, please wait a moment.' });
-      const game = MATH21.find(g => g.id === String(body.game || ''));
+      const rateGame = String(body.game || '');
+      if (!rateLimit(`sync:${u.id}:${rateGame}`, 400, 60000) || !rateLimit(`sync-all:${u.id}`, 2400, 60000)) return json(res, 429, { error:'rate', message:'Too many spins, please wait a moment.' });
+      const game = MATH21.find(g => g.id === rateGame);
       const bet = round2(Number(body.bet));
       if (!game) return json(res, 404, { error:'game', message:'Game not found.' });
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(game.id);
@@ -445,62 +439,62 @@ async function handleApi(req, res, url) {
       if (game.id===TIGER) {
         simAccount(u.id);
         try { return json(res,200,tigerPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`tiger-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-        catch(err){if(!err.status)console.error('Tiger paid failed',err);return json(res,err.status||500,{error:'tiger_spin',message:err.status?err.message:'Tiger spin failed'});}
+        catch(err){return sendSyncSpinError(res,u,err,'tiger_spin','Tiger spin failed');}
       }
       if (game.id===OX) {
         simAccount(u.id);
         try { return json(res,200,oxPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`ox-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-        catch(err){if(!err.status)console.error('Ox paid failed',err);return json(res,err.status||500,{error:'ox_spin',message:err.status?err.message:'Ox spin failed'});}
+        catch(err){return sendSyncSpinError(res,u,err,'ox_spin','Ox spin failed');}
       }
       if (game.id===WBS) {
         simAccount(u.id);
         try { return json(res,200,wbsPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`wbs-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-        catch(err){if(!err.status)console.error('Wild Bounty Showdown paid failed',err);return json(res,err.status||500,{error:'wbs_spin',message:err.status?err.message:'Wild Bounty Showdown spin failed'});}
+        catch(err){return sendSyncSpinError(res,u,err,'wbs_spin','Wild Bounty Showdown spin failed');}
       }
       if (game.id===BANDIT) {
         simAccount(u.id);
         try { return json(res,200,banditPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`bandit-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-        catch(err){if(!err.status)console.error('Le Bandit paid failed',err);return json(res,err.status||500,{error:'bandit_spin',message:err.status?err.message:'Le Bandit spin failed'});}
+        catch(err){return sendSyncSpinError(res,u,err,'bandit_spin','Le Bandit spin failed');}
       }
       if (game.id===RABBIT) {
         simAccount(u.id);
         try { return json(res,200,rabbitPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`rabbit-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-        catch(err){if(!err.status)console.error('Rabbit paid failed',err);return json(res,err.status||500,{error:'rabbit_spin',message:err.status?err.message:'Rabbit spin failed'});}
+        catch(err){return sendSyncSpinError(res,u,err,'rabbit_spin','Rabbit spin failed');}
       }
       if (game.id===STREAK) {
         simAccount(u.id);
         try { return json(res,200,streakPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`streak-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-        catch(err){if(!err.status)console.error('Lucky Streak paid failed',err);return json(res,err.status||500,{error:'streak_spin',message:err.status?err.message:'Lucky Streak spin failed'});}
+        catch(err){return sendSyncSpinError(res,u,err,'streak_spin','Lucky Streak spin failed');}
       }
       if (game.id===COINS) {
         simAccount(u.id);
         try { return json(res,200,coinsPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`coins-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-        catch(err){if(!err.status)console.error('Crown Coins paid failed',err);return json(res,err.status||500,{error:'coins_spin',message:err.status?err.message:'Crown Coins spin failed'});}
+        catch(err){return sendSyncSpinError(res,u,err,'coins_spin','Crown Coins spin failed');}
       }
       if (game.id===ERUPTION) {
         simAccount(u.id);
         try { return json(res,200,eruptionPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`eruption-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-        catch(err){if(!err.status)console.error('Cash Eruption paid failed',err);return json(res,err.status||500,{error:'eruption_spin',message:err.status?err.message:'Cash Eruption spin failed'});}
+        catch(err){return sendSyncSpinError(res,u,err,'eruption_spin','Cash Eruption spin failed');}
       }
       if (game.id===CROWN) {
         simAccount(u.id);
         try { return json(res,200,crownPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`crown-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-        catch(err){if(!err.status)console.error('Crown paid failed',err);return json(res,err.status||500,{error:'crown_spin',message:err.status?err.message:'Crown spin failed'});}
+        catch(err){return sendSyncSpinError(res,u,err,'crown_spin','Crown spin failed');}
       }
       if (game.id===HOT) {
         simAccount(u.id);
         try { return json(res,200,hotPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`hot-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-        catch(err){if(!err.status)console.error('Hot paid failed',err);return json(res,err.status||500,{error:'hot_spin',message:err.status?err.message:'Hot spin failed'});}
+        catch(err){return sendSyncSpinError(res,u,err,'hot_spin','Hot spin failed');}
       }
       if (game.id===WALKING) {
         simAccount(u.id);
         try { return json(res,200,walkingPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`walking-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-        catch(err){if(!err.status)console.error('Walking paid failed',err);return json(res,err.status||500,{error:'walking_spin',message:err.status?err.message:'Walking spin failed'});}
+        catch(err){return sendSyncSpinError(res,u,err,'walking_spin','Walking spin failed');}
       }
       if (game.id===BOOK) {
         simAccount(u.id);
         try { return json(res,200,bookPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`book-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-        catch(err){if(!err.status)console.error('Book paid failed',err);return json(res,err.status||500,{error:'book_spin',message:err.status?err.message:'Book spin failed'});}
+        catch(err){return sendSyncSpinError(res,u,err,'book_spin','Book spin failed');}
       }
       if (game.id===FALLEN) {
         simAccount(u.id);
@@ -517,15 +511,12 @@ async function handleApi(req, res, url) {
           } catch {}
           return json(res, 200, out);
         }
-        catch (err) { if (!err.status) console.error('Fallen spin failed',err); return json(res, err.status||500, {error:'fallen_spin',message:err.status?err.message:'Fallen settlement failed'}); }
+        catch (err) { return sendSyncSpinError(res, u, err, 'fallen_spin', 'Fallen settlement failed'); }
       }
       if (PRAGMATIC_GAMES.has(game.id)) {
         simAccount(u.id);
         try { return json(res, 200, pragmaticPaid(db, u, game, body, { fairRng, engine21Spin, bonus21Options, mathGrade })); }
-        catch (err) {
-          if (!err.status) console.error('Pragmatic spin failed', game.id, err);
-          return json(res, err.status || 500, { error: 'pragmatic_spin', message: err.status ? err.message : 'Failed to calculate spin.' });
-        }
+        catch (err) { return sendSyncSpinError(res, u, err, 'pragmatic_spin', 'Failed to calculate spin.'); }
       }
       // Feature buy: bet = full purchase cost (may exceed the normal spin cap).
       const bought = Number(body.buy) > 0 || Number(body.purchase) > 0;
@@ -550,7 +541,7 @@ async function handleApi(req, res, url) {
       }
       if (!(bet >= 0.1) || bet > (bought ? 1000000 : 1000)) return json(res, 400, { error:'bad bet', message:bought ? 'Purchase cost must not exceed $1,000,000.' : 'Bet must be between $0.10 and $1,000.' });
       const account = simAccount(u.id);
-      if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Insufficient balance. Top up or reset your balance in Account.' });
+      if (account.tokens < bet) return json(res, 409, { error:'insufficient_balance', code:'INSUFFICIENT_BALANCE', message:'Insufficient balance. Top up or reset your balance in Account.', balance:account.tokens, tokens:account.tokens, balanceCents:Math.round(account.tokens*100), nonce:account.nonce });
       const nonce = account.nonce + 1;
       const rng = fairRng(u.server_seed, u.client_seed, nonce);
       let purchase;
@@ -633,46 +624,46 @@ async function handleApi(req, res, url) {
     if (game.id===TIGER) {
       simAccount(u.id);
       try { return json(res,200,tigerPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`tiger-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-      catch(err){if(!err.status)console.error('Tiger paid failed',err);return json(res,err.status||500,{error:'tiger_spin',message:err.status?err.message:'Tiger spin failed'});}
+      catch(err){return sendSyncSpinError(res,u,err,'tiger_spin','Tiger paid failed');}
     }
     if (game.id===OX) {
       simAccount(u.id);
       try { return json(res,200,oxPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`ox-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-      catch(err){if(!err.status)console.error('Ox paid failed',err);return json(res,err.status||500,{error:'ox_spin',message:err.status?err.message:'Ox spin failed'});}
+      catch(err){return sendSyncSpinError(res,u,err,'ox_spin','Ox paid failed');}
     }
     if (game.id===WBS) {
       simAccount(u.id);
       try { return json(res,200,wbsPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`wbs-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-      catch(err){if(!err.status)console.error('Wild Bounty Showdown paid failed',err);return json(res,err.status||500,{error:'wbs_spin',message:err.status?err.message:'Wild Bounty Showdown spin failed'});}
+      catch(err){return sendSyncSpinError(res,u,err,'wbs_spin','Wild Bounty Showdown paid failed');}
     }
     if (game.id===BANDIT) {
       simAccount(u.id);
       try { return json(res,200,banditPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`bandit-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-      catch(err){if(!err.status)console.error('Le Bandit paid failed',err);return json(res,err.status||500,{error:'bandit_spin',message:err.status?err.message:'Le Bandit spin failed'});}
+      catch(err){return sendSyncSpinError(res,u,err,'bandit_spin','Le Bandit paid failed');}
     }
     if (game.id===RABBIT) {
       simAccount(u.id);
       try { return json(res,200,rabbitPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`rabbit-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-      catch(err){if(!err.status)console.error('Rabbit paid failed',err);return json(res,err.status||500,{error:'rabbit_spin',message:err.status?err.message:'Rabbit spin failed'});}
+      catch(err){return sendSyncSpinError(res,u,err,'rabbit_spin','Rabbit paid failed');}
     }
     if (game.id===STREAK) {
       simAccount(u.id);
       try { return json(res,200,streakPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`streak-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-      catch(err){if(!err.status)console.error('Lucky Streak paid failed',err);return json(res,err.status||500,{error:'streak_spin',message:err.status?err.message:'Lucky Streak spin failed'});}
+      catch(err){return sendSyncSpinError(res,u,err,'streak_spin','Lucky Streak paid failed');}
     }
     if (game.id===COINS) {
       simAccount(u.id);
       try { return json(res,200,coinsPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`coins-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-      catch(err){if(!err.status)console.error('Crown Coins paid failed',err);return json(res,err.status||500,{error:'coins_spin',message:err.status?err.message:'Crown Coins spin failed'});}
+      catch(err){return sendSyncSpinError(res,u,err,'coins_spin','Crown Coins paid failed');}
     }
     if (game.id===ERUPTION) {
       simAccount(u.id);
       try { return json(res,200,eruptionPaid(db,u.id,body,()=>crypto.createHmac('sha256',u.server_seed).update(`eruption-v1:${u.client_seed}:${simAccount(u.id).nonce+1}`).digest('hex'))); }
-      catch(err){if(!err.status)console.error('Cash Eruption paid failed',err);return json(res,err.status||500,{error:'eruption_spin',message:err.status?err.message:'Cash Eruption spin failed'});}
+      catch(err){return sendSyncSpinError(res,u,err,'eruption_spin','Cash Eruption paid failed');}
     }
     if (!(bet >= 0.1) || bet > 1000) return json(res, 400, { error:'bad bet', message:'Bet must be between $0.10 and $1,000.' });
     const account = simAccount(u.id);
-    if (account.tokens < bet) return json(res, 409, { error:'insufficient', message:'Insufficient balance. Top up or reset your balance in Account.' });
+    if (account.tokens < bet) return json(res, 409, { error:'insufficient_balance', code:'INSUFFICIENT_BALANCE', message:'Insufficient balance. Top up your balance or lower the bet.', balance:account.tokens, tokens:account.tokens, balanceCents:Math.round(account.tokens*100), nonce:account.nonce });
     const nonce = account.nonce + 1;
     // Per-draw HMAC stream: same server/client seeds and nonce reproduce the same server result.
     const rng = fairRng(u.server_seed, u.client_seed, nonce);

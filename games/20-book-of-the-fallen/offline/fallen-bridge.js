@@ -9,10 +9,14 @@ const AURUM=(()=>{
  try{const s=sessionStorage.getItem(RKEY);if(s)retry=JSON.parse(s);}catch(_){}
  const saveRetry=v=>{retry=v;try{if(v)sessionStorage.setItem(RKEY,JSON.stringify(v));else sessionStorage.removeItem(RKEY);}catch(_){}};
  const H={'Content-Type':'application/json',Authorization:'Bearer '+token};
- async function call(path,body){
-  const r=await fetch(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});
-  const j=await r.json();if(!r.ok||j.error||!Number.isFinite(j.balance))throw Object.assign(new Error(j.message||'Fallen server unavailable'),{status:r.status});
-  return j;
+ async function call(path,body,retry429=true){
+  for(let a=0;a<(retry429?3:1);a++){
+   const r=await fetch(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});
+   if(r.status===429&&retry429&&a<2){await new Promise(res=>setTimeout(res,600+a*500));continue;}
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok||j.error||!Number.isFinite(j.balance))throw Object.assign(new Error(j.message||'Fallen server unavailable'),{status:r.status,code:j.error,balance:j.balance});
+   return j;
+  }
  }
  return {
   start:()=>call('/api/sync/start?game='+encodeURIComponent(game)),
@@ -66,6 +70,21 @@ const AURUM=(()=>{
    if(typeof window!=='undefined'&&typeof window.__AURUM_SYNC_HEADER==='function')window.__AURUM_SYNC_HEADER(tokens,nonce);
    else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens),nonce},location.origin);
   }catch(_){}
+ }
+ if(typeof window!=='undefined'&&typeof window.__AURUM_ON_BALANCE_SYNC==='function'){window.__AURUM_ON_BALANCE_SYNC(msg=>{const bal=Number(msg&&typeof msg==='object'?(msg.tokens??msg.balance):msg);if(!AURUM||state.pending||!Number.isFinite(bal))return;state.balance=round(bal);state.displayBalance=state.balance;try{window.postMessage('updateBalance','*');}catch(_){}});}
+ function lowBalanceReply(bet,q,coin,msg){
+  syncHeader(state.displayBalance);
+  try{window.globalMustStopAutoplay=true;}catch(_){}
+  window.__AURUM_SHOW_LOW_BALANCE({
+   game:'20-book-of-the-fallen',
+   balance:state.displayBalance,
+   bet,
+   message:msg,
+   onTopup:b=>{state.balance=round(Number(b));state.displayBalance=state.balance;syncHeader(state.displayBalance);try{window.postMessage('updateBalance','*');}catch(_){}}
+  });
+  const r={error_type:'i',nomoney:'1',c:amount(coin),l:'10'};
+  setCommon(r,q);
+  return {type:'text/plain; charset=utf-8',body:encodeResponse(r)};
  }
  function setCommon(reply,q){const shown=AURUM&&state.displayBalance!=null?state.displayBalance:state.balance;reply.index=q.get('index')||'0';reply.counter=String((Number(q.get('counter'))||0)+1);reply.stime=String(Date.now());reply.balance=amount(shown);reply.balance_cash=reply.balance;reply.balance_bonus='0.00';reply.ntp=amount(shown-START_BALANCE);state.replies++}
  function scaleReply(reply,scale){
@@ -203,7 +222,11 @@ async function gameService(body){
    const ind=pur==='0'?Number(q.get('ind')):undefined;
    if(pur==='0'&&(!q.has('ind')||!Number.isInteger(ind)||ind<0||ind>8))throw new Error('Choose enhanced symbol 0..8');
    const cost=round(coin*(pur==='1'?1000:pur==='0'?100:10));
-   const o=await AURUM.spin({bet:cost,buy:pur==='1'?1:0,purchaseType:pur==='1'?1:0,...(pur==='0'?{ind}:{})});
+   const hasLowUI=typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function';
+   if(hasLowUI&&Number(state.displayBalance??state.balance)<cost){state.balance=Number(state.displayBalance??state.balance);state.displayBalance=state.balance;return lowBalanceReply(cost,q,coin);}
+   let o;
+   try{o=await AURUM.spin({bet:cost,buy:pur==='1'?1:0,purchaseType:pur==='1'?1:0,...(pur==='0'?{ind}:{})});}
+   catch(err){if(hasLowUI&&err&&err.code==='insufficient_balance'&&Number.isFinite(Number(err.balance))){state.balance=Number(err.balance);state.displayBalance=state.balance;return lowBalanceReply(cost,q,coin,err.message);}throw err;}
    reply=prepareServer(o,coin);state.balance=o.balance;state.displayBalance=state.pending?round(o.balance-(o.win||0)):o.balance;state.lastBet=cost;state.lastWin=0;state.rounds++;
    syncHeader(state.displayBalance,o.nonce);
    if(pur==='0')state.superSpins++;else if(pur==='1')state.purchases++;else state.normalSpins++;
@@ -225,6 +248,7 @@ async function gameService(body){
   }
   if(/\/announcements\/unread\/?$/i.test(path))return {type:'application/xml; charset=utf-8',body:'<EmptyGetUnreadAnnouncementsResponseDTO><error>0</error><description>OK</description><announcements/></EmptyGetUnreadAnnouncementsResponseDTO>'};
   if(/\/promo\/frb\/available\/?$/i.test(path))return {type:'application/xml; charset=utf-8',body:'<PromoDisabledResponse><error>4</error><description>Promo system is disabled</description></PromoDisabledResponse>'};
+  if(/\/reloadBalance\.do$/i.test(path)){const shown=AURUM&&state.displayBalance!=null?state.displayBalance:state.balance;const b=amount(shown);return {type:'text/plain; charset=utf-8',body:'stime='+Date.now()+'&balance='+b+'&balance_cash='+b+'&balance_bonus=0.00&currency=USD'};}
   if(/\/(stats\.do|stats|regulation|clientLog\.do|reloadBalance\.do|closeGame\.do|jackpot\/reload\.do)/i.test(path))return {type:'application/json; charset=utf-8',body:'{"error":0,"description":"OK"}'};
   return {type:'text/plain; charset=utf-8',body:''};
  }

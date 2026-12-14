@@ -120,6 +120,13 @@
       else if (typeof window !== 'undefined' && window.parent && window.parent !== window) window.parent.postMessage({ type: 'sim-balance', tokens: Number(tokens), nonce }, location.origin);
     } catch (_) {}
   }
+  if (typeof window !== 'undefined' && typeof window.__AURUM_ON_BALANCE_SYNC === 'function') {
+    window.__AURUM_ON_BALANCE_SYNC(msg => {
+      const bal = Number(msg && typeof msg === 'object' ? (msg.tokens ?? msg.balance) : msg);
+      if (cycle || !Number.isFinite(bal)) return;
+      state.balance = bal;
+    });
+  }
   async function call(path, body) {
     if (!token) throw Error('Open the game from the authorized catalog.');
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -127,10 +134,10 @@
       try { r = await fetch(path, { headers, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) }); }
       catch (e) { if (attempt < 2) continue; throw e; }
       if (r.status >= 500 || r.status === 429) {
-        if (attempt < 2) { await new Promise(res => setTimeout(res, 300)); continue; }
+        if (attempt < 2) { await new Promise(res => setTimeout(res, r.status === 429 ? (600 + attempt * 500) : 300)); continue; }
       }
-      const j = await r.json();
-      if (!r.ok) throw Error(j.message || 'Ox server ' + r.status);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(j.message || 'Ox server ' + r.status), { status: r.status, code: j.error, balance: j.balance });
       return j;
     }
   }
@@ -141,11 +148,16 @@
       lastGame = j.lastGame;
       if (j.resume) { cycle = j.resume; cursor = 1; saveIntent(null); }
       else if (intent) {
-        const recovered = await call('/api/sync/spin', intent);
-        state.balance = recovered.balance;
-        lastGame = recovered.result;
-        if (recovered.pending) { cycle = recovered; cursor = 1; }
-        saveIntent(null);
+        try {
+          const recovered = await call('/api/sync/spin', intent);
+          state.balance = recovered.balance;
+          lastGame = recovered.result;
+          if (recovered.pending) { cycle = recovered; cursor = 1; }
+          saveIntent(null);
+        } catch (e) {
+          if (e && (e.code === 'insufficient_balance' || (e.status >= 400 && e.status < 500 && e.status !== 409 && e.status !== 429))) saveIntent(null);
+          else throw e;
+        }
       }
       state.pending = cycle;
       syncHeader(cycle?.result?.nativeReplies?.[0]?.fields?.[14] ?? state.balance, j.nonce);
@@ -231,8 +243,23 @@
       const coin = readFloat64(c.v), level = Number(l.v);
       if (!OX_COINS.includes(coin) || !Number.isInteger(level) || level < 1 || level > 10) throw Error('Unsupported Ox stake');
       const bet = Math.round(coin * level * 1000) / 100;
+      const hasLowUI = typeof window !== 'undefined' && typeof window.__AURUM_SHOW_LOW_BALANCE === 'function';
+      if (hasLowUI && state.balance < bet) {
+        syncHeader(state.balance);
+        throw Object.assign(new Error('Insufficient balance'), { __aurumLowBalance: true, game: '14-fortune-ox', balance: state.balance, bet });
+      }
       if (!intent) saveIntent({ game: '14-fortune-ox', coin, level, bet, requestId: crypto.randomUUID() });
-      const j = await call('/api/sync/spin', intent);
+      let j;
+      try { j = await call('/api/sync/spin', intent); }
+      catch (e) {
+        if (e && (e.code === 'insufficient_balance' || (e.status >= 400 && e.status < 500 && e.status !== 409 && e.status !== 429))) saveIntent(null);
+        if (hasLowUI && e && e.code === 'insufficient_balance' && Number.isFinite(Number(e.balance))) {
+          state.balance = Number(e.balance);
+          syncHeader(state.balance);
+          throw Object.assign(e, { __aurumLowBalance: true, game: '14-fortune-ox', balance: state.balance, bet });
+        }
+        throw e;
+      }
       f = j.result.nativeReplies[0].fields;
       state.spins++;
       lastGame = j.result;
@@ -339,6 +366,12 @@
       xhr.dispatchEvent(new ProgressEvent('loadend', { lengthComputable: true, loaded: bytes.length, total: bytes.length }));
     }).catch(error => {
       if (m.cancelled) return;
+      if (error && error.__aurumLowBalance && typeof window.__AURUM_SHOW_LOW_BALANCE === 'function') {
+        window.__AURUM_SHOW_LOW_BALANCE({ game: error.game || '14-fortune-ox', balance: error.balance, bet: error.bet, message: error.message, onTopup: 'reload' });
+        xhr.dispatchEvent(new ProgressEvent('error'));
+        xhr.dispatchEvent(new ProgressEvent('loadend'));
+        return;
+      }
       state.failures.push(String(error?.message || error));
       console.error('[Ox server]', error);
       if (!document.getElementById('ox-server-error')) {

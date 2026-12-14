@@ -113,18 +113,27 @@
       else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens),nonce},location.origin);
     }catch(_){}
   }
+  if(typeof window!=='undefined'&&typeof window.__AURUM_ON_BALANCE_SYNC==='function'){
+    window.__AURUM_ON_BALANCE_SYNC(msg=>{
+      const bal=Number(msg&&typeof msg==='object'?(msg.tokens??msg.balance):msg);
+      if(cycle||!Number.isFinite(bal))return;
+      state.balance=bal;
+    });
+  }
   async function call(path,body){
     if(!token)throw Error('Open the game from the authorized catalog.');
     for(let attempt=0;attempt<3;attempt++){
       let r;try{r=await fetch(path,{headers,...(body?{method:'POST',body:JSON.stringify(body)}:{})});}catch(e){if(attempt<2)continue;throw e;}
-      if(r.status>=500||r.status===429){if(attempt<2){await new Promise(r=>setTimeout(r,300));continue;}}
-      const j=await r.json();if(!r.ok)throw Error(j.message||'Tiger server '+r.status);return j;
+      if(r.status>=500||r.status===429){if(attempt<2){await new Promise(res=>setTimeout(res,r.status===429?(600+attempt*500):300));continue;}}
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok)throw Object.assign(new Error(j.message||'Tiger server '+r.status),{status:r.status,code:j.error,balance:j.balance});
+      return j;
     }
   }
   async function start(){if(!boot)boot=(async()=>{
     const j=await call('/api/sync/start?game=01-fortune-tiger');state.balance=j.balance;lastGame=j.lastGame;
     if(j.resume){cycle=j.resume;cursor=1;saveIntent(null);}
-    else if(intent){const recovered=await call('/api/sync/spin',intent);state.balance=recovered.balance;lastGame=recovered.result;if(recovered.pending){cycle=recovered;cursor=1;}saveIntent(null);}
+    else if(intent){try{const recovered=await call('/api/sync/spin',intent);state.balance=recovered.balance;lastGame=recovered.result;if(recovered.pending){cycle=recovered;cursor=1;}saveIntent(null);}catch(e){if(e&&(e.code==='insufficient_balance'||(e.status>=400&&e.status<500&&e.status!==409&&e.status!==429)))saveIntent(null);else throw e;}}
     state.pending=cycle;
     syncHeader(cycle?.result?.nativeReplies?.[0]?.fields?.[14]??state.balance,j.nonce);
     return j;
@@ -165,8 +174,23 @@
       const saved=await call('/api/sync/tiger/step',{id:cycle.id,step});f=saved.result.nativeReplies[step].fields;cursor++;lastGame=saved.result;if(cursor>=saved.result.nativeReplies.length)cycle=null;else cycle=saved;
     }else{
       const c=get(query,21),l=get(query,22);if(!c||!l)throw Error('Missing Tiger stake');const coin=readFloat64(c.v),level=Number(l.v),bet=Math.round(coin*level*500)/100;
+      const hasLowUI=typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function';
+      if(hasLowUI&&state.balance<bet){
+        syncHeader(state.balance);
+        throw Object.assign(new Error('Insufficient balance'),{__aurumLowBalance:true,game:'01-fortune-tiger',balance:state.balance,bet});
+      }
       if(!intent)saveIntent({game:'01-fortune-tiger',coin,level,bet,requestId:crypto.randomUUID()});
-      const j=await call('/api/sync/spin',intent);f=j.result.nativeReplies[0].fields;state.spins++;lastGame=j.result;cycle=j.pending?j:null;cursor=1;saveIntent(null);
+      let j;
+      try{j=await call('/api/sync/spin',intent);}
+      catch(e){
+        if(e&&(e.code==='insufficient_balance'||(e.status>=400&&e.status<500&&e.status!==409&&e.status!==429)))saveIntent(null);
+        if(hasLowUI&&e&&e.code==='insufficient_balance'&&Number.isFinite(Number(e.balance))){
+          state.balance=Number(e.balance);syncHeader(state.balance);
+          throw Object.assign(e,{__aurumLowBalance:true,game:'01-fortune-tiger',balance:state.balance,bet});
+        }
+        throw e;
+      }
+      f=j.result.nativeReplies[0].fields;state.spins++;lastGame=j.result;cycle=j.pending?j:null;cursor=1;saveIntent(null);
     }
     record(f);cache.set(signature,f);if(cache.size>32)cache.delete(cache.keys().next().value);return shuffle(pack(nativeFields(f)),key);
   }
@@ -264,6 +288,12 @@
       xhr.dispatchEvent(new ProgressEvent('loadend', { lengthComputable:true, loaded:bytes.length, total:bytes.length }));
     }).catch(error => {
       if (m.cancelled) return;
+      if (error && error.__aurumLowBalance && typeof window.__AURUM_SHOW_LOW_BALANCE === 'function') {
+        window.__AURUM_SHOW_LOW_BALANCE({ game: error.game || '01-fortune-tiger', balance: error.balance, bet: error.bet, message: error.message, onTopup: 'reload' });
+        xhr.dispatchEvent(new ProgressEvent('error'));
+        xhr.dispatchEvent(new ProgressEvent('loadend'));
+        return;
+      }
       state.failures.push(String(error?.message || error));
       console.error('[Tiger server]', error);
       if(!document.getElementById('tiger-server-error')){const el=document.createElement('div');el.id='tiger-server-error';el.style='position:fixed;inset:20% 10%;z-index:99999;background:#211b1b;color:white;padding:32px;font:18px sans-serif';el.textContent='Fortune Tiger: '+String(error.message||error)+' — please refresh the page. Your bet will not be charged twice.';document.body.append(el);}

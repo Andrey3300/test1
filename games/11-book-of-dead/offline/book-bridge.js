@@ -6,11 +6,12 @@ const BOOK_SYNC=(()=>{
  const RKEY='aurum.retry.'+game;
  try{const saved=sessionStorage.getItem(RKEY);if(saved)pendingRequest=JSON.parse(saved);}catch(_){}
  const setReq=v=>{pendingRequest=v;try{v?sessionStorage.setItem(RKEY,JSON.stringify(v)):sessionStorage.removeItem(RKEY);}catch(_){}};
- async function call(path,body){const r=await fetch(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok)throw Error('Book sync '+r.status);return r.json();}
- async function retry(path,body){try{return await call(path,body);}catch(e){if(!/sync 4\d\d/.test(e.message))return call(path,body);throw e;}}
+ async function call(path,body){const r=await fetch(site+path,body?{method:'POST',headers:H,body:JSON.stringify(body)}:{headers:H});if(!r.ok){const j=await r.json().catch(()=>({}));throw Object.assign(Error('Book sync '+r.status),{status:r.status,code:j.error,balance:j.balance,serverMessage:j.message});}return r.json();}
+ async function retry(path,body){for(let a=0;a<3;a++){try{return await call(path,body);}catch(e){if(a<2&&(!e.status||e.status===429||e.status>=500)){if(e.status===429)await new Promise(res=>setTimeout(res,600+a*500));continue;}throw e;}}}
  return {start:()=>retry('/api/sync/start?game='+encodeURIComponent(game)),
   async spin(coin,lines,denom){if(!pendingRequest)setReq({game,bet:coin*lines*denom/100,coin,lines,denom,requestId:'book_'+crypto.randomUUID().replaceAll('-','')});
-   const j=await retry('/api/sync/spin',pendingRequest);setReq(null);return j;},
+   try{const j=await retry('/api/sync/spin',pendingRequest);setReq(null);return j;}
+   catch(e){if(e&&(e.code==='insufficient_balance'||(e.status>=400&&e.status<500&&e.status!==409&&e.status!==429)))setReq(null);throw e;}},
   collect:id=>retry('/api/sync/book/collect',{id}),progress:(id,step)=>retry('/api/sync/book/progress',{id,step})};
 })();
 (() => {
@@ -24,6 +25,13 @@ const BOOK_SYNC=(()=>{
    if(typeof window!=='undefined'&&typeof window.__AURUM_SYNC_HEADER==='function')window.__AURUM_SYNC_HEADER(tokens,nonce);
    else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens),nonce},location.origin);
   }catch(_){}
+ }
+ if(typeof window!=='undefined'&&typeof window.__AURUM_ON_BALANCE_SYNC==='function'){
+  window.__AURUM_ON_BALANCE_SYNC(msg=>{
+   const bal=Number(msg&&typeof msg==='object'?(msg.tokens??msg.balance):msg);
+   if(!BOOK_SYNC||state.pending||!Number.isFinite(bal))return;
+   state.balance=Math.round(bal*100);state.displayBalance=state.balance;
+  });
  }
  function showFailure(){if(document.getElementById('book-sync-error'))return;const panel=document.createElement('div');panel.id='book-sync-error';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;z-index:2147483647;inset:20% 8%;padding:24px;background:#20150f;color:#fff;border:2px solid #cfa850;font:18px sans-serif';const text=document.createElement('p');text.textContent='Book test session stopped. No replacement outcome was generated. Check your test-token balance or reload from the catalog. Any completed server cycle remains credited; reloading will not credit it twice.';const button=document.createElement('button');button.textContent='Reload session';button.onclick=()=>location.reload();panel.append(text,button);document.body.append(panel);}
 
@@ -46,10 +54,27 @@ const BOOK_SYNC=(()=>{
    return data.init.replace(/^52 \d+ 0 0$/m,'52 '+state.balance+' 0 0');
   }
   if(op==='0'||op==='')return packet([]);
+  if(op==='52')return packet(['52 '+state.balance+' 0 0']);
   if(op==='1'){
    if(state.pending)throw Error('Spin before collect');if(!BOOK_SYNC)throw Error('Book needs a test-token session');
-   const coin=Number(tokens[1]),lines=Number(tokens[2]),denom=Number(tokens[3]);
-   const j=await BOOK_SYNC.spin(coin,lines,denom);if(!j.result?.rounds?.length)throw Error('Missing server Book grid');
+   const coin=Number(tokens[1]),lines=Number(tokens[2]),denom=Number(tokens[3]),betCents=Math.round(coin*lines*denom);
+   const hasLowUI=typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function';
+   const lowPacket=msg=>{
+    syncHeader(state.displayBalance/100);
+    if(hasLowUI)window.__AURUM_SHOW_LOW_BALANCE({game:'11-book-of-dead',balance:state.displayBalance/100,bet:betCents/100,message:msg,onTopup:'reload'});
+    return packet(['90 '+state.balance+' 5 "" "" 0','52 '+state.balance+' 0 0']);
+   };
+   if(hasLowUI&&Number.isFinite(betCents)&&betCents>state.balance)return lowPacket();
+   let j;
+   try{j=await BOOK_SYNC.spin(coin,lines,denom);}
+   catch(e){
+    if(e&&e.code==='insufficient_balance'&&Number.isFinite(Number(e.balance))){
+     state.balance=state.displayBalance=Math.round(Number(e.balance)*100);
+     if(hasLowUI)return lowPacket(e.serverMessage);
+    }
+    throw e;
+   }
+   if(!j.result?.rounds?.length)throw Error('Missing server Book grid');
    outcome=j;state.balance=Math.round(j.balance*100);state.lastBet=coin*lines*denom;state.lastWin=0;state.spins++;
    const r=j.result.rounds[0];state.serverGrid=r.grid;state.winCents=Math.round(r.win*100);state.winCoins=BookWire.context(j).coins(r.win);
    state.pending=j.pending?{kind:j.result.fs?'bonus':'win',ready:!j.result.fs,frames:j.result.fs?.played||0}:null;

@@ -3,10 +3,10 @@
 const WALKING_SYNC=(()=>{
  const nf=window.fetch.bind(window),q=new URLSearchParams(location.search),cfg=window.__AURUM_GAME_CONFIG||{},token=q.get('__token')||cfg.token,site=q.get('__site')||cfg.site,game='13-walking-dead-2';
  if(!token||!site)return null;let pendingRequest=null;
- async function call(path,body){const r=await nf(site+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error('Walking sync '+r.status);return r.json();}
- async function retry(path,body){try{return await call(path,body);}catch(e){if(!/sync 4\d\d/.test(e.message))return call(path,body);throw e;}}
+ async function call(path,body){const r=await nf(site+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok){const j=await r.json().catch(()=>({}));throw Object.assign(Error('Walking sync '+r.status),{status:r.status,code:j.error,balance:j.balance,serverMessage:j.message});}return r.json();}
+ async function retry(path,body){for(let a=0;a<3;a++){try{return await call(path,body);}catch(e){if(a<2&&(!e.status||e.status===429||e.status>=500)){if(e.status===429)await new Promise(res=>setTimeout(res,600+a*500));continue;}throw e;}}}
  return {start:()=>retry('/api/sync/start?game='+game),
-  async spin(bet){if(!pendingRequest)pendingRequest={game,bet:bet/100,requestId:'walking_'+crypto.randomUUID().replaceAll('-','')};const j=await retry('/api/sync/spin',pendingRequest);pendingRequest=null;return j;},
+  async spin(bet){if(!pendingRequest)pendingRequest={game,bet:bet/100,requestId:'walking_'+crypto.randomUUID().replaceAll('-','')};try{const j=await retry('/api/sync/spin',pendingRequest);pendingRequest=null;return j;}catch(e){if(e&&(e.code==='insufficient_balance'||(e.status>=400&&e.status<500&&e.status!==409&&e.status!==429)))pendingRequest=null;throw e;}},
   step:(id,step)=>retry('/api/sync/walking/step',{id,step}),finish:id=>retry('/api/sync/walking/finish',{id})};
 })();
 (() => {
@@ -20,6 +20,15 @@ const WALKING_SYNC=(()=>{
   }catch(_){}
  }
  const balance=()=>({_type:'com.pt.casino.platform.balance.BalanceNotification',balance:[{amount:state.displayBalance,_type:'com.pt.casino.platform.balance.MonetaryBalanceData'}]});
+ let activeSocket=null;
+ if(typeof window!=='undefined'&&typeof window.__AURUM_ON_BALANCE_SYNC==='function'){
+  window.__AURUM_ON_BALANCE_SYNC(msg=>{
+   const bal=Number(msg&&typeof msg==='object'?(msg.tokens??msg.balance):msg);
+   if(!WALKING_SYNC||state.pending||!Number.isFinite(bal))return;
+   state.balance=Math.round(bal*100);state.displayBalance=state.balance;
+   if(activeSocket&&activeSocket.readyState===1)activeSocket.notify(balance());
+  });
+ }
  function showFailure(){if(document.getElementById('walking-sync-error'))return;const p=document.createElement('div');p.id='walking-sync-error';p.setAttribute('role','alert');p.style.cssText='position:fixed;z-index:2147483647;inset:20% 8%;padding:24px;background:#181818;color:white;border:2px solid #b74932;font:18px sans-serif';p.textContent='The Walking Dead 2 session stopped. Check your balance or reload the game from the catalog. Any settled round is stored on the server and will not be charged again.';document.body.append(p);}
  function nativeReply(raw,data){
   const result=copy(raw),g=result.gameData,template=data.losses[0].gameData;
@@ -30,6 +39,7 @@ const WALKING_SYNC=(()=>{
   for(const p of g.playStack)p.modeType='SLOTS';return result;
  }
  async function handle(socket,request){
+  activeSocket=socket;
   const data=await fixtures,d=request.data||{},type=d._type,id=request.correlationId||'local';state.sent.push({type,id:d.gameData?.ID??null});
   if(type==='InitGameSession'){
    if(d.real!==0&&d.real!=='0')throw Error('Only practice mode is supported');
@@ -51,7 +61,27 @@ const WALKING_SYNC=(()=>{
    const command=d.gameData?.ID;let raw;
    if(command===40021&&!state.pending){
     if(d.gameData?.parameters!=null||d.betType&&d.betType!=='default'||d.featureType&&d.featureType!=='default')throw Error('Unsupported Walking mode');
-    const bet=Number(d.betCost),j=await WALKING_SYNC.spin(bet);if(!j.result?.nativeReplies?.length)throw Error('Missing authoritative Walking cycle');
+    const bet=Number(d.betCost),hasLowUI=typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function';
+    const sendLowBalance=msg=>{
+     syncHeader(state.displayBalance/100);
+     socket.notify(balance());
+     socket.reply(id,{_type:'com.pt.casino.error.LowBalanceError',errorCode:15,errorMessage:msg||'Insufficient balance'});
+     window.__AURUM_SHOW_LOW_BALANCE({
+      game:'13-walking-dead-2',balance:state.displayBalance/100,bet:bet/100,message:msg,
+      onTopup:b=>{state.balance=Math.round(Number(b)*100);state.displayBalance=state.balance;syncHeader(state.displayBalance/100);if(activeSocket&&activeSocket.readyState===1)activeSocket.notify(balance());}
+     });
+    };
+    if(hasLowUI&&Number.isFinite(bet)&&bet>state.displayBalance){sendLowBalance();return;}
+    let j;
+    try{j=await WALKING_SYNC.spin(bet);}
+    catch(e){
+     if(e&&e.code==='insufficient_balance'&&Number.isFinite(Number(e.balance))){
+      state.balance=Math.round(Number(e.balance)*100);state.displayBalance=state.balance;
+      if(hasLowUI){sendLowBalance(e.serverMessage);return;}
+     }
+     throw e;
+    }
+    if(!j.result?.nativeReplies?.length)throw Error('Missing authoritative Walking cycle');
     state.balance=Math.round(j.balance*100);state.lastBet=bet;state.spins++;raw=j.result.nativeReplies[0];
     state.pending=j.pending?{id:j.id,step:0,steps:j.result.nativeReplies.length-1,totalWinCents:Math.round((Number(j.win)||0)*100)}:null;
     state.displayBalance=state.pending?Math.max(0,state.balance-state.pending.totalWinCents+(Number(raw.gameData?.totalWinAmount)||0)):state.balance;
