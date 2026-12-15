@@ -67,6 +67,7 @@
       const bal = Number(msg && typeof msg === 'object' ? (msg.tokens ?? msg.balance) : msg);
       if (pending || !Number.isFinite(bal)) return;
       balanceCents = Math.round(bal * 100);
+      syncHacksawBalance();
     });
   }
 
@@ -142,18 +143,93 @@
     return boot;
   }
 
+  let suppressInsufficientDialog = false;
+  let suppressTimer = null;
+  let dialogHooked = false;
+
+  function getHacksawChannel(name) {
+    try {
+      const pub = typeof window !== 'undefined' && window.hacksawCasino && window.hacksawCasino.PubSub;
+      return pub && typeof pub.getChannel === 'function' ? pub.getChannel(name) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function syncHacksawBalance() {
+    try {
+      const casino = getHacksawChannel('casino');
+      if (casino && typeof casino.publish === 'function') casino.publish('updateInGameBalance', {});
+    } catch (_) {}
+  }
+
+  function closeNativeErrorDialogIfOpen() {
+    try {
+      const ui = getHacksawChannel('ui');
+      if (!ui || typeof ui.publish !== 'function' || typeof document === 'undefined') return false;
+      const dlg = document.getElementById('Dialog');
+      if (!dlg || dlg.getAttribute('data-dialog-identifier') !== 'error') return false;
+      const uuid = dlg.getAttribute('data-dialog-uuid');
+      ui.publish('closeDialog', uuid ? { uuid } : {});
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function enableHacksawUi() {
+    try {
+      closeNativeErrorDialogIfOpen();
+      const ui = getHacksawChannel('ui');
+      if (ui && typeof ui.publish === 'function') ui.publish('enableUi', {});
+    } catch (_) {}
+  }
+
+  function hookHacksawUi() {
+    if (dialogHooked) return;
+    const ui = getHacksawChannel('ui');
+    if (!ui || typeof ui.subscribe !== 'function') return;
+    dialogHooked = true;
+    ui.subscribe('dialogShown', ev => {
+      if (!suppressInsufficientDialog || !ev || ev.identifier !== 'error') return;
+      suppressInsufficientDialog = false;
+      if (suppressTimer) { clearTimeout(suppressTimer); suppressTimer = null; }
+      closeNativeErrorDialogIfOpen();
+      ui.publish('enableUi', {});
+    });
+  }
+
+  function armSuppressInsufficientDialog() {
+    suppressInsufficientDialog = true;
+    if (suppressTimer) clearTimeout(suppressTimer);
+    suppressTimer = setTimeout(() => {
+      suppressInsufficientDialog = false;
+      suppressTimer = null;
+    }, 2000);
+    hookHacksawUi();
+  }
+
   function insufficient(msg) {
     return { statusCode: 5, statusMessage: msg || 'Not enough test balance or invalid test bet', accountBalance: { balance: String(balanceCents), currencyCode: CURRENCY } };
   }
   function showLowBalanceUI(betCents, msg) {
     notifyBalance(balanceCents / 100);
     if (typeof window !== 'undefined' && typeof window.__AURUM_SHOW_LOW_BALANCE === 'function') {
+      armSuppressInsufficientDialog();
       window.__AURUM_SHOW_LOW_BALANCE({
         game: '17-le-bandit',
         balance: balanceCents / 100,
         bet: betCents / 100,
         message: msg,
-        onTopup: b => { balanceCents = Math.round(Number(b) * 100); notifyBalance(balanceCents / 100); },
+        onTopup: b => {
+          balanceCents = Math.round(Number(b) * 100);
+          notifyBalance(balanceCents / 100);
+          syncHacksawBalance();
+          enableHacksawUi();
+        },
+        onClose: () => {
+          enableHacksawUi();
+        },
       });
     }
   }

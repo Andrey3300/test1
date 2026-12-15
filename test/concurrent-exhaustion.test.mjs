@@ -282,17 +282,41 @@ test('gameBootstrap: cross-tab BroadcastChannel/storage sync + __AURUM_SHOW_LOW_
   // 3) Function onTopup callback runs cleanly without forcing reload unless it returns "reload"
   modal.remove();
   let callbackBal = null;
+  let closedCount = 0;
   sandbox.__AURUM_SHOW_LOW_BALANCE({
     game: '03-gates-olympus-1000',
     balance: 0,
     bet: 2,
     onTopup: async bal => { callbackBal = bal; },
+    onClose: () => { closedCount++; },
   });
-  const btn1000 = byId.get('aurum-low-balance-modal').querySelector('[data-aurum-topup="1000"]');
+  const styledModal = byId.get('aurum-low-balance-modal');
+  assert.match(styledModal.style.cssText, /rgba\(21,\s*11,\s*54,\s*0\.76\)/, 'scrim should match site modal-scrim');
+  const card = styledModal.children[0];
+  assert.match(card.style.cssText, /background:\s*#ffffff/i, 'modal card should match site white modal-box');
+  assert.match(card.style.cssText, /color:\s*#211b70/i, 'modal card text should match site navy');
+  const btn1000 = styledModal.querySelector('[data-aurum-topup="1000"]');
+  assert.match(btn1000.style.cssText, /#08e450/i, 'primary top-up CTA should match site green acc-btn');
   btn1000.onclick();
   await new Promise(r => setTimeout(r, 20));
   assert.equal(callbackBal, 100.5);
   assert.equal(getReloads(), 1, 'callback returning undefined should not reload');
+
+  // 4) Escape key closes modal and runs onClose callback
+  await new Promise(r => setTimeout(r, 360));
+  assert.equal(byId.get('aurum-low-balance-modal'), undefined);
+  assert.equal(closedCount, 1);
+
+  sandbox.__AURUM_SHOW_LOW_BALANCE({
+    game: '17-le-bandit',
+    balance: 10,
+    bet: 50,
+    onClose: () => { closedCount++; },
+  });
+  assert.ok(byId.get('aurum-low-balance-modal'));
+  sandbox.dispatchWindowEvent('keydown', { key: 'Escape' });
+  assert.equal(byId.get('aurum-low-balance-modal'), undefined);
+  assert.equal(closedCount, 2);
 });
 
 test('all 21 client bridges register __AURUM_ON_BALANCE_SYNC without overwriting or syncHeader loops, and handle 409/429', () => {
