@@ -13,6 +13,7 @@
     env: 'local-api',
     apienv: 'local-api',
     disabledexternallinks: 'true',
+    disableddemotext: 'true',
     disabledroundhistory: 'true',
     disabledwinshistory: 'true',
     hidegameinfortp: 'true',
