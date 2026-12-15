@@ -38,7 +38,7 @@ body.playing .site-header,body.playing .main-content,body.playing .footer,body.p
 .gp-link svg{width:18px;height:18px;stroke-width:2.1}
 .gp-link:hover{background:#ffffff33}
 .gp-stage{flex:1;position:relative;background:#0a0811;min-height:0}
-#game-page #game-frame{position:absolute;inset:0;border:0;width:100%;height:100%;display:block;background:#0a0811}
+#game-page #game-frame{position:absolute;inset:0;border:0;width:100%;height:100%;min-height:0;display:block;background:#0a0811}
 @media(max-width:520px){.gp-bar{gap:9px;padding:8px 11px}.gp-title h1{font-size:14px}.gp-back{padding:7px 11px;font-size:11px}}
 
 /* ===== Auth / account ===== */
