@@ -37,8 +37,9 @@
 
   // ---- auth ----
   const TOKEN_KEY = 'aurum_token';
-  const getToken = () => localStorage.getItem(TOKEN_KEY);
-  const setToken = t => { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); };
+  let memToken = null;
+  const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || memToken; } catch { return memToken; } };
+  const setToken = t => { memToken = t || null; try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch {} };
   let me = null;
   const walletTabId = Math.random().toString(36).slice(2) + Date.now().toString(36);
   let walletChannel = null;
@@ -161,14 +162,64 @@
   }
 
   // ---- modals ----
-  function openModal(html, wide) {
-    modalRoot.innerHTML = `<div class="modal-scrim"><div class="modal-box${wide ? ' wide' : ''}"><button class="modal-x" type="button" data-close aria-label="Close">×</button>${html}</div></div>`;
-    const scrim = modalRoot.firstElementChild;
-    requestAnimationFrame(() => scrim.classList.add('show'));
-    scrim.addEventListener('click', e => { if (e.target === scrim || e.target.closest('[data-close]')) closeModal(); });
-    return scrim.querySelector('.modal-box');
+  const modalBgSelectors = ['.site-header', '#drawer-backdrop', '#side-menu', 'main.main-content', '.footer', '#game-page'];
+  let modalCloseTimer = null, modalClosing = false, modalLastFocus = null, modalBgState = null;
+  function lockModalBackground() {
+    if (modalBgState) return;
+    modalBgState = modalBgSelectors.map(sel => $(sel)).filter(Boolean).map(el => {
+      const prev = { el, inert: !!el.inert, ariaHidden: el.getAttribute('aria-hidden') };
+      el.inert = true;
+      el.setAttribute('aria-hidden', 'true');
+      return prev;
+    });
   }
-  function closeModal() { const scrim = modalRoot.firstElementChild; if (!scrim) return; scrim.classList.remove('show'); setTimeout(() => { modalRoot.innerHTML = ''; }, 180); }
+  function unlockModalBackground() {
+    if (!modalBgState) return;
+    for (const s of modalBgState) {
+      s.el.inert = s.inert;
+      if (s.ariaHidden === null) s.el.removeAttribute('aria-hidden');
+      else s.el.setAttribute('aria-hidden', s.ariaHidden);
+    }
+    modalBgState = null;
+  }
+  const getModalFocusable = box => $$('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])', box)
+    .filter(el => !el.hidden && !el.closest('[hidden]') && !(el.closest('details:not([open])') && el.tagName !== 'SUMMARY') && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0));
+  function openModal(html, wide, focusSelector) {
+    clearTimeout(modalCloseTimer); modalCloseTimer = null; modalClosing = false;
+    if (!modalBgState && document.activeElement instanceof HTMLElement && !modalRoot.contains(document.activeElement)) {
+      modalLastFocus = document.activeElement;
+    }
+    lockModalBackground();
+    document.body.classList.add('modal-open');
+    modalRoot.innerHTML = `<div class="modal-scrim"><div class="modal-box${wide ? ' wide' : ''}" role="dialog" aria-modal="true" tabindex="-1"><button class="modal-x" type="button" data-close aria-label="Close">×</button>${html}</div></div>`;
+    const scrim = modalRoot.firstElementChild;
+    const box = scrim.querySelector('.modal-box');
+    let downOnScrim = false;
+    requestAnimationFrame(() => scrim.classList.add('show'));
+    scrim.addEventListener('pointerdown', e => { downOnScrim = e.target === scrim; });
+    scrim.addEventListener('click', e => {
+      const shouldClose = Boolean(e.target.closest('[data-close]')) || (downOnScrim && e.target === scrim);
+      downOnScrim = false;
+      if (shouldClose) closeModal();
+    });
+    const target = (focusSelector && box.querySelector(focusSelector)) || box;
+    target.focus({ preventScroll: true });
+    return box;
+  }
+  function closeModal() {
+    const scrim = modalRoot.firstElementChild;
+    if (!scrim || modalClosing) return;
+    modalClosing = true;
+    document.body.classList.remove('modal-open');
+    unlockModalBackground();
+    const restore = modalLastFocus;
+    modalLastFocus = null;
+    if (restore && restore.isConnected && !restore.closest('[inert], [hidden]')) {
+      try { restore.focus({ preventScroll: true }); } catch {}
+    }
+    scrim.classList.remove('show');
+    modalCloseTimer = setTimeout(() => { modalRoot.innerHTML = ''; modalClosing = false; modalCloseTimer = null; }, 180);
+  }
 
   let authConfig = null;
   function formatAuthRegNote(cfg) {
@@ -191,7 +242,7 @@
         <label>Password<input name="password" type="password" required minlength="6" autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="••••••"></label>
         <button class="auth-submit" type="submit">${reg ? 'Create Account' : 'Sign In'}</button>
         <p class="auth-note" id="auth-note" data-mode="${reg ? 'register' : 'login'}">${reg ? esc(formatAuthRegNote(authConfig)) : 'No account yet? Switch to the Sign Up tab.'}</p>
-      </form>`);
+      </form>`, false, 'input[name="username"]');
     if (reg) {
       const noteEl = box.querySelector('#auth-note');
       api('/api/auth/config', null, 'GET').then(cfg => {
@@ -211,7 +262,10 @@
         setToken(j.token); me = j.user; renderAuth(); closeModal();
         showToast(reg ? `Account created. Welcome, ${me.username}!` : `Welcome back, ${me.username}!`);
         route();
-      } catch (er) { err.textContent = er.message; err.hidden = false; btn.disabled = false; }
+      } catch (er) {
+        err.textContent = er.message; err.hidden = false; btn.disabled = false;
+        if (!box.contains(document.activeElement)) f.username.focus({ preventScroll: true });
+      }
     });
   }
 
@@ -355,7 +409,38 @@
     menuOpen.addEventListener('click', openDrawer);
     $('#menu-close').addEventListener('click', () => { closeDrawer(); menuOpen.focus(); });
     $('#drawer-backdrop').addEventListener('click', closeDrawer);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (modalRoot.firstElementChild) closeModal(); else if (drawer.classList.contains('open')) { closeDrawer(); menuOpen.focus(); } } });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (modalRoot.firstElementChild && !modalClosing) closeModal();
+        else if (drawer.classList.contains('open')) { closeDrawer(); menuOpen.focus(); }
+        return;
+      }
+      if (e.key === 'Tab' && modalRoot.firstElementChild && !modalClosing) {
+        const box = modalRoot.querySelector('.modal-box');
+        if (!box) return;
+        const list = getModalFocusable(box);
+        if (!list.length) { e.preventDefault(); box.focus({ preventScroll: true }); return; }
+        const first = list[0], last = list[list.length - 1];
+        if (!box.contains(document.activeElement)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus({ preventScroll: true });
+        } else if (e.shiftKey && (document.activeElement === first || document.activeElement === box)) {
+          e.preventDefault();
+          last.focus({ preventScroll: true });
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus({ preventScroll: true });
+        }
+      }
+    });
+    document.addEventListener('focusin', e => {
+      if (!modalRoot.firstElementChild || modalClosing) return;
+      const box = modalRoot.querySelector('.modal-box');
+      if (!box || box.contains(e.target)) return;
+      const list = getModalFocusable(box);
+      const target = list.find(el => el.tagName === 'INPUT') || list[0] || box;
+      target.focus({ preventScroll: true });
+    });
     search.addEventListener('input', () => { renderGrid(); clearTimeout(searchTimer); if (search.value.trim()) searchTimer = setTimeout(scrollToGames, 600); });
     $('#search-form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(searchTimer); renderGrid(); scrollToGames(); });
     $('#clear-search').addEventListener('click', () => { search.value = ''; renderGrid(); search.focus(); });
