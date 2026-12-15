@@ -510,3 +510,146 @@ test('Le Bandit wrapper clamps ultrawide frame to 16:9 without clipping and site
   const wrapperJs = fs.readFileSync(new URL('../games/17-le-bandit/offline/bandit-wrapper.js', import.meta.url), 'utf8');
   assert.match(wrapperJs, /disableddemotext:\s*['"]true['"]/);
 });
+
+test('Le Bandit low-balance suppresses duplicate Hacksaw insufficient dialog, syncs in-game balance on topup, and re-enables UI', async () => {
+  const uiSubs = new Map();
+  const uiPublished = [];
+  const casinoPublished = [];
+  const lowModalCalls = [];
+  let nativeDialog = {
+    id: 'Dialog',
+    getAttribute(name) {
+      if (name === 'data-dialog-identifier') return 'error';
+      if (name === 'data-dialog-uuid') return 'err-uuid-1';
+      return null;
+    },
+  };
+
+  function FakeXHR() {
+    this.status = 0; this.readyState = 0; this.responseText = '';
+  }
+  FakeXHR.prototype.open = function () {};
+  FakeXHR.prototype.setRequestHeader = function () {};
+  FakeXHR.prototype.getAllResponseHeaders = function () { return 'content-type: application/json\r\n'; };
+  FakeXHR.prototype.getResponseHeader = function () { return 'application/json'; };
+  FakeXHR.prototype.send = function () {};
+
+  let serverCode = 200;
+  const fetchStub = async url => {
+    const u = String(url);
+    if (u.startsWith('http://127.0.0.1:8899/api/sync/start')) {
+      return new Response(JSON.stringify({ balance: 1000, tokens: 1000, balanceCents: 100000, resume: null }), { status: 200 });
+    }
+    if (u === 'http://127.0.0.1:8899/api/sync/spin') {
+      if (serverCode === 409) {
+        return new Response(JSON.stringify({ error: 'insufficient_balance', balance: 500, message: 'Not enough balance' }), { status: 409 });
+      }
+    }
+    return new Response('{}', { status: 404 });
+  };
+
+  const uiChannel = {
+    subscribe(ev, fn) {
+      if (!uiSubs.has(ev)) uiSubs.set(ev, []);
+      uiSubs.get(ev).push(fn);
+    },
+    publish(ev, data) {
+      uiPublished.push({ ev, data });
+      if (ev === 'closeDialog') nativeDialog = null;
+      for (const fn of uiSubs.get(ev) || []) fn(data);
+    },
+  };
+  const casinoChannel = {
+    publish(ev, data) { casinoPublished.push({ ev, data }); },
+  };
+
+  const headerSyncs = [];
+  const syncListeners = [];
+  const sandbox = {
+    console: { log() {}, warn() {}, error() {} },
+    location: { origin: 'http://127.0.0.1:8899', search: '?__game=17-le-bandit&__token=tok&__site=http://127.0.0.1:8899', href: 'http://127.0.0.1:8899/__game/17-le-bandit/1309/1.26.2/index.html', reload() {} },
+    document: {
+      body: { append() {}, appendChild() {} },
+      getElementById: id => (id === 'Dialog' ? nativeDialog : null),
+      createElement: () => ({ style: {}, setAttribute() {}, append() {} }),
+    },
+    parent: { postMessage() {} },
+    fetch: fetchStub,
+    XMLHttpRequest: FakeXHR,
+    sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    hacksawCasino: { PubSub: { getChannel: name => (name === 'ui' ? uiChannel : name === 'casino' ? casinoChannel : null) } },
+    __AURUM_SYNC_HEADER: (t, n) => headerSyncs.push({ t, n }),
+    __AURUM_ON_BALANCE_SYNC: fn => syncListeners.push(fn),
+    __AURUM_SHOW_LOW_BALANCE: opts => lowModalCalls.push(opts),
+    setTimeout, clearTimeout, URL, URLSearchParams, Response, Promise, Error, JSON, Math, Number, String, Array, Object, Date,
+  };
+  sandbox.window = sandbox;
+  sandbox.self = sandbox;
+  sandbox.top = sandbox;
+
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(new URL('../games/17-le-bandit/1309/1.26.2/offline/bandit-fixtures.js', import.meta.url), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(new URL('../games/17-le-bandit/1309/1.26.2/offline/bandit-bridge.js', import.meta.url), 'utf8'), ctx);
+
+  const xhrCall = (url, body) => new Promise(resolve => {
+    const x = new sandbox.XMLHttpRequest();
+    x.open('POST', url);
+    x.onload = () => resolve({ status: x.status, data: JSON.parse(x.responseText) });
+    x.send(JSON.stringify(body));
+  });
+
+  await xhrCall('local-api/play/authenticate', {});
+
+  // 1) Local bet above balance ($1,250 > $1,000) shows Aurum modal and returns statusCode 5
+  const lowBetRes = await xhrCall('local-api/play/bet', { bets: [{ betAmount: 125000 }] });
+  assert.equal(lowBetRes.data.statusCode, 5);
+  assert.equal(lowModalCalls.length, 1);
+  assert.equal(lowModalCalls[0].balance, 1000);
+  assert.equal(lowModalCalls[0].bet, 1250);
+
+  // Hacksaw UI emits dialogShown('error') -> bandit-bridge immediately closes #Dialog and enables UI
+  uiChannel.publish('dialogShown', { identifier: 'error' });
+  assert.equal(nativeDialog, null, 'duplicate Hacksaw INSUFFICIENT FUNDS dialog should be closed immediately');
+  assert.ok(uiPublished.some(e => e.ev === 'closeDialog' && e.data?.uuid === 'err-uuid-1'));
+  assert.ok(uiPublished.some(e => e.ev === 'enableUi'));
+
+  // 2) Unrelated error dialog (when low-balance modal was not triggered) must NOT be suppressed
+  nativeDialog = {
+    id: 'Dialog',
+    getAttribute(name) { return name === 'data-dialog-identifier' ? 'error' : name === 'data-dialog-uuid' ? 'other-err' : null; },
+  };
+  uiPublished.length = 0;
+  uiChannel.publish('dialogShown', { identifier: 'error' });
+  assert.ok(nativeDialog !== null, 'unrelated Hacksaw error dialog must stay open');
+  assert.equal(uiPublished.some(e => e.ev === 'closeDialog'), false);
+
+  // 3) 409 insufficient_balance from server on Buy Bonus also opens Aurum modal and suppresses duplicate dialog
+  serverCode = 409;
+  nativeDialog = {
+    id: 'Dialog',
+    getAttribute(name) { return name === 'data-dialog-identifier' ? 'error' : name === 'data-dialog-uuid' ? 'err-uuid-2' : null; },
+  };
+  const buyRes = await xhrCall('local-api/play/bet', { bets: [{ betAmount: 1000, buyBonus: 'fs_consume' }] }); // $10 * 100 = $1,000 <= $1,000 local, hits server 409 (server balance $500)
+  assert.equal(buyRes.data.statusCode, 5);
+  assert.equal(lowModalCalls.length, 2);
+  assert.equal(lowModalCalls[1].balance, 500);
+  assert.equal(lowModalCalls[1].bet, 1000);
+  uiChannel.publish('dialogShown', { identifier: 'error' });
+  assert.equal(nativeDialog, null);
+
+  // 4) Top-up callback updates header, triggers updateInGameBalance, and re-enables UI
+  casinoPublished.length = 0;
+  uiPublished.length = 0;
+  lowModalCalls[1].onTopup(1500);
+  assert.equal(headerSyncs.at(-1).t, 1500);
+  assert.ok(casinoPublished.some(e => e.ev === 'updateInGameBalance'));
+  assert.ok(uiPublished.some(e => e.ev === 'enableUi'));
+
+  const balReply = await xhrCall('local-api/play/balance', {});
+  assert.equal(balReply.data.accountBalance.balance, '150000');
+
+  // 5) Cross-tab balance sync also triggers updateInGameBalance
+  casinoPublished.length = 0;
+  syncListeners[0]({ tokens: 2100 });
+  assert.ok(casinoPublished.some(e => e.ev === 'updateInGameBalance'));
+});
