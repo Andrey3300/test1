@@ -498,3 +498,12 @@ test('Le Bandit bridge: fail-closed on network/server failure, same-origin check
   assert.match(panelElements[0].textContent, /Your stake will not be charged twice/);
   assert.ok(store.size >= 1);
 });
+
+test('Le Bandit wrapper clamps ultrawide frame to 16:9 without clipping and site stage allows short landscape heights', () => {
+  const gameHtml = fs.readFileSync(new URL('../games/17-le-bandit/game.html', import.meta.url), 'utf8');
+  assert.match(gameHtml, /display:\s*flex;\s*align-items:\s*center;\s*justify-content:\s*center/);
+  assert.match(gameHtml, /width:\s*min\(100vw,\s*calc\(100vh\s*\*\s*16\s*\/\s*9\)\);\s*height:\s*100%/);
+
+  const siteCss = fs.readFileSync(new URL('../site/styles.css', import.meta.url), 'utf8');
+  assert.match(siteCss, /#game-page\s+#game-frame\{[^}]*height:\s*100%;\s*min-height:\s*0\b/);
+});
