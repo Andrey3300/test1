@@ -506,4 +506,7 @@ test('Le Bandit wrapper clamps ultrawide frame to 16:9 without clipping and site
 
   const siteCss = fs.readFileSync(new URL('../site/styles.css', import.meta.url), 'utf8');
   assert.match(siteCss, /#game-page\s+#game-frame\{[^}]*height:\s*100%;\s*min-height:\s*0\b/);
+
+  const wrapperJs = fs.readFileSync(new URL('../games/17-le-bandit/offline/bandit-wrapper.js', import.meta.url), 'utf8');
+  assert.match(wrapperJs, /disableddemotext:\s*['"]true['"]/);
 });
