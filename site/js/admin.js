@@ -811,14 +811,16 @@ async function pageSettings(main) {
   const s = r.settings;
   const act = can('settings', 2);
   const dis = act ? '' : 'disabled';
+  const welcomeVal = Number.isFinite(Number(s.welcomeBonus)) && Number(s.welcomeBonus) >= 0 ? Number(s.welcomeBonus) : 0;
   main.innerHTML = `
-  <div class="page-head"><h1>Simulator Settings</h1><p>Registration and local mode reference parameters</p></div>
+  <div class="page-head"><h1>Simulator Settings</h1><p>Registration, welcome bonus, and local mode reference parameters</p></div>
   ${s.maintenance ? '<div class="banner warn">' + icon('zap', 15) + ' Maintenance mode enabled — players cannot run simulations.</div>' : ''}
   ${!act ? '<div class="banner info">' + icon('eye', 15) + ' View-only mode — saving is disabled for your role.</div>' : ''}
   <div class="grid-2">
-    <div class="card"><div class="card-h">${icon('settings', 15)} Platform Mode</div><div class="card-b">
+    <div class="card"><div class="card-h">${icon('settings', 15)} Platform Mode &amp; Registration</div><div class="card-b">
       <div class="tgl-row"><div class="tl"><b>Registration Open</b><span>Allow new players to create accounts</span></div><button class="switch ${s.registrationOpen ? 'on' : ''}" id="st-reg" ${dis}></button></div>
       <div class="tgl-row"><div class="tl"><b>Maintenance Mode</b><span>Blocks gameplay and spins</span></div><button class="switch ${s.maintenance ? 'on' : ''}" id="st-maint" ${dis}></button></div>
+      <div class="fld" style="margin-top:14px"><label for="st-welcome">Registration Welcome Bonus, USD</label><input class="inp" id="st-welcome" type="number" min="0" max="1000000000" step="0.01" value="${welcomeVal}" ${dis}><div class="hint">Credited to a player's virtual USD balance upon registration (e.g. 100 or 1000). Set to 0 to register accounts with $0.00.</div></div>
     </div></div>
     <div class="card"><div class="card-h">${icon('chart', 15)} Reference Target</div><div class="card-b">
       <div class="fld"><label>Public RTP Benchmark, %</label><input class="inp" id="st-rtp" type="number" min="1" max="150" step="0.5" value="${s.rtp.defaultTarget}" ${dis}><div class="hint">Some providers release multiple math RTP variants. This field is used strictly as a comparison benchmark and does not alter reel tables or frequencies.</div></div>
@@ -829,9 +831,16 @@ async function pageSettings(main) {
   ['st-reg', 'st-maint'].forEach(id => main.querySelector('#' + id).addEventListener('click', e => e.currentTarget.classList.toggle('on')));
   main.querySelector('#st-save').addEventListener('click', async () => {
     const num = id => Number(main.querySelector('#' + id).value);
+    const rawWelcome = main.querySelector('#st-welcome').value.trim();
+    const welcomeBonus = rawWelcome === '' ? 0 : Number(rawWelcome);
+    if (!Number.isFinite(welcomeBonus) || welcomeBonus < 0 || welcomeBonus > 1000000000 || Math.abs(Math.round(welcomeBonus * 100) - welcomeBonus * 100) > 1e-6) {
+      toast('Welcome bonus must be between $0 and $1,000,000,000 (up to 2 decimal places)', 'error');
+      return;
+    }
     const patch = {
       registrationOpen: main.querySelector('#st-reg').classList.contains('on'),
       maintenance: main.querySelector('#st-maint').classList.contains('on'),
+      welcomeBonus: Math.round(welcomeBonus * 100) / 100,
       rtp: { defaultTarget: num('st-rtp') },
     };
     try { await api('/api/admin/settings', patch); toast('Settings saved and applied', 'success'); go('settings'); }

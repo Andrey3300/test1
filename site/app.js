@@ -170,6 +170,15 @@
   }
   function closeModal() { const scrim = modalRoot.firstElementChild; if (!scrim) return; scrim.classList.remove('show'); setTimeout(() => { modalRoot.innerHTML = ''; }, 180); }
 
+  let authConfig = null;
+  function formatAuthRegNote(cfg) {
+    if (!cfg) return 'New accounts receive the configured virtual-USD welcome bonus (if enabled) upon registration.';
+    if (cfg.registrationOpen === false) return 'Registration is currently closed by the administrator.';
+    const wb = Number(cfg.welcomeBonus);
+    if (Number.isFinite(wb) && wb > 0) return `New accounts receive a ${usd(wb)} welcome bonus in virtual dollars upon registration.`;
+    return 'New accounts start with $0.00. You can add virtual dollars in Account after signing up.';
+  }
+
   function openAuth(mode) {
     const reg = mode === 'register';
     const box = openModal(`
@@ -181,8 +190,15 @@
         <label class="reg-only"${reg ? '' : ' hidden'}>Email<input name="email" type="email" autocomplete="email" placeholder="you@mail.com"></label>
         <label>Password<input name="password" type="password" required minlength="6" autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="••••••"></label>
         <button class="auth-submit" type="submit">${reg ? 'Create Account' : 'Sign In'}</button>
-        <p class="auth-note">${reg ? 'New accounts start with $10,000.00 in virtual dollars for local play.' : 'No account yet? Switch to the Sign Up tab.'}</p>
+        <p class="auth-note" id="auth-note" data-mode="${reg ? 'register' : 'login'}">${reg ? esc(formatAuthRegNote(authConfig)) : 'No account yet? Switch to the Sign Up tab.'}</p>
       </form>`);
+    if (reg) {
+      const noteEl = box.querySelector('#auth-note');
+      api('/api/auth/config', null, 'GET').then(cfg => {
+        authConfig = cfg;
+        if (noteEl && noteEl.isConnected && noteEl.dataset.mode === 'register') noteEl.textContent = formatAuthRegNote(cfg);
+      }).catch(() => {});
+    }
     box.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => openAuth(b.dataset.tab)));
     box.querySelector('#auth-form').addEventListener('submit', async e => {
       e.preventDefault();
