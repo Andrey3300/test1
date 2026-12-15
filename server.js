@@ -704,18 +704,22 @@ async function handleApi(req, res, url) {
     });
   }
 
+  const EMAIL_RE = /^[^\s@]+@(?:[^\s@.]+\.)+[^\s@.]{2,}$/;
+
   if (method === 'POST' && p === '/api/auth/register') {
     if (!rateLimit('reg:' + ip, 10, 60000)) return json(res, 429, { error: 'rate' });
     const st = getSettings();
     if (!st.registrationOpen) return json(res, 403, { error: 'Registration is currently closed' });
     const username = String(body.username || '').trim();
     const password = String(body.password || '');
+    const email = body.email === undefined || body.email === null ? '' : String(body.email).trim();
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return json(res, 400, { error: 'Username: 3–20 characters (letters, digits, _)' });
+    if (email && (!EMAIL_RE.test(email) || email.length > 80)) return json(res, 400, { error: 'Enter a valid email address (e.g. name@example.com)' });
     if (password.length < 6 || password.length > 64) return json(res, 400, { error: 'Password: minimum 6 characters' });
     if (db.prepare('SELECT id FROM users WHERE username = ?').get(username)) return json(res, 409, { error: 'Username is already taken' });
     const welcomeBonus = sanitizeWelcomeBonus(st.welcomeBonus, 0);
     const uid = createUser(username, password, welcomeBonus);
-    if (body.email) db.prepare('UPDATE users SET email = ? WHERE id = ?').run(String(body.email).slice(0, 80), uid);
+    if (email) db.prepare('UPDATE users SET email = ? WHERE id = ?').run(email, uid);
     const token = createSession(uid);
     return json(res, 200, { token, user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(uid)) });
   }
@@ -745,9 +749,16 @@ async function handleApi(req, res, url) {
 
   if (method === 'POST' && p === '/api/profile') {
     if (!needAuth()) return;
+    let nextEmail;
+    if (body.email !== undefined) {
+      nextEmail = body.email === null ? '' : String(body.email).trim();
+      if (nextEmail && (!EMAIL_RE.test(nextEmail) || nextEmail.length > 80)) {
+        return json(res, 400, { error: 'Enter a valid email address (e.g. name@example.com)' });
+      }
+    }
     if (body.sound !== undefined) db.prepare('UPDATE users SET sound = ? WHERE id = ?').run(body.sound ? 1 : 0, u.id);
     if (body.turbo !== undefined) db.prepare('UPDATE users SET turbo = ? WHERE id = ?').run(body.turbo ? 1 : 0, u.id);
-    if (body.email !== undefined) db.prepare('UPDATE users SET email = ? WHERE id = ?').run(String(body.email).slice(0, 80), u.id);
+    if (nextEmail !== undefined) db.prepare('UPDATE users SET email = ? WHERE id = ?').run(nextEmail, u.id);
     return json(res, 200, { user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)) });
   }
 

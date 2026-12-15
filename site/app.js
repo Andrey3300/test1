@@ -251,11 +251,21 @@
       }).catch(() => {});
     }
     box.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => openAuth(b.dataset.tab)));
+    const isValidEmail = v => /^[^\s@]+@(?:[^\s@.]+\.)+[^\s@.]{2,}$/.test(v) && v.length <= 80;
     box.querySelector('#auth-form').addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target, err = box.querySelector('#auth-err'), btn = f.querySelector('.auth-submit');
       const payload = { username: f.username.value.trim(), password: f.password.value };
-      if (reg) payload.email = f.email.value.trim();
+      if (reg) {
+        const email = f.email.value.trim();
+        if (email && !isValidEmail(email)) {
+          err.textContent = 'Enter a valid email address (e.g. name@example.com)';
+          err.hidden = false;
+          f.email.focus({ preventScroll: true });
+          return;
+        }
+        payload.email = email;
+      }
       err.hidden = true; btn.disabled = true;
       try {
         const j = await api(reg ? '/api/auth/register' : '/api/auth/login', payload);
@@ -295,7 +305,7 @@
         <p class="acc-sub">Seed: <span class="mono">${esc(me.pf?.clientSeed || '—')}</span> · nonce: ${Number(me.pf?.nonce || 0)}</p>
       </div>
       <div class="acc-pane" id="pane-profile" hidden>
-        <form id="prof-form" class="prof-form">
+        <form id="prof-form" class="prof-form" novalidate>
           <label>Email<input name="email" type="email" value="${esc(me.email || '')}" placeholder="you@mail.com"></label>
           <div class="prof-toggles"><label class="tgl"><input name="sound" type="checkbox"${me.sound ? ' checked' : ''}> Sound</label><label class="tgl"><input name="turbo" type="checkbox"${me.turbo ? ' checked' : ''}> Turbo</label></div>
           <button class="acc-btn" type="submit">Save Profile</button>
@@ -345,7 +355,13 @@
     });
     box.querySelector('#prof-form').addEventListener('submit', async e => {
       e.preventDefault(); const f = e.target, m = box.querySelector('#prof-msg');
-      try { const j = await api('/api/profile', { email: f.email.value.trim(), sound: f.sound.checked, turbo: f.turbo.checked }); me = j.user; renderAuth(); msg(m, 'Profile saved', true); }
+      const email = f.email.value.trim();
+      if (email && !(/^[^\s@]+@(?:[^\s@.]+\.)+[^\s@.]{2,}$/.test(email) && email.length <= 80)) {
+        msg(m, 'Enter a valid email address (e.g. name@example.com)', false);
+        f.email.focus({ preventScroll: true });
+        return;
+      }
+      try { const j = await api('/api/profile', { email, sound: f.sound.checked, turbo: f.turbo.checked }); me = j.user; renderAuth(); msg(m, 'Profile saved', true); }
       catch (er) { msg(m, er.message, false); }
     });
   }
