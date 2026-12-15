@@ -20,7 +20,7 @@ import { spawn } from 'node:child_process';
 import { db, createUser, hashPassword, publicUser, simAccount, seed, seedRoot, isStaff, isRoot } from './lib/db.js';
 import { MATH21, mathGrade } from './lib/games21.js';
 import { fairRng } from './lib/engines.js';
-import { getSettings } from './lib/settings.js';
+import { getSettings, sanitizeWelcomeBonus } from './lib/settings.js';
 import { engine21Spin } from './lib/engine21.js';
 import { normRounds } from './lib/protocol21.js';
 import { bonus21Options } from './lib/bonus21.js';
@@ -696,6 +696,14 @@ async function handleApi(req, res, url) {
     }
   }
 
+  if (method === 'GET' && p === '/api/auth/config') {
+    const st = getSettings();
+    return json(res, 200, {
+      registrationOpen: !!st.registrationOpen,
+      welcomeBonus: sanitizeWelcomeBonus(st.welcomeBonus, 0),
+    });
+  }
+
   if (method === 'POST' && p === '/api/auth/register') {
     if (!rateLimit('reg:' + ip, 10, 60000)) return json(res, 429, { error: 'rate' });
     const st = getSettings();
@@ -705,7 +713,8 @@ async function handleApi(req, res, url) {
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return json(res, 400, { error: 'Username: 3–20 characters (letters, digits, _)' });
     if (password.length < 6 || password.length > 64) return json(res, 400, { error: 'Password: minimum 6 characters' });
     if (db.prepare('SELECT id FROM users WHERE username = ?').get(username)) return json(res, 409, { error: 'Username is already taken' });
-    const uid = createUser(username, password, 0);
+    const welcomeBonus = sanitizeWelcomeBonus(st.welcomeBonus, 0);
+    const uid = createUser(username, password, welcomeBonus);
     if (body.email) db.prepare('UPDATE users SET email = ? WHERE id = ?').run(String(body.email).slice(0, 80), uid);
     const token = createSession(uid);
     return json(res, 200, { token, user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(uid)) });
