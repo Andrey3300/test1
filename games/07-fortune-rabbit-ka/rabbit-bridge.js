@@ -65,11 +65,33 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   const safeNum=(v,def=0)=>typeof v==='number'&&Number.isFinite(v)?v:def;
   const scale=(v,f)=>Math.round(safeNum(v)*f);
   const syncHeader=tokens=>{try{if(typeof window!=='undefined'&&typeof window.__AURUM_SYNC_HEADER==='function')window.__AURUM_SYNC_HEADER(tokens);else if(typeof window!=='undefined'&&window.parent&&window.parent!==window)window.parent.postMessage({type:'sim-balance',tokens:Number(tokens)},location.origin);}catch(_){}};
+  const pushBalanceToClient=cents=>{try{if(typeof window!=='undefined'&&typeof window.postMessage==='function')window.postMessage({action:'BALANCE_UPDATE',value:Number(cents)},'*');}catch(_){}};
+  const openLowBalanceModal=(betCents,msg)=>{
+    if(typeof window==='undefined'||typeof window.__AURUM_SHOW_LOW_BALANCE!=='function')return;
+    if(typeof document!=='undefined'&&document.getElementById('aurum-low-balance-modal'))return;
+    syncHeader(state.display/100);
+    window.__AURUM_SHOW_LOW_BALANCE({
+      game:'07-fortune-rabbit-ka',balance:state.display/100,
+      ...(Number.isFinite(betCents)&&betCents>0?{bet:betCents/100}:{}),
+      ...(msg?{message:msg}:{}),
+      preferParent:typeof window.parent!=='undefined'&&window.parent!==window,
+      onTopup:b=>{state.balance=state.display=Math.round(Number(b)*100);syncHeader(state.display/100);pushBalanceToClient(state.display);}
+    });
+  };
   if(typeof window!=='undefined'&&typeof window.__AURUM_ON_BALANCE_SYNC==='function'){
     window.__AURUM_ON_BALANCE_SYNC(msg=>{
       const bal=Number(msg&&typeof msg==='object'?(msg.tokens??msg.balance):msg);
       if(!AURUM||state.feature||!Number.isFinite(bal))return;
       state.balance=state.display=Math.round(bal*100);
+      pushBalanceToClient(state.display);
+    });
+  }
+  if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+    window.addEventListener('message',ev=>{
+      const d=ev&&ev.data;
+      if(d&&typeof d==='object'&&d.event==='ERROR_ENCOUNTERED'&&Number(d.errorCode)===502&&AURUM){
+        openLowBalanceModal(state.lastBet||undefined);
+      }
     });
   }
   // Стабильный requestId платного спина: повтор того же запроса не списывает ставку дважды.
@@ -205,8 +227,8 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
         if(low){
           state.balance=state.display=low.balance;
           syncHeader(state.display/100);
-          if(hasLowUI)window.__AURUM_SHOW_LOW_BALANCE({game:'07-fortune-rabbit-ka',balance:state.display/100,bet:debit/100,message:low.message,onTopup:b=>{state.balance=state.display=Math.round(Number(b)*100);syncHeader(state.display/100);}});
-          return {e:true,ec:100,es:low.message||'Insufficient balance',cr:state.display};
+          openLowBalanceModal(debit,low.message);
+          return {e:true,ec:502,es:low.message||'Insufficient balance',cr:state.display};
         }
         return {e:true,ec:100,es:'Fortune Rabbit server spin failed'};
       }

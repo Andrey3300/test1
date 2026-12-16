@@ -20,7 +20,7 @@ const WALKING_SYNC=(()=>{
   }catch(_){}
  }
  const balance=()=>({_type:'com.pt.casino.platform.balance.BalanceNotification',balance:[{amount:state.displayBalance,_type:'com.pt.casino.platform.balance.MonetaryBalanceData'}]});
- let activeSocket=null;
+ let activeSocket=null,pendingErrorCorrId=null;
  if(typeof window!=='undefined'&&typeof window.__AURUM_ON_BALANCE_SYNC==='function'){
   window.__AURUM_ON_BALANCE_SYNC(msg=>{
    const bal=Number(msg&&typeof msg==='object'?(msg.tokens??msg.balance):msg);
@@ -28,6 +28,66 @@ const WALKING_SYNC=(()=>{
    state.balance=Math.round(bal*100);state.displayBalance=state.balance;
    if(activeSocket&&activeSocket.readyState===1)activeSocket.notify(balance());
   });
+ }
+ function sendUcipDelegationDone(){
+  if(pendingErrorCorrId==null)return;
+  const cid=pendingErrorCorrId;pendingErrorCorrId=null;
+  try{if(typeof window!=='undefined'&&typeof window.postMessage==='function')window.postMessage({_type:'ucip.errordelegation.w2gErrorDelegationResponse',correlationId:cid},'*');}catch(_){}
+ }
+ function openWalkingLowModal(betCents,msg,corrId){
+  if(corrId!=null)pendingErrorCorrId=corrId;
+  syncHeader(state.displayBalance/100);
+  if(typeof window==='undefined'||typeof window.__AURUM_SHOW_LOW_BALANCE!=='function'){sendUcipDelegationDone();return;}
+  if(typeof document!=='undefined'&&document.getElementById('aurum-low-balance-modal'))return;
+  window.__AURUM_SHOW_LOW_BALANCE({
+   game:'13-walking-dead-2',
+   balance:state.displayBalance/100,
+   ...(Number.isFinite(betCents)&&betCents>0?{bet:betCents/100}:{}),
+   ...(msg?{message:msg}:{}),
+   onClose:sendUcipDelegationDone,
+   onTopup:b=>{
+    state.balance=Math.round(Number(b)*100);state.displayBalance=state.balance;
+    syncHeader(state.displayBalance/100);
+    if(activeSocket&&activeSocket.readyState===1)activeSocket.notify(balance());
+    sendUcipDelegationDone();
+    try{window.postMessage({_type:'ucip.balancerefresh.w2gRefreshBalanceCommand'},'*');}catch(_){}
+   }
+  });
+ }
+ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+  const onUcipMsg=ev=>{
+   if(!ev)return;
+   let d=ev.data;
+   if(typeof d==='string'){if(!d.includes('ucip.'))return;try{d=JSON.parse(d)}catch(_){return}}
+   if(!d||typeof d!=='object')return;
+   const originOk=typeof location==='undefined'||ev.origin===location.origin||ev.origin==='null'||ev.origin==='';
+   if(!originOk)return;
+   if(d._type==='ucip.basic.g2wInitializationRequest'){
+    const target=ev.source&&typeof ev.source.postMessage==='function'?ev.source:window;
+    try{
+     target.postMessage({
+      _type:'ucip.basic.w2gInitializationResponse',
+      version:d.version||'1.0.7',
+      features:['gamestandby',['errordelegation',{delegateErrorTypes:['INSUFFICIENT_FUNDS']}],'balancerefresh']
+     },'*');
+    }catch(_){}
+   }else if(d._type==='ucip.errordelegation.g2wErrorDelegationRequest'){
+    if(d.error&&d.error.type==='INSUFFICIENT_FUNDS'){
+     openWalkingLowModal(state.lastBet||undefined,d.error.displayMessage,d.correlationId);
+    }else if(d.correlationId!=null){
+     try{window.postMessage({_type:'ucip.errordelegation.w2gErrorDelegationResponse',correlationId:d.correlationId},'*');}catch(_){}
+    }
+   }
+  };
+  window.addEventListener('message',onUcipMsg);
+  try{
+   if(window.parent&&window.parent!==window&&typeof window.parent.addEventListener==='function'&&window.parent.location.origin===location.origin){
+    window.parent.addEventListener('message',onUcipMsg);
+    const cleanup=()=>{try{window.parent.removeEventListener('message',onUcipMsg);}catch(_){}};
+    window.addEventListener('pagehide',cleanup);
+    window.addEventListener('beforeunload',cleanup);
+   }
+  }catch(_){}
  }
  function showFailure(){if(document.getElementById('walking-sync-error'))return;const p=document.createElement('div');p.id='walking-sync-error';p.setAttribute('role','alert');p.style.cssText='position:fixed;z-index:2147483647;inset:20% 8%;padding:24px;background:#181818;color:white;border:2px solid #b74932;font:18px sans-serif';p.textContent='The Walking Dead 2 session stopped. Check your balance or reload the game from the catalog. Any settled round is stored on the server and will not be charged again.';document.body.append(p);}
  function nativeReply(raw,data){
@@ -53,6 +113,8 @@ const WALKING_SYNC=(()=>{
    socket.reply(id,copy(data.init));
   }else if(type==='GetClientState'){
    socket.reply(id,copy(data.state));socket.notify(balance());
+  }else if(type==='RefreshBalance'){
+   socket.reply(id,balance());
   }else if(type==='com.pt.gpas.config.GetGameConfigurationRequest'){
    const c=copy(data.config);for(const row of c.data||[]){const g=row.content?.game;if(g)g.costConfiguration=g.costConfiguration.filter(x=>x.name==='Normal');}
    socket.reply(id,c);
@@ -63,13 +125,9 @@ const WALKING_SYNC=(()=>{
     if(d.gameData?.parameters!=null||d.betType&&d.betType!=='default'||d.featureType&&d.featureType!=='default')throw Error('Unsupported Walking mode');
     const bet=Number(d.betCost),hasLowUI=typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function';
     const sendLowBalance=msg=>{
-     syncHeader(state.displayBalance/100);
      socket.notify(balance());
      socket.reply(id,{_type:'com.pt.casino.error.LowBalanceError',errorCode:15,errorMessage:msg||'Insufficient balance'});
-     window.__AURUM_SHOW_LOW_BALANCE({
-      game:'13-walking-dead-2',balance:state.displayBalance/100,bet:bet/100,message:msg,
-      onTopup:b=>{state.balance=Math.round(Number(b)*100);state.displayBalance=state.balance;syncHeader(state.displayBalance/100);if(activeSocket&&activeSocket.readyState===1)activeSocket.notify(balance());}
-     });
+     openWalkingLowModal(bet,msg);
     };
     if(hasLowUI&&Number.isFinite(bet)&&bet>state.displayBalance){sendLowBalance();return;}
     let j;
@@ -124,18 +182,33 @@ const WALKING_SYNC=(()=>{
  proto.open=function(method,url,...rest){
   if(this.__walkingOffline)for(const k of props){try{delete this[k]}catch(_){}}
   this.__walkingOffline=null;let u;try{u=new URL(String(url),location.href)}catch(_){}
-  const handshake=u&&/\/socket\.io\/1\/?$/.test(u.pathname),blocked=external(u)&&!handshake;
-  if(handshake||blocked){if(blocked)state.blocked.push(u.origin+u.pathname);this.__walkingOffline={handshake,cancelled:false,ready:false};return open.call(this,method,'/offline/no-network',...rest)}
+  const handshake=u&&/\/socket\.io\/1\/?$/.test(u.pathname),brand=u&&/\/json\/brand\.json$/i.test(u.pathname)&&u.origin===location.origin&&String(method).toUpperCase()==='GET',blocked=external(u)&&!handshake;
+  if(handshake||brand||blocked){if(blocked)state.blocked.push(u.origin+u.pathname);this.__walkingOffline={handshake,brandUrl:brand?u.href:null,cancelled:false,ready:false,type:brand?'application/json; charset=utf-8':'text/plain; charset=utf-8'};return open.call(this,method,'/offline/no-network',...rest)}
   return open.call(this,method,url,...rest);
  };
- proto.getResponseHeader=function(name){const m=this.__walkingOffline;if(!m)return getHeader.call(this,name);return m.ready&&String(name).toLowerCase()==='content-type'?'text/plain; charset=utf-8':null};
- proto.getAllResponseHeaders=function(){const m=this.__walkingOffline;if(!m)return getHeaders.call(this);return m.ready?'content-type: text/plain; charset=utf-8\r\n':''};
+ proto.getResponseHeader=function(name){const m=this.__walkingOffline;if(!m)return getHeader.call(this,name);return m.ready&&String(name).toLowerCase()==='content-type'?m.type:null};
+ proto.getAllResponseHeaders=function(){const m=this.__walkingOffline;if(!m)return getHeaders.call(this);return m.ready?'content-type: '+m.type+'\r\n':''};
  proto.abort=function(){if(this.__walkingOffline){this.__walkingOffline.cancelled=true;return}return abort.call(this)};
  proto.send=function(body){const m=this.__walkingOffline;if(!m)return send.apply(this,arguments);const xhr=this;
-  setTimeout(()=>{if(m.cancelled||xhr.__walkingOffline!==m)return;const text=m.handshake?'offline-demo:40:40:websocket,xhr-polling':'',bytes=new TextEncoder().encode(text);const response=xhr.responseType==='arraybuffer'?bytes.buffer:xhr.responseType==='json'?(text?JSON.parse(text):null):text;
-   for(const [name,value] of Object.entries({readyState:4,status:200,statusText:'OK',response,responseText:text,responseURL:location.origin+'/offline/no-network'}))Object.defineProperty(xhr,name,{configurable:true,enumerable:true,get:()=>value});
+  const finish=text=>{
+   if(m.cancelled||xhr.__walkingOffline!==m)return;
+   const bytes=new TextEncoder().encode(text),response=xhr.responseType==='arraybuffer'?bytes.buffer:xhr.responseType==='json'?(text?JSON.parse(text):null):text;
+   for(const [name,value] of Object.entries({readyState:4,status:200,statusText:'OK',response,responseText:text,responseURL:m.brandUrl||(location.origin+'/offline/no-network')}))Object.defineProperty(xhr,name,{configurable:true,enumerable:true,get:()=>value});
    m.ready=true;xhr.dispatchEvent(new Event('readystatechange'));xhr.dispatchEvent(new ProgressEvent('load',{lengthComputable:true,loaded:bytes.length,total:bytes.length}));xhr.dispatchEvent(new ProgressEvent('loadend',{lengthComputable:true,loaded:bytes.length,total:bytes.length}));
-  },0);
+  };
+  if(m.brandUrl){
+   nf(m.brandUrl).then(r=>{if(!r.ok)throw Error('brand.json '+r.status);return r.text();}).then(raw=>{
+    const json=JSON.parse(raw),insight=json.insight&&typeof json.insight==='object'?json.insight:(json.insight={});
+    const ucip=insight.ucip&&typeof insight.ucip==='object'?insight.ucip:(insight.ucip={});
+    const permitted=Array.isArray(ucip.permittedInternals)?ucip.permittedInternals:(ucip.permittedInternals=[]);
+    if(!permitted.includes('errordelegation'))permitted.push('errordelegation');
+    if(!permitted.includes('balancerefresh'))permitted.push('balancerefresh');
+    ucip.enableBalanceRefresh=true;
+    finish(JSON.stringify(json));
+   }).catch(()=>{if(!m.cancelled)xhr.dispatchEvent(new ProgressEvent('error'));});
+   return;
+  }
+  setTimeout(()=>{finish(m.handshake?'offline-demo:40:40:websocket,xhr-polling':'');},0);
  };
  window.fetch=function(input,options={}){let u;try{u=new URL(typeof input==='string'?input:input.url,location.href)}catch(_){}
   if(external(u)){state.blocked.push(u.origin+u.pathname);return Promise.resolve(new Response('',{status:200,headers:{'Content-Type':'text/plain'}}))}return nf(input,options)

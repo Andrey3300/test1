@@ -282,6 +282,43 @@
     fields.sort((a, b) => a.n - b.n);
     return shuffle(pack(fields), key);
   }
+  function lowBalanceReply(key, bet, msg) {
+    syncHeader(state.balance);
+    if (typeof document === 'undefined' || !document.getElementById('aurum-low-balance-modal')) {
+      window.__AURUM_SHOW_LOW_BALANCE({ game: '15-wild-bounty-showdown', balance: state.balance, bet, message: msg, onTopup: 'reload' });
+    }
+    return shuffle(pack([{ n: 999, t: 2, v: pack([scalar(1, 2, '3200'), scalar(2, 2, msg || 'Insufficient balance'), scalar(3, 2, ''), scalar(4, 0, 1n)]) }]), key);
+  }
+  if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof MutationObserver === 'function') {
+    let pgObsStarted = false;
+    const watchOverlay = () => {
+      if (pgObsStarted || !document.documentElement) return;
+      pgObsStarted = true;
+      const check = () => {
+        if (typeof window.__AURUM_SHOW_LOW_BALANCE !== 'function') return;
+        const alert = document.querySelector('#game-overlay .slot_alert');
+        if (!alert || alert.dataset.aurumBusy === '1') return;
+        const holder = alert.closest('.alert_holder') || alert;
+        const st = typeof getComputedStyle === 'function' ? getComputedStyle(holder) : null;
+        if (st && (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0')) return;
+        if (!/insufficient/i.test(alert.textContent || '')) return;
+        alert.dataset.aurumBusy = '1';
+        holder.style.opacity = '0';
+        holder.style.pointerEvents = 'none';
+        const btn = alert.querySelector('.btn_content .button, .button, button');
+        if (btn) setTimeout(() => { try { btn.click(); } catch (_) {} setTimeout(() => { try { holder.style.opacity = ''; holder.style.pointerEvents = ''; delete alert.dataset.aurumBusy; } catch (_) {} }, 150); }, 0);
+        else setTimeout(() => { try { delete alert.dataset.aurumBusy; } catch (_) {} }, 150);
+        syncHeader(state.balance);
+        if (!document.getElementById('aurum-low-balance-modal')) {
+          window.__AURUM_SHOW_LOW_BALANCE({ game: '15-wild-bounty-showdown', balance: state.balance, bet: state.lastBet || undefined, onTopup: 'reload' });
+        }
+      };
+      const obs = new MutationObserver(check);
+      obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    };
+    if (document.documentElement) watchOverlay();
+    else if (typeof document.addEventListener === 'function') document.addEventListener('DOMContentLoaded', watchOverlay, { once: true });
+  }
   async function spinReply(data, input) {
     const request = bodyBytes(input), key = request[9 % (request.length - 1)];
     if (key === undefined) throw Error('Empty spin');
@@ -308,10 +345,7 @@
       }
       const bet = Math.round(coin * level * 2000) / 100;
       const hasLowUI = typeof window !== 'undefined' && typeof window.__AURUM_SHOW_LOW_BALANCE === 'function';
-      if (hasLowUI && state.balance < bet) {
-        syncHeader(state.balance);
-        throw Object.assign(new Error('Insufficient balance'), { __aurumLowBalance: true, game: '15-wild-bounty-showdown', balance: state.balance, bet });
-      }
+      if (hasLowUI && state.balance < bet) return lowBalanceReply(key, bet);
       if (!intent) saveIntent({ game: '15-wild-bounty-showdown', coin, level, bet, requestId: crypto.randomUUID() });
       let j;
       try { j = await call('/api/sync/spin', intent); }
@@ -319,8 +353,7 @@
         if (e && (e.code === 'insufficient_balance' || (e.status >= 400 && e.status < 500 && e.status !== 409 && e.status !== 429))) saveIntent(null);
         if (hasLowUI && e && e.code === 'insufficient_balance' && Number.isFinite(Number(e.balance))) {
           state.balance = Number(e.balance);
-          syncHeader(state.balance);
-          throw Object.assign(e, { __aurumLowBalance: true, game: '15-wild-bounty-showdown', balance: state.balance, bet });
+          return lowBalanceReply(key, bet, e.message);
         }
         throw e;
       }

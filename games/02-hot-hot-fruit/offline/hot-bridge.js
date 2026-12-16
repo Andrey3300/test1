@@ -33,13 +33,58 @@ const HOT_SYNC=(()=>{
    try{if(window._B?.bG?.a)window._B.bG.a().callRefreshBalance(true);}catch(_){}
   });
  }
+ function forceSkipLocalFundsCheck(){
+  try{
+   if(typeof window==='undefined')return;
+   if(window._settings&&typeof window._settings==='object')window._settings.SkipLocalFundsCheck=true;
+   let curSettings=window._settings;
+   const d=Object.getOwnPropertyDescriptor(window,'_settings');
+   if(!d||d.configurable){
+    Object.defineProperty(window,'_settings',{configurable:true,enumerable:true,get:()=>curSettings,set:v=>{curSettings=v;if(v&&typeof v==='object')v.SkipLocalFundsCheck=true;}});
+   }
+  }catch(_){}
+ }
+ forceSkipLocalFundsCheck();
+ function hookHotErrorUI(){
+  try{
+   if(typeof window==='undefined')return;
+   let tries=0;
+   const timer=setInterval(()=>{
+    tries++;
+    const cs=window._B&&window._B.cS&&typeof window._B.cS.a==='function'?window._B.cS.a():null;
+    if(cs&&typeof cs.showError==='function'){
+     clearInterval(timer);
+     if(!cs.__aurumShowErrorWrapped){
+      const orig=cs.showError.bind(cs);
+      cs.__aurumShowErrorWrapped=true;
+      cs.showError=function(code,msg,...rest){
+       if(typeof window.__AURUM_SHOW_LOW_BALANCE==='function'&&/nofunds|insufficient/i.test(String(code||'')+' '+String(msg||''))){
+        if(typeof document==='undefined'||!document.getElementById('aurum-low-balance-modal')){
+         syncHeader(state.displayBalance);
+         window.__AURUM_SHOW_LOW_BALANCE({
+          game:'02-hot-hot-fruit',balance:state.displayBalance,bet:state.lastBet||undefined,
+          onTopup:b=>{state.balance=Number(b);state.displayBalance=state.balance;syncHeader(state.displayBalance);try{if(window._B?.bG?.a)window._B.bG.a().callRefreshBalance(true);}catch(_){}}
+         });
+        }
+        return;
+       }
+       return orig(code,msg,...rest);
+      };
+     }
+    }else if(tries>200)clearInterval(timer);
+   },50);
+  }catch(_){}
+ }
+ if(typeof setInterval==='function'&&typeof document!=='undefined')hookHotErrorUI();
  function hotLowReply(req,bet,msg){
   syncHeader(state.displayBalance);
   if(typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function'){
-   window.__AURUM_SHOW_LOW_BALANCE({
-    game:'02-hot-hot-fruit',balance:state.displayBalance,bet,message:msg,
-    onTopup:b=>{state.balance=Number(b);state.displayBalance=state.balance;syncHeader(state.displayBalance);try{if(window._B?.bG?.a)window._B.bG.a().callRefreshBalance(true);}catch(_){}}
-   });
+   if(typeof document==='undefined'||!document.getElementById('aurum-low-balance-modal')){
+    window.__AURUM_SHOW_LOW_BALANCE({
+     game:'02-hot-hot-fruit',balance:state.displayBalance,bet,message:msg,
+     onTopup:b=>{state.balance=Number(b);state.displayBalance=state.balance;syncHeader(state.displayBalance);try{if(window._B?.bG?.a)window._B.bG.a().callRefreshBalance(true);}catch(_){}}
+    });
+   }
   }
   return {header:{st:new Date().toISOString(),player:{gamesymbol:'$',displaybalance:state.displayBalance,realbalance:0}},error:{message:msg||'Insufficient balance',code:'GAMEERROR_NOFUNDS',type:0},game:{dts:new Date().toISOString()},grid:typeof req.grid==='string'?req.grid:'offline-test'};
  }
