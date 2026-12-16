@@ -353,6 +353,59 @@ test('all 21 client bridges register __AURUM_ON_BALANCE_SYNC without overwriting
   }
 });
 
+test('provider-specific low-balance suppression, reopen, and top-up recovery guards across bridges 01-21', () => {
+  const read = rel => fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
+
+  // Pragmatic 03-06, 08-10, 12, 20: NOMM flag + UHTInterfaceBOSS.PostMessage wrapper (no defineProperty loop)
+  for (const rel of [
+    'games/03-gates-olympus-1000/offline/gates-bridge.js',
+    'games/04-gates-olympus/offline/gates-bridge.js',
+    'games/05-sugar-rush-1000/offline/sugar-bridge.js',
+    'games/06-big-bass-splash/offline/bass-bridge.js',
+    'games/08-gates-super-scatter/offline/super-bridge.js',
+    'games/09-sweet-bonanza-1000/offline/sweet-bridge.js',
+    'games/10-big-bass-bonanza/offline/bonanza-bridge.js',
+    'games/12-zeus-vs-hades/offline/zeus-bridge.js',
+    'games/20-book-of-the-fallen/offline/fallen-bridge.js',
+  ]) {
+    const s = read(rel);
+    assert.ok(s.includes("'NOMM'"), `${rel} must set NOMM in init jr to suppress native Pragmatic no-money popup`);
+    assert.ok(s.includes('__aurumWrapped') && s.includes('inBossLow'), `${rel} must wrap UHTInterfaceBOSS.PostMessage safely`);
+    assert.equal(s.includes("defineProperty(window,'UHTInterfaceBOSS'"), false, `${rel} must not getter-trap UHTInterfaceBOSS`);
+  }
+
+  // PG Soft 01, 14, 15: transient busy flag instead of permanent alert suppression so modal reopens cleanly
+  for (const rel of [
+    'games/01-fortune-tiger/offline/bridge.js',
+    'games/14-fortune-ox/offline/bridge.js',
+    'games/15-wild-bounty-showdown/offline/bridge.js',
+  ]) {
+    const s = read(rel);
+    assert.ok(s.includes('aurumBusy'), `${rel} must use transient dataset.aurumBusy flag on .slot_alert`);
+    assert.equal(s.includes('__aurumHandled'), false, `${rel} must not permanently block alert reopening with __aurumHandled`);
+  }
+
+  // 11 Book of Dead: MESSAGE _id===5 listener + MODAL_OK & BALANCE_UPDATE integration
+  const book = read('games/11-book-of-dead/offline/book-bridge.js');
+  assert.ok(book.includes('__aurumMsgHooked') && book.includes('Number(ev._id)===5'), '11-book-of-dead must hook extcom MESSAGE _id===5');
+  assert.ok(book.includes('MODAL_OK') && book.includes('BALANCE_UPDATE'), '11-book-of-dead must dispatch MODAL_OK and BALANCE_UPDATE');
+
+  // 13 Walking Dead 2: UCIP integration + JSON-parsed UCIP envelopes + RefreshBalance
+  const walkingHtml = read('games/13-walking-dead-2/index.html');
+  assert.ok(walkingHtml.includes('integration=ucip'), '13-walking-dead-2/index.html must enable integration=ucip');
+  const walking = read('games/13-walking-dead-2/offline/walking-bridge.js');
+  assert.ok(walking.includes('w2gRefreshBalanceCommand') && walking.includes('RefreshBalance'), '13-walking-dead-2 bridge must handle RefreshBalance via UCIP');
+  assert.ok(walking.includes('d=JSON.parse(d)'), '13-walking-dead-2 bridge must parse JSON-stringified UCIP envelopes');
+
+  // 16 Shining Crown: hooks gameController.fire and updates Main.prototype.setData balance
+  const crown = read('games/16-shining-crown/offline/crown-bridge.js');
+  assert.ok(crown.includes('gameController') && crown.includes("command:'balance'"), '16-shining-crown bridge must hook gameController and update HUD balance');
+
+  // 21 Cash Eruption: lowEx preserves init GameLogicResponse (PatternSliderInput) with GameStatus Initial
+  const eruption = read('games/21-cash-eruption/offline/eruption-bridge.js');
+  assert.ok(eruption.includes('GameLogicResponse') && eruption.includes("GameStatus='Initial'"), '21-cash-eruption lowEx must clone init GameLogicResponse with GameStatus Initial');
+});
+
 test('server concurrent exhaustion, standardized 409 payload, per-game rate-limit isolation, and idempotent topup', { timeout: 60000 }, async (t) => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aurum-conc-'));
   fs.copyFileSync(path.join(REPO_ROOT, 'server.js'), path.join(tmpDir, 'server.js'));

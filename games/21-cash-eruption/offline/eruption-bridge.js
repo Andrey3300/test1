@@ -32,6 +32,35 @@
  function account(j){if(!Number.isFinite(j.tokens)||!Number.isInteger(j.nonce))throw Error('Invalid server account');lastNonce=j.nonce;state.balanceCents=Math.round(j.tokens*100);}
  function setBalance(g){g.OutcomeDetail.Balance=credits(state.displayCents);g.Balances={'@totalBalance':credits(state.displayCents),Balance:{'@name':'FREE','#text':credits(state.displayCents)}};}
  async function initialize(data){const j=await call('/api/sync/start?game=21-cash-eruption');account(j);state.cycle=j.resume||null;state.cursor=0;state.displayCents=state.cycle?Math.max(0,state.balanceCents-Math.round((Number(state.cycle.win)||0)*100)):state.balanceCents;const init=copy(data.init),g=init.RGSResponse.GameLogicResponse;g.OutcomeDetail.TransactionId=state.lastId;if(state.cycle)g.PatternSliderInput.BetPerPattern=String(state.cycle.stake.betPerPattern);setBalance(g);syncHeader(state.displayCents/100,lastNonce);state.ready=true;note(state.cycle?'resume-queued':'init');return init;}
+ if(typeof window!=='undefined'&&typeof document!=='undefined'&&typeof MutationObserver==='function'){
+  let igtObs=false;
+  const watchIGT=()=>{
+   if(igtObs||!document.documentElement)return;
+   igtObs=true;
+   const obs=new MutationObserver(()=>{
+    if(typeof window.__AURUM_SHOW_LOW_BALANCE!=='function')return;
+    const boxes=document.querySelectorAll('.MB_overlay, div[style*="z-index: 9999"]');
+    for(const box of boxes){
+     if(box.__aurumHandled||box.style.display==='none'||box.style.visibility==='hidden')continue;
+     const txt=box.textContent||'';
+     if(!/insufficient|9050|cd-109/i.test(txt))continue;
+     box.__aurumHandled=true;
+     box.style.opacity='0';box.style.pointerEvents='none';
+     const btns=Array.from(box.querySelectorAll('.MB_Button, button, div[style*="cursor: pointer"]'));
+     const abortBtn=btns.find(b=>/abort/i.test(b.textContent||''))||btns[0];
+     if(abortBtn)setTimeout(()=>{try{abortBtn.click();}catch(_){}setTimeout(()=>{try{box.style.opacity='';box.style.pointerEvents='';box.__aurumHandled=false;}catch(_){}},60);},0);
+     syncHeader(state.displayCents/100,lastNonce);
+     if(!document.getElementById('aurum-low-balance-modal')){
+      window.__AURUM_SHOW_LOW_BALANCE({game:'21-cash-eruption',balance:state.displayCents/100,bet:state.lastBetCents?state.lastBetCents/100:undefined,onTopup:'reload'});
+     }
+     break;
+    }
+   });
+   obs.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
+  };
+  if(document.documentElement)watchIGT();
+  else if(typeof document.addEventListener==='function')document.addEventListener('DOMContentLoaded',watchIGT,{once:true});
+ }
  async function consume(req,data){
   if(state.failed||!state.ready)throw Error('Game is not ready');if(req.ActionInput?.Action!=='play')throw Error('Unsupported action');
   const bet=Number(req.PatternSliderInput?.BetPerPattern),lines=Number(req.PatternSliderInput?.PatternsBet),previous=String(req.TransactionId||'');
@@ -40,8 +69,19 @@
    const betCents=bet*20,hasLowUI=typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function';
    const lowEx=msg=>{
     syncHeader(state.displayCents/100,lastNonce);
-    if(hasLowUI)window.__AURUM_SHOW_LOW_BALANCE({game:'21-cash-eruption',balance:state.displayCents/100,bet:betCents/100,message:msg,onTopup:'reload'});
-    return {RGSResponse:{Exception:{'@notification':'Y','@type':'InsufficientFound',Id:'9050',Message:msg||'Insufficient balance',Buttons:{Button:[{Text:'abort',Cmd:{'@name':'abort',Param:{value:''}}}]}}}};
+    if(hasLowUI&&(typeof document==='undefined'||!document.getElementById('aurum-low-balance-modal'))){
+     window.__AURUM_SHOW_LOW_BALANCE({game:'21-cash-eruption',balance:state.displayCents/100,bet:betCents/100,message:msg,onTopup:'reload'});
+    }
+    const g=copy(data.init.RGSResponse.GameLogicResponse);
+    g.TransactionId='';
+    g.OutcomeDetail.TransactionId=state.lastId;
+    g.OutcomeDetail.Stage='BaseGame';
+    g.OutcomeDetail.NextStage='BaseGame';
+    g.OutcomeDetail.GameStatus='Initial';
+    g.OutcomeDetail.Payout='0.00';
+    if(g.PatternSliderInput){g.PatternSliderInput.BetPerPattern=String(bet);g.PatternSliderInput.PatternsBet=String(lines);}
+    setBalance(g);
+    return {RGSResponse:{GameLogicResponse:g}};
    };
    if(hasLowUI&&betCents>state.displayCents)return lowEx();
    let j;
@@ -66,15 +106,16 @@
   if(state.cursor===cycle.result.nativeReplies.length){if(o.NextStage!=='BaseGame')throw Error('Unclosed native cycle');state.lastWinCents=Math.round(cycle.win*100);state.cycle=null;state.cursor=0;}
   return {RGSResponse:{GameLogicResponse:g}};
  }
- async function play(req,data){const sig=JSON.stringify(req);if(sig===cachedSig)return copy(cachedReply);if(inFlight){if(sig===inFlightSig)return copy(await inFlight);throw Error('Overlapping native requests');}inFlightSig=sig;inFlight=consume(req,data);try{const r=await inFlight;if(r?.RGSResponse?.GameLogicResponse){cachedSig=sig;cachedReply=copy(r);}return r;}finally{inFlight=null;inFlightSig=null;}}
+ async function play(req,data){const sig=JSON.stringify(req);if(sig===cachedSig)return copy(cachedReply);if(inFlight){if(sig===inFlightSig)return copy(await inFlight);throw Error('Overlapping native requests');}inFlightSig=sig;inFlight=consume(req,data);try{const r=await inFlight;if(r?.RGSResponse?.GameLogicResponse&&r.RGSResponse.GameLogicResponse.TransactionId){cachedSig=sig;cachedReply=copy(r);}return r;}finally{inFlight=null;inFlightSig=null;}}
  async function handle(method,path,body){const data=await fixtures,ep=path.split(';')[0].replace(/\/$/,'');if(/^\/extern\/v1\/competitions\/(?:visibleCpt|publishCpt)$/.test(ep))return {status:'DISABLED',competitions:[]};if(String(method).toUpperCase()!=='POST')throw Error('Unsupported service method');
   if(ep==='/skb/authenticate')return copy(data.auth);if(ep==='/skb/currency')return copy(data.currency);
   if(ep==='/skb/initstate'){if(!initPromise)initPromise=initialize(data);return copy(await initPromise);}
   if(ep==='/skb/paytable')return copy(data.paytable);if(ep==='/skb/play')return play(parse(body),data);
+  if(ep==='/skb/playerbalance')return {RGSResponse:{Balances:{'@totalBalance':credits(state.displayCents),Balance:{'@name':'FREE','#text':credits(state.displayCents)}}}};
   if(['/skb/close','/skb/keepalive','/skb/heartbeat'].includes(ep))return {RGSResponse:{Status:'Success'}};throw Error('Unsupported local service');
  }
  const external=u=>u&&/^https?:$/.test(u.protocol)&&u.origin!==location.origin;
- const intercepted=u=>u&&(/^\/skb\/(authenticate|currency|initstate|paytable|play|close|keepalive|heartbeat)(?:;[^/]*)?\/?$/.test(u.pathname)||/^\/extern\/v1\/competitions\/(?:visibleCpt|publishCpt)$/.test(u.pathname));
+ const intercepted=u=>u&&(/^\/skb\/(authenticate|currency|initstate|paytable|play|playerbalance|close|keepalive|heartbeat)(?:;[^/]*)?\/?$/.test(u.pathname)||/^\/extern\/v1\/competitions\/(?:visibleCpt|publishCpt)$/.test(u.pathname));
  const proto=XMLHttpRequest.prototype,open=proto.open,send=proto.send,abort=proto.abort,header=proto.getResponseHeader,headers=proto.getAllResponseHeaders;
  const props=['readyState','status','statusText','response','responseText','responseURL'];
  proto.open=function(method,url,...rest){

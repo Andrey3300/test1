@@ -8,7 +8,10 @@
     const val = q.get(key);
     if (val) extra.push(key + '=' + encodeURIComponent(val));
   }
+  const baseSrc = frame.getAttribute('src') || '';
+  if (!/(?:^|[?&])if=/.test(baseSrc)) extra.push('if=1');
+  if (!/(?:^|[?&])do=/.test(baseSrc)) extra.push('do=6');
   if (extra.length) {
-    frame.src = frame.getAttribute('src') + '&' + extra.join('&');
+    frame.src = baseSrc + (baseSrc.includes('?') ? '&' : '?') + extra.join('&');
   }
 })();

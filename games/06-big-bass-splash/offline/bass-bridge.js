@@ -153,16 +153,43 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
   }catch(_){}
  }
  if(typeof window!=='undefined'&&typeof window.__AURUM_ON_BALANCE_SYNC==='function'){window.__AURUM_ON_BALANCE_SYNC(msg=>{const bal=Number(msg&&typeof msg==='object'?(msg.tokens??msg.balance):msg);if(!AURUM||state.pending||!Number.isFinite(bal))return;state.balance=round(bal);try{window.postMessage('updateBalance','*');}catch(_){}});}
- function lowBalanceReply(bet,q,coin,linesStr,msg){
+ function hidePragmaticNoMoneyWindow(){
+  try{if(typeof window!=='undefined'&&window.XT&&window.Vars&&window.Vars.Evt_CodeToData_HideNoMoneyWindow)window.XT.TriggerEvent(window.Vars.Evt_CodeToData_HideNoMoneyWindow);}catch(_){}
+ }
+ function openPragmaticLowModal(bet,msg){
   syncHeader(state.balance);
   try{window.globalMustStopAutoplay=true;}catch(_){}
+  hidePragmaticNoMoneyWindow();
+  if(typeof window==='undefined'||typeof window.__AURUM_SHOW_LOW_BALANCE!=='function')return;
+  if(typeof document!=='undefined'&&document.getElementById('aurum-low-balance-modal'))return;
   window.__AURUM_SHOW_LOW_BALANCE({
    game:((window.__AURUM_GAME_CONFIG||{}).game)||'06-big-bass-splash',
    balance:state.balance,
-   bet,
-   message:msg,
-   onTopup:b=>{state.balance=round(Number(b));syncHeader(state.balance);try{window.postMessage('updateBalance','*');}catch(_){}}
+   ...(Number.isFinite(bet)&&bet>0?{bet}:{}),
+   ...(msg?{message:msg}:{}),
+   onClose:hidePragmaticNoMoneyWindow,
+   onTopup:b=>{state.balance=round(Number(b));syncHeader(state.balance);try{window.postMessage('updateBalance','*');hidePragmaticNoMoneyWindow();}catch(_){}}
   });
+ }
+ if(typeof window!=='undefined'&&typeof document!=='undefined'&&typeof setInterval==='function'){
+  let tries=0,inBossLow=false;
+  const hookTimer=setInterval(()=>{
+   tries++;
+   const boss=window.UHTInterfaceBOSS;
+   if(boss&&typeof boss==='object'&&typeof boss.PostMessage==='function'&&!boss.PostMessage.__aurumWrapped){
+    const origPM=boss.PostMessage;
+    const wrappedPM=function(message){
+     if(message==='balanceTooLow'&&!inBossLow){inBossLow=true;try{openPragmaticLowModal(state.lastBet||undefined);}finally{inBossLow=false;}}
+     return origPM.apply(this,arguments);
+    };
+    wrappedPM.__aurumWrapped=true;
+    boss.PostMessage=wrappedPM;
+   }
+   if(tries>240)clearInterval(hookTimer);
+  },50);
+ }
+ function lowBalanceReply(bet,q,coin,linesStr,msg){
+  openPragmaticLowModal(bet,msg);
   const r={error_type:'i',nomoney:'1',c:amount(coin),l:linesStr};
   setCommon(r,q);
   return {type:'text/plain; charset=utf-8',body:encodeResponse(r)};
@@ -177,7 +204,7 @@ async settleAbs(win){if(lastId==null)return null;acc=win;return send(lastId,acc)
    state.balance=initial;state.spins=0;state.lastBet=0;state.lastWin=0;
    if(AURUM){const res=AURUM.resume();if(res){const s=await AURUM.settleAbs(round(Number(res.win)||0));if(s==null)throw new Error('Splash recovery settle failed');state.balance=s;state.events.push('recovered-settled-cycle');}}
    syncHeader(state.balance);
-   reply=copy(data.init);setCommon(reply,q);state.events.push('init');
+   reply=copy(data.init);if(typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function')reply.jr=reply.jr?(String(reply.jr).split(',').includes('NOMM')?reply.jr:reply.jr+',NOMM'):'NOMM';setCommon(reply,q);state.events.push('init');
   }else if(state.pending){
    const p=state.pending,step=p.list[p.phase];
    if(action!==step?.action)throw new Error('Unexpected Splash action: '+action+'; expected '+step?.action);

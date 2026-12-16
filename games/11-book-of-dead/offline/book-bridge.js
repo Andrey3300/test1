@@ -31,7 +31,79 @@ const BOOK_SYNC=(()=>{
    const bal=Number(msg&&typeof msg==='object'?(msg.tokens??msg.balance):msg);
    if(!BOOK_SYNC||state.pending||!Number.isFinite(bal))return;
    state.balance=Math.round(bal*100);state.displayBalance=state.balance;
+   try{const gc=window.extcom&&(typeof window.extcom.gameCalls==='function'?window.extcom.gameCalls():window.extcom.gameCalls);if(gc&&typeof gc.BALANCE_UPDATE==='function')gc.BALANCE_UPDATE();}catch(_){}
   });
+ }
+ function getBookCalls(){
+  try{const e=window.extcom;return e&&(typeof e.gameCalls==='function'?e.gameCalls():e.gameCalls);}catch(_){return null;}
+ }
+ function dismissBookNativeModal(){
+  try{
+   const gc=getBookCalls();
+   if(gc&&typeof gc.MODAL_OK==='function')gc.MODAL_OK();
+   else if(window.extcom&&typeof window.extcom.modalOk==='function')window.extcom.modalOk();
+   if(gc&&typeof gc.EXTERNAL_MESSAGE_CLOSE==='function')gc.EXTERNAL_MESSAGE_CLOSE();
+   else if(window.extcom&&typeof window.extcom.externalMessageHandled==='function')window.extcom.externalMessageHandled();
+  }catch(_){}
+ }
+ function openBookLowModal(betDollars,msg){
+  dismissBookNativeModal();
+  if(typeof setTimeout==='function')setTimeout(dismissBookNativeModal,50);
+  if(typeof window==='undefined'||typeof window.__AURUM_SHOW_LOW_BALANCE!=='function')return;
+  if(typeof document!=='undefined'&&document.getElementById('aurum-low-balance-modal'))return;
+  syncHeader(state.displayBalance/100);
+  let msgClosed=false;
+  const closeExtMsg=()=>{
+   if(msgClosed)return;msgClosed=true;
+   dismissBookNativeModal();
+  };
+  window.__AURUM_SHOW_LOW_BALANCE({
+   game:'11-book-of-dead',
+   balance:state.displayBalance/100,
+   ...(Number.isFinite(betDollars)&&betDollars>0?{bet:betDollars}:{}),
+   ...(msg?{message:msg}:{}),
+   onClose:closeExtMsg,
+   onTopup:b=>{
+    state.balance=state.displayBalance=Math.round(Number(b)*100);
+    syncHeader(state.displayBalance/100);
+    closeExtMsg();
+    try{
+     const gc=getBookCalls();
+     if(gc&&typeof gc.BALANCE_UPDATE==='function')gc.BALANCE_UPDATE();
+     if(gc&&typeof gc.EXTERNAL_BALANCE_UPDATE==='function'){gc.EXTERNAL_BALANCE_UPDATE({balance:state.balance,additionalBalances:0,inGame:true});return;}
+     if(window.extcom&&typeof window.extcom.externalInGameBalance==='function'){window.extcom.externalInGameBalance(state.balance);return;}
+     if(gc&&typeof gc.BALANCE_UPDATE==='function')return;
+    }catch(_){}
+    return 'reload';
+   }
+  });
+ }
+ if(typeof window!=='undefined'){
+  const attachExtcom=ext=>{
+   if(!ext||ext.__aurumMsgHooked||typeof ext.addEventListener!=='function')return false;
+   ext.__aurumMsgHooked=true;
+   try{
+    ext.addEventListener('MESSAGE',ev=>{
+     if(ev&&Number(ev._id)===5&&BOOK_SYNC){
+      openBookLowModal(state.lastBet?state.lastBet/100:undefined);
+     }
+    });
+   }catch(_){}
+   return true;
+  };
+  if(!attachExtcom(window.extcom)){
+   try{
+    let curExt=window.extcom;
+    const d=Object.getOwnPropertyDescriptor(window,'extcom');
+    if(!d||d.configurable){
+     Object.defineProperty(window,'extcom',{configurable:true,enumerable:true,get:()=>curExt,set:v=>{curExt=v;attachExtcom(v);}});
+    }
+   }catch(_){}
+   if(typeof setInterval==='function'){
+    let tries=0;
+    const t=setInterval(()=>{tries++;if(attachExtcom(window.extcom)||tries>200)clearInterval(t);},50);
+   }
+  }
  }
  function showFailure(){if(document.getElementById('book-sync-error'))return;const panel=document.createElement('div');panel.id='book-sync-error';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;z-index:2147483647;inset:20% 8%;padding:24px;background:#20150f;color:#fff;border:2px solid #cfa850;font:18px sans-serif';const text=document.createElement('p');text.textContent='Book test session stopped. No replacement outcome was generated. Check your test-token balance or reload from the catalog. Any completed server cycle remains credited; reloading will not credit it twice.';const button=document.createElement('button');button.textContent='Reload session';button.onclick=()=>location.reload();panel.append(text,button);document.body.append(panel);}
 
@@ -60,8 +132,7 @@ const BOOK_SYNC=(()=>{
    const coin=Number(tokens[1]),lines=Number(tokens[2]),denom=Number(tokens[3]),betCents=Math.round(coin*lines*denom);
    const hasLowUI=typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function';
    const lowPacket=msg=>{
-    syncHeader(state.displayBalance/100);
-    if(hasLowUI)window.__AURUM_SHOW_LOW_BALANCE({game:'11-book-of-dead',balance:state.displayBalance/100,bet:betCents/100,message:msg,onTopup:'reload'});
+    openBookLowModal(betCents/100,msg);
     return packet(['90 '+state.balance+' 5 "" "" 0','52 '+state.balance+' 0 0']);
    };
    if(hasLowUI&&Number.isFinite(betCents)&&betCents>state.balance)return lowPacket();

@@ -72,16 +72,44 @@ const AURUM=(()=>{
   }catch(_){}
  }
  if(typeof window!=='undefined'&&typeof window.__AURUM_ON_BALANCE_SYNC==='function'){window.__AURUM_ON_BALANCE_SYNC(msg=>{const bal=Number(msg&&typeof msg==='object'?(msg.tokens??msg.balance):msg);if(!AURUM||state.pending||!Number.isFinite(bal))return;state.balance=round(bal);state.displayBalance=state.balance;try{window.postMessage('updateBalance','*');}catch(_){}});}
- function lowBalanceReply(bet,q,coin,msg){
-  syncHeader(state.displayBalance);
+ function hidePragmaticNoMoneyWindow(){
+  try{if(typeof window!=='undefined'&&window.XT&&window.Vars&&window.Vars.Evt_CodeToData_HideNoMoneyWindow)window.XT.TriggerEvent(window.Vars.Evt_CodeToData_HideNoMoneyWindow);}catch(_){}
+ }
+ function openPragmaticLowModal(bet,msg){
+  syncHeader(state.displayBalance??state.balance);
   try{window.globalMustStopAutoplay=true;}catch(_){}
+  hidePragmaticNoMoneyWindow();
+  if(typeof window==='undefined'||typeof window.__AURUM_SHOW_LOW_BALANCE!=='function')return;
+  if(typeof document!=='undefined'&&document.getElementById('aurum-low-balance-modal'))return;
+  const shown=state.displayBalance??state.balance;
   window.__AURUM_SHOW_LOW_BALANCE({
    game:'20-book-of-the-fallen',
-   balance:state.displayBalance,
-   bet,
-   message:msg,
-   onTopup:b=>{state.balance=round(Number(b));state.displayBalance=state.balance;syncHeader(state.displayBalance);try{window.postMessage('updateBalance','*');}catch(_){}}
+   balance:shown,
+   ...(Number.isFinite(bet)&&bet>0?{bet}:{}),
+   ...(msg?{message:msg}:{}),
+   onClose:hidePragmaticNoMoneyWindow,
+   onTopup:b=>{state.balance=round(Number(b));state.displayBalance=state.balance;syncHeader(state.displayBalance);try{window.postMessage('updateBalance','*');hidePragmaticNoMoneyWindow();}catch(_){}}
   });
+ }
+ if(typeof window!=='undefined'&&typeof document!=='undefined'&&typeof setInterval==='function'){
+  let tries=0,inBossLow=false;
+  const hookTimer=setInterval(()=>{
+   tries++;
+   const boss=window.UHTInterfaceBOSS;
+   if(boss&&typeof boss==='object'&&typeof boss.PostMessage==='function'&&!boss.PostMessage.__aurumWrapped){
+    const origPM=boss.PostMessage;
+    const wrappedPM=function(message){
+     if(message==='balanceTooLow'&&!inBossLow){inBossLow=true;try{openPragmaticLowModal(state.lastBet||undefined);}finally{inBossLow=false;}}
+     return origPM.apply(this,arguments);
+    };
+    wrappedPM.__aurumWrapped=true;
+    boss.PostMessage=wrappedPM;
+   }
+   if(tries>240)clearInterval(hookTimer);
+  },50);
+ }
+ function lowBalanceReply(bet,q,coin,msg){
+  openPragmaticLowModal(bet,msg);
   const r={error_type:'i',nomoney:'1',c:amount(coin),l:'10'};
   setCommon(r,q);
   return {type:'text/plain; charset=utf-8',body:encodeResponse(r)};
@@ -197,7 +225,7 @@ async function gameService(body){
   const coinCheck=()=>{const coin=Number(q.get('c'));if(Number(q.get('l'))!==10||!supportedCoin(coin,data.init.sc))throw new Error('Unsupported Fallen stake');return coin;};
   if(action==='doInit'){
    if(state.pending)throw new Error('Complete current Fallen cycle first');
-   const o=await AURUM.start();state.balance=o.balance;state.displayBalance=o.resume?round(o.balance-(o.resume.win||0)):o.balance;reply=copy(data.init);
+   const o=await AURUM.start();state.balance=o.balance;state.displayBalance=o.resume?round(o.balance-(o.resume.win||0)):o.balance;reply=copy(data.init);if(typeof window!=='undefined'&&typeof window.__AURUM_SHOW_LOW_BALANCE==='function')reply.jr=reply.jr?(String(reply.jr).split(',').includes('NOMM')?reply.jr:reply.jr+',NOMM'):'NOMM';
    if(o.resume){const coin=o.resume.result.stake/10;Object.assign(reply,prepareServer(o.resume,coin),{c:amount(coin),l:'10'});state.rounds=1;state.lastBet=o.resume.bet;}
    syncHeader(state.displayBalance,o.nonce);
   }else if(state.pending){
