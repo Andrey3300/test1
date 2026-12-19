@@ -1,0 +1,264 @@
+
+eff_jackpot_anim_001.png
+size: 315,333
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/shine_A10_60
+  rotate: false
+  xy: 2, 2
+  size: 311, 329
+  orig: 540, 540
+  offset: 115, 105
+  index: -1
+
+eff_jackpot_anim_001.jpg
+size: 1613,1045
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/sequence/count_light_026
+  rotate: false
+  xy: 1028, 165
+  size: 108, 108
+  orig: 270, 480
+  offset: 81, 190
+  index: -1
+images/sequence/count_light_027
+  rotate: false
+  xy: 1492, 499
+  size: 112, 112
+  orig: 270, 480
+  offset: 79, 188
+  index: -1
+images/sequence/count_light_028
+  rotate: false
+  xy: 1495, 927
+  size: 116, 116
+  orig: 270, 480
+  offset: 77, 186
+  index: -1
+images/sequence/count_light_029
+  rotate: false
+  xy: 1484, 224
+  size: 120, 120
+  orig: 270, 480
+  offset: 75, 184
+  index: -1
+images/sequence/star_000
+  rotate: false
+  xy: 1388, 599
+  size: 102, 162
+  orig: 270, 480
+  offset: 101, 213
+  index: -1
+images/sequence/star_001
+  rotate: true
+  xy: 1028, 363
+  size: 106, 159
+  orig: 270, 480
+  offset: 100, 220
+  index: -1
+images/sequence/star_002
+  rotate: false
+  xy: 1374, 440
+  size: 110, 157
+  orig: 270, 480
+  offset: 98, 227
+  index: -1
+images/sequence/star_003
+  rotate: false
+  xy: 1495, 769
+  size: 114, 156
+  orig: 270, 480
+  offset: 96, 233
+  index: -1
+images/sequence/star_004
+  rotate: false
+  xy: 1494, 613
+  size: 117, 154
+  orig: 270, 480
+  offset: 95, 239
+  index: -1
+images/sequence/star_005
+  rotate: false
+  xy: 1361, 286
+  size: 121, 152
+  orig: 270, 480
+  offset: 93, 245
+  index: -1
+images/sequence/star_006
+  rotate: false
+  xy: 1486, 346
+  size: 124, 151
+  orig: 270, 480
+  offset: 91, 250
+  index: -1
+images/sequence/star_007
+  rotate: true
+  xy: 1028, 916
+  size: 127, 235
+  orig: 270, 480
+  offset: 90, 170
+  index: -1
+images/sequence/star_008
+  rotate: true
+  xy: 1265, 912
+  size: 131, 228
+  orig: 270, 480
+  offset: 88, 180
+  index: -1
+images/sequence/star_009
+  rotate: true
+  xy: 1181, 189
+  size: 134, 150
+  orig: 270, 480
+  offset: 86, 190
+  index: -1
+images/sequence/star_010
+  rotate: true
+  xy: 1333, 147
+  size: 137, 143
+  orig: 270, 480
+  offset: 85, 200
+  index: -1
+images/sequence/star_011
+  rotate: true
+  xy: 1329, 5
+  size: 140, 137
+  orig: 270, 480
+  offset: 83, 210
+  index: -1
+images/sequence/star_012
+  rotate: true
+  xy: 1028, 2
+  size: 143, 130
+  orig: 270, 480
+  offset: 82, 219
+  index: -1
+images/sequence/star_013
+  rotate: true
+  xy: 1219, 766
+  size: 144, 181
+  orig: 270, 480
+  offset: 81, 171
+  index: -1
+images/sequence/star_014
+  rotate: true
+  xy: 1028, 567
+  size: 145, 171
+  orig: 270, 480
+  offset: 79, 181
+  index: -1
+images/sequence/star_015
+  rotate: true
+  xy: 1189, 325
+  size: 80, 156
+  orig: 270, 480
+  offset: 78, 190
+  index: -1
+images/sequence/star_016
+  rotate: true
+  xy: 1028, 275
+  size: 86, 151
+  orig: 270, 480
+  offset: 77, 199
+  index: -1
+images/sequence/star_017
+  rotate: false
+  xy: 1402, 763
+  size: 90, 147
+  orig: 270, 480
+  offset: 76, 207
+  index: -1
+images/sequence/star_018
+  rotate: false
+  xy: 1160, 3
+  size: 95, 142
+  orig: 270, 480
+  offset: 75, 215
+  index: -1
+images/sequence/star_019
+  rotate: true
+  xy: 1028, 816
+  size: 98, 189
+  orig: 270, 480
+  offset: 75, 171
+  index: -1
+images/sequence/star_020
+  rotate: true
+  xy: 1028, 714
+  size: 100, 181
+  orig: 270, 480
+  offset: 77, 180
+  index: -1
+images/sequence/star_021
+  rotate: true
+  xy: 1468, 17
+  size: 61, 136
+  orig: 270, 480
+  offset: 119, 189
+  index: -1
+images/sequence/star_022
+  rotate: true
+  xy: 1478, 157
+  size: 65, 130
+  orig: 270, 480
+  offset: 117, 197
+  index: -1
+images/sequence/star_023
+  rotate: false
+  xy: 1257, 59
+  size: 70, 128
+  orig: 270, 480
+  offset: 115, 205
+  index: -1
+images/sequence/star_024
+  rotate: true
+  xy: 1478, 80
+  size: 75, 128
+  orig: 270, 480
+  offset: 113, 212
+  index: -1
+images/sequence/star_025
+  rotate: true
+  xy: 1211, 684
+  size: 80, 175
+  orig: 270, 480
+  offset: 111, 171
+  index: -1
+images/sequence/star_026
+  rotate: true
+  xy: 1201, 598
+  size: 84, 171
+  orig: 270, 480
+  offset: 109, 181
+  index: -1
+images/sequence/star_027
+  rotate: true
+  xy: 1201, 507
+  size: 89, 168
+  orig: 270, 480
+  offset: 107, 190
+  index: -1
+images/sequence/star_028
+  rotate: true
+  xy: 1028, 471
+  size: 94, 166
+  orig: 270, 480
+  offset: 105, 198
+  index: -1
+images/sequence/star_029
+  rotate: true
+  xy: 1196, 407
+  size: 98, 163
+  orig: 270, 480
+  offset: 103, 206
+  index: -1
+images/shine_B02_120
+  rotate: false
+  xy: 2, 19
+  size: 1024, 1024
+  orig: 1024, 1024
+  offset: 0, 0
+  index: -1

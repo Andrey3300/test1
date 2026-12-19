@@ -159,7 +159,10 @@ function makeHandler(rootDir) {
   };
 }
 
-const GAME_IDS = new Set(MATH21.map(g => g.id));
+const EXTRA_GAMES = [
+  { id: '22-mines', name: 'Mines', provider: 'Fa Chai Gaming', engine: 'mines' }
+];
+const GAME_IDS = new Set([...MATH21.map(g => g.id), ...EXTRA_GAMES.map(g => g.id)]);
 
 async function serveGameAsset(req, res, url) {
   const match = url.pathname.match(/^\/__game\/([a-z0-9-]+)(\/.*)?$/i);
@@ -811,7 +814,7 @@ async function handleApi(req, res, url) {
   if (method === 'GET' && p === '/api/games') {
     const rows = Object.fromEntries(db.prepare('SELECT * FROM games').all().map(r => [r.id, r]));
     const counts = Object.fromEntries(db.prepare('SELECT game_id, COUNT(*) c FROM sim_spins GROUP BY game_id').all().map(r => [r.game_id, r.c]));
-    const games = MATH21.filter(g => rows[g.id] ? rows[g.id].enabled : true)
+    const games = [...MATH21, ...EXTRA_GAMES].filter(g => rows[g.id] ? rows[g.id].enabled : true)
       .map(g => ({ id: g.id, name: g.name, provider: g.provider, engine: g.engine, plays: counts[g.id] || 0 }));
     return json(res, 200, { games, live: [] });
   }

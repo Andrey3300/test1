@@ -1,0 +1,285 @@
+
+count_anim.png
+size: 348,941
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/count_panel
+  rotate: true
+  xy: 2, 473
+  size: 466, 169
+  orig: 528, 216
+  offset: 31, 1
+  index: -1
+images/count_ribbons
+  rotate: true
+  xy: 173, 413
+  size: 526, 105
+  orig: 528, 105
+  offset: 1, 0
+  index: -1
+images/head
+  rotate: true
+  xy: 2, 85
+  size: 88, 77
+  orig: 88, 77
+  offset: 0, 0
+  index: -1
+images/sequence/coin_all_000
+  rotate: false
+  xy: 339, 811
+  size: 7, 12
+  orig: 270, 480
+  offset: 0, 184
+  index: -1
+images/sequence/coin_all_001
+  rotate: true
+  xy: 304, 378
+  size: 10, 13
+  orig: 270, 480
+  offset: 2, 186
+  index: -1
+images/sequence/coin_all_002
+  rotate: true
+  xy: 304, 366
+  size: 10, 12
+  orig: 270, 480
+  offset: 8, 189
+  index: -1
+images/sequence/coin_all_003
+  rotate: true
+  xy: 304, 355
+  size: 9, 12
+  orig: 270, 480
+  offset: 14, 192
+  index: -1
+images/sequence/coin_all_004
+  rotate: true
+  xy: 332, 354
+  size: 8, 12
+  orig: 270, 480
+  offset: 21, 195
+  index: -1
+images/sequence/coin_all_005
+  rotate: true
+  xy: 318, 353
+  size: 9, 12
+  orig: 270, 480
+  offset: 27, 198
+  index: -1
+images/sequence/coin_all_006
+  rotate: true
+  xy: 304, 344
+  size: 9, 12
+  orig: 270, 480
+  offset: 34, 201
+  index: -1
+images/sequence/coin_all_007
+  rotate: true
+  xy: 327, 433
+  size: 52, 18
+  orig: 270, 480
+  offset: 0, 205
+  index: -1
+images/sequence/coin_all_008
+  rotate: false
+  xy: 280, 550
+  size: 60, 82
+  orig: 270, 480
+  offset: 0, 209
+  index: -1
+images/sequence/coin_all_009
+  rotate: true
+  xy: 165, 20
+  size: 68, 76
+  orig: 270, 480
+  offset: 2, 213
+  index: -1
+images/sequence/coin_all_010
+  rotate: false
+  xy: 85, 143
+  size: 80, 87
+  orig: 270, 480
+  offset: 0, 200
+  index: -1
+images/sequence/coin_all_011
+  rotate: true
+  xy: 259, 26
+  size: 86, 87
+  orig: 270, 480
+  offset: 0, 198
+  index: -1
+images/sequence/coin_all_012
+  rotate: false
+  xy: 280, 825
+  size: 62, 114
+  orig: 270, 480
+  offset: 0, 168
+  index: -1
+images/sequence/coin_all_013
+  rotate: false
+  xy: 272, 207
+  size: 74, 126
+  orig: 270, 480
+  offset: 0, 167
+  index: -1
+images/sequence/coin_all_014
+  rotate: false
+  xy: 86, 349
+  size: 85, 122
+  orig: 270, 480
+  offset: 0, 171
+  index: -1
+images/sequence/coin_all_015
+  rotate: false
+  xy: 86, 232
+  size: 82, 115
+  orig: 270, 480
+  offset: 3, 175
+  index: -1
+images/sequence/coin_all_016
+  rotate: false
+  xy: 280, 716
+  size: 57, 107
+  orig: 270, 480
+  offset: 11, 179
+  index: -1
+images/sequence/coin_all_017
+  rotate: false
+  xy: 2, 175
+  size: 81, 99
+  orig: 270, 480
+  offset: 0, 184
+  index: -1
+images/sequence/coin_all_018
+  rotate: false
+  xy: 167, 90
+  size: 90, 91
+  orig: 270, 480
+  offset: 0, 188
+  index: -1
+images/sequence/coin_all_019
+  rotate: false
+  xy: 2, 2
+  size: 75, 81
+  orig: 270, 480
+  offset: 0, 193
+  index: -1
+images/sequence/coin_all_020
+  rotate: true
+  xy: 259, 114
+  size: 91, 86
+  orig: 270, 480
+  offset: 0, 198
+  index: -1
+images/sequence/coin_all_021
+  rotate: false
+  xy: 173, 289
+  size: 97, 122
+  orig: 270, 480
+  offset: 0, 176
+  index: -1
+images/sequence/coin_all_022
+  rotate: false
+  xy: 170, 183
+  size: 87, 104
+  orig: 270, 480
+  offset: 0, 193
+  index: -1
+images/sequence/coin_all_023
+  rotate: true
+  xy: 81, 61
+  size: 80, 82
+  orig: 270, 480
+  offset: 10, 212
+  index: -1
+images/sequence/coin_all_024
+  rotate: false
+  xy: 280, 634
+  size: 66, 80
+  orig: 270, 480
+  offset: 18, 211
+  index: -1
+images/sequence/coin_all_025
+  rotate: true
+  xy: 280, 487
+  size: 61, 64
+  orig: 270, 480
+  offset: 25, 224
+  index: -1
+images/sequence/coin_all_026
+  rotate: false
+  xy: 280, 441
+  size: 45, 44
+  orig: 270, 480
+  offset: 33, 241
+  index: -1
+images/sequence/coin_all_027
+  rotate: true
+  xy: 280, 390
+  size: 49, 38
+  orig: 270, 480
+  offset: 39, 243
+  index: -1
+images/sequence/coin_all_028
+  rotate: true
+  xy: 320, 383
+  size: 48, 19
+  orig: 270, 480
+  offset: 51, 259
+  index: -1
+images/sequence/coin_all_029
+  rotate: true
+  xy: 319, 364
+  size: 17, 18
+  orig: 270, 480
+  offset: 62, 256
+  index: -1
+images/sequence/coin_all_030
+  rotate: true
+  xy: 272, 335
+  size: 53, 30
+  orig: 270, 480
+  offset: 38, 252
+  index: -1
+images/trumpet_0
+  rotate: true
+  xy: 2, 276
+  size: 195, 82
+  orig: 202, 89
+  offset: 3, 4
+  index: -1
+
+count_anim.jpg
+size: 242,234
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/sequence/count_light_026
+  rotate: false
+  xy: 2, 2
+  size: 108, 108
+  orig: 270, 480
+  offset: 81, 190
+  index: -1
+images/sequence/count_light_027
+  rotate: false
+  xy: 124, 2
+  size: 112, 112
+  orig: 270, 480
+  offset: 79, 188
+  index: -1
+images/sequence/count_light_028
+  rotate: false
+  xy: 124, 116
+  size: 116, 116
+  orig: 270, 480
+  offset: 77, 186
+  index: -1
+images/sequence/count_light_029
+  rotate: false
+  xy: 2, 112
+  size: 120, 120
+  orig: 270, 480
+  offset: 75, 184
+  index: -1

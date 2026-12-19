@@ -1,0 +1,27 @@
+
+eff_count_anim.jpg
+size: 1628,544
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/shine_A01_90
+  rotate: false
+  xy: 2, 2
+  size: 540, 540
+  orig: 540, 540
+  offset: 0, 0
+  index: -1
+images/shine_A10_60
+  rotate: false
+  xy: 544, 2
+  size: 540, 540
+  orig: 540, 540
+  offset: 0, 0
+  index: -1
+images/shine_B02_120
+  rotate: false
+  xy: 1086, 2
+  size: 540, 540
+  orig: 540, 540
+  offset: 0, 0
+  index: -1

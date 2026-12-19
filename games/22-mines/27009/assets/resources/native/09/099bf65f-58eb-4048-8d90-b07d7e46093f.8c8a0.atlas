@@ -1,0 +1,194 @@
+
+base.png
+size: 978,318
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/10_1
+  rotate: false
+  xy: 843, 103
+  size: 102, 107
+  orig: 220, 220
+  offset: 57, 54
+  index: -1
+images/11_1
+  rotate: false
+  xy: 634, 48
+  size: 105, 113
+  orig: 220, 220
+  offset: 54, 51
+  index: -1
+images/4
+  rotate: false
+  xy: 2, 160
+  size: 156, 156
+  orig: 220, 220
+  offset: 32, 32
+  index: -1
+images/5
+  rotate: false
+  xy: 2, 2
+  size: 156, 156
+  orig: 220, 220
+  offset: 32, 32
+  index: -1
+images/8_1
+  rotate: true
+  xy: 897, 213
+  size: 103, 79
+  orig: 220, 220
+  offset: 54, 63
+  index: -1
+images/9_1
+  rotate: false
+  xy: 843, 4
+  size: 103, 97
+  orig: 220, 220
+  offset: 50, 58
+  index: -1
+images/bomb
+  rotate: false
+  xy: 788, 212
+  size: 107, 104
+  orig: 108, 105
+  offset: 0, 1
+  index: -1
+images/flag
+  rotate: false
+  xy: 741, 50
+  size: 100, 111
+  orig: 100, 111
+  offset: 0, 0
+  index: -1
+images/flag_back
+  rotate: false
+  xy: 634, 163
+  size: 152, 153
+  orig: 156, 156
+  offset: 2, 3
+  index: -1
+images/gift_back
+  rotate: false
+  xy: 160, 160
+  size: 156, 156
+  orig: 160, 160
+  offset: 2, 2
+  index: -1
+images/sequence/flag_black_000
+  rotate: false
+  xy: 160, 2
+  size: 156, 156
+  orig: 540, 960
+  offset: 192, 424
+  index: -1
+images/sequence/flag_black_001
+  rotate: false
+  xy: 160, 2
+  size: 156, 156
+  orig: 540, 960
+  offset: 192, 424
+  index: -1
+images/sequence/flag_black_002
+  rotate: false
+  xy: 318, 160
+  size: 156, 156
+  orig: 540, 960
+  offset: 192, 424
+  index: -1
+images/sequence/flag_black_003
+  rotate: false
+  xy: 318, 2
+  size: 156, 156
+  orig: 540, 960
+  offset: 192, 424
+  index: -1
+images/symbol_back
+  rotate: false
+  xy: 476, 160
+  size: 156, 156
+  orig: 156, 156
+  offset: 0, 0
+  index: -1
+images/symbol_black
+  rotate: false
+  xy: 476, 2
+  size: 156, 156
+  orig: 220, 220
+  offset: 32, 32
+  index: -1
+
+base_eff.jpg
+size: 884,363
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/sequence/eff_flag_000
+  rotate: true
+  xy: 2, 141
+  size: 220, 219
+  orig: 540, 960
+  offset: 160, 387
+  index: -1
+images/sequence/eff_flag_001
+  rotate: false
+  xy: 223, 156
+  size: 204, 205
+  orig: 540, 960
+  offset: 168, 394
+  index: -1
+images/sequence/eff_flag_002
+  rotate: true
+  xy: 429, 177
+  size: 184, 183
+  orig: 540, 960
+  offset: 178, 405
+  index: -1
+images/sequence/eff_flag_003
+  rotate: false
+  xy: 153, 14
+  size: 143, 125
+  orig: 540, 960
+  offset: 186, 445
+  index: -1
+images/sequence/eff_flag_004
+  rotate: true
+  xy: 758, 212
+  size: 149, 124
+  orig: 540, 960
+  offset: 190, 440
+  index: -1
+images/sequence/eff_flag_005
+  rotate: false
+  xy: 2, 5
+  size: 149, 134
+  orig: 540, 960
+  offset: 182, 435
+  index: -1
+images/sequence/eff_flag_006
+  rotate: true
+  xy: 614, 207
+  size: 154, 142
+  orig: 540, 960
+  offset: 179, 428
+  index: -1
+images/sequence/eff_flag_007
+  rotate: true
+  xy: 646, 57
+  size: 148, 146
+  orig: 540, 960
+  offset: 184, 427
+  index: -1
+images/sequence/eff_flag_008
+  rotate: false
+  xy: 467, 9
+  size: 177, 166
+  orig: 540, 960
+  offset: 166, 415
+  index: -1
+images/sequence/eff_flag_009
+  rotate: true
+  xy: 298, 2
+  size: 152, 167
+  orig: 540, 960
+  offset: 184, 422
+  index: -1

@@ -1,0 +1,13 @@
+
+btn_000_anim.png
+size: 78,82
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+btn_000
+  rotate: false
+  xy: 2, 2
+  size: 74, 78
+  orig: 120, 120
+  offset: 23, 21
+  index: -1

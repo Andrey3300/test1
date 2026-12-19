@@ -1,0 +1,328 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+
+function decodeUuid(u) {
+  const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const HEX = '0123456789abcdef';
+  if (u.length !== 22 && u.length !== 23) return u;
+  if (u.length === 22) {
+    let out = u.slice(0, 2);
+    for (let i = 2; i < 22; i += 2) {
+      const lhs = B64.indexOf(u[i]);
+      const rhs = B64.indexOf(u[i + 1]);
+      out += HEX[lhs >> 2] + HEX[((lhs & 3) << 2) | (rhs >> 4)] + HEX[rhs & 15];
+    }
+    return [out.slice(0, 8), out.slice(8, 12), out.slice(12, 16), out.slice(16, 20), out.slice(20)].join('-');
+  }
+  let out = u.slice(0, 5);
+  for (let i = 5; i < 23; i += 2) {
+    const lhs = B64.indexOf(u[i]);
+    const rhs = B64.indexOf(u[i + 1]);
+    out += HEX[lhs >> 2] + HEX[((lhs & 3) << 2) | (rhs >> 4)] + HEX[rhs & 15];
+  }
+  return [out.slice(0, 8), out.slice(8, 12), out.slice(12, 16), out.slice(16, 20), out.slice(20)].join('-');
+}
+
+test('22-mines bundle assets, cover, catalog, and language pack are complete', () => {
+  const base = path.join(ROOT, 'games/22-mines');
+  for (const rel of [
+    'index.html',
+    'Language/common_en.json',
+    'offline/mines-host.js',
+    'offline/sfs2x-shim.js',
+    '27009/index.html',
+    '27009/style-mobile.25fc5.css',
+    '27009/favicon.8de18.ico',
+    '27009/main.46d87.js',
+    '27009/config.9b852e6.js',
+    '27009/cocos2d-js-min.0f413.js',
+    '27009/src/settings.1c769.js',
+    '27009/assets/resources/import/0d/0dfa6c8cc.65e58.json'
+  ]) {
+    assert.equal(fs.existsSync(path.join(base, rel)), true, `Missing required file: ${rel}`);
+  }
+
+  const lang = JSON.parse(fs.readFileSync(path.join(base, 'Language/common_en.json'), 'utf8'));
+  for (const code of ['1004', '1005', '1006', '1078', '1093', '1094', '1106', '1108', '1109', '1141', '2001', '2002', '9998', '9999']) {
+    assert.equal(typeof lang[code], 'string', `Missing LanguagePackCode ${code}`);
+    assert.ok(lang[code].length > 0, `Empty LanguagePackCode ${code}`);
+  }
+  assert.ok(lang['9999'].includes('{0}'), '9999 must preserve {0} placeholder');
+
+  const assetsRoot = path.join(base, '27009/assets');
+  for (const [bundle, ver] of [['internal', 'd0832'], ['main', 'ac273'], ['resources', 'd7db5']]) {
+    const cfg = JSON.parse(fs.readFileSync(path.join(assetsRoot, bundle, `config.${ver}.json`), 'utf8'));
+    for (const [kind, arr] of Object.entries(cfg.versions || {})) {
+      const folder = kind === 'import' ? 'import' : 'native';
+      for (let i = 0; i < arr.length; i += 2) {
+        const rawUuid = typeof arr[i] === 'number' ? cfg.uuids[arr[i]] : arr[i];
+        const uuid = decodeUuid(rawUuid);
+        const hash = arr[i + 1];
+        const dir = path.join(assetsRoot, bundle, folder, uuid.slice(0, 2));
+        const files = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+        assert.equal(
+          files.some(f => f.startsWith(`${uuid}.${hash}.`)),
+          true,
+          `Missing ${bundle}/${folder} asset ${uuid}.${hash}`
+        );
+      }
+    }
+  }
+
+  assert.equal(fs.existsSync(path.join(ROOT, 'site/assets/covers/22-mines.webp')), true);
+  const catalogSrc = fs.readFileSync(path.join(ROOT, 'site/catalog.js'), 'utf8');
+  assert.ok(catalogSrc.includes('"id": "22-mines"'));
+  const coverSources = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/assets/cover-sources.json'), 'utf8'));
+  assert.equal(coverSources.some(e => e.id === '22-mines' && e.path === 'assets/covers/22-mines.webp'), true);
+});
+
+test('22-mines host API + SmartFox2X offline shim runs full manual, auto, cash-out, and low-balance flows', async () => {
+  const hostCode = fs.readFileSync(path.join(ROOT, 'games/22-mines/offline/mines-host.js'), 'utf8');
+  const shimCode = fs.readFileSync(path.join(ROOT, 'games/22-mines/offline/sfs2x-shim.js'), 'utf8');
+  const sfsCode = fs.readFileSync(path.join(ROOT, 'games/22-mines/27009/src/assets/script/libs/plugins/sfs2x-api-1.7.17.min.6b9c7.js'), 'utf8');
+
+  const headerSyncs = [];
+  const lowBalanceCalls = [];
+  const helpNodes = [];
+  let balanceSyncCb = null;
+  let closeHelpFired = false;
+
+  const sandbox = {
+    console,
+    setTimeout,
+    clearTimeout,
+    setInterval,
+    clearInterval,
+    Promise,
+    Object,
+    Array,
+    String,
+    Number,
+    Boolean,
+    Error,
+    TypeError,
+    Math,
+    Date,
+    JSON,
+    RegExp,
+    Uint8Array,
+    Uint32Array,
+    ArrayBuffer,
+    DataView,
+    URLSearchParams,
+    AbortController,
+    WebSocket: function () {},
+    location: { origin: 'http://127.0.0.1:8899', search: '?__game=22-mines', reload() {} },
+    navigator: { userAgent: 'Mozilla/5.0' },
+    document: {
+      getElementById() { return null; },
+      querySelector() { return null; },
+      createElement() {
+        const node = {
+          id: '',
+          innerHTML: '',
+          parentNode: null,
+          addEventListener() {},
+          removeChild(c) { c.parentNode = null; }
+        };
+        return node;
+      },
+      body: {
+        appendChild(el) {
+          el.parentNode = this;
+          helpNodes.push(el);
+        },
+        removeChild(el) {
+          el.parentNode = null;
+        }
+      }
+    },
+    __AURUM_GAME_CONFIG: { token: 'tok-test', site: 'http://127.0.0.1:8899', game: '22-mines' },
+    __AURUM_SYNC_HEADER(v) { headerSyncs.push(v); },
+    __AURUM_ON_BALANCE_SYNC(cb) { balanceSyncCb = cb; },
+    __AURUM_SHOW_LOW_BALANCE(opts) { lowBalanceCalls.push(opts); },
+    fetch: async (url) => {
+      if (String(url).endsWith('/api/sim/account')) {
+        return { ok: true, status: 200, json: async () => ({ tokens: 25.0 }) };
+      }
+      throw new Error('Unexpected fetch: ' + url);
+    }
+  };
+  sandbox.window = sandbox;
+  sandbox.self = sandbox;
+
+  vm.runInNewContext(hostCode, sandbox);
+  vm.runInNewContext(shimCode, sandbox);
+  vm.runInNewContext(sfsCode, sandbox);
+
+  assert.equal(sandbox.gameSetting.cdnResUrl, 'http://127.0.0.1:8899/__game/22-mines/27009/');
+  assert.equal(sandbox.gameSetting.moneyRatio, 100);
+  assert.equal(sandbox.gameSetting.showPointPrefix, '$');
+
+  let apiLoaded = false;
+  sandbox.apiLoadComplete = () => { apiLoaded = true; };
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(apiLoaded, true);
+
+  // Help modal open/close
+  sandbox.onClickCloseHelp = () => { closeHelpFired = true; };
+  sandbox.openHelp({ bet: '$1.00' });
+  assert.equal(helpNodes.length, 1);
+  sandbox.closeHelp();
+  assert.equal(closeHelpFired, true);
+
+  // Connect + Login + Init
+  const sfs = new sandbox.SFS2X.SmartFox({ host: 'offline.mines.local', port: 443, zone: 'FCGame', useSSL: true });
+  const events = [];
+  const waitForCmd = (cmd) => new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error(`Timeout waiting for ${cmd}`)), 2000);
+    const check = (ev) => {
+      if (ev.cmd === cmd) {
+        clearTimeout(t);
+        sfs.removeEventListener(sandbox.SFS2X.SFSEvent.EXTENSION_RESPONSE, check);
+        resolve(ev.params);
+      }
+    };
+    sfs.addEventListener(sandbox.SFS2X.SFSEvent.EXTENSION_RESPONSE, check);
+  });
+
+  await new Promise((resolve) => {
+    sfs.addEventListener(sandbox.SFS2X.SFSEvent.CONNECTION, (e) => {
+      assert.equal(e.success, true);
+      resolve();
+    });
+    sfs.connect();
+  });
+
+  sfs.addEventListener(sandbox.SFS2X.SFSEvent.EXTENSION_RESPONSE, (e) => events.push(e.cmd));
+  const initPromise = waitForCmd('EV_SC_GAME_INIT');
+  await new Promise((resolve) => {
+    sfs.addEventListener(sandbox.SFS2X.SFSEvent.LOGIN, () => resolve());
+    const p = new sandbox.SFS2X.SFSObject();
+    p.putUtfString('gameId', '27009');
+    p.putUtfString('token', 'tok-test');
+    sfs.send(new sandbox.SFS2X.LoginRequest('aurum_player', '', p, 'FCGame'));
+  });
+  const initParams = await initPromise;
+  const initBody = JSON.parse(initParams.get('body'));
+  assert.equal(initBody.userPoint, 2500);
+  assert.deepEqual(initBody.probData.fieldSize, [3, 4, 5, 6]);
+  assert.deepEqual(initBody.probData.bombCountUpperLimit, [8, 15, 24, 35]);
+
+  // Request NEXT_WIN for 4x4 with 3 bombs
+  const nwPromise = waitForCmd('EV_SC_MINESWEEPER_NEXT_WIN');
+  const nwReq = new sandbox.SFS2X.SFSObject();
+  nwReq.putInt('fieldIndex', 1);
+  nwReq.putInt('bombCount', 3);
+  sfs.send(new sandbox.SFS2X.ExtensionRequest('EV_CS_MINESWEEPER_NEXT_WIN', nwReq, sfs.lastJoinedRoom));
+  const nwBody = JSON.parse((await nwPromise).get('body'));
+  assert.equal(nwBody.nextWinList.length, 13);
+  assert.equal(nwBody.jpLevelIndex.length, 4);
+  assert.ok(nwBody.jpLevelIndex[0] < nwBody.jpLevelIndex[1] && nwBody.jpLevelIndex[2] < nwBody.jpLevelIndex[3]);
+
+  // Manual play until safe pick + cashout OR bomb end (up to 10 rounds)
+  let currentBalance = 2500;
+  let sawSafeCashout = false;
+  let sawBomb = false;
+  for (let attempt = 0; attempt < 15 && (!sawSafeCashout || !sawBomb); attempt++) {
+    const bet = 100;
+    const betOkP = waitForCmd('EV_SC_MINESWEEPER_BET_SUCCESS');
+    const betReq = new sandbox.SFS2X.SFSObject();
+    betReq.putLong('totalBet', bet);
+    betReq.putInt('fieldIndex', 0); // 3x3
+    betReq.putInt('bombCount', 4);  // 4 bombs / 5 safe
+    betReq.putSFSArray('autoPicture', new sandbox.SFS2X.SFSArray());
+    sfs.send(new sandbox.SFS2X.ExtensionRequest('EV_CS_MINESWEEPER_BET', betReq, sfs.lastJoinedRoom));
+    const betRes = await betOkP;
+    assert.equal(betRes.get('status'), 0);
+    currentBalance -= bet;
+
+    const spinP = waitForCmd('EV_SC_MINESWEEPER_RESULT');
+    const spinReq = new sandbox.SFS2X.SFSObject();
+    spinReq.putInt('colIndex', 0);
+    spinReq.putInt('rowIndex', 0);
+    sfs.send(new sandbox.SFS2X.ExtensionRequest('EV_CS_MINESWEEPER_SPIN', spinReq, sfs.lastJoinedRoom));
+    const res1 = JSON.parse((await spinP).get('body'));
+    assert.ok(res1.currentStep >= 0, 'currentStep must never be negative');
+
+    if (res1.isEnd) {
+      sawBomb = true;
+      assert.equal(res1.boardWin, 0);
+      assert.equal(res1.picture[0][0], 3);
+      assert.equal(res1.userPoint, currentBalance);
+    } else {
+      assert.ok(res1.boardWin > 0);
+      const cashP = waitForCmd('EV_SC_MINESWEEPER_RESULT');
+      sfs.send(new sandbox.SFS2X.ExtensionRequest('EV_CS_MINESWEEPER_CASH_OUT', new sandbox.SFS2X.SFSObject(), sfs.lastJoinedRoom));
+      const cashRes = JSON.parse((await cashP).get('body'));
+      assert.equal(cashRes.isEnd, true);
+      assert.equal(cashRes.userPoint, res1.userPoint + res1.boardWin);
+      currentBalance = cashRes.userPoint;
+      sawSafeCashout = true;
+    }
+  }
+  assert.equal(sawSafeCashout && sawBomb, true, 'Must exercise both safe cashout and bomb reveal');
+
+  // Auto mode round
+  const autoArr = new sandbox.SFS2X.SFSArray();
+  for (let c = 0; c < 3; c++) {
+    const col = new sandbox.SFS2X.SFSArray();
+    for (let r = 0; r < 3; r++) col.addInt(c === 0 && r === 0 ? 1 : 0);
+    autoArr.addSFSArray(col);
+  }
+  const autoBetP = waitForCmd('EV_SC_MINESWEEPER_BET_SUCCESS');
+  const autoBetReq = new sandbox.SFS2X.SFSObject();
+  autoBetReq.putLong('totalBet', 100);
+  autoBetReq.putInt('fieldIndex', 0);
+  autoBetReq.putInt('bombCount', 1);
+  autoBetReq.putSFSArray('autoPicture', autoArr);
+  sfs.send(new sandbox.SFS2X.ExtensionRequest('EV_CS_MINESWEEPER_BET', autoBetReq, sfs.lastJoinedRoom));
+  await autoBetP;
+  currentBalance -= 100;
+
+  const autoSpinP = waitForCmd('EV_SC_MINESWEEPER_RESULT');
+  const autoSpinReq = new sandbox.SFS2X.SFSObject();
+  autoSpinReq.putInt('colIndex', 0);
+  autoSpinReq.putInt('rowIndex', 0);
+  sfs.send(new sandbox.SFS2X.ExtensionRequest('EV_CS_MINESWEEPER_SPIN', autoSpinReq, sfs.lastJoinedRoom));
+  const autoRes = JSON.parse((await autoSpinP).get('body'));
+  assert.equal(autoRes.isEnd, true);
+  currentBalance += autoRes.boardWin;
+  assert.equal(autoRes.userPoint, currentBalance);
+
+  // Low-balance + topup + SetPointsResult flow
+  const errP = waitForCmd('EV_SC_ERROR_NOTIFY');
+  const bigBetReq = new sandbox.SFS2X.SFSObject();
+  bigBetReq.putLong('totalBet', 1000000);
+  bigBetReq.putInt('fieldIndex', 0);
+  bigBetReq.putInt('bombCount', 1);
+  bigBetReq.putSFSArray('autoPicture', new sandbox.SFS2X.SFSArray());
+  sfs.send(new sandbox.SFS2X.ExtensionRequest('EV_CS_MINESWEEPER_BET', bigBetReq, sfs.lastJoinedRoom));
+  const errParams = await errP;
+  assert.equal(errParams.get('errorCode'), 20102);
+  assert.equal(lowBalanceCalls.length, 1);
+
+  const spP = waitForCmd('SetPointsResult');
+  lowBalanceCalls[0].onTopup(500);
+  const spParams = await spP;
+  assert.equal(spParams.get('Status'), 0);
+  assert.equal(spParams.get('UserPoint'), 50000);
+  assert.ok(spParams.get('TIS') > 0);
+  assert.ok(headerSyncs.length > 0);
+  assert.equal(typeof balanceSyncCb, 'function');
+});
+
+test('22-mines is wired cleanly into server.js EXTRA_GAMES, site/app.js, and has zero external CDN URLs', () => {
+  const srv = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
+  assert.ok(srv.includes("id: '22-mines'"));
+  assert.ok(srv.includes('[...MATH21, ...EXTRA_GAMES]'));
+  const appJs = fs.readFileSync(path.join(ROOT, 'site/app.js'), 'utf8');
+  assert.ok(appJs.includes("'22-mines'"));
+  const index27 = fs.readFileSync(path.join(ROOT, 'games/22-mines/27009/index.html'), 'utf8');
+  assert.ok(!/fcg666|fachaigaming/i.test(index27));
+});
