@@ -21,6 +21,7 @@
   var SYMBOL_GIFT_TWO = 5;
   var SYMBOL_GIFT_THREE = 6;
   var SYMBOL_GIFT_FOUR = 7;
+  var SYMBOL_FLAG = 8;
 
   var state = {
     userPoint: 1000000, // $10,000.00 default demo fallback (cents)
@@ -300,6 +301,16 @@
     };
   }
 
+  function clearPreviousFlags(round) {
+    for (var c = 0; c < round.n; c++) {
+      for (var r = 0; r < round.n; r++) {
+        if (round.picture[c][r] === SYMBOL_FLAG) {
+          round.picture[c][r] = SYMBOL_STEPPED;
+        }
+      }
+    }
+  }
+
   function revealRemainingBombs(round) {
     for (var c = 0; c < round.n; c++) {
       for (var r = 0; r < round.n; r++) {
@@ -505,6 +516,8 @@
         var row = Math.max(0, Math.min(round.n - 1, Number(data.rowIndex) || 0));
         if (round.picture[col][row] !== SYMBOL_NOT_STEPPED) return;
 
+        clearPreviousFlags(round);
+
         if (round.bombGrid[col][row]) {
           round.picture[col][row] = SYMBOL_BOMB_STEPPED;
           revealRemainingBombs(round);
@@ -524,6 +537,10 @@
         }
 
         round.step += 1;
+        var mult = round.nextWinList[Math.min(round.nextWinList.length - 1, round.step)] || 1;
+        round.boardWin = Math.round(round.totalBet * mult);
+        var isFullClear = round.step + 1 >= round.maxSafe;
+
         var tier = maybeGiftTier(round, round.step);
         if (tier >= 0) {
           var giftSymbols = [SYMBOL_GIFT_ONE, SYMBOL_GIFT_TWO, SYMBOL_GIFT_THREE, SYMBOL_GIFT_FOUR];
@@ -538,12 +555,13 @@
           state.userPoint += jpWin;
           syncHeader(state.userPoint);
         } else {
-          round.picture[col][row] = SYMBOL_STEPPED;
+          // Mid-round: show FLAG (8) with current payout on the active tile; client showSweeperResult
+          // switches the prior FLAG tile back to STEPPED (1) while keeping its _isStepped=true.
+          // On full clear (isEnd=true): send STEPPED (1) for the final tile so client showLastSymbol
+          // triggers the final FLAG animation only on this tile without extra flags on prior tiles.
+          round.picture[col][row] = isFullClear ? SYMBOL_STEPPED : SYMBOL_FLAG;
         }
 
-        var mult = round.nextWinList[Math.min(round.nextWinList.length - 1, round.step)] || 1;
-        round.boardWin = Math.round(round.totalBet * mult);
-        var isFullClear = round.step + 1 >= round.maxSafe;
         if (isFullClear) {
           round.ended = true;
           revealRemainingBombs(round);

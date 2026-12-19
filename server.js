@@ -879,6 +879,36 @@ function openBrowser(url) {
         return;
       }
       if (p.startsWith('/__game/')) return await serveGameAsset(req, res, url);
+      if (p === '/mines-har-cleaner' || p === '/mines-har-cleaner/index.html') {
+        res.writeHead(302, { Location: '/mines-har-cleaner/', 'Cache-Control': 'no-store' });
+        res.end();
+        return;
+      }
+      if (p === '/mines-har-cleaner/') {
+        const htmlBuf = await readFile(path.join(ROOT, 'tools/mines-har-sanitizer/index.html'));
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Length': String(htmlBuf.length),
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+          'Referrer-Policy': 'no-referrer'
+        });
+        res.end(req.method === 'HEAD' ? undefined : htmlBuf);
+        return;
+      }
+      if (p === '/mines-har-cleaner/mines-har-cleaner-v1.zip') {
+        const zipBuf = await readFile(path.join(ROOT, 'downloads/mines-har-cleaner-v1.zip'));
+        res.writeHead(200, {
+          'Content-Type': 'application/zip',
+          'Content-Disposition': 'attachment; filename="mines-har-cleaner-v1.zip"',
+          'Content-Length': String(zipBuf.length),
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+          'Referrer-Policy': 'no-referrer'
+        });
+        res.end(req.method === 'HEAD' ? undefined : zipBuf);
+        return;
+      }
       if (p === '/admin' || p === '/admin/' || p.startsWith('/admin/')) { req.url = '/admin.html'; return staticSite(req, res); }
       if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end('Method Not Allowed'); return; }
       if (!p.startsWith('/api/') && !p.startsWith('/__game/')) {
