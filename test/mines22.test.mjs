@@ -316,16 +316,87 @@ test('22-mines host API + SmartFox2X offline shim runs full manual, auto, cash-o
       assert.equal(res1.userPoint, currentBalance);
     } else {
       assert.ok(res1.boardWin > 0);
+      assert.ok([4, 5, 6, 7, 8].includes(res1.picture[0][0]), 'First safe mid-round pick must be FLAG (8) or GIFT (4..7)');
       const cashP = waitForCmd('EV_SC_MINESWEEPER_RESULT');
       sfs.send(new sandbox.SFS2X.ExtensionRequest('EV_CS_MINESWEEPER_CASH_OUT', new sandbox.SFS2X.SFSObject(), sfs.lastJoinedRoom));
       const cashRes = JSON.parse((await cashP).get('body'));
       assert.equal(cashRes.isEnd, true);
       assert.equal(cashRes.userPoint, res1.userPoint + res1.boardWin);
+      assert.equal(cashRes.picture.flat().filter(v => v === 2).length, 4, 'Cash out must reveal all 4 unhit bombs as BOMB_NOT_STEPPED (2)');
       currentBalance = cashRes.userPoint;
       sawSafeCashout = true;
     }
   }
   assert.equal(sawSafeCashout && sawBomb, true, 'Must exercise both safe cashout and bomb reveal');
+
+  // Multi-step moving FLAG (8 -> 1 -> 8) + bomb reveal (no leftover flags) + full-clear verification on 3x3 / 1 bomb
+  let sawMovingFlagAndEnd = false;
+  let sawFullClear = false;
+  for (let roundTry = 0; roundTry < 20 && (!sawMovingFlagAndEnd || !sawFullClear); roundTry++) {
+    const betOkP = waitForCmd('EV_SC_MINESWEEPER_BET_SUCCESS');
+    const betReq = new sandbox.SFS2X.SFSObject();
+    betReq.putLong('totalBet', 100);
+    betReq.putInt('fieldIndex', 0); // 3x3
+    betReq.putInt('bombCount', 1);  // 1 bomb / 8 safe
+    betReq.putSFSArray('autoPicture', new sandbox.SFS2X.SFSArray());
+    sfs.send(new sandbox.SFS2X.ExtensionRequest('EV_CS_MINESWEEPER_BET', betReq, sfs.lastJoinedRoom));
+    await betOkP;
+    currentBalance -= 100;
+
+    let prevPick = null;
+    let prevWasFlag = false;
+    let ended = false;
+    let lastRes = null;
+    for (let c = 0; c < 3 && !ended; c++) {
+      for (let r = 0; r < 3 && !ended; r++) {
+        const sp = waitForCmd('EV_SC_MINESWEEPER_RESULT');
+        const sr = new sandbox.SFS2X.SFSObject();
+        sr.putInt('colIndex', c);
+        sr.putInt('rowIndex', r);
+        sfs.send(new sandbox.SFS2X.ExtensionRequest('EV_CS_MINESWEEPER_SPIN', sr, sfs.lastJoinedRoom));
+        lastRes = JSON.parse((await sp).get('body'));
+
+        if (!lastRes.isEnd) {
+          const curVal = lastRes.picture[c][r];
+          assert.ok([4, 5, 6, 7, 8].includes(curVal), 'Mid-round clicked tile must be FLAG (8) or GIFT');
+          assert.ok(lastRes.picture.flat().filter(v => v === 8).length <= 1, 'At most one active FLAG mid-round');
+          if (prevPick && prevWasFlag) {
+            assert.equal(lastRes.picture[prevPick[0]][prevPick[1]], 1, 'Previous FLAG tile must revert to STEPPED (1)');
+            if (curVal === 8) sawMovingFlagAndEnd = true;
+          }
+          prevPick = [c, r];
+          prevWasFlag = curVal === 8;
+        } else {
+          ended = true;
+          if (lastRes.boardWin === 0) {
+            assert.equal(lastRes.picture[c][r], 3, 'Clicked bomb must be BOMB_STEPPED (3)');
+            assert.equal(lastRes.picture.flat().filter(v => v === 8).length, 0, 'No FLAG must remain after bomb hit');
+            if (prevPick && prevWasFlag) {
+              assert.equal(lastRes.picture[prevPick[0]][prevPick[1]], 1, 'Previous FLAG must revert to STEPPED (1) on bomb hit');
+            }
+          } else {
+            sawFullClear = true;
+            assert.equal(lastRes.picture.flat().filter(v => v === 8).length, 0, 'Full clear uses STEPPED (1) on final tile so client places only the final flag');
+            assert.equal(lastRes.picture.flat().filter(v => v === 2).length, 1, 'Full clear reveals remaining bomb as BOMB_NOT_STEPPED (2)');
+            currentBalance += lastRes.boardWin;
+            if (lastRes.jackpotList.length) {
+              for (const jp of lastRes.jackpotList) {
+                if (!jp.isDisplay) currentBalance += jp.totalWin;
+              }
+            }
+          }
+        }
+        // Account for any freshly won gift mid-round
+        for (const jp of lastRes.jackpotList || []) {
+          if (!jp.isDisplay && !lastRes.isEnd) currentBalance += jp.totalWin;
+          if (!jp.isDisplay && lastRes.isEnd && lastRes.boardWin === 0) currentBalance += jp.totalWin;
+        }
+      }
+    }
+    assert.equal(lastRes.userPoint, currentBalance);
+  }
+  assert.equal(sawMovingFlagAndEnd, true, 'Must verify moving FLAG (8 -> 1 -> 8)');
+  assert.equal(sawFullClear, true, 'Must verify full-clear board end');
 
   // Auto mode round
   const autoArr = new sandbox.SFS2X.SFSArray();
