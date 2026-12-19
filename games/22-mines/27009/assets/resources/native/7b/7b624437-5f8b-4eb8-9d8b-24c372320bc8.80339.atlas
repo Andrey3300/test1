@@ -1,0 +1,34 @@
+
+jackpot_anim_001.png
+size: 676,321
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/jackpot_img_001
+  rotate: false
+  xy: 2, 2
+  size: 334, 157
+  orig: 450, 270
+  offset: 58, 53
+  index: -1
+images/jackpot_img_002
+  rotate: false
+  xy: 2, 161
+  size: 336, 158
+  orig: 450, 270
+  offset: 57, 53
+  index: -1
+images/jackpot_img_003
+  rotate: false
+  xy: 340, 162
+  size: 334, 157
+  orig: 450, 270
+  offset: 58, 54
+  index: -1
+images/jackpot_img_004
+  rotate: false
+  xy: 340, 3
+  size: 334, 157
+  orig: 450, 270
+  offset: 58, 54
+  index: -1

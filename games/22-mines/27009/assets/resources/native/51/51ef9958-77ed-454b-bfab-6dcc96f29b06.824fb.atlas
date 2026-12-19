@@ -1,0 +1,118 @@
+
+btn_eff_anim_001.jpg
+size: 878,290
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/sequence/start_ani_000
+  rotate: false
+  xy: 666, 6
+  size: 44, 44
+  orig: 270, 480
+  offset: 113, 76
+  index: -1
+images/sequence/start_ani_001
+  rotate: false
+  xy: 763, 15
+  size: 73, 73
+  orig: 270, 480
+  offset: 98, 61
+  index: -1
+images/sequence/start_ani_002
+  rotate: false
+  xy: 679, 188
+  size: 100, 100
+  orig: 270, 480
+  offset: 85, 48
+  index: -1
+images/sequence/start_ani_003
+  rotate: false
+  xy: 558, 169
+  size: 119, 119
+  orig: 270, 480
+  offset: 76, 38
+  index: -1
+images/sequence/start_ani_004
+  rotate: true
+  xy: 427, 158
+  size: 130, 129
+  orig: 270, 480
+  offset: 71, 32
+  index: -1
+images/sequence/start_ani_005
+  rotate: false
+  xy: 287, 13
+  size: 135, 135
+  orig: 270, 480
+  offset: 69, 29
+  index: -1
+images/sequence/start_ani_006
+  rotate: false
+  xy: 146, 149
+  size: 139, 139
+  orig: 270, 480
+  offset: 67, 27
+  index: -1
+images/sequence/start_ani_007
+  rotate: false
+  xy: 2, 146
+  size: 142, 142
+  orig: 270, 480
+  offset: 65, 25
+  index: -1
+images/sequence/start_ani_008
+  rotate: false
+  xy: 2, 2
+  size: 141, 142
+  orig: 270, 480
+  offset: 66, 25
+  index: -1
+images/sequence/start_ani_009
+  rotate: false
+  xy: 145, 4
+  size: 140, 140
+  orig: 270, 480
+  offset: 66, 26
+  index: -1
+images/sequence/start_ani_010
+  rotate: false
+  xy: 287, 150
+  size: 138, 138
+  orig: 270, 480
+  offset: 67, 27
+  index: -1
+images/sequence/start_ani_011
+  rotate: true
+  xy: 424, 15
+  size: 133, 128
+  orig: 270, 480
+  offset: 69, 32
+  index: -1
+images/sequence/start_ani_012
+  rotate: true
+  xy: 554, 30
+  size: 126, 110
+  orig: 270, 480
+  offset: 68, 42
+  index: -1
+images/sequence/start_ani_013
+  rotate: true
+  xy: 666, 52
+  size: 115, 95
+  orig: 270, 480
+  offset: 67, 50
+  index: -1
+images/sequence/start_ani_014
+  rotate: false
+  xy: 763, 90
+  size: 96, 96
+  orig: 270, 480
+  offset: 87, 50
+  index: -1
+images/sequence/start_ani_015
+  rotate: false
+  xy: 781, 193
+  size: 95, 95
+  orig: 270, 480
+  offset: 87, 50
+  index: -1

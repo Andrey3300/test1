@@ -127,5 +127,11 @@ window.PLAYDEMO_CATALOG = [
     "name": "Cash Eruption",
     "provider": "IGT",
     "port": 9021
+  },
+  {
+    "id": "22-mines",
+    "name": "Mines",
+    "provider": "Fa Chai Gaming",
+    "port": 9022
   }
 ];

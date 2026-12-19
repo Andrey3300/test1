@@ -1,0 +1,138 @@
+
+jackpot_jump_anim_001.png
+size: 169,45
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/gift_b_001
+  rotate: true
+  xy: 137, 3
+  size: 40, 30
+  orig: 54, 54
+  offset: 6, 9
+  index: -1
+images/gift_b_002
+  rotate: false
+  xy: 49, 3
+  size: 42, 40
+  orig: 54, 54
+  offset: 4, 7
+  index: -1
+images/gift_b_003
+  rotate: true
+  xy: 93, 4
+  size: 39, 42
+  orig: 54, 54
+  offset: 7, 5
+  index: -1
+images/gift_b_004
+  rotate: true
+  xy: 2, 2
+  size: 41, 45
+  orig: 54, 54
+  offset: 6, 4
+  index: -1
+
+jackpot_jump_anim_001.jpg
+size: 318,94
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/Gift_up_2
+  rotate: false
+  xy: 2, 9
+  size: 83, 83
+  orig: 83, 83
+  offset: 0, 0
+  index: -1
+images/sequence/eff_Gift_up_000
+  rotate: false
+  xy: 297, 9
+  size: 19, 16
+  orig: 540, 960
+  offset: 235, 835
+  index: -1
+images/sequence/eff_Gift_up_001
+  rotate: false
+  xy: 266, 2
+  size: 29, 23
+  orig: 540, 960
+  offset: 229, 835
+  index: -1
+images/sequence/eff_Gift_up_002
+  rotate: false
+  xy: 221, 9
+  size: 43, 35
+  orig: 540, 960
+  offset: 222, 831
+  index: -1
+images/sequence/eff_Gift_up_003
+  rotate: true
+  xy: 198, 46
+  size: 46, 35
+  orig: 540, 960
+  offset: 222, 832
+  index: -1
+images/sequence/eff_Gift_up_004
+  rotate: true
+  xy: 125, 43
+  size: 49, 34
+  orig: 540, 960
+  offset: 222, 834
+  index: -1
+images/sequence/eff_Gift_up_005
+  rotate: true
+  xy: 87, 41
+  size: 51, 36
+  orig: 540, 960
+  offset: 219, 836
+  index: -1
+images/sequence/eff_Gift_up_006
+  rotate: true
+  xy: 189, 2
+  size: 41, 30
+  orig: 540, 960
+  offset: 224, 837
+  index: -1
+images/sequence/eff_Gift_up_007
+  rotate: false
+  xy: 271, 27
+  size: 43, 31
+  orig: 540, 960
+  offset: 223, 837
+  index: -1
+images/sequence/eff_Gift_up_008
+  rotate: false
+  xy: 271, 60
+  size: 44, 32
+  orig: 540, 960
+  offset: 223, 837
+  index: -1
+images/sequence/eff_Gift_up_009
+  rotate: true
+  xy: 235, 46
+  size: 46, 34
+  orig: 540, 960
+  offset: 222, 836
+  index: -1
+images/sequence/eff_Gift_up_010
+  rotate: true
+  xy: 161, 45
+  size: 47, 35
+  orig: 540, 960
+  offset: 221, 836
+  index: -1
+images/sequence/eff_Gift_up_011
+  rotate: false
+  xy: 139, 5
+  size: 48, 36
+  orig: 540, 960
+  offset: 221, 836
+  index: -1
+images/sequence/eff_Gift_up_012
+  rotate: false
+  xy: 87, 2
+  size: 50, 37
+  orig: 540, 960
+  offset: 220, 836
+  index: -1

@@ -1,0 +1,48 @@
+
+base_click_eff.png
+size: 421,244
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/sequence/click_eff_000
+  rotate: true
+  xy: 166, 2
+  size: 101, 100
+  orig: 540, 960
+  offset: 219, 456
+  index: -1
+images/sequence/click_eff_001
+  rotate: false
+  xy: 308, 22
+  size: 107, 107
+  orig: 540, 960
+  offset: 216, 453
+  index: -1
+images/sequence/click_eff_002
+  rotate: false
+  xy: 308, 131
+  size: 111, 111
+  orig: 540, 960
+  offset: 214, 451
+  index: -1
+images/sequence/click_eff_003
+  rotate: true
+  xy: 166, 105
+  size: 137, 140
+  orig: 540, 960
+  offset: 200, 432
+  index: -1
+images/sequence/click_eff_004
+  rotate: true
+  xy: 2, 84
+  size: 158, 162
+  orig: 540, 960
+  offset: 191, 420
+  index: -1
+images/sequence/click_eff_006
+  rotate: false
+  xy: 2, 12
+  size: 70, 70
+  orig: 70, 70
+  offset: 0, 0
+  index: -1

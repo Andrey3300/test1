@@ -251,5 +251,17 @@
       400
     ],
     "sha256": "fc97418e29eb7a632637895780d24d8d8bec840b4b507b6165a902f059c0e285"
+  },
+  {
+    "id": "22-mines",
+    "page": "https://web.fachaigaming.com/game/27009/en",
+    "image_source": "https://rls-game.fcg666.net/assets/27009/assets/resources/native/c8/c8429009-c3d3-4319-9439-b5dd849e0814.dbfe8.webp",
+    "path": "assets/covers/22-mines.webp",
+    "bytes": 45932,
+    "size": [
+      600,
+      400
+    ],
+    "sha256": "650e9f4e1b19dd5fb67cb14632a183d98a33c6a2703b4cb4"
   }
 ]

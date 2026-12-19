@@ -1,0 +1,16 @@
+{
+  "1004": "AUTO",
+  "1005": "SELECT AUTO SPINS",
+  "1006": "PAYTABLE",
+  "1078": "OK",
+  "1093": "RETURN",
+  "1094": "RELOAD",
+  "1106": "DISCLAIMER",
+  "1108": "RECONNECTING",
+  "1109": "WAITING TO RECONNECT...",
+  "1141": "TURBO",
+  "2001": "NOT AVAILABLE",
+  "2002": "Insufficient balance to place this bet.",
+  "9998": "Please check your network and try again.",
+  "9999": "Network anomaly ({0}). Please reload."
+}
