@@ -4,12 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="AURUM — local slot game simulator using virtual dollars (USD).">
+  <meta name="description" content="AURUM — премиальные слоты и казино-классика от ведущих мировых провайдеров. Новые игры каждую неделю, бонусы и турниры. Играй в USD.">
+  <meta name="theme-color" content="#a400f5">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AURUM">
+  <meta property="og:title" content="AURUM — слоты и казино-игры от ведущих провайдеров">
+  <meta property="og:description" content="Премиальные слоты и классика от мировых провайдеров: новые игры каждую неделю, бонусы и турниры. Твой баланс в USD.">
+  <meta property="og:url" content="https://play.binarytest.top/">
+  <meta property="og:image" content="https://play.binarytest.top/assets/hero-orbit.jpg">
+  <meta property="og:image:alt" content="AURUM — слоты и казино-игры">
+  <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AURUM — слоты и казино-игры от ведущих провайдеров">
+  <meta name="twitter:description" content="Премиальные слоты и классика от мировых провайдеров: новые игры каждую неделю, бонусы и турниры. Твой баланс в USD.">
+  <meta name="twitter:image" content="https://play.binarytest.top/assets/hero-orbit.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1322'/%3E%3Ctext x='16' y='22' font-size='16' font-weight='bold' text-anchor='middle' fill='%23f5b921' font-family='Arial'%3EA%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261215-modal">
+  <link rel="stylesheet" href="styles.css?v=20261219-support4">
   <script src="catalog.js" defer></script>
-  <script src="app.js?v=20261215-email" defer></script>
-  <title>AURUM — Local Game Simulator</title>
+  <script src="app.js?v=20261219-support" defer></script>
+  <title>AURUM — Slots &amp; Casino Games</title>
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -30,12 +43,15 @@
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="13" width="4.5" height="7" rx="2"/><rect x="17" y="13" width="4.5" height="7" rx="2"/><path d="M19.5 20a3.5 3.5 0 0 1-3.5 2h-2.5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 3.5 2.8 10.7c-.9.35-.85 1.6.07 1.9l4.9 1.6 1.7 5.2c.3.9 1.5 1 1.9.15l2.2-4.2 4.6 3.4c.7.5 1.7.1 1.9-.75l2.3-13.2c.2-1-.7-1.7-1.6-1.3z"/><path d="m7.8 14.2 9.5-7.5"/></symbol>
 </svg>
 
 <header class="site-header">
   <div class="header-inner shell">
     <button class="icon-button menu-button" id="menu-open" type="button" aria-label="Open menu" aria-controls="side-menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
-    <a class="brand" href="#top" aria-label="AURUM — Home"><span><b>AURUM</b></span><small>local simulator</small></a>
+    <a class="brand" href="#top" aria-label="AURUM — Home"><span><b>AURUM</b></span></a>
     <form class="search" id="search-form" role="search">
       <svg><use href="#i-search"/></svg>
       <input id="search" type="search" placeholder="Search games or providers" autocomplete="off" aria-label="Search games or providers">
@@ -55,21 +71,19 @@
   <button class="drawer-link" data-drawer-view="popular"><svg><use href="#i-play"/></svg> Popular <span>›</span></button>
   <button class="drawer-link" data-drawer-view="favorites"><svg><use href="#i-heart"/></svg> Favorites <span>›</span></button>
   <div class="drawer-auth" id="drawer-auth"></div>
-  <div class="drawer-note">Local slot game simulator powered by virtual dollars (USD).</div>
+  <div class="drawer-note">Fresh slots and classics from top providers — new titles every week.</div>
 </aside>
 
 <main id="top" class="shell main-content">
   <section class="hero" aria-label="Game collection">
     <div class="hero-inner">
       <div class="hero-copy">
-        <div class="hero-kicker"><span class="sparkle">✦</span> AURUM · GAME ENGINE LAB</div>
         <h1>More games.<br><em>More fun.</em></h1>
         <p>Slots, classics, and cascading titles from top providers — all in one place.</p>
         <a class="hero-button" href="#all-games">BROWSE GAMES <span>→</span></a>
       </div>
       <div class="hero-indicator" aria-hidden="true"><span></span><span></span><span></span></div>
     </div>
-    <div class="hero-bottom">LOCAL MODE &nbsp; · &nbsp; VIRTUAL DOLLARS (USD) &nbsp; · &nbsp; NO REAL-MONEY PURCHASES OR WITHDRAWALS</div>
   </section>
 
   <nav class="category-nav" aria-label="Catalog categories">
@@ -104,8 +118,8 @@
 </main>
 
 <footer class="footer shell">
-  <div class="footer-grid"><div class="footer-about"><a class="footer-brand" href="#top">AURUM</a><p>Local slot simulator. Account balance consists solely of virtual dollars (USD).</p></div><div><h3>CATALOG</h3><a href="#all-games" data-footer-view="all">All Games</a><a href="#all-games" data-footer-view="featured">Featured</a><a href="#all-games" data-footer-view="new">New</a><a href="#all-games" data-footer-view="popular">Popular</a><a href="#all-games" data-footer-view="favorites">Favorites</a></div><div><h3>ACCOUNT</h3><button type="button" data-auth="login">Sign In</button><button type="button" data-auth="register">Sign Up</button><button type="button" data-account>Balance ($)</button></div></div>
-  <div class="footer-bottom"><p>Local educational project: virtual dollars have no monetary value.</p><span>AURUM ✦</span></div>
+  <div class="footer-grid"><div class="footer-about"><a class="footer-brand" href="#top">AURUM</a><p>Slots, classics, and cascading titles from the world's top providers — all in one place.</p></div><div><h3>CATALOG</h3><a href="#all-games" data-footer-view="all">All Games</a><a href="#all-games" data-footer-view="featured">Featured</a><a href="#all-games" data-footer-view="new">New</a><a href="#all-games" data-footer-view="popular">Popular</a><a href="#all-games" data-footer-view="favorites">Favorites</a></div><div><h3>ACCOUNT</h3><button type="button" data-auth="login">Sign In</button><button type="button" data-auth="register">Sign Up</button><button type="button" data-account>Balance ($)</button></div></div>
+  <div class="footer-bottom"><p>Play responsibly. 18+ only.</p><span>© 2026 AURUM ✦</span></div>
 </footer>
 
 <section id="game-page" class="game-page" hidden>
@@ -119,6 +133,34 @@
   </div>
   <div class="gp-stage" id="gp-stage"><iframe id="game-frame" title="Game" allow="autoplay; fullscreen; gamepad" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
 </section>
+
+<div class="support-widget" id="support-widget">
+  <section class="support-panel" id="support-panel" role="dialog" aria-label="Support chat" aria-hidden="true" inert>
+    <header class="support-head">
+      <div class="support-ava" aria-hidden="true">A<i class="support-online"></i></div>
+      <div class="support-head-t"><b>AURUM Support</b><span>Online · replies on Telegram</span></div>
+      <button class="support-x" id="support-close" type="button" aria-label="Close support chat"><svg><use href="#i-close"/></svg></button>
+    </header>
+    <div class="support-body">
+      <div class="support-typing" id="support-typing" aria-label="Support is typing"><span></span><span></span><span></span></div>
+      <div class="support-msg" id="support-msg" hidden>
+        <p><b>Hi there!</b> Need a hand with your account, balance, or a game?</p>
+        <p>Contact our support team on Telegram — we usually reply within a few minutes.</p>
+        <span class="support-time">AURUM Support · just now</span>
+      </div>
+      <a class="support-tg" id="support-link" href="https://t.me/" target="_blank" rel="noopener noreferrer" hidden>
+        <svg aria-hidden="true"><use href="#i-send"/></svg>
+        <span><b>Message us on Telegram</b><small id="support-handle"></small></span>
+      </a>
+      <p class="support-fallback" id="support-fallback" hidden>Our Telegram contact is being set up — please check back a little later.</p>
+    </div>
+  </section>
+  <button class="support-fab" id="support-fab" type="button" aria-label="Open support chat" aria-controls="support-panel" aria-expanded="false">
+    <svg class="sf-open" aria-hidden="true"><use href="#i-headset"/></svg>
+    <svg class="sf-close" aria-hidden="true"><use href="#i-close"/></svg>
+    <span class="support-ping" aria-hidden="true"></span>
+  </button>
+</div>
 
 <div id="modal-root"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

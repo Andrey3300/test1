@@ -36,6 +36,7 @@ import { ERUPTION,eruptionSchema,eruptionResume,eruptionPaid,eruptionCollect,eru
 import { COINS,coinsSchema,coinsResume,coinsPaid,coinsCollect,coinsProgress,coinsLast } from './lib/coins-wallet21.js';
 import { PRAGMATIC_GAMES, pragmaticSchema, pragmaticResume, pragmaticPaid, pragmaticSettle } from './lib/pragmatic-wallet21.js';
 import { tokenWalletSchema, addTestTokens, testTokenHistory, TOKEN_TOPUP_LIMITS } from './lib/token-wallet21.js';
+import { cashRequestsSchema, createCashRequest, listCashRequests, WITHDRAW_LIMITS } from './lib/cash-requests21.js';
 import { gameBootstrap } from './lib/game-bootstrap.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -54,6 +55,7 @@ seedRoot();
 ensureSpinSeedSchema(db);
 fallenSchema(db);
 tokenWalletSchema(db);
+cashRequestsSchema(db);
 bookSchema(db);
 walkingSchema(db);
 hotSchema(db);
@@ -227,7 +229,7 @@ async function serveGameAsset(req, res, url) {
 
 // ============================ BACKEND (auth / wallet / admin) ============================
 const LOCKED_ERR_EN = new Map([
-  ['Кассовые функции отключены; здесь используются только виртуальные жетоны.', 'Cashier features are disabled; only virtual dollars (USD) are used here.'],
+  ['Кассовые функции отключены; здесь используются только виртуальные жетоны.', 'Cashier features are disabled; only dollars (USD) are used here.'],
   ['Неверный логин или пароль', 'Invalid username or password'],
   ['Аккаунт заблокирован', 'Account is blocked'],
   ['Недостаточно прав в этом разделе', 'Insufficient permissions for this section'],
@@ -245,6 +247,15 @@ const LOCKED_ERR_EN = new Map([
   ['Нельзя удалить последнего администратора', 'Cannot delete the last administrator'],
   ['Введите от 1 до 100 000 000 жетонов, не более двух знаков после запятой.', 'Enter between $1 and $100,000,000, with up to two decimal places.'],
   ['Нужен корректный идентификатор запроса пополнения.', 'A valid top-up request ID is required.'],
+  ['Неизвестный способ пополнения.', 'Unknown top-up method.'],
+  ['Неизвестный тип заявки.', 'Unknown request type.'],
+  ['Неизвестный способ операции.', 'Unknown payment method.'],
+  ['Некорректный адрес кошелька для выбранной монеты.', 'Invalid wallet address for the selected coin.'],
+  ['Недостаточно средств для вывода.', 'Insufficient balance for this withdrawal.'],
+  ['Этот запрос уже использован для другой заявки.', 'This request ID has already been used for a different request.'],
+  ['Заявка не найдена.', 'Request not found.'],
+  ['Заявка уже обработана.', 'This request has already been reviewed.'],
+  ['Неизвестное действие.', 'Unknown action.'],
   ['Этот запрос уже использован для другой суммы.', 'This request ID has already been used for a different amount.'],
   ['Лимит тестового баланса — 1 000 000 000 жетонов.', 'Maximum balance limit is $1,000,000,000.'],
   ['Insufficient Fallen credits', 'Insufficient balance. Top up or reset your balance in Account.'],
@@ -333,7 +344,7 @@ async function handleApi(req, res, url) {
   // Native game visuals call this compatibility API. It uses the same isolated
   // virtual-token ledger and engine as the catalog simulator; cash endpoints stay disabled.
   if (/^\/api\/games\/[a-z0-9-]+\/spin$/.test(p) || ['/api/wallet/deposit','/api/wallet/withdraw','/api/transactions','/api/spins','/api/stats'].includes(p)) {
-    return json(res, 410, { error: 'disabled', message: 'Game actions are only available in local mode with virtual USD.' });
+    return json(res, 410, { error: 'disabled', message: 'Game actions are only available in local mode with USD.' });
   }
 
   if (p.startsWith('/api/sync/')) {
@@ -606,6 +617,25 @@ async function handleApi(req, res, url) {
     try { return json(res, 200, addTestTokens(db,u.id,body)); }
     catch(err) { if (!err.status) console.error('Token top-up failed',err); return json(res,err.status||500,{error:'token_topup',message:err.status?err.message:'Failed to add funds. Please retry the same request.'}); }
   }
+  if (p === '/api/sim/cash/topup' && method === 'POST') {
+    if (!needAuth()) return;
+    if (!guardActive(u, res)) return;
+    if (!rateLimit(`cashtopup:${u.id}`, 30, 60000)) return json(res, 429, { error:'rate', message:'Too many requests. Please wait a minute.' });
+    try { return json(res, 200, createCashRequest(db, u.id, 'topup', body)); }
+    catch(err) { if (!err.status) console.error('Cash top-up request failed',err); return json(res,err.status||500,{error:'cash_request',message:err.status?err.message:'Failed to submit the request. Please retry the same request.'}); }
+  }
+  if (p === '/api/sim/cash/withdraw' && method === 'POST') {
+    if (!needAuth()) return;
+    if (!guardActive(u, res)) return;
+    if (!rateLimit(`cashwd:${u.id}`, 30, 60000)) return json(res, 429, { error:'rate', message:'Too many requests. Please wait a minute.' });
+    try { return json(res, 200, createCashRequest(db, u.id, 'withdraw', body)); }
+    catch(err) { if (!err.status) console.error('Cash withdrawal request failed',err); return json(res,err.status||500,{error:'cash_request',message:err.status?err.message:'Failed to submit the request. Please retry the same request.'}); }
+  }
+  if (p === '/api/sim/cash/requests' && method === 'GET') {
+    if (!needAuth()) return;
+    const credits = db.prepare("SELECT id,amount,created_at,method FROM sim_token_topups WHERE user_id=? AND request_id NOT LIKE 'cashreq-%' ORDER BY id DESC LIMIT 20").all(u.id);
+    return json(res, 200, { requests:listCashRequests(db, { userId:u.id, limit:40 }), credits, limits:{ topup:TOKEN_TOPUP_LIMITS, withdraw:WITHDRAW_LIMITS } });
+  }
   if (method === 'POST' && p === '/api/sim/reset') {
     if (!needAuth()) return;
     db.prepare('UPDATE sim_accounts SET tokens = 10000 WHERE user_id = ?').run(u.id);
@@ -701,6 +731,7 @@ async function handleApi(req, res, url) {
     return json(res, 200, {
       registrationOpen: !!st.registrationOpen,
       welcomeBonus: sanitizeWelcomeBonus(st.welcomeBonus, 0),
+      supportTelegram: st.supportTelegram || '',
     });
   }
 
@@ -878,7 +909,7 @@ function openBrowser(url) {
   const url = `http://${dispHost()}:${sitePort}/`;
   console.log(`\n  Ready. Site: ${url}`);
   console.log(`  Admin: ${url}admin · superadmin@admin.com / 654321`);
-  console.log('  The catalog launches game clients; outcomes and virtual USD balances are computed by the server.\n');
+  console.log('  The catalog launches game clients; outcomes and USD balances are computed by the server.\n');
   if (AUTO_OPEN) openBrowser(url);
 })().catch((err) => {
   console.error('Startup error:', err.message);

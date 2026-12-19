@@ -223,3 +223,13 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .round-pill.has-win b{color:var(--gold)}
 .hit-list{display:flex;flex-direction:column;gap:4px;margin-top:8px;max-height:180px;overflow-y:auto}
 .hit-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;background:var(--bg);border:1px solid var(--border);border-radius:7px;font-size:11.5px}
+/* cash requests */
+.addr-cell{display:flex;align-items:center;gap:6px;max-width:250px}
+.addr-txt{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.rv-label{display:block;font-size:11px;font-weight:700;color:var(--dim);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.rv-label span{color:var(--faint);font-weight:500;text-transform:none;letter-spacing:0}
+.reason-chips{display:flex;flex-wrap:wrap;gap:6px}
+.reason-chip.on{border-color:var(--accent);background:rgba(59,130,246,.16);color:#fff}
+.rv-note{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--border);border-radius:9px;color:var(--text);font:inherit;font-size:12.5px;padding:9px 11px;resize:vertical;min-height:64px;outline:none}
+.rv-note:focus{border-color:var(--accent)}
+.review-note{font-size:10.5px;color:var(--dim);margin-top:4px;max-width:230px;line-height:1.4}

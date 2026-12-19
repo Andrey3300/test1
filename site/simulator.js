@@ -76,7 +76,7 @@
     $('#model-note').innerHTML=`<span class="grade ${esc(grade)}">${esc(gradeLabel)}</span> · ${esc(game.source||'Source not specified')}.${esc(reference+extra)} Settings target RTP does not alter individual spins.`;
   }
   async function init(){
-    if(!token()){message('Sign in through the catalog window first. Virtual dollars are available only in local test mode.');return;}
+    if(!token()){message('Sign in through the catalog window first. Dollars are available only in local test mode.');return;}
     try{
       const [catalog,account]=await Promise.all([api('/api/sim/games'),api('/api/sim/account')]);
       const game=(catalog.games||[]).find(g=>g.id===gameId);

@@ -5,11 +5,14 @@ let CUR_SEC = 'dash';
 let GAMES_META = null;
 let LAB_CFG = null;
 let LAB_RUNS = [];
+let CASH_COUNTS = { topup: 0, withdraw: 0 };
 const SEC_PARAMS = {};
 
 const SECTIONS = [
   ['dash', 'Dashboard', 'chart'],
   ['users', 'Players', 'user'],
+  ['topups', 'Top-ups', 'coins'],
+  ['withdrawals', 'Withdrawals', 'wallet'],
   ['games', 'Games & RTP', 'dice'],
   ['lab', 'RTP Lab', 'flask'],
   ['spins', 'Spins', 'history'],
@@ -55,6 +58,7 @@ const ICONS = {
   mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/>',
   zap: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
 };
 const icon = (name, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 
@@ -164,19 +168,30 @@ function showApp() {
   $('#me-chip').innerHTML = `${icon(ME.root ? 'shield' : 'user', 14)}<span class="who">${esc(ME.username)}</span>
     ${ME.root ? '<span class="tag gold">ROOT</span>' : ME.role === 'admin' ? '<span class="tag info">admin</span>' : '<span class="tag violet">moder</span>'}`;
   renderSidebar();
+  refreshCashCounts();
   const first = SECTIONS.find(([id]) => can(id));
   go(first ? first[0] : 'dash');
 }
 
 function renderSidebar() {
   const items = SECTIONS.filter(([id]) => can(id));
+  const badge = id => {
+    const n = id === 'topups' ? CASH_COUNTS.topup : id === 'withdrawals' ? CASH_COUNTS.withdraw : 0;
+    return n > 0 ? `<i class="cnt" title="${n} pending">${n > 99 ? '99+' : n}</i>` : '';
+  };
   $('#sidebar').innerHTML = items.map(([id, label, ic]) =>
-    `<button class="nav-i ${CUR_SEC === id ? 'active' : ''}" data-sec="${id}">${icon(ic, 16)}<span>${label}</span></button>`
+    `<button class="nav-i ${CUR_SEC === id ? 'active' : ''}" data-sec="${id}">${icon(ic, 16)}<span>${label}</span>${badge(id)}</button>`
   ).join('') + `<div class="nav-sep"></div><div class="nav-note">AURUM OPS · server console.<br>Players only see the catalog site.</div>`;
   $('#sidebar').querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => {
     $('#sidebar').classList.remove('open');
     go(b.dataset.sec);
   }));
+}
+
+async function refreshCashCounts() {
+  if (!can('topups') && !can('withdrawals')) return;
+  try { CASH_COUNTS = (await api('/api/admin/cash/counts', null, 'GET')).counts; } catch {}
+  renderSidebar();
 }
 
 async function go(sec, params = {}) {
@@ -212,7 +227,7 @@ async function pageDash(main) {
     return `<tr><td>${esc(gameName(g.game_id))}</td><td class="num">${fmtInt(g.c)}</td><td class="num">${usd(g.b)}</td><td class="num ${ggr >= 0 ? 'pos' : 'neg'}">${usd(ggr)}</td><td class="num">${g.b > 0 ? (g.w / g.b * 100).toFixed(1) + '%' : '—'}</td></tr>`;
   }).join('');
   main.innerHTML = `
-  <div class="page-head"><h1>Simulator Dashboard</h1><p>Spins and virtual USD overview</p>
+  <div class="page-head"><h1>Simulator Dashboard</h1><p>Spins and USD overview</p>
     <button class="btn btn-ghost btn-sm" id="dash-refresh" style="margin-left:auto">${icon('refresh', 14)} Refresh</button></div>
   <div class="stat-grid">
     ${tile(fmtInt(s.users), 'Players', 'var(--accent)')}
@@ -230,7 +245,7 @@ async function pageDash(main) {
       <div class="table-wrap"><table class="tbl"><thead><tr><th>Username</th><th>Email</th><th class="num">Balance</th><th>Status</th><th>Created</th></tr></thead>
       <tbody>${userRows || '<tr><td colspan="5" class="empty">No players yet</td></tr>'}</tbody></table></div></div>
   </div>
-  <div class="card"><div class="card-h">${icon('chart', 15)} Top Games by Spins <span class="sub">amounts shown in virtual USD</span></div>
+  <div class="card"><div class="card-h">${icon('chart', 15)} Top Games by Spins <span class="sub">amounts shown in USD</span></div>
     <div class="table-wrap"><table class="tbl"><thead><tr><th>Game</th><th class="num">Spins</th><th class="num">Turnover</th><th class="num">GGR</th><th class="num">Observed RTP</th></tr></thead>
     <tbody>${topRows || '<tr><td colspan="5" class="empty">No data yet</td></tr>'}</tbody></table></div></div>`;
   main.querySelector('#dash-refresh').addEventListener('click', () => go('dash'));
@@ -295,6 +310,115 @@ async function pageUsers(main, params) {
   }));
 }
 
+/* ================= cash requests ================= */
+
+const CASH_STATUS = { pending: ['warn', 'pending'], approved: ['ok', 'approved'], rejected: ['bad', 'rejected'] };
+
+async function pageCash(main, params, kind) {
+  const sec = kind === 'withdraw' ? 'withdrawals' : 'topups';
+  const status = ['pending', 'approved', 'rejected', 'all'].includes(params.status) ? params.status : 'pending';
+  const q = (params.q || '').toLowerCase();
+  const r = await api(`/api/admin/cash/requests?kind=${kind}`, null, 'GET');
+  const all = r.requests;
+  CASH_COUNTS[kind] = all.filter(x => x.status === 'pending').length;
+  renderSidebar();
+  const act = can(sec, 2);
+  const counts = { pending: 0, approved: 0, rejected: 0 };
+  for (const x of all) counts[x.status] = (counts[x.status] || 0) + 1;
+  const list = all.filter(x => (status === 'all' || x.status === status)
+    && (!q || String(x.username || '').toLowerCase().includes(q) || String(x.address || '').toLowerCase().includes(q) || String(x.id) === q));
+  const methodTag = m => `<span class="tag violet">${esc(String(m).replace('crypto:', ''))}</span>`;
+  const statusTag = s => { const [c, l] = CASH_STATUS[s] || ['dim', s]; return `<span class="tag ${c}">${l}</span>`; };
+  const rows = list.map(x => `<tr>
+    <td class="mono">#${x.id}</td>
+    <td><b>${esc(x.username || '#' + x.user_id)}</b><div style="font-size:10.5px;color:var(--faint)">balance ${usd(x.balance)}</div></td>
+    <td>${methodTag(x.method)}</td>
+    <td class="num gold-t"><b>${usd(x.amount)}</b></td>
+    ${kind === 'withdraw' ? `<td><div class="addr-cell"><span class="mono addr-txt" title="${esc(x.address)}">${esc(x.address)}</span><button class="btn btn-ghost btn-sm" data-copy="${esc(x.address)}" title="Copy address">${icon('copy', 13)}</button></div></td>` : ''}
+    <td class="mono">${fmtDate(x.created_at)}</td>
+    <td>${statusTag(x.status)}${x.review_note ? `<div class="review-note" title="${esc(x.review_note)}">${esc(x.review_note)}</div>` : ''}</td>
+    <td>${x.reviewed_at ? `<b>${esc(x.reviewer || '—')}</b><div class="mono" style="font-size:10.5px;color:var(--faint)">${fmtDate(x.reviewed_at)}</div>` : '<span style="color:var(--faint)">—</span>'}</td>
+    <td><div class="acts">${act && x.status === 'pending' ? `
+      <button class="btn btn-green btn-sm" data-ok="${x.id}">${icon('check', 13)} Approve</button>
+      <button class="btn btn-red btn-sm" data-no="${x.id}">${icon('x', 13)} Reject</button>` : ''}</div></td></tr>`).join('');
+  const chip = (id, label, n) => `<button class="btn ${status === id ? 'btn-acc' : 'btn-ghost'} btn-sm" data-st="${id}">${label}${n != null ? ` · ${n}` : ''}</button>`;
+  const tile = (val, label, color) => `<div class="stat" style="--sc:${color}"><b>${val}</b><span>${label}</span></div>`;
+  const isWd = kind === 'withdraw';
+  main.innerHTML = `
+  <div class="page-head"><h1>${isWd ? 'Withdrawal Requests' : 'Top-up Requests'}</h1>
+    <p>${isWd ? 'Funds are held when a player submits; rejecting refunds the hold' : 'Balance is credited only after approval'}</p>
+    <button class="btn btn-ghost btn-sm" id="cash-refresh" style="margin-left:auto">${icon('refresh', 14)} Refresh</button></div>
+  <div class="stat-grid">
+    ${tile(fmtInt(counts.pending), 'Pending review', 'var(--gold)')}
+    ${tile(fmtInt(counts.approved), 'Approved', 'var(--green)')}
+    ${tile(fmtInt(counts.rejected), 'Rejected', 'var(--red)')}
+    ${tile(usd(all.filter(x => x.status === 'pending').reduce((s, x) => s + x.amount, 0)), 'Pending amount', 'var(--accent)')}
+  </div>
+  <div class="toolbar">
+    ${chip('pending', 'Pending', counts.pending)}${chip('approved', 'Approved', counts.approved)}${chip('rejected', 'Rejected', counts.rejected)}${chip('all', 'All', all.length)}
+    <input class="inp grow" id="cash-q" placeholder="Search player, address or #id…" value="${esc(params.q || '')}" style="max-width:300px;margin-left:auto">
+    <button class="btn btn-acc btn-sm" id="cash-search">${icon('search', 14)} Search</button>
+  </div>
+  <div class="card"><div class="table-wrap"><table class="tbl">
+    <thead><tr><th>ID</th><th>Player</th><th>Coin</th><th class="num">Amount</th>${isWd ? '<th>Wallet address</th>' : ''}<th>Submitted</th><th>Status</th><th>Reviewed by</th><th></th></tr></thead>
+    <tbody>${rows || `<tr><td colspan="${isWd ? 9 : 8}" class="empty">No ${status === 'all' ? '' : status + ' '}requests${q ? ' match your search' : ''}</td></tr>`}</tbody></table></div></div>`;
+  const rerender = p => go(sec, { status, q: params.q || '', ...p });
+  main.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => rerender({ status: b.dataset.st })));
+  const search = () => rerender({ q: main.querySelector('#cash-q').value.trim() });
+  main.querySelector('#cash-search').addEventListener('click', search);
+  main.querySelector('#cash-q').addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+  main.querySelector('#cash-refresh').addEventListener('click', () => rerender({}));
+  main.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); toast('Address copied', 'success'); }
+    catch { toast(b.dataset.copy, 'info', 6000); }
+  }));
+  if (!act) return;
+  const byId = id => all.find(x => x.id === Number(id));
+  const review = async (x, action, note) => {
+    try {
+      await api(`/api/admin/cash/requests/${x.id}/review`, { action, note });
+      toast(action === 'approve'
+        ? (isWd ? `Withdrawal #${x.id} approved · ${usd(x.amount)} paid` : `Top-up #${x.id} approved · ${usd(x.amount)} credited to ${x.username}`)
+        : (isWd ? `Withdrawal #${x.id} rejected · ${usd(x.amount)} refunded` : `Top-up #${x.id} rejected`), 'success');
+      rerender({});
+    } catch (e) { toast(e.message, 'error'); rerender({}); }
+  };
+  const PRESETS = isWd ? {
+    reject: ['Complete KYC verification to withdraw', 'Invalid or unsupported wallet address', 'Source of funds check required', 'Suspicious account activity', 'Withdrawal limit exceeded'],
+    approve: ['Payout sent to the wallet', 'Transaction broadcast to the network', 'Processed manually by staff'],
+  } : {
+    reject: ['Payment not received', 'Transaction not confirmed on the network', 'Paid amount does not match the request', 'Suspicious payment source', 'Complete KYC verification to top up'],
+    approve: ['Payment confirmed on the network', 'Transaction verified', 'Credited manually by staff'],
+  };
+  const reviewDlg = (x, action) => {
+    const ok = action === 'approve';
+    const title = ok ? (isWd ? 'Confirm payout?' : 'Approve top-up?') : (isWd ? 'Reject withdrawal?' : 'Reject top-up?');
+    const summary = ok
+      ? (isWd ? `Mark ${usd(x.amount)} to ${x.address} (${x.method.replace('crypto:', '')}) as paid. The funds are already held from ${x.username}'s balance.`
+        : `Credit ${usd(x.amount)} to ${x.username}'s balance via ${x.method.replace('crypto:', '')}.`)
+      : (isWd ? `The held ${usd(x.amount)} will be refunded to ${x.username}'s balance.`
+        : `The request will be declined. No funds are credited to ${x.username}.`);
+    const m = openModal(`<h3>${esc(title)}</h3><p style="color:var(--dim);font-size:12.5px;line-height:1.55">${esc(summary)}</p>
+      <label class="rv-label">${ok ? 'Comment presets' : 'Reason presets'} <span>· click to fill, then edit freely</span></label>
+      <div class="reason-chips">${PRESETS[action].map(p => `<button type="button" class="btn btn-ghost btn-sm reason-chip" data-reason="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+      <label class="rv-label" for="rv-note">${ok ? 'Comment shown to the player' : 'Rejection reason shown to the player'}</label>
+      <textarea id="rv-note" class="rv-note" rows="3" maxlength="300" placeholder="${ok ? 'Optional comment…' : 'Write your own reason…'}"></textarea>
+      <div class="row-btns"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn ${ok ? 'btn-acc' : 'btn-red'}" id="rv-yes">${ok ? 'Approve' : 'Reject'}</button></div>`);
+    const ta = m.querySelector('#rv-note');
+    m.querySelectorAll('[data-reason]').forEach(b => b.addEventListener('click', () => {
+      ta.value = b.dataset.reason;
+      m.querySelectorAll('.reason-chip').forEach(c => c.classList.toggle('on', c === b));
+      ta.focus();
+    }));
+    ta.addEventListener('input', () => m.querySelectorAll('.reason-chip').forEach(c => c.classList.toggle('on', c.dataset.reason === ta.value)));
+    m.querySelector('#rv-yes').addEventListener('click', async () => { const note = ta.value.trim(); closeModal(); await review(x, action, note); });
+  };
+  main.querySelectorAll('[data-ok]').forEach(b => b.addEventListener('click', () => reviewDlg(byId(b.dataset.ok), 'approve')));
+  main.querySelectorAll('[data-no]').forEach(b => b.addEventListener('click', () => reviewDlg(byId(b.dataset.no), 'reject')));
+}
+const pageTopups = (main, params) => pageCash(main, params, 'topup');
+const pageWithdrawals = (main, params) => pageCash(main, params, 'withdraw');
+
 /* ================= games & RTP ================= */
 
 async function pageGames(main) {
@@ -335,7 +459,7 @@ async function pageGames(main) {
     <thead><tr><th>Game</th><th>Engine</th><th>On</th><th class="num">Sample RTP</th><th class="num">Spins</th><th class="num">Pub. Ref</th><th>Status</th><th></th></tr></thead>
     <tbody>${rows}</tbody></table></div></div>
   <div class="card"><div class="card-b" style="font-size:12px;color:var(--dim);line-height:1.6">
-    ${icon('info', 14)} <b>How it works:</b> disabled games are hidden from the player catalog. Sample RTP and spin counts reflect virtual-USD sessions. Outcomes come directly from the server model; the reference target setting does not alter spin results. Expand any game row for rules and source details.
+    ${icon('info', 14)} <b>How it works:</b> disabled games are hidden from the player catalog. Sample RTP and spin counts reflect USD sessions. Outcomes come directly from the server model; the reference target setting does not alter spin results. Expand any game row for rules and source details.
   </div></div>`;
   main.querySelectorAll('[data-lab]').forEach(b => b.addEventListener('click', () => go('lab', { gameId: b.dataset.lab })));
   if (!act) return;
@@ -813,17 +937,20 @@ async function pageSettings(main) {
   const dis = act ? '' : 'disabled';
   const welcomeVal = Number.isFinite(Number(s.welcomeBonus)) && Number(s.welcomeBonus) >= 0 ? Number(s.welcomeBonus) : 0;
   main.innerHTML = `
-  <div class="page-head"><h1>Simulator Settings</h1><p>Registration, welcome bonus, and local mode reference parameters</p></div>
+  <div class="page-head"><h1>Simulator Settings</h1><p>Registration, welcome bonus, support contact, and local mode reference parameters</p></div>
   ${s.maintenance ? '<div class="banner warn">' + icon('zap', 15) + ' Maintenance mode enabled — players cannot run simulations.</div>' : ''}
   ${!act ? '<div class="banner info">' + icon('eye', 15) + ' View-only mode — saving is disabled for your role.</div>' : ''}
   <div class="grid-2">
     <div class="card"><div class="card-h">${icon('settings', 15)} Platform Mode &amp; Registration</div><div class="card-b">
       <div class="tgl-row"><div class="tl"><b>Registration Open</b><span>Allow new players to create accounts</span></div><button class="switch ${s.registrationOpen ? 'on' : ''}" id="st-reg" ${dis}></button></div>
       <div class="tgl-row"><div class="tl"><b>Maintenance Mode</b><span>Blocks gameplay and spins</span></div><button class="switch ${s.maintenance ? 'on' : ''}" id="st-maint" ${dis}></button></div>
-      <div class="fld" style="margin-top:14px"><label for="st-welcome">Registration Welcome Bonus, USD</label><input class="inp" id="st-welcome" type="number" min="0" max="1000000000" step="0.01" value="${welcomeVal}" ${dis}><div class="hint">Credited to a player's virtual USD balance upon registration (e.g. 100 or 1000). Set to 0 to register accounts with $0.00.</div></div>
+      <div class="fld" style="margin-top:14px"><label for="st-welcome">Registration Welcome Bonus, USD</label><input class="inp" id="st-welcome" type="number" min="0" max="1000000000" step="0.01" value="${welcomeVal}" ${dis}><div class="hint">Credited to a player's USD balance upon registration (e.g. 100 or 1000). Set to 0 to register accounts with $0.00.</div></div>
     </div></div>
     <div class="card"><div class="card-h">${icon('chart', 15)} Reference Target</div><div class="card-b">
       <div class="fld"><label>Public RTP Benchmark, %</label><input class="inp" id="st-rtp" type="number" min="1" max="150" step="0.5" value="${s.rtp.defaultTarget}" ${dis}><div class="hint">Some providers release multiple math RTP variants. This field is used strictly as a comparison benchmark and does not alter reel tables or frequencies.</div></div>
+    </div></div>
+    <div class="card"><div class="card-h">${icon('mail', 15)} Player Support</div><div class="card-b">
+      <div class="fld"><label for="st-support">Support Telegram Link</label><input class="inp" id="st-support" type="text" maxlength="120" placeholder="https://t.me/your_support or @username" value="${esc(s.supportTelegram || '')}" ${dis}><div class="hint">Shown in the support chat bubble at the bottom-left of the site. Accepts a t.me link, @username, or username. Leave empty to hide the Telegram button. Applies immediately after saving — no code changes needed.</div></div>
     </div></div>
   </div>
   <button class="btn btn-gold" id="st-save" ${dis}>${icon('check', 16)} Save Settings</button>`;
@@ -841,6 +968,7 @@ async function pageSettings(main) {
       registrationOpen: main.querySelector('#st-reg').classList.contains('on'),
       maintenance: main.querySelector('#st-maint').classList.contains('on'),
       welcomeBonus: Math.round(welcomeBonus * 100) / 100,
+      supportTelegram: main.querySelector('#st-support').value.trim(),
       rtp: { defaultTarget: num('st-rtp') },
     };
     try { await api('/api/admin/settings', patch); toast('Settings saved and applied', 'success'); go('settings'); }
@@ -975,6 +1103,7 @@ const AUDIT_LABEL = {
   'user.limits': 'Player limits', 'user.balance': 'Player balance',
   'game.update': 'Game updated', 'settings.save': 'Platform settings saved',
   'deposit.credit': 'Balance credited', 'withdraw.approve': 'Withdrawal approved', 'withdraw.reject': 'Withdrawal rejected',
+  'cash_approve': 'Cash request approved', 'cash_reject': 'Cash request rejected',
   'staff.create': 'Staff created', 'staff.update': 'Staff updated', 'staff.selfpass': 'Own password changed',
   'staff.block': 'Staff blocked', 'staff.unblock': 'Staff unblocked', 'staff.delete': 'Staff deleted',
 };
@@ -996,7 +1125,7 @@ async function pageAudit(main) {
   main.querySelector('#au-refresh').addEventListener('click', () => go('audit'));
 }
 
-const PAGES = { dash: pageDash, users: pageUsers, games: pageGames, lab: pageLab, spins: pageSpins, settings: pageSettings, team: pageTeam, audit: pageAudit };
+const PAGES = { dash: pageDash, users: pageUsers, topups: pageTopups, withdrawals: pageWithdrawals, games: pageGames, lab: pageLab, spins: pageSpins, settings: pageSettings, team: pageTeam, audit: pageAudit };
 
 /* ================= boot ================= */
 

@@ -1,4 +1,4 @@
-/* AURUM PlayDemo — catalog + server-backed virtual-dollar (USD) simulations. */
+/* AURUM PlayDemo — catalog + server-backed dollar (USD) simulations. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -81,6 +81,53 @@
   }
   function showToast(text) { const el = $('#toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800); }
 
+  // ---- support chat widget ----
+  const supFab = $('#support-fab'), supPanel = $('#support-panel'), supLink = $('#support-link'),
+        supHandle = $('#support-handle'), supFallback = $('#support-fallback'),
+        supMsg = $('#support-msg'), supTyping = $('#support-typing');
+  let supOpen = false, supRevealed = false, supUrl;
+  function applySupportState() {
+    if (!supRevealed) return;
+    supTyping.hidden = true;
+    supMsg.hidden = false;
+    const ok = typeof supUrl === 'string' && supUrl.startsWith('https://t.me/');
+    supLink.hidden = !ok;
+    supFallback.hidden = ok || supUrl === undefined;
+    if (ok) {
+      supLink.href = supUrl;
+      supHandle.textContent = '@' + supUrl.slice('https://t.me/'.length);
+    } else {
+      supFallback.textContent = supUrl === null
+        ? 'Couldn’t load the support contact — please try again in a moment.'
+        : 'Our Telegram contact is being set up — please check back a little later.';
+    }
+  }
+  function openSupport() {
+    if (supOpen) return;
+    supOpen = true;
+    supPanel.classList.add('open');
+    supPanel.removeAttribute('inert');
+    supPanel.setAttribute('aria-hidden', 'false');
+    supFab.classList.add('on', 'seen');
+    supFab.setAttribute('aria-expanded', 'true');
+    supFab.setAttribute('aria-label', 'Close support chat');
+    $('#support-close').focus({ preventScroll: true });
+    if (!supRevealed) setTimeout(() => { supRevealed = true; applySupportState(); }, 850);
+    api('/api/auth/config', null, 'GET')
+      .then(cfg => { supUrl = String(cfg.supportTelegram || ''); applySupportState(); })
+      .catch(() => { supUrl = null; applySupportState(); });
+  }
+  function closeSupport() {
+    if (!supOpen) return;
+    supOpen = false;
+    supPanel.classList.remove('open');
+    supPanel.setAttribute('inert', '');
+    supPanel.setAttribute('aria-hidden', 'true');
+    supFab.classList.remove('on');
+    supFab.setAttribute('aria-expanded', 'false');
+    supFab.setAttribute('aria-label', 'Open support chat');
+  }
+
   // ---- catalog urls ----
   function gameUrl(id) {
     if (!gameById.has(id)) return null;
@@ -147,7 +194,7 @@
       ha.innerHTML = html; da.innerHTML = `<div class="drawer-auth-row">${html}</div>`;
     } else {
       const staff = me.role && me.role !== 'user';
-      ha.innerHTML = `<button class="bal-chip" type="button" data-account title="Virtual USD balance"><span>USD · TOP UP</span><strong>${usd(me.tokens)}</strong></button>`
+      ha.innerHTML = `<button class="bal-chip" type="button" data-account title="USD balance"><span>USD · TOP UP</span><strong>${usd(me.tokens)}</strong></button>`
         + `<div class="user-chip"><button class="user-btn" type="button" data-account>${icon('user')}<span>Logged as <b>${esc(me.username)}</b></span></button>`
         + (staff ? `<a class="user-admin" href="/admin" target="_blank" rel="noopener" title="Admin Panel">${icon('shield')}</a>` : '')
         + `<button class="user-logout" type="button" data-logout title="Sign Out">${icon('logout')}</button></div>`;
@@ -223,11 +270,11 @@
 
   let authConfig = null;
   function formatAuthRegNote(cfg) {
-    if (!cfg) return 'New accounts receive the configured virtual-USD welcome bonus (if enabled) upon registration.';
+    if (!cfg) return 'New accounts receive the configured USD welcome bonus (if enabled) upon registration.';
     if (cfg.registrationOpen === false) return 'Registration is currently closed by the administrator.';
     const wb = Number(cfg.welcomeBonus);
-    if (Number.isFinite(wb) && wb > 0) return `New accounts receive a ${usd(wb)} welcome bonus in virtual dollars upon registration.`;
-    return 'New accounts start with $0.00. You can add virtual dollars in Account after signing up.';
+    if (Number.isFinite(wb) && wb > 0) return `New accounts receive a ${usd(wb)} welcome bonus in dollars upon registration.`;
+    return 'New accounts start with $0.00. You can add dollars in Account after signing up.';
   }
 
   function openAuth(mode) {
@@ -279,30 +326,104 @@
     });
   }
 
+  // ---- cashier methods (crypto requests are reviewed by staff before credit/payout) ----
+  const CRYPTO_ASSETS = [
+    { code:'BTC',  name:'Bitcoin',  network:'Bitcoin network',   rate:97000, glyph:'₿', prefix:'bc1q',  hex:false, decimals:8,
+      re:/^(bc1[a-z0-9]{20,60}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/, example:'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq', hint:'Bitcoin address starting with bc1q… or 1… / 3…' },
+    { code:'ETH',  name:'Ethereum', network:'Ethereum · ERC-20', rate:3400,  glyph:'Ξ', prefix:'0x',    hex:true,  decimals:6,
+      re:/^0x[a-fA-F0-9]{40}$/, example:'0x71C7656EC7ab88b098defB751B7401B5f6d8976F', hint:'Ethereum address: 0x followed by 40 hex characters' },
+    { code:'USDT', name:'Tether',   network:'Tron · TRC-20',     rate:1,     glyph:'₮', prefix:'T',     hex:false, decimals:2,
+      re:/^T[a-km-zA-HJ-NP-Z1-9]{33}$/, example:'TJRyWwFs9wTFGZgZJbracsaG2u2SWsKj9C', hint:'Tron (TRC-20) address: starts with T, 34 characters' },
+    { code:'TON',  name:'Toncoin',  network:'TON network',       rate:5.4,   glyph:'◈', prefix:'UQ',    hex:false, decimals:4,
+      re:/^[A-Za-z0-9_-]{48}$/, example:'UQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqB2N', hint:'TON address: 48 letters, digits, - or _' },
+    { code:'LTC',  name:'Litecoin', network:'Litecoin network',  rate:105,   glyph:'Ł', prefix:'ltc1q', hex:false, decimals:8,
+      re:/^(ltc1[a-z0-9]{20,60}|[LM][a-km-zA-HJ-NP-Z1-9]{25,34})$/, example:'ltc1qg42tkwuuxefutzxezdkdel397gfwm7zjgul4at', hint:'Litecoin address starting with ltc1q… or L… / M…' },
+    { code:'SOL',  name:'Solana',   network:'Solana · SPL',      rate:190,   glyph:'◎', prefix:'',      hex:false, decimals:4,
+      re:/^[1-9A-HJ-NP-Za-km-z]{32,44}$/, example:'9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM', hint:'Solana address: 32–44 base58 characters' }
+  ];
+  const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const prng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  function demoAddress(asset, uid) {
+    const r = prng(hashStr('aurum:' + uid + ':' + asset.code));
+    const chars = asset.hex ? '0123456789abcdef' : '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+    const len = asset.hex ? 40 : 34;
+    let s = asset.prefix;
+    for (let i = 0; i < len; i++) s += chars[Math.floor(r() * chars.length)];
+    return s;
+  }
+  function demoQrSvg(text) {
+    const r = prng(hashStr('qr:' + text)), n = 21, cells = [];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const inFinder = (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+      if (!inFinder && r() < .44) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
+    }
+    const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#211b70"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#211b70"/>`;
+    return `<svg viewBox="0 0 21 21" aria-hidden="true"><rect width="21" height="21" fill="#fff"/><g fill="#211b70">${cells.join('')}</g>${finder(0, 0)}${finder(14, 0)}${finder(0, 14)}</svg>`;
+  }
+  const topupMethodLabel = m => m === 'card' ? 'Bank Card' : typeof m === 'string' && m.startsWith('crypto:') ? 'Crypto · ' + m.slice(7) : 'Dollars';
+
   async function openAccount() {
     if (!me) { openAuth('login'); return; }
     const box = openModal(`
       <div class="acc-head"><h2>Account</h2><span class="acc-user">Logged as <b>${esc(me.username)}</b></span></div>
-      <div class="acc-bal"><span>VIRTUAL DOLLARS (USD)</span><strong id="acc-bal">${usd(me.tokens)}</strong></div>
-      <div class="acc-tabs"><button type="button" data-atab="wallet" class="on">Add Dollars</button><button type="button" data-atab="profile">Profile</button></div>
+      <div class="acc-bal"><span>DOLLARS (USD)</span><strong id="acc-bal">${usd(me.tokens)}</strong></div>
+      <div class="acc-tabs"><button type="button" data-atab="wallet" class="on">Top Up</button><button type="button" data-atab="withdraw">Withdraw</button><button type="button" data-atab="profile">Profile</button></div>
       <div class="acc-pane" id="pane-wallet">
-        <p class="acc-sub">Local test balance in USD. Virtual dollars cannot be purchased, withdrawn, or exchanged.</p>
+        <h3 class="acc-sub">Payment method</h3>
         <form id="token-topup-form" class="money-form">
+          <div id="pay-crypto-pane">
+            <div class="coin-row" role="radiogroup" aria-label="Cryptocurrency">
+              ${CRYPTO_ASSETS.map((a, i) => `<button type="button" class="coin-chip${i === 0 ? ' on' : ''}" data-coin="${a.code}" role="radio" aria-checked="${i === 0}" title="${a.name}"><span>${a.glyph}</span>${a.code}</button>`).join('')}
+            </div>
+            <div class="crypto-pay">
+              <div class="crypto-qr" id="crypto-qr" aria-hidden="true"></div>
+              <div class="crypto-pay-info">
+                <span class="crypto-net"><b id="crypto-net"></b></span>
+                <div class="crypto-addr"><code id="crypto-addr"></code><button type="button" id="crypto-copy" aria-label="Copy deposit address">${icon('copy')}</button></div>
+                <p class="crypto-rate" id="crypto-rate"></p>
+                <p class="crypto-send" id="crypto-send"></p>
+              </div>
+            </div>
+          </div>
           <label for="token-amount">Top-up amount in USD (add to balance)</label>
           <div class="token-presets" aria-label="Quick amount presets">
-            <button type="button" data-token-amount="10000">+$10,000</button>
-            <button type="button" data-token-amount="100000">+$100,000</button>
-            <button type="button" data-token-amount="1000000">+$1,000,000</button>
+            <button type="button" data-token-amount="10">+$10</button>
+            <button type="button" data-token-amount="100">+$100</button>
+            <button type="button" data-token-amount="500">+$500</button>
+            <button type="button" data-token-amount="1000">+$1,000</button>
           </div>
-          <div class="money-row"><input id="token-amount" name="amount" type="number" min="1" max="100000000" step="0.01" value="100000" inputmode="decimal" required aria-describedby="token-limits"></div>
-          <p id="token-limits" class="token-hint">From $1 to $100,000,000 per request. Maximum balance is $1,000,000,000. Free, no payment.</p>
-          <button class="acc-btn green" type="submit">Add Dollars</button>
+          <div class="money-row"><input id="token-amount" name="amount" type="number" min="1" max="100000000" step="0.01" value="100" inputmode="decimal" required aria-describedby="token-limits"></div>
+          <p id="token-limits" class="token-hint">From $1 to $100,000,000 per request. The balance is credited after the request is approved.</p>
+          <button class="acc-btn green" type="submit">Top Up</button>
         </form>
         <p class="token-hint">If a game is already open, finish the current round and reopen it to refresh the in-game counter.</p>
-        <details class="token-reset"><summary>Reset test balance</summary><button class="acc-btn" type="button" id="reset-tokens">Reset balance to $10,000</button></details>
         <div class="acc-msg" id="wallet-msg" role="status" aria-live="polite" hidden></div>
-        <h3 class="acc-sub">Recent top-ups</h3><div id="token-history" class="tx-list"><p class="tx-empty">Loading…</p></div>
+        <h3 class="acc-sub">Recent activity</h3><div id="token-history" class="tx-list"><p class="tx-empty">Loading…</p></div>
         <p class="acc-sub">Seed: <span class="mono">${esc(me.pf?.clientSeed || '—')}</span> · nonce: ${Number(me.pf?.nonce || 0)}</p>
+      </div>
+      <div class="acc-pane" id="pane-withdraw" hidden>
+        <h3 class="acc-sub">Withdrawal method</h3>
+        <form id="wd-form" class="money-form">
+          <div class="coin-row" role="radiogroup" aria-label="Cryptocurrency">
+            ${CRYPTO_ASSETS.map((a, i) => `<button type="button" class="coin-chip${i === 0 ? ' on' : ''}" data-wcoin="${a.code}" role="radio" aria-checked="${i === 0}" title="${a.name}"><span>${a.glyph}</span>${a.code}</button>`).join('')}
+          </div>
+          <label for="wd-address">Your wallet address · <span id="wd-net"></span></label>
+          <div class="money-row"><input id="wd-address" name="address" type="text" autocomplete="off" spellcheck="false" required aria-describedby="wd-addr-hint"></div>
+          <p id="wd-addr-hint" class="token-hint"></p>
+          <label for="wd-amount">Amount in USD (from balance)</label>
+          <div class="token-presets" aria-label="Quick amount presets">
+            <button type="button" data-wd-amount="10">$10</button>
+            <button type="button" data-wd-amount="100">$100</button>
+            <button type="button" data-wd-amount="500">$500</button>
+            <button type="button" data-wd-amount="1000">$1,000</button>
+            <button type="button" id="wd-max">Max</button>
+          </div>
+          <div class="money-row"><input id="wd-amount" name="amount" type="number" min="1" max="100000000" step="0.01" value="100" inputmode="decimal" required aria-describedby="wd-limits"></div>
+          <p id="wd-limits" class="token-hint">Available: <b id="wd-available">${usd(me.tokens)}</b>. The amount is held until review; rejected requests are refunded.</p>
+          <button class="acc-btn green" type="submit">Request Withdrawal</button>
+        </form>
+        <div class="acc-msg" id="wd-msg" role="status" aria-live="polite" hidden></div>
+        <h3 class="acc-sub">Recent activity</h3><div id="wd-history" class="tx-list"><p class="tx-empty">Loading…</p></div>
       </div>
       <div class="acc-pane" id="pane-profile" hidden>
         <form id="prof-form" class="prof-form" novalidate>
@@ -316,42 +437,134 @@
     box.querySelectorAll('[data-atab]').forEach(b => b.addEventListener('click', () => {
       box.querySelectorAll('[data-atab]').forEach(x => x.classList.toggle('on', x === b));
       box.querySelector('#pane-wallet').hidden = b.dataset.atab !== 'wallet';
+      box.querySelector('#pane-withdraw').hidden = b.dataset.atab !== 'withdraw';
       box.querySelector('#pane-profile').hidden = b.dataset.atab !== 'profile';
     }));
     const accountOwner=me.id;
-    const setBal = (v, nonce) => { if(me?.id!==accountOwner)return; applySyncedBalance(v, nonce); broadcastBalance(v, nonce); };
+    const setBal = (v, nonce) => { if(me?.id!==accountOwner)return; applySyncedBalance(v, nonce); broadcastBalance(v, nonce); refreshAvailable(); };
     const msg = (el, text, ok) => { el.textContent = text; el.className = 'acc-msg' + (ok ? ' ok' : ' bad'); el.hidden = false; };
-    const balanceReady=api('/api/sim/account',null,'GET').then(j=>applySyncedBalance(j.tokens,j.nonce)).catch(()=>{});
+    const balanceReady=api('/api/sim/account',null,'GET').then(j=>{applySyncedBalance(j.tokens,j.nonce);refreshAvailable();}).catch(()=>{});
+    const wdAvailableEl=box.querySelector('#wd-available');
+    function refreshAvailable(){ if(me?.id===accountOwner) wdAvailableEl.textContent=usd(me.tokens); }
+    const STATUS_LABEL={pending:'Pending',approved:'Approved',rejected:'Rejected'};
     const history = async () => {
       try {
-        const j = await api('/api/sim/topup', null, 'GET');
-        box.querySelector('#token-history').innerHTML = j.history.length ? j.history.map(row => `<div class="tx"><span>Free Dollars</span><time>${esc(new Date(row.created_at).toLocaleString('en-US'))}</time><strong class="tx-amt">+${usd(row.amount)}</strong></div>`).join('') : '<p class="tx-empty">No top-ups yet</p>';
-      } catch { box.querySelector('#token-history').textContent = 'History unavailable. Reopen Account to try again.'; }
+        const j = await api('/api/sim/cash/requests', null, 'GET');
+        const reqRows = j.requests.map(r => ({ ts:r.created_at, html:(() => {
+          const wd=r.kind==='withdraw', coin=String(r.method).replace('crypto:','');
+          const note=r.review_note?`<p class="tx-note${r.status==='rejected'?' tx-note-bad':''}">${r.status==='rejected'?'Rejection reason: ':'Note: '}${esc(r.review_note)}</p>`:'';
+          return `<div class="tx"><span class="tx-type ${wd?'tx-withdraw':'tx-deposit'}">${wd?'Withdraw':'Top up'} · ${esc(coin)}</span><span class="tx-status st-${esc(r.status)}">${STATUS_LABEL[r.status]||esc(r.status)}</span><time>${esc(new Date(r.created_at).toLocaleString('en-US'))}</time><strong class="tx-amt">${wd?'−':'+'}${usd(r.amount)}</strong>${note}</div>`;
+        })() }));
+        const creditRows = (j.credits||[]).map(row => ({ ts:row.created_at, html:(() => {
+          const m=row.method||'card', crypto=String(m).startsWith('crypto:');
+          return `<div class="tx"><span class="tx-type ${crypto?'tx-bonus':'tx-deposit'}">${esc(topupMethodLabel(m))}</span><span class="tx-status st-approved">Credited</span><time>${esc(new Date(row.created_at).toLocaleString('en-US'))}</time><strong class="tx-amt">+${usd(row.amount)}</strong></div>`;
+        })() }));
+        const rows = [...reqRows, ...creditRows].sort((a,b)=>b.ts-a.ts).slice(0,25).map(r=>r.html).join('');
+        const html = rows || '<p class="tx-empty">No activity yet</p>';
+        box.querySelector('#token-history').innerHTML = html;
+        box.querySelector('#wd-history').innerHTML = html;
+      } catch {
+        box.querySelector('#token-history').textContent = 'History unavailable. Reopen Account to try again.';
+        box.querySelector('#wd-history').textContent = 'History unavailable. Reopen Account to try again.';
+      }
     };
     history();
-    const topupForm=box.querySelector('#token-topup-form'), amountInput=box.querySelector('#token-amount');
+    const pollTimer = setInterval(() => {
+      if (!box.isConnected) { clearInterval(pollTimer); return; }
+      history();
+      api('/api/sim/account',null,'GET').then(j=>{ if(box.isConnected&&me?.id===accountOwner){applySyncedBalance(j.tokens,j.nonce);refreshAvailable();} }).catch(()=>{});
+    }, 6000);
+    const topupForm=box.querySelector('#token-topup-form'), amountInput=box.querySelector('#token-amount'), submitBtn=topupForm.querySelector('[type="submit"]');
+    let coin=CRYPTO_ASSETS[0];
+    const addrEl=box.querySelector('#crypto-addr'), netEl=box.querySelector('#crypto-net'), rateEl=box.querySelector('#crypto-rate'), sendEl=box.querySelector('#crypto-send'), qrEl=box.querySelector('#crypto-qr');
+    const currentMethod=()=>'crypto:'+coin.code;
+    function refreshSend(){
+      const v=Number(amountInput.value)||0;
+      sendEl.textContent=`You send ≈ ${(v/coin.rate).toFixed(coin.decimals)} ${coin.code}`;
+      submitBtn.textContent=v>=1?`Top Up · ${usd(v)}`:'Top Up';
+    }
+    function refreshCrypto(){
+      const addr=demoAddress(coin,accountOwner);
+      netEl.textContent=coin.network;
+      addrEl.textContent=addr;
+      qrEl.innerHTML=demoQrSvg(addr);
+      rateEl.textContent=`Test rate: 1 ${coin.code} ≈ ${usd(coin.rate)}`;
+      refreshSend();
+    }
+    box.querySelectorAll('[data-coin]').forEach(b=>b.addEventListener('click',()=>{
+      coin=CRYPTO_ASSETS.find(a=>a.code===b.dataset.coin)||CRYPTO_ASSETS[0];
+      box.querySelectorAll('[data-coin]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',String(on));});
+      refreshCrypto();
+    }));
+    box.querySelector('#crypto-copy').addEventListener('click',async()=>{
+      const txt=addrEl.textContent;
+      try{await navigator.clipboard.writeText(txt);showToast('Address copied');}
+      catch{
+        const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';box.appendChild(ta);ta.select();
+        try{document.execCommand('copy');showToast('Address copied');}catch{showToast('Copy failed — select the address manually');}
+        ta.remove();
+      }
+    });
+    amountInput.addEventListener('input',refreshSend);
+    refreshCrypto();
     let pendingTopup=null;
-    box.querySelectorAll('[data-token-amount]').forEach(b=>b.addEventListener('click',()=>{ amountInput.value=b.dataset.tokenAmount; amountInput.focus(); }));
+    box.querySelectorAll('[data-token-amount]').forEach(b=>b.addEventListener('click',()=>{ amountInput.value=b.dataset.tokenAmount; refreshSend(); amountInput.focus(); }));
     topupForm.addEventListener('submit',async e=>{
       e.preventDefault();
       if(!topupForm.reportValidity())return;
-      const amount=Number(amountInput.value),button=topupForm.querySelector('[type="submit"]'),reset=box.querySelector('#reset-tokens');
-      if(button.disabled)return;
-      // Reuse the key after a lost response; retrying must not credit twice.
-      if(!pendingTopup||pendingTopup.amount!==amount)pendingTopup={amount,requestId:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')};
-      button.disabled=true;reset.disabled=true;
+      const amount=Number(amountInput.value),method=currentMethod();
+      if(submitBtn.disabled)return;
+      // Reuse the key after a lost response; retrying must not create a second request.
+      if(!pendingTopup||pendingTopup.amount!==amount||pendingTopup.method!==method)pendingTopup={amount,method,requestId:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')};
+      submitBtn.disabled=true;
       try {
         await balanceReady;
-        const j=await api('/api/sim/topup',pendingTopup);pendingTopup=null;setBal(j.tokens,j.nonce);
-        msg(box.querySelector('#wallet-msg'),`Added ${usd(j.amount)} in virtual dollars.`,true);history();
+        const j=await api('/api/sim/cash/topup',pendingTopup);pendingTopup=null;
+        msg(box.querySelector('#wallet-msg'),j.replayed?`Request for ${usd(amount)} is already submitted — waiting for review.`:`Top-up request for ${usd(amount)} via ${topupMethodLabel(method)} submitted. The balance is credited after approval.`,true);
+        history();
       } catch(er) { msg(box.querySelector('#wallet-msg'),er.message+' If the response was lost, retry the same amount without closing Account.',false); }
-      finally { button.disabled=false;reset.disabled=false; }
+      finally { submitBtn.disabled=false;refreshSend(); }
     });
-    box.querySelector('#reset-tokens').addEventListener('click', async () => {
-      const button=box.querySelector('#reset-tokens'),topupButton=topupForm.querySelector('[type="submit"]'); button.disabled=true;topupButton.disabled=true;
-      try { await balanceReady; const j=await api('/api/sim/reset', {}); setBal(j.tokens,j.nonce); msg(box.querySelector('#wallet-msg'),'Balance reset to $10,000.00.',true); }
-      catch(er) { msg(box.querySelector('#wallet-msg'),er.message,false); }
-      finally { button.disabled=false;topupButton.disabled=false; }
+    // ---- withdraw ----
+    const wdForm=box.querySelector('#wd-form'), wdAmount=box.querySelector('#wd-amount'), wdAddr=box.querySelector('#wd-address'), wdSubmit=wdForm.querySelector('[type="submit"]');
+    let wcoin=CRYPTO_ASSETS[0], pendingWd=null;
+    const wdNetEl=box.querySelector('#wd-net'), wdHintEl=box.querySelector('#wd-addr-hint');
+    function refreshWd(){
+      wdNetEl.textContent=wcoin.network;
+      wdAddr.placeholder=wcoin.example;
+      wdHintEl.textContent=wcoin.hint;
+      const v=Number(wdAmount.value)||0;
+      wdSubmit.textContent=v>=1?`Request Withdrawal · ${usd(v)}`:'Request Withdrawal';
+    }
+    box.querySelectorAll('[data-wcoin]').forEach(b=>b.addEventListener('click',()=>{
+      wcoin=CRYPTO_ASSETS.find(a=>a.code===b.dataset.wcoin)||CRYPTO_ASSETS[0];
+      box.querySelectorAll('[data-wcoin]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',String(on));});
+      refreshWd();
+    }));
+    box.querySelectorAll('[data-wd-amount]').forEach(b=>b.addEventListener('click',()=>{ wdAmount.value=b.dataset.wdAmount; refreshWd(); wdAmount.focus(); }));
+    box.querySelector('#wd-max').addEventListener('click',()=>{
+      wdAmount.value=Math.max(0,Math.min(Math.floor((me?.tokens||0)*100)/100,100000000));
+      refreshWd(); wdAmount.focus();
+    });
+    wdAmount.addEventListener('input',refreshWd);
+    refreshWd();
+    wdForm.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(!wdForm.reportValidity())return;
+      const amount=Number(wdAmount.value),method='crypto:'+wcoin.code,address=wdAddr.value.trim();
+      if(wdSubmit.disabled)return;
+      const m=box.querySelector('#wd-msg');
+      if(!wcoin.re.test(address)){msg(m,'Invalid '+wcoin.code+' wallet address. '+wcoin.hint+'.',false);wdAddr.focus();return;}
+      if(me?.id===accountOwner&&amount>me.tokens){msg(m,'Amount exceeds your available balance.',false);wdAmount.focus();return;}
+      if(!pendingWd||pendingWd.amount!==amount||pendingWd.method!==method||pendingWd.address!==address)pendingWd={amount,method,address,requestId:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')};
+      wdSubmit.disabled=true;
+      try {
+        await balanceReady;
+        const j=await api('/api/sim/cash/withdraw',pendingWd);pendingWd=null;setBal(j.tokens,j.nonce);
+        msg(m,j.replayed?`Request for ${usd(amount)} is already submitted — waiting for review.`:`Withdrawal request for ${usd(amount)} submitted. The amount is held until review; a rejection refunds it.`,true);
+        history();
+      } catch(er) { msg(m,er.message+' If the response was lost, retry the same request without closing Account.',false); }
+      finally { wdSubmit.disabled=false;refreshWd(); }
     });
     box.querySelector('#prof-form').addEventListener('submit', async e => {
       e.preventDefault(); const f = e.target, m = box.querySelector('#prof-msg');
@@ -377,7 +590,7 @@
   // ---- game page router ----
   function stopFrame() { const fresh = frame.cloneNode(false); fresh.removeAttribute('src'); frame.replaceWith(fresh); frame = fresh; }
   function enterGame(game) {
-    document.body.classList.add('playing'); gamePage.hidden = false;
+    document.body.classList.add('playing'); gamePage.hidden = false; closeSupport();
     $('#gp-title').textContent = game.name; $('#gp-provider').textContent = game.provider || '';
     window.__AURUM_GAME_CONFIG = { token:getToken(), site:location.origin, game:game.id };
     const url = gameUrl(game.id), sep = $('#gp-separate');
@@ -403,6 +616,7 @@
     renderAll(); renderAuth(); loadMe();
 
     document.addEventListener('click', event => {
+      if (supOpen && !event.target.closest('#support-widget')) closeSupport();
       const rail = event.target.closest('[data-rail]');
       if (rail) { const el = $(`#rail-${rail.dataset.rail}`); if (el) el.scrollBy({ left:Number(rail.dataset.dir) * Math.max(el.clientWidth * .75, 320), behavior:'smooth' }); return; }
       const fav = event.target.closest('[data-favorite]');
@@ -423,12 +637,15 @@
       if (dl) { closeDrawer(); applyFilter(dl.dataset.drawerView); }
     });
     menuOpen.addEventListener('click', openDrawer);
+    supFab.addEventListener('click', () => { supOpen ? closeSupport() : openSupport(); });
+    $('#support-close').addEventListener('click', () => { closeSupport(); supFab.focus(); });
     $('#menu-close').addEventListener('click', () => { closeDrawer(); menuOpen.focus(); });
     $('#drawer-backdrop').addEventListener('click', closeDrawer);
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         if (modalRoot.firstElementChild && !modalClosing) closeModal();
         else if (drawer.classList.contains('open')) { closeDrawer(); menuOpen.focus(); }
+        else if (supOpen) { closeSupport(); supFab.focus(); }
         return;
       }
       if (e.key === 'Tab' && modalRoot.firstElementChild && !modalClosing) {
