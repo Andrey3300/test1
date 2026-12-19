@@ -42,9 +42,68 @@ test('22-mines bundle assets, cover, catalog, and language pack are complete', (
     '27009/config.9b852e6.js',
     '27009/cocos2d-js-min.0f413.js',
     '27009/src/settings.1c769.js',
-    '27009/assets/resources/import/0d/0dfa6c8cc.65e58.json'
+    '27009/src/assets/script/libs/plugins/jszip.min.fe1e4.js',
+    '27009/assets/resources/import/0d/0dfa6c8cc.65e58.json',
+    'globalresource/ts/message/common.zip',
+    'globalresource/broadcast_portrait.zip'
   ]) {
     assert.equal(fs.existsSync(path.join(base, rel)), true, `Missing required file: ${rel}`);
+  }
+
+  for (const id of [99003, 99012, 99013, 99014, 99017, 99018, 99019, 99020, 99021, 99022, 99023, 99024]) {
+    const mp3Path = path.join(base, `globalresource/audio/common/${id}.mp3`);
+    assert.equal(fs.existsSync(mp3Path), true, `Missing common audio: ${id}.mp3`);
+    assert.ok(fs.statSync(mp3Path).size > 512, `Empty common audio: ${id}.mp3`);
+  }
+
+  // Verify JSZip + loaderHandler.2e6fe.js decompression works identically to runtime on both zip bundles
+  const jszipCode = fs.readFileSync(path.join(base, '27009/src/assets/script/libs/plugins/jszip.min.fe1e4.js'), 'utf8');
+  const loaderCode = fs.readFileSync(path.join(base, '27009/src/assets/script/libs/plugins/loaderHandler.2e6fe.js'), 'utf8');
+  let registered = null;
+  const loaderSandbox = {
+    console,
+    Object,
+    Array,
+    String,
+    Error,
+    JSON,
+    Uint8Array,
+    Uint16Array,
+    Uint32Array,
+    ArrayBuffer,
+    Buffer,
+    XMLHttpRequest: function () {},
+    cc: {
+      assetManager: {
+        downloader: {
+          register(map) { registered = map; }
+        }
+      }
+    }
+  };
+  loaderSandbox.window = loaderSandbox;
+  loaderSandbox.self = loaderSandbox;
+  vm.runInNewContext(jszipCode, loaderSandbox);
+  vm.runInNewContext(loaderCode, loaderSandbox);
+  assert.equal(typeof loaderSandbox.JSZip, 'function');
+  assert.equal(typeof loaderSandbox.decompression, 'function');
+  assert.equal(typeof registered['.zip'], 'function');
+
+  const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  for (const [zipRel, expectedNames] of [
+    ['globalresource/ts/message/common.zip', ['Image_Tooltip', 'btn_bet_0']],
+    ['globalresource/broadcast_portrait.zip', ['broadcast_001', 'broadcast_003_00', 'broadcast_003_01', 'broadcast_003_02', 'broadcast_003_03', 'broadcast_003_04']]
+  ]) {
+    const raw = fs.readFileSync(path.join(base, zipRel));
+    const ab = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+    const deployed = loaderSandbox.decompression(ab);
+    for (const key of expectedNames) {
+      assert.ok(deployed[key], `Missing ${key} in ${zipRel}`);
+      assert.equal(deployed[key].name, key);
+      assert.equal(deployed[key].imageType, 'png');
+      const pngBytes = Buffer.from(deployed[key].imageData, 'base64');
+      assert.deepEqual(pngBytes.subarray(0, 8), PNG_MAGIC, `Invalid PNG header for ${key} in ${zipRel}`);
+    }
   }
 
   const lang = JSON.parse(fs.readFileSync(path.join(base, 'Language/common_en.json'), 'utf8'));
@@ -325,4 +384,7 @@ test('22-mines is wired cleanly into server.js EXTRA_GAMES, site/app.js, and has
   assert.ok(appJs.includes("'22-mines'"));
   const index27 = fs.readFileSync(path.join(ROOT, 'games/22-mines/27009/index.html'), 'utf8');
   assert.ok(!/fcg666|fachaigaming/i.test(index27));
+  const jszipPos = index27.indexOf('jszip.min.fe1e4.js');
+  const mainPos = index27.indexOf('main.46d87.js');
+  assert.ok(jszipPos > 0 && mainPos > jszipPos, 'jszip.min.fe1e4.js must be loaded before main.46d87.js');
 });
