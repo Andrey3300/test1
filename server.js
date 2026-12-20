@@ -18,7 +18,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { db, createUser, hashPassword, publicUser, simAccount, seed, seedRoot, isStaff, isRoot } from './lib/db.js';
-import { MATH21, mathGrade } from './lib/games21.js';
+import { MATH21, MATH_ALL, mathGrade } from './lib/games21.js';
 import { fairRng } from './lib/engines.js';
 import { getSettings, sanitizeWelcomeBonus } from './lib/settings.js';
 import { engine21Spin } from './lib/engine21.js';
@@ -27,6 +27,8 @@ import { bonus21Options } from './lib/bonus21.js';
 import { handleAdmin } from './lib/admin.js';
 import { handleLabAdmin } from './lib/lab-admin.js';
 import { ensureSpinSeedSchema, recordSpinSeed } from './lib/spin-seeds.js';
+import { MINES22_ID } from './lib/mines22.js';
+import { ensureMinesSchema, minesCashout, minesConfig, minesOddsForRequest, minesPickRound, minesResumeRound, minesStartRound } from './lib/mines-wallet22.js';
 import { FALLEN, fallenSchema, fallenResume, fallenPaid, fallenChoose } from './lib/fallen-wallet21.js';
 import { BOOK,bookSchema,bookResume,bookPaid,bookCollect,bookProgress } from './lib/book-wallet21.js';
 import { WALKING,walkingSchema,walkingResume,walkingPaid,walkingCollect,walkingProgress } from './lib/walking-wallet21.js';
@@ -53,6 +55,7 @@ const round2 = x => Math.round(x * 100) / 100;
 seed();
 seedRoot();
 ensureSpinSeedSchema(db);
+ensureMinesSchema(db);
 fallenSchema(db);
 tokenWalletSchema(db);
 cashRequestsSchema(db);
@@ -603,9 +606,60 @@ async function handleApi(req, res, url) {
     return json(res, 404, { error:'not_found' });
   }
 
+  if (p.startsWith('/api/mines/')) {
+    if (!needAuth()) return;
+    if (method === 'GET' && p === '/api/mines/config') return json(res, 200, minesConfig());
+    if (method !== 'POST') return json(res, 405, { error: 'method', message: 'Method not allowed.' });
+
+    const fail = (err, operation) => {
+      if (!err.status) console.error(`Mines ${operation} failed`, err);
+      return json(res, err.status || 500, {
+        error: err.code || 'mines',
+        code: err.code || 'MINES_ERROR',
+        message: err.status ? err.message : 'Mines server request failed.',
+        ...(err.balance != null ? { balance: err.balance } : {}),
+        ...(err.tokens != null ? { tokens: err.tokens } : {}),
+        ...(err.balanceCents != null ? { balanceCents: err.balanceCents } : {}),
+      });
+    };
+    const gameEnabled = () => {
+      const row = db.prepare('SELECT enabled FROM games WHERE id = ?').get(MINES22_ID);
+      return !row || !!row.enabled;
+    };
+
+    if (p === '/api/mines/odds') {
+      try { return json(res, 200, minesOddsForRequest(body)); }
+      catch (err) { return fail(err, 'odds'); }
+    }
+    if (p === '/api/mines/round/start') {
+      if (!guardActive(u, res)) return;
+      if (!gameEnabled()) return json(res, 403, { error: 'disabled', message: 'Mines is disabled by administrator.' });
+      if (!rateLimit(`mines:${u.id}`, 180, 60000)) return json(res, 429, { error: 'rate', message: 'Too many Mines requests, please wait.' });
+      try { return json(res, 200, minesStartRound(db, u, body)); }
+      catch (err) { return fail(err, 'start'); }
+    }
+    if (p === '/api/mines/round/pick') {
+      if (!guardActive(u, res)) return;
+      if (!gameEnabled()) return json(res, 403, { error: 'disabled', message: 'Mines is disabled by administrator; cash out the active round.' });
+      if (!rateLimit(`mines:${u.id}`, 180, 60000)) return json(res, 429, { error: 'rate', message: 'Too many Mines requests, please wait.' });
+      try { return json(res, 200, minesPickRound(db, u, body)); }
+      catch (err) { return fail(err, 'pick'); }
+    }
+    if (p === '/api/mines/round/cashout') {
+      if (!rateLimit(`mines:${u.id}`, 180, 60000)) return json(res, 429, { error: 'rate', message: 'Too many Mines requests, please wait.' });
+      try { return json(res, 200, minesCashout(db, u, body)); }
+      catch (err) { return fail(err, 'cashout'); }
+    }
+    if (p === '/api/mines/round/resume') {
+      try { return json(res, 200, minesResumeRound(db, u)); }
+      catch (err) { return fail(err, 'resume'); }
+    }
+    return json(res, 404, { error: 'not_found', message: 'Mines route not found.' });
+  }
+
   if (method === 'GET' && p === '/api/sim/games') {
     const enabled = new Set(db.prepare('SELECT id FROM games WHERE enabled = 1').all().map(row => row.id));
-    return json(res, 200, { games: MATH21.filter(g => enabled.has(g.id)).map(g => ({ id:g.id, name:g.name, provider:g.provider, grid:g.grid, engine:g.engine, rtpReference:g.rtpPub, grade:mathGrade(g), source:g.source })) });
+    return json(res, 200, { games: MATH_ALL.filter(g => enabled.has(g.id)).map(g => ({ id:g.id, name:g.name, provider:g.provider, grid:g.grid, engine:g.engine, rtpReference:g.rtpPub, grade:mathGrade(g), source:g.source, roundBased:g.engine === 'mines' })) });
   }
   if (method === 'GET' && p === '/api/sim/account') {
     if (!needAuth()) return;
@@ -648,6 +702,9 @@ async function handleApi(req, res, url) {
   if (method === 'POST' && p === '/api/sim/spin') {
     if (!needAuth()) return;
     if (!guardActive(u, res)) return;
+    if (String(body.game || '') === MINES22_ID) {
+      return json(res, 400, { error:'round_based_game', code:'ROUND_BASED_GAME', message:'Mines uses server-managed rounds. Use /api/mines/round/start, /pick, and /cashout.' });
+    }
     if (!rateLimit(`sim:${u.id}`, 120, 60000)) return json(res, 429, { error:'rate', message:'Too many spins, please wait a moment.' });
     const game = MATH21.find(g => g.id === String(body.game || ''));
     const bet = round2(Number(body.bet));

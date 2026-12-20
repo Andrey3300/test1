@@ -7,112 +7,74 @@
     token: ''
   };
 
-  var BET_RANGE = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
-  var DEFAULT_BET = 100;
-  var FIELD_SIZES = [3, 4, 5, 6];
-  var BOMB_LIMITS = [8, 15, 24, 35];
-  var JACKPOT_MULTS = [5, 15, 50, 250];
-
-  var SYMBOL_NOT_STEPPED = 0;
-  var SYMBOL_STEPPED = 1;
-  var SYMBOL_BOMB_NOT_STEPPED = 2;
-  var SYMBOL_BOMB_STEPPED = 3;
-  var SYMBOL_GIFT_ONE = 4;
-  var SYMBOL_GIFT_TWO = 5;
-  var SYMBOL_GIFT_THREE = 6;
-  var SYMBOL_GIFT_FOUR = 7;
-  var SYMBOL_FLAG = 8;
-
   var state = {
-    userPoint: 1000000, // $10,000.00 default demo fallback (cents)
+    userPoint: 0,
     balancePromise: null,
+    serverConfig: null,
     round: null,
+    requestCounter: 0,
     activeSfs: null,
     puremvcFacade: null
   };
 
-  function randInt(max) {
-    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
-      var arr = new Uint32Array(1);
-      var limit = Math.floor(0x100000000 / max) * max;
-      do {
-        window.crypto.getRandomValues(arr);
-      } while (arr[0] >= limit);
-      return arr[0] % max;
-    }
-    return Math.floor(Math.random() * max);
+  function apiCall(path, payload, keepalive) {
+    if (!ctx.token) return Promise.reject(new Error('Sign in to play Mines.'));
+    var headers = { Authorization: 'Bearer ' + ctx.token, 'Content-Type': 'application/json' };
+    return fetch(ctx.siteOrigin + path, {
+      method: payload === undefined ? 'GET' : 'POST',
+      headers: headers,
+      body: payload === undefined ? undefined : JSON.stringify(payload),
+      cache: 'no-store',
+      keepalive: !!keepalive
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (!response.ok) {
+          var err = new Error(data.message || data.error || 'Mines server request failed.');
+          err.status = response.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
   }
 
-  function computeNextWinList(boardSize, bombCount) {
-    var total = boardSize * boardSize;
-    var safe = Math.max(1, total - bombCount);
-    var list = [];
-    var invProb = 1;
-    var prev = 1.0;
-    for (var k = 1; k <= safe; k++) {
-      invProb = invProb * ((total - k + 1) / (safe - k + 1));
-      var mult = Math.round(0.96 * invProb * 100) / 100;
-      if (mult <= prev) mult = Math.round((prev + 0.01) * 100) / 100;
-      list.push(mult);
-      prev = mult;
-    }
-    return list;
-  }
-
-  function computeJpLevelIndex(maxSafe) {
-    if (maxSafe <= 1) return [0, -1, -1, -1];
-    if (maxSafe === 2) return [0, 1, -1, -1];
-    if (maxSafe === 3) return [0, 1, 2, -1];
-    var i3 = maxSafe - 1;
-    var i2 = Math.min(i3 - 1, Math.max(2, Math.floor((maxSafe - 1) * 0.65)));
-    var i1 = Math.min(i2 - 1, Math.max(1, Math.floor((maxSafe - 1) * 0.4)));
-    var i0 = Math.min(i1 - 1, Math.max(0, Math.floor((maxSafe - 1) * 0.15)));
-    return [i0, i1, i2, i3];
-  }
-
-  function buildProbData() {
-    return {
-      fieldSize: FIELD_SIZES.slice(),
-      bombCountUpperLimit: BOMB_LIMITS.slice(),
-      jackPotPrice: BET_RANGE.map(function (b) {
-        return JACKPOT_MULTS.map(function (m) {
-          return Math.round(b * m);
-        });
-      }),
-      firstNexWinList: FIELD_SIZES.map(function (n) {
-        return computeNextWinList(n, 1);
-      })
-    };
+  function makeRequestId() {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+      if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+        var bytes = new Uint32Array(2);
+        window.crypto.getRandomValues(bytes);
+        return String(Date.now()) + '-' + bytes[0].toString(36) + bytes[1].toString(36);
+      }
+    } catch (_) {}
+    state.requestCounter += 1;
+    return String(Date.now()) + '-' + state.requestCounter;
   }
 
   function fetchInitialBalance() {
     if (state.balancePromise) return state.balancePromise;
     if (!ctx.token) {
-      state.balancePromise = Promise.resolve(state.userPoint);
+      state.balancePromise = Promise.reject(new Error('Sign in to play Mines.'));
+      state.balancePromise.catch(function () {});
       return state.balancePromise;
     }
-    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2500) : null;
-    state.balancePromise = fetch(ctx.siteOrigin + '/api/sim/account', {
-      headers: { Authorization: 'Bearer ' + ctx.token },
-      signal: ctrl ? ctrl.signal : undefined
-    })
-      .then(function (r) {
-        if (!r.ok) throw new Error('status ' + r.status);
-        return r.json();
+    state.balancePromise = apiCall('/api/mines/round/resume', {})
+      .then(function (resume) {
+        state.recoveredRound = resume && resume.recovered ? resume : null;
+        return Promise.all([apiCall('/api/sim/account'), apiCall('/api/mines/config')]);
       })
-      .then(function (d) {
-        if (d && typeof d.tokens === 'number' && Number.isFinite(d.tokens) && d.tokens >= 0) {
-          state.userPoint = Math.round(d.tokens * 100);
+      .then(function (values) {
+        var account = values[0] || {};
+        state.serverConfig = values[1] || null;
+        if (typeof account.tokens !== 'number' || !Number.isFinite(account.tokens) || account.tokens < 0) {
+          throw new Error('Mines balance could not be loaded from the server.');
         }
+        state.userPoint = Math.round(account.tokens * 100);
+        state.round = null;
         return state.userPoint;
-      })
-      .catch(function () {
-        return state.userPoint;
-      })
-      .finally(function () {
-        if (timer) clearTimeout(timer);
       });
+    state.balancePromise.catch(function () {});
     return state.balancePromise;
   }
 
@@ -242,96 +204,35 @@
     return p;
   }
 
-  function clone2D(grid) {
-    return grid.map(function (col) {
-      return col.slice();
-    });
-  }
-
-  function createRound(totalBet, fieldIndex, bombCount, autoPicture) {
-    var n = FIELD_SIZES[fieldIndex] || 5;
-    var maxBombs = BOMB_LIMITS[fieldIndex] || n * n - 1;
-    var bCount = Math.max(1, Math.min(maxBombs, Number(bombCount) || 1));
-    var totalCells = n * n;
-    var indices = [];
-    for (var i = 0; i < totalCells; i++) indices.push(i);
-    for (var j = totalCells - 1; j > 0; j--) {
-      var r = randInt(j + 1);
-      var tmp = indices[j];
-      indices[j] = indices[r];
-      indices[r] = tmp;
-    }
-
-    var bombGrid = [];
-    var picture = [];
-    for (var c = 0; c < n; c++) {
-      bombGrid.push(new Array(n).fill(false));
-      picture.push(new Array(n).fill(SYMBOL_NOT_STEPPED));
-    }
-    for (var k = 0; k < bCount; k++) {
-      var idx = indices[k];
-      var bc = Math.floor(idx / n);
-      var br = idx % n;
-      bombGrid[bc][br] = true;
-    }
-
-    var hasAuto = Array.isArray(autoPicture) && autoPicture.length === n;
-    var betIndex = BET_RANGE.indexOf(totalBet);
-    if (betIndex < 0) betIndex = 2;
-
-    var maxSafe = totalCells - bCount;
-    return {
-      n: n,
-      fieldIndex: fieldIndex,
-      bombCount: bCount,
-      totalBet: totalBet,
-      betIndex: betIndex,
-      maxSafe: maxSafe,
-      nextWinList: computeNextWinList(n, bCount),
-      jpLevelIndex: computeJpLevelIndex(maxSafe),
-      bombGrid: bombGrid,
-      picture: picture,
-      hasAuto: hasAuto,
-      autoPicture: hasAuto ? autoPicture : null,
-      step: -1,
-      boardWin: 0,
-      jackPotTotalWin: 0,
-      jackpotList: [],
-      ended: false
-    };
-  }
-
-  function clearPreviousFlags(round) {
-    for (var c = 0; c < round.n; c++) {
-      for (var r = 0; r < round.n; r++) {
-        if (round.picture[c][r] === SYMBOL_FLAG) {
-          round.picture[c][r] = SYMBOL_STEPPED;
-        }
-      }
+  function applyServerBalance(data) {
+    if (data && typeof data.tokens === 'number' && Number.isFinite(data.tokens) && data.tokens >= 0) {
+      state.userPoint = Math.round(data.tokens * 100);
+      syncHeader(state.userPoint);
+    } else if (data && typeof data.userPoint === 'number' && Number.isFinite(data.userPoint) && data.userPoint >= 0) {
+      state.userPoint = Math.round(data.userPoint);
+      syncHeader(state.userPoint);
     }
   }
 
-  function revealRemainingBombs(round) {
-    for (var c = 0; c < round.n; c++) {
-      for (var r = 0; r < round.n; r++) {
-        if (round.bombGrid[c][r] && round.picture[c][r] === SYMBOL_NOT_STEPPED) {
-          round.picture[c][r] = SYMBOL_BOMB_NOT_STEPPED;
-        }
-      }
-    }
+  function sendServerResult(sfs, data) {
+    applyServerBalance(data);
+    if (data && data.isEnd) state.round = null;
+    else if (data && data.roundId) state.round = data;
+    sfs._sendExt('EV_SC_MINESWEEPER_RESULT', makeBodyParams(data || {}));
   }
 
-  function maybeGiftTier(round, stepIdx) {
-    // Only on non-final manual picks so GameMediator & JackpotComponent credit sync cleanly
-    if (stepIdx >= round.maxSafe - 1) return -1;
-    var tier = round.jpLevelIndex.indexOf(stepIdx);
-    if (tier < 0) return -1;
-    // Small gift trigger chance per milestone (~5% Mini, ~2% Minor, ~1% Major, ~0.2% Grand)
-    var thresholds = [50, 20, 10, 2];
-    if (randInt(1000) < thresholds[tier]) {
-      return tier;
+  function sendApiError(sfs, err, betCents) {
+    var details = err && err.data ? err.data : {};
+    if (typeof details.balanceCents === 'number') {
+      state.userPoint = Math.max(0, Math.round(details.balanceCents));
+      syncHeader(state.userPoint);
     }
-    return -1;
+    var insufficient = details.code === 'INSUFFICIENT_BALANCE' || details.error === 'INSUFFICIENT_BALANCE';
+    var params = new window.SFS2X.SFSObject();
+    params.putInt('errorCode', insufficient ? 20102 : 20101);
+    sfs._sendExt('EV_SC_ERROR_NOTIFY', params);
+    if (insufficient) triggerLowBalanceModal(state.userPoint, Number(betCents) || 0);
+    console.error('[sfs2x-shim] server rejected Mines request:', err && err.message);
   }
 
   function createPatch(realSfs) {
@@ -374,7 +275,9 @@
 
     VirtualSmartFox.prototype.connect = function () {
       var self = this;
-      fetchInitialBalance();
+      fetchInitialBalance().catch(function (err) {
+        console.error('[sfs2x-shim] Mines server initialization failed:', err && err.message);
+      });
       setTimeout(function () {
         self.isConnected = true;
         self._emit(realSfs.SFSEvent.CONNECTION, { success: true });
@@ -382,8 +285,17 @@
     };
 
     VirtualSmartFox.prototype.disconnect = function () {
+      var self = this;
+      if (state.round && !state.round.isEnd) {
+        apiCall('/api/mines/round/cashout', { roundId: state.round.roundId }, true).then(function (data) {
+          applyServerBalance(data);
+        }).catch(function (err) {
+          console.warn('[sfs2x-shim] Mines disconnect settlement deferred to reconnect:', err && err.message);
+        });
+      }
       this.isConnected = false;
       this._listeners = Object.create(null);
+      if (state.activeSfs === self) state.activeSfs = null;
     };
 
     VirtualSmartFox.prototype._sendExt = function (cmd, params) {
@@ -398,7 +310,8 @@
       var self = this;
       if (!req) return;
 
-      // LoginRequest
+      // Login remains a SmartFox-compatible event, but balance and math config
+      // are loaded from the authenticated server API before the game is enabled.
       if (typeof req._userName === 'string' && typeof req._extCmd === 'undefined') {
         setTimeout(function () {
           self._emit(realSfs.SFSEvent.LOGIN, {
@@ -410,14 +323,21 @@
           self._sendExt('LobbyInfo', lobbyParams);
 
           fetchInitialBalance().then(function (cents) {
+            var config = state.serverConfig;
+            if (!config || !Array.isArray(config.betRange) || !config.probData) {
+              throw new Error('Mines server configuration is unavailable.');
+            }
             var initPayload = {
-              betRange: BET_RANGE.slice(),
-              defaultBet: DEFAULT_BET,
+              betRange: config.betRange.slice(),
+              defaultBet: config.defaultBet,
               userPoint: cents,
               testMode: false,
-              probData: buildProbData()
+              probData: config.probData,
+              modelDisclosure: config.modelDisclosure
             };
             self._sendExt('EV_SC_GAME_INIT', makeBodyParams(initPayload));
+          }).catch(function (err) {
+            sendApiError(self, err, 0);
           });
         }, 25);
         return;
@@ -427,181 +347,67 @@
       var data = sfsObjToJs(req._params);
 
       if (cmd === 'EV_CS_MINESWEEPER_NEXT_WIN') {
-        var fi = Math.max(0, Math.min(FIELD_SIZES.length - 1, Number(data.fieldIndex) || 0));
-        var n = FIELD_SIZES[fi];
-        var maxB = BOMB_LIMITS[fi];
-        var bc = Math.max(1, Math.min(maxB, Number(data.bombCount) || 1));
-        self._sendExt('EV_SC_MINESWEEPER_NEXT_WIN', makeBodyParams({
-          nextWinList: computeNextWinList(n, bc),
-          jpLevelIndex: computeJpLevelIndex(n * n - bc)
-        }));
+        apiCall('/api/mines/odds', {
+          fieldIndex: data.fieldIndex,
+          bombCount: data.bombCount
+        }).then(function (odds) {
+          self._sendExt('EV_SC_MINESWEEPER_NEXT_WIN', makeBodyParams(odds));
+        }).catch(function (err) {
+          sendApiError(self, err, 0);
+        });
         return;
       }
 
       if (cmd === 'EV_CS_MINESWEEPER_BET') {
-        var totalBet = Number(data.totalBet) || DEFAULT_BET;
-        var fieldIdx = Math.max(0, Math.min(FIELD_SIZES.length - 1, Number(data.fieldIndex) || 0));
-        var bombCount = Number(data.bombCount) || 1;
-        if (state.userPoint < totalBet || totalBet <= 0) {
-          var errParams = new realSfs.SFSObject();
-          errParams.putInt('errorCode', 20102);
-          self._sendExt('EV_SC_ERROR_NOTIFY', errParams);
-          triggerLowBalanceModal(state.userPoint, totalBet);
-          return;
-        }
-        state.userPoint -= totalBet;
-        syncHeader(state.userPoint);
-        state.round = createRound(totalBet, fieldIdx, bombCount, data.autoPicture);
-
-        var betRes = new realSfs.SFSObject();
-        betRes.putInt('status', 0);
-        betRes.putLong('totalBet', totalBet);
-        betRes.putInt('fieldIndex', fieldIdx);
-        betRes.putInt('bombCount', state.round.bombCount);
-        self._sendExt('EV_SC_MINESWEEPER_BET_SUCCESS', betRes);
+        var totalBetCents = Number(data.totalBet);
+        if (!Number.isFinite(totalBetCents) && state.serverConfig) totalBetCents = Number(state.serverConfig.defaultBet);
+        var body = {
+          bet: Number.isFinite(totalBetCents) ? totalBetCents / 100 : 0,
+          fieldIndex: data.fieldIndex,
+          bombCount: data.bombCount,
+          autoPicture: sfsValToJs(data.autoPicture),
+          requestId: makeRequestId()
+        };
+        apiCall('/api/mines/round/start', body).then(function (started) {
+          state.round = {
+            roundId: started.roundId,
+            fieldIndex: started.fieldIndex,
+            fieldSize: started.fieldSize,
+            bombCount: started.bombCount,
+            hasAuto: !!started.hasAuto,
+            isEnd: false
+          };
+          applyServerBalance(started);
+          var betRes = new realSfs.SFSObject();
+          betRes.putInt('status', 0);
+          betRes.putLong('totalBet', Math.round(Number(started.bet) * 100));
+          betRes.putInt('fieldIndex', Number(started.fieldIndex));
+          betRes.putInt('bombCount', Number(started.bombCount));
+          self._sendExt('EV_SC_MINESWEEPER_BET_SUCCESS', betRes);
+        }).catch(function (err) {
+          sendApiError(self, err, Number.isFinite(totalBetCents) ? totalBetCents : 0);
+        });
         return;
       }
 
       if (cmd === 'EV_CS_MINESWEEPER_SPIN') {
-        var round = state.round;
-        if (!round || round.ended) return;
-
-        // Mark previously displayed jackpots as already displayed
-        round.jackpotList = round.jackpotList.map(function (jp) {
-          return Object.assign({}, jp, { isDisplay: true });
+        var pickBody = state.round && state.round.hasAuto
+          ? { auto: true, roundId: state.round.roundId }
+          : { colIndex: data.colIndex, rowIndex: data.rowIndex, roundId: state.round && state.round.roundId };
+        apiCall('/api/mines/round/pick', pickBody).then(function (result) {
+          sendServerResult(self, result);
+        }).catch(function (err) {
+          sendApiError(self, err, 0);
         });
-
-        if (round.hasAuto) {
-          var picks = [];
-          var hitBomb = false;
-          for (var c = 0; c < round.n; c++) {
-            for (var r = 0; r < round.n; r++) {
-              if (round.autoPicture[c] && round.autoPicture[c][r] === 1) {
-                picks.push([c, r]);
-                if (round.bombGrid[c][r]) {
-                  round.picture[c][r] = SYMBOL_BOMB_STEPPED;
-                  hitBomb = true;
-                } else {
-                  round.picture[c][r] = SYMBOL_STEPPED;
-                }
-              }
-            }
-          }
-          revealRemainingBombs(round);
-          round.ended = true;
-          if (hitBomb || picks.length === 0) {
-            round.boardWin = 0;
-            round.step = 0;
-          } else {
-            round.step = Math.min(round.nextWinList.length - 1, picks.length - 1);
-            var multAuto = round.nextWinList[round.step] || 1;
-            round.boardWin = Math.round(round.totalBet * multAuto);
-            state.userPoint += round.boardWin;
-            syncHeader(state.userPoint);
-          }
-          self._sendExt('EV_SC_MINESWEEPER_RESULT', makeBodyParams({
-            picture: clone2D(round.picture),
-            boardWin: round.boardWin,
-            currentStep: Math.max(0, round.step),
-            jackPotTotalWin: round.jackPotTotalWin,
-            jackpotList: round.jackpotList.slice(),
-            timestamp: Date.now(),
-            isEnd: true,
-            userPoint: state.userPoint
-          }));
-          return;
-        }
-
-        var col = Math.max(0, Math.min(round.n - 1, Number(data.colIndex) || 0));
-        var row = Math.max(0, Math.min(round.n - 1, Number(data.rowIndex) || 0));
-        if (round.picture[col][row] !== SYMBOL_NOT_STEPPED) return;
-
-        clearPreviousFlags(round);
-
-        if (round.bombGrid[col][row]) {
-          round.picture[col][row] = SYMBOL_BOMB_STEPPED;
-          revealRemainingBombs(round);
-          round.boardWin = 0;
-          round.ended = true;
-          self._sendExt('EV_SC_MINESWEEPER_RESULT', makeBodyParams({
-            picture: clone2D(round.picture),
-            boardWin: 0,
-            currentStep: Math.max(0, round.step),
-            jackPotTotalWin: round.jackPotTotalWin,
-            jackpotList: round.jackpotList.slice(),
-            timestamp: Date.now(),
-            isEnd: true,
-            userPoint: state.userPoint
-          }));
-          return;
-        }
-
-        round.step += 1;
-        var mult = round.nextWinList[Math.min(round.nextWinList.length - 1, round.step)] || 1;
-        round.boardWin = Math.round(round.totalBet * mult);
-        var isFullClear = round.step + 1 >= round.maxSafe;
-
-        var tier = maybeGiftTier(round, round.step);
-        if (tier >= 0) {
-          var giftSymbols = [SYMBOL_GIFT_ONE, SYMBOL_GIFT_TWO, SYMBOL_GIFT_THREE, SYMBOL_GIFT_FOUR];
-          var jpWin = Math.round(round.totalBet * JACKPOT_MULTS[tier]);
-          round.picture[col][row] = giftSymbols[tier];
-          round.jackPotTotalWin += jpWin;
-          round.jackpotList.push({
-            isDisplay: false,
-            jackpotType: giftSymbols[tier],
-            totalWin: jpWin
-          });
-          state.userPoint += jpWin;
-          syncHeader(state.userPoint);
-        } else {
-          // Mid-round: show FLAG (8) with current payout on the active tile; client showSweeperResult
-          // switches the prior FLAG tile back to STEPPED (1) while keeping its _isStepped=true.
-          // On full clear (isEnd=true): send STEPPED (1) for the final tile so client showLastSymbol
-          // triggers the final FLAG animation only on this tile without extra flags on prior tiles.
-          round.picture[col][row] = isFullClear ? SYMBOL_STEPPED : SYMBOL_FLAG;
-        }
-
-        if (isFullClear) {
-          round.ended = true;
-          revealRemainingBombs(round);
-          state.userPoint += round.boardWin;
-          syncHeader(state.userPoint);
-        }
-
-        self._sendExt('EV_SC_MINESWEEPER_RESULT', makeBodyParams({
-          picture: clone2D(round.picture),
-          boardWin: round.boardWin,
-          currentStep: Math.max(0, round.step),
-          jackPotTotalWin: round.jackPotTotalWin,
-          jackpotList: round.jackpotList.slice(),
-          timestamp: Date.now(),
-          isEnd: isFullClear,
-          userPoint: state.userPoint
-        }));
         return;
       }
 
       if (cmd === 'EV_CS_MINESWEEPER_CASH_OUT') {
-        var rRound = state.round;
-        if (!rRound || rRound.ended) return;
-        rRound.jackpotList = rRound.jackpotList.map(function (jp) {
-          return Object.assign({}, jp, { isDisplay: true });
+        apiCall('/api/mines/round/cashout', { roundId: state.round && state.round.roundId }).then(function (result) {
+          sendServerResult(self, result);
+        }).catch(function (err) {
+          sendApiError(self, err, 0);
         });
-        revealRemainingBombs(rRound);
-        rRound.ended = true;
-        state.userPoint += rRound.boardWin;
-        syncHeader(state.userPoint);
-        self._sendExt('EV_SC_MINESWEEPER_RESULT', makeBodyParams({
-          picture: clone2D(rRound.picture),
-          boardWin: rRound.boardWin,
-          currentStep: Math.max(0, rRound.step),
-          jackPotTotalWin: rRound.jackPotTotalWin,
-          jackpotList: rRound.jackpotList.slice(),
-          timestamp: Date.now(),
-          isEnd: true,
-          userPoint: state.userPoint
-        }));
       }
     };
 
@@ -617,6 +423,14 @@
       value: true
     });
     return wrapped;
+  }
+
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('pagehide', function () {
+      if (state.round && !state.round.isEnd) {
+        apiCall('/api/mines/round/cashout', { roundId: state.round.roundId }, true).catch(function () {});
+      }
+    });
   }
 
   var _sfs = null;

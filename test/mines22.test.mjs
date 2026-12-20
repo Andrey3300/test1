@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { DatabaseSync } from 'node:sqlite';
+import { ensureMinesSchema, minesCashout, minesConfig, minesOddsForRequest, minesPickRound, minesResumeRound, minesStartRound } from '../lib/mines-wallet22.js';
+import { minesNextWinList, minesGiftMilestones, minesInitialGiftSpot, minesSimSpin } from '../lib/mines22.js';
+import { engine21Spin, mulberry32 } from '../lib/engine21.js';
+import { ensureSpinSeedSchema, labAllConfigs, listLabRuns, runLabSimulation, verifySpinBySeed } from '../lib/spin-seeds.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -153,7 +158,51 @@ test('22-mines bundle assets, cover, catalog, and language pack are complete', (
   assert.equal(coverSources.some(e => e.id === '22-mines' && e.path === 'assets/covers/22-mines.webp'), true);
 });
 
-test('22-mines host API + SmartFox2X offline shim runs full manual, auto, cash-out, and low-balance flows', async () => {
+test('22-mines uses exact survival probabilities and the supplied initial gift-spot table', () => {
+  assert.equal(minesInitialGiftSpot(0, 1), 6);
+  assert.equal(minesInitialGiftSpot(1, 1), 11);
+  assert.equal(minesInitialGiftSpot(2, 1), 17);
+  assert.equal(minesInitialGiftSpot(3, 1), 24);
+  assert.equal(minesInitialGiftSpot(0, 8), 1);
+  assert.equal(minesInitialGiftSpot(1, 15), 1);
+  assert.deepEqual(minesNextWinList(0, 4).slice(0, 2), [1.73, 3.46]);
+  assert.deepEqual(minesGiftMilestones(0, 4).map(x => x.step), [2, 3, 4, 5]);
+
+  const one = minesSimSpin(mulberry32(43122), 1, { fieldIndex: 1, bombCount: 3, cashoutAfter: 2 });
+  const two = engine21Spin('22-mines', mulberry32(43122), 1, { fieldIndex: 1, bombCount: 3, cashoutAfter: 2 });
+  assert.equal(one.totalWin, two.totalWin);
+  assert.equal(one.modelGrade, 'approx');
+  assert.match(one.modelAssumptions, /not recovered original-game odds, payouts, or RTP/);
+});
+
+test('22-mines admin Lab config, simulation, persistence, and seed replay include strategy settings', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(`CREATE TABLE sim_spins (id INTEGER PRIMARY KEY, game_id TEXT, bet REAL, win REAL);`);
+  ensureSpinSeedSchema(db);
+  const config = labAllConfigs()['22-mines'];
+  assert.deepEqual(config.boardSizes, [3, 4, 5, 6]);
+  assert.deepEqual(config.bombLimits, [8, 15, 24, 35]);
+  assert.ok(config.bets.includes(1));
+
+  const sim = runLabSimulation(db, 1, {
+    gameId: '22-mines', spins: 250, bet: 1, mode: 'normal', seed: 'mines-lab-seed',
+    fieldIndex: 0, bombCount: 1, cashoutAfter: 8,
+  });
+  assert.equal(sim.engine21, true);
+  assert.equal(sim.engine, 'mines');
+  assert.equal(sim.rtpPub, null);
+  assert.deepEqual(sim.options, { fieldIndex: 0, bombCount: 1, cashoutAfter: 8 });
+  assert.equal(Object.values(sim.buckets).reduce((sum, count) => sum + count, 0), 250);
+  const notable = sim.notableSpins[0];
+  assert.match(notable.seed, /:m0:1:8$/);
+  const replay = verifySpinBySeed(db, { gameId: '22-mines', seed: notable.seed, bet: 1, mode: 'normal' });
+  assert.equal(replay.totalWin, notable.win);
+  assert.equal(replay.gameId, '22-mines');
+  assert.deepEqual(listLabRuns(db, 1)[0].options, sim.options);
+  db.close();
+});
+
+test('22-mines host API + SmartFox2X shim delegates round outcomes and payouts to the server', async () => {
   const hostCode = fs.readFileSync(path.join(ROOT, 'games/22-mines/offline/mines-host.js'), 'utf8');
   const shimCode = fs.readFileSync(path.join(ROOT, 'games/22-mines/offline/sfs2x-shim.js'), 'utf8');
   const sfsCode = fs.readFileSync(path.join(ROOT, 'games/22-mines/27009/src/assets/script/libs/plugins/sfs2x-api-1.7.17.min.6b9c7.js'), 'utf8');
@@ -163,6 +212,21 @@ test('22-mines host API + SmartFox2X offline shim runs full manual, auto, cash-o
   const helpNodes = [];
   let balanceSyncCb = null;
   let closeHelpFired = false;
+
+  const apiDb = new DatabaseSync(':memory:');
+  apiDb.exec(`
+    CREATE TABLE sim_accounts (user_id INTEGER PRIMARY KEY, tokens REAL NOT NULL, nonce INTEGER NOT NULL DEFAULT 0);
+    INSERT INTO sim_accounts (user_id, tokens, nonce) VALUES (1, 25, 0);
+    CREATE TABLE games (id TEXT PRIMARY KEY, plays INTEGER NOT NULL DEFAULT 0, enabled INTEGER NOT NULL DEFAULT 1);
+    CREATE TABLE sim_spins (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, game_id TEXT, bet REAL, win REAL,
+      nonce INTEGER, feature INTEGER, model_grade TEXT, result_json TEXT, created_at INTEGER
+    );
+  `);
+  ensureMinesSchema(apiDb);
+  const apiUser = { id: 1, server_seed: 'server-seed-test', client_seed: 'client-seed-test', seed_hash: 'test-hash' };
+  const apiCalls = [];
+  const apiResponse = (data, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => data });
 
   const sandbox = {
     console,
@@ -218,11 +282,34 @@ test('22-mines host API + SmartFox2X offline shim runs full manual, auto, cash-o
     __AURUM_SYNC_HEADER(v) { headerSyncs.push(v); },
     __AURUM_ON_BALANCE_SYNC(cb) { balanceSyncCb = cb; },
     __AURUM_SHOW_LOW_BALANCE(opts) { lowBalanceCalls.push(opts); },
-    fetch: async (url) => {
-      if (String(url).endsWith('/api/sim/account')) {
-        return { ok: true, status: 200, json: async () => ({ tokens: 25.0 }) };
+    fetch: async (url, init = {}) => {
+      const route = String(url).replace(/^https?:\/\/[^/]+/, '');
+      const payload = init.body ? JSON.parse(init.body) : {};
+      apiCalls.push({ route, method: init.method || 'GET', payload, headers: init.headers || {} });
+      try {
+        if (route === '/api/sim/account') {
+          const acc = apiDb.prepare('SELECT * FROM sim_accounts WHERE user_id = 1').get();
+          return apiResponse({ tokens: acc.tokens, nonce: acc.nonce, seedHash: apiUser.seed_hash, clientSeed: apiUser.client_seed });
+        }
+        if (route === '/api/mines/config') return apiResponse(minesConfig());
+        if (route === '/api/mines/round/resume') return apiResponse(minesResumeRound(apiDb, apiUser));
+        if (route === '/api/mines/odds') return apiResponse(minesOddsForRequest(payload));
+        if (route === '/api/mines/round/start') return apiResponse(minesStartRound(apiDb, apiUser, payload));
+        if (route === '/api/mines/round/pick') return apiResponse(minesPickRound(apiDb, apiUser, payload));
+        if (route === '/api/mines/round/cashout') return apiResponse(minesCashout(apiDb, apiUser, payload));
+        return apiResponse({ error: 'not_found', message: 'Unexpected fetch: ' + route }, 404);
+      } catch (err) {
+        const acc = apiDb.prepare('SELECT tokens FROM sim_accounts WHERE user_id = 1').get();
+        return apiResponse({
+          error: err.code || 'mines',
+          code: err.code || 'MINES_ERROR',
+          message: err.message,
+          ...(err.balance != null ? { balance: err.balance } : {}),
+          ...(err.tokens != null ? { tokens: err.tokens } : {}),
+          ...(err.balanceCents != null ? { balanceCents: err.balanceCents } : {}),
+          ...(acc ? { balanceCents: Math.round(acc.tokens * 100) } : {}),
+        }, err.status || 500);
       }
-      throw new Error('Unexpected fetch: ' + url);
     }
   };
   sandbox.window = sandbox;
@@ -443,13 +530,13 @@ test('22-mines host API + SmartFox2X offline shim runs full manual, auto, cash-o
   sfs.send(new sandbox.SFS2X.ExtensionRequest('EV_CS_MINESWEEPER_SPIN', autoSpinReq, sfs.lastJoinedRoom));
   const autoRes = JSON.parse((await autoSpinP).get('body'));
   assert.equal(autoRes.isEnd, true);
-  currentBalance += autoRes.boardWin;
+  currentBalance += autoRes.boardWin + autoRes.jackPotTotalWin;
   assert.equal(autoRes.userPoint, currentBalance);
 
   // Low-balance + topup + SetPointsResult flow
   const errP = waitForCmd('EV_SC_ERROR_NOTIFY');
   const bigBetReq = new sandbox.SFS2X.SFSObject();
-  bigBetReq.putLong('totalBet', 1000000);
+  bigBetReq.putLong('totalBet', 10000);
   bigBetReq.putInt('fieldIndex', 0);
   bigBetReq.putInt('bombCount', 1);
   bigBetReq.putSFSArray('autoPicture', new sandbox.SFS2X.SFSArray());
@@ -466,12 +553,25 @@ test('22-mines host API + SmartFox2X offline shim runs full manual, auto, cash-o
   assert.ok(spParams.get('TIS') > 0);
   assert.ok(headerSyncs.length > 0);
   assert.equal(typeof balanceSyncCb, 'function');
+  assert.ok(apiCalls.some(call => call.route === '/api/mines/round/start'));
+  assert.ok(apiCalls.some(call => call.route === '/api/mines/round/pick'));
+  assert.ok(apiCalls.some(call => call.route === '/api/mines/round/cashout'));
+  assert.ok(apiCalls.filter(call => call.route === '/api/mines/round/pick' || call.route === '/api/mines/round/cashout')
+    .every(call => Number.isSafeInteger(call.payload.roundId) && call.payload.roundId > 0), 'Round actions must be tied to the server round ID');
+  assert.ok(apiCalls.every(call => call.headers.Authorization === 'Bearer tok-test'), 'Every Mines API call must use the signed-in session');
+  assert.doesNotMatch(shimCode, /Math\.random|function randInt|function createRound|bombGrid|maybeGiftTier/, 'Browser shim must not generate Mines outcomes or payouts');
+  assert.ok(apiDb.prepare("SELECT COUNT(*) c FROM sim_spins WHERE game_id = '22-mines'").get().c > 0);
+  apiDb.close();
 });
 
 test('22-mines is wired cleanly into server.js EXTRA_GAMES, site/app.js, and has zero external CDN URLs', () => {
   const srv = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
   assert.ok(srv.includes("id: '22-mines'"));
   assert.ok(srv.includes('[...MATH21, ...EXTRA_GAMES]'));
+  assert.ok(srv.includes('MATH_ALL.filter(g => enabled.has(g.id))'));
+  assert.ok(srv.includes('ROUND_BASED_GAME'));
+  const simulatorJs = fs.readFileSync(path.join(ROOT, 'site/simulator.js'), 'utf8');
+  assert.ok(simulatorJs.includes('game.roundBased || game.engine===\'mines\''), 'Single-spin simulator must route Mines to the round-based client');
   const appJs = fs.readFileSync(path.join(ROOT, 'site/app.js'), 'utf8');
   assert.ok(appJs.includes("'22-mines'"));
   const index27 = fs.readFileSync(path.join(ROOT, 'games/22-mines/27009/index.html'), 'utf8');
