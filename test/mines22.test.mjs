@@ -39,6 +39,9 @@ test('22-mines bundle assets, cover, catalog, and language pack are complete', (
     'offline/rules-2.png',
     'offline/rules-3.png',
     'offline/rules-4.png',
+    'offline/rules-5.png',
+    'offline/rules-6.png',
+    'offline/rules-7.png',
     '27009/index.html',
     '27009/style-mobile.25fc5.css',
     '27009/favicon.8de18.ico',
@@ -55,7 +58,7 @@ test('22-mines bundle assets, cover, catalog, and language pack are complete', (
   }
 
   const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  for (const page of [1, 2, 3, 4]) {
+  for (const page of [1, 2, 3, 4, 5, 6, 7]) {
     const image = fs.readFileSync(path.join(base, `offline/rules-${page}.png`));
     assert.deepEqual(image.subarray(0, 8), PNG_SIGNATURE, `Invalid paytable page image: ${page}`);
   }
@@ -243,10 +246,13 @@ test('22-mines host API + SmartFox2X offline shim runs full manual, auto, cash-o
   sandbox.openHelp({ bet: '$1.00' });
   assert.equal(helpNodes.length, 1);
   assert.match(helpNodes[0].innerHTML, /PAYTABLE/);
-  for (const page of [1, 2, 3, 4]) {
+  for (const page of [1, 2, 3, 4, 5, 6, 7]) {
     assert.ok(helpNodes[0].innerHTML.includes(`offline/rules-${page}.png`), `Missing paytable page ${page}`);
   }
   assert.doesNotMatch(hostCode, /96\.50%|(?:5|15|50|250)× Total Bet/, 'Help must not include unsupported RTP or gift payout claims');
+  assert.ok(/funds are insufficient/i.test(hostCode), 'Help should include the newly supplied Auto Game rule');
+  assert.ok(/Comparison Table rows 13 through 35/i.test(hostCode), 'Help should include the full gift-box comparison table');
+  assert.ok(/malfunction-invalidates-round notice/i.test(hostCode), 'Help should include the final validity notice');
   sandbox.closeHelp();
   assert.equal(closeHelpFired, true);
 

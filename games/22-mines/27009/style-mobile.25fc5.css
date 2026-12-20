@@ -161,10 +161,13 @@ p.footer {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: #555a63 transparent;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   background: #262930;
   -webkit-overflow-scrolling: touch;
+}
+
+#aurum-mines-help .amh-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 #aurum-mines-help .amh-page {
@@ -176,11 +179,6 @@ p.footer {
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
-}
-
-#aurum-mines-help .amh-page:nth-of-type(3),
-#aurum-mines-help .amh-page:nth-of-type(4) {
-  margin-top: 72px;
 }
 
 #aurum-mines-help .amh-footer {
