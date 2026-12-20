@@ -71,8 +71,9 @@
     const gradeLabel=grade==='exact'?'extracted local data':grade==='web'?'public rules/paytable':'approximate model';
     const reference=game.rtpReference!=null?` Public RTP ${game.rtpReference}% is shown for reference only.`:'';
     let extra=' Strip frequencies for this title were not extracted, so the model RTP may differ from the original.';
-    if(result?.approximateFeature) extra=' Base strips and paytable are extracted locally, while bonus trigger frequencies are estimated from base return and public RTP.';
-    if(grade==='exact' && !result?.approximateFeature) extra=' Uses extracted strips and paytable; extra client gamble games are not modeled separately.';
+    if(game.engine==='mines') extra=' Mines is a stateful, server-managed round. Safe-pick probabilities are exact; the board-return factor and gift odds/payouts are provisional sandbox assumptions. Play it from the catalog client.';
+    else if(result?.approximateFeature) extra=' Base strips and paytable are extracted locally, while bonus trigger frequencies are estimated from base return and public RTP.';
+    else if(grade==='exact') extra=' Uses extracted strips and paytable; extra client gamble games are not modeled separately.';
     $('#model-note').innerHTML=`<span class="grade ${esc(grade)}">${esc(gradeLabel)}</span> · ${esc(game.source||'Source not specified')}.${esc(reference+extra)} Settings target RTP does not alter individual spins.`;
   }
   async function init(){
@@ -95,7 +96,12 @@
       if(walletChannel)walletChannel.addEventListener('message',ev=>{const d=ev?.data;if(d?.type==='sim-balance'&&d.source!==simTabId)applySimBalance(d.tokens,d.nonce);});
       window.addEventListener('storage',ev=>{if(ev.key==='aurum.wallet.sync.v1'&&ev.newValue){try{const d=JSON.parse(ev.newValue);if(d?.type==='sim-balance'&&d.source!==simTabId)applySimBalance(d.tokens,d.nonce);}catch{}}});
       modelNote(game,null);
-      $('#spin').addEventListener('click',async()=>{
+      if(game.roundBased || game.engine==='mines'){
+        $('.machine-controls').hidden=true;
+        $('#round-label').textContent='Server-managed round';
+        $('#result-line').textContent='Mines uses a multi-step round with separate start, pick, and cash-out actions. Open it from the catalog to play.';
+        message('This game cannot be played through the single-spin simulator.',true);
+      } else $('#spin').addEventListener('click',async()=>{
         const button=$('#spin'), bet=Number($('#bet').value);
         $('#message').hidden=true; button.disabled=true; $('#result-line').textContent='Server is computing outcome…';
         try{

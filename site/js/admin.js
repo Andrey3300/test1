@@ -220,7 +220,7 @@ async function pageDash(main) {
   await gamesMeta();
   const canSpins = can('spins');
   const tile = (val, label, color, sub = '') => `<div class="stat" style="--sc:${color}"><b>${val}</b><span>${label}</span>${sub ? `<small>${sub}</small></div>` : '</div>'}`;
-  const spinRows = s.recentSpins.map(x => `<tr><td class="mono">${fmtDate(x.created_at)}</td><td>${esc(x.username || '#' + x.user_id)}</td><td>${esc(gameName(x.game_id))}</td><td class="num">${usd(x.bet)}</td><td class="num ${x.win > 0 ? 'pos' : ''}">${usd(x.win)}</td><td>${x.fs ? '<span class="tag gold">FS</span>' : '—'}</td>${canSpins ? `<td><button class="btn btn-ghost btn-sm" data-dspin="${x.id}" title="Verify spin by seed">${icon('shield', 13)}</button></td>` : ''}</tr>`).join('');
+  const spinRows = s.recentSpins.map(x => `<tr><td class="mono">${fmtDate(x.created_at)}</td><td>${esc(x.username || '#' + x.user_id)}</td><td>${esc(gameName(x.game_id))}</td><td class="num">${usd(x.bet)}</td><td class="num ${x.win > 0 ? 'pos' : ''}">${usd(x.win)}</td><td>${x.fs ? `<span class="tag gold">${x.game_id === '22-mines' ? 'Gift' : 'FS'}</span>` : '—'}</td>${canSpins ? `<td><button class="btn btn-ghost btn-sm" data-dspin="${x.id}" title="Verify spin by seed">${icon('shield', 13)}</button></td>` : ''}</tr>`).join('');
   const userRows = s.recentUsers.map(u => `<tr><td>${esc(u.username)}</td><td class="mono">${esc(u.email || '—')}</td><td class="num gold-t">${usd(u.tokens)}</td><td>${u.blocked ? '<span class="tag bad">blocked</span>' : '<span class="tag ok">active</span>'}</td><td class="mono">${fmtDate(u.created_at)}</td></tr>`).join('');
   const topRows = s.topGames.map(g => {
     const ggr = g.b - g.w;
@@ -239,7 +239,7 @@ async function pageDash(main) {
   </div>
   <div class="grid-2">
     <div class="card"><div class="card-h">${icon('history', 15)} Recent Spins</div>
-      <div class="table-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Player</th><th>Game</th><th class="num">Bet</th><th class="num">Win</th><th>FS</th>${canSpins ? '<th></th>' : ''}</tr></thead>
+      <div class="table-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Player</th><th>Game</th><th class="num">Bet</th><th class="num">Win</th><th>Feature</th>${canSpins ? '<th></th>' : ''}</tr></thead>
       <tbody>${spinRows || `<tr><td colspan="${canSpins ? 7 : 6}" class="empty">No spins yet</td></tr>`}</tbody></table></div></div>
     <div class="card"><div class="card-h">${icon('users', 15)} New Players</div>
       <div class="table-wrap"><table class="tbl"><thead><tr><th>Username</th><th>Email</th><th class="num">Balance</th><th>Status</th><th>Created</th></tr></thead>
@@ -425,29 +425,33 @@ async function pageGames(main) {
   const r = await api('/api/admin/games', null, 'GET');
   GAMES_META = r.games;
   const act = can('games', 2);
-  const engTag = e => e === 'lines' ? '<span class="tag info">lines</span>' : e === 'cluster' ? '<span class="tag violet">cluster</span>' : e === 'ways' ? '<span class="tag info">ways</span>' : '<span class="tag gold">tumble</span>';
+  const engTag = e => e === 'lines' ? '<span class="tag info">lines</span>' : e === 'cluster' ? '<span class="tag violet">cluster</span>' : e === 'ways' ? '<span class="tag info">ways</span>' : e === 'mines' ? '<span class="tag gold">mines</span>' : '<span class="tag gold">tumble</span>';
   const gradeTag = gr => gr === 'exact' ? '<span class="tag ok" title="Exact extracted base reel strips and paytable; separate bonus modes may be excluded">exact base</span>' : gr === 'web' ? '<span class="tag info" title="Public provider paytable, unverified locally">web math</span>' : '<span class="tag warn" title="Estimated/approximate parameters">approx math</span>';
   const payRow = g => {
     const head = g.bandLabels ? g.bandLabels.join(' / ') + ' sym.' : '3 / 4 / 5 sym.';
-    const syms = g.syms.map(s => `${esc(s.n)}: ${s.pay.join('/')}`).join(' · ');
+    const syms = (g.syms || []).map(s => `${esc(s.n)}: ${(s.pay || []).join('/')}`).join(' · ');
+    const genericMath = `<div><b>${head}</b> → ${syms} (${g.payBasis === 'line' ? '×line' : '×bet'})</div>
+      ${g.scatter && g.scatter.pay && g.scatter.pay.length ? `<div>Scatter ${esc(g.scatter.n)}: ${g.scatter.pay.join('/')} ×bet</div>` : (g.scatter ? `<div>${esc(g.scatter.n)}</div>` : '')}`;
+    const minesMath = g.engine === 'mines'
+      ? `<div>Board multipliers use the exact without-replacement survival probability for the selected board and mine count; server settles every round.</div>`
+      : genericMath;
     return `<details style="margin-top:5px"><summary style="cursor:pointer;font-size:11px;color:var(--dim)">math &amp; rules</summary>
       <div style="font-size:11px;line-height:1.55;color:var(--dim);margin-top:4px">
-      <div><b>${head}</b> → ${syms} (${g.payBasis === 'line' ? '×line' : '×bet'})</div>
-      ${g.scatter && g.scatter.pay && g.scatter.pay.length ? `<div>Scatter ${esc(g.scatter.n)}: ${g.scatter.pay.join('/')} ×bet</div>` : (g.scatter ? `<div>${esc(g.scatter.n)}</div>` : '')}
-      <div>${esc(g.fs)}</div><div>${esc(g.specials)}</div>
-      <div style="color:var(--faint)">Volatility: ${esc(g.vol)} · max ×${g.maxWinX}${g.hitFreq ? ' · hit ' + g.hitFreq + '%' : ''} · source: ${esc(g.source)}</div>
+      ${minesMath}
+      <div>${esc(g.fs || '')}</div><div>${esc(g.specials || '')}</div>
+      <div style="color:var(--faint)">Volatility: ${esc(g.vol || 'Not recovered')}${g.maxWinX != null ? ' · max ×' + g.maxWinX : ''}${g.hitFreq ? ' · hit ' + g.hitFreq + '%' : ''} · source: ${esc(g.source || 'not specified')}</div>
       </div></details>`;
   };
   const canLab = can('lab');
   const rows = r.games.map(g => {
-    const rtpCls = g.simRtp == null ? '' : Math.abs(g.simRtp - g.rtpPub) <= 3 ? 'pos' : 'neg';
+    const rtpCls = g.simRtp == null || g.rtpPub == null ? '' : Math.abs(g.simRtp - g.rtpPub) <= 3 ? 'pos' : 'neg';
     return `<tr data-g="${g.id}">
     <td><b>${esc(g.name)}</b> ${gradeTag(g.grade)}<div style="font-size:10.5px;color:var(--faint)">${esc(g.provider)} · ${esc(g.summary)}</div>${payRow(g)}</td>
     <td>${engTag(g.engine)}</td>
     <td><button class="switch ${g.enabled ? 'on' : ''}" data-en="${g.id}" ${act ? '' : 'disabled'} title="Enable/disable in catalog"></button></td>
     <td class="num ${rtpCls}">${g.simRtp == null ? '—' : g.simRtp.toFixed(1) + '%'}</td>
     <td class="num">${fmtInt(g.simSpins)}</td>
-    <td class="num">${g.rtpPub}%</td>
+    <td class="num">${g.rtpPub == null ? '—' : g.rtpPub + '%'}</td>
     <td>${g.enabled ? '<span class="tag ok">enabled</span>' : '<span class="tag bad">hidden</span>'}</td>
     <td>${canLab ? `<button class="btn btn-ghost btn-sm" data-lab="${g.id}" title="Open in RTP Lab">${icon('flask', 13)} Lab</button>` : ''}</td>
   </tr>`;
@@ -475,7 +479,7 @@ async function pageGames(main) {
 
 /* ================= lab ================= */
 
-const LAB = { gameId: '01-fortune-tiger', spins: 10000, bet: 1, mode: 'normal', seed: '', result: null };
+const LAB = { gameId: '01-fortune-tiger', spins: 10000, bet: 1, mode: 'normal', seed: '', result: null, fieldIndex: 0, bombCount: 1, cashoutAfter: 1 };
 
 function syncLabFormOptions(main, state, ids) {
   const cfg = getGameCfg(state.gameId);
@@ -593,7 +597,15 @@ async function pageLab(main, params = {}) {
         <div class="fld"><label>Game</label><select class="inp" id="lab-game" ${act ? '' : 'disabled'}>${gameOpts}</select></div>
         <div class="set-grid">
           <div class="fld"><label>Base Bet</label><select class="inp" id="lab-bet" ${act ? '' : 'disabled'}></select></div>
-          <div class="fld"><label>Mode / Feature Buy</label><select class="inp" id="lab-mode" ${act ? '' : 'disabled'}></select></div>
+          <div class="fld" id="lab-mode-wrap"><label>Mode / Feature Buy</label><select class="inp" id="lab-mode" ${act ? '' : 'disabled'}></select></div>
+        </div>
+        <div id="lab-mines-controls" hidden>
+          <div class="set-grid">
+            <div class="fld"><label>Board size</label><select class="inp" id="lab-mines-field" ${act ? '' : 'disabled'}></select></div>
+            <div class="fld"><label>Mine count</label><select class="inp" id="lab-mines-bombs" ${act ? '' : 'disabled'}></select></div>
+            <div class="fld"><label>Cashout target</label><select class="inp" id="lab-mines-cashout" ${act ? '' : 'disabled'}></select></div>
+          </div>
+          <div class="hint" style="margin:-6px 0 12px">Simulation policy: pick fixed cells in row-major order, then cash out after the selected number of safe picks. Any mine ends the round. This policy is replayable from the saved seed.</div>
         </div>
         <div class="hint" id="lab-cost-hint" style="margin:-6px 0 12px"></div>
         <div class="fld"><label>Seed (blank = random)</label>
@@ -624,15 +636,41 @@ async function pageLab(main, params = {}) {
       <div class="fld"><label>Base Bet</label><select class="inp" id="vf-bet"></select></div>
       <div class="fld"><label>Mode</label><select class="inp" id="vf-mode"></select></div>
     </div>
-    <div class="fld"><label>Seed (server:client:nonce, lab:seed:index:mode, or #spinId)</label><input class="inp mono" id="vf-seed" value="${esc(params.seed || '')}" placeholder="serverSeed:clientSeed:nonce or lab:abc123:42:normal or #125"></div>
+    <div class="fld"><label>Seed (server:client:nonce, lab:seed:index:mode[:Mines settings], or #spinId)</label><input class="inp mono" id="vf-seed" value="${esc(params.seed || '')}" placeholder="server:client:nonce or lab:seed:42:normal[:m0:1:1] or #125"></div>
     <button class="btn btn-acc" id="vf-run">${icon('shield', 15)} Replay Spin</button>
     <div id="vf-result" style="margin-top:14px"></div>
   </div></div>
   <div class="card"><div class="card-h">${icon('history', 15)} Simulation Run History <span class="sub">saved in database</span></div><div id="lab-runs-wrap"></div></div>`;
 
   const vfState = { gameId: LAB.gameId, bet: LAB.bet, mode: LAB.mode };
+  const updateMinesControls = () => {
+    const isMines = LAB.gameId === '22-mines';
+    const wrap = main.querySelector('#lab-mines-controls');
+    const modeWrap = main.querySelector('#lab-mode-wrap');
+    wrap.hidden = !isMines;
+    modeWrap.hidden = isMines;
+    if (!isMines) return;
+    const cfg = getGameCfg(LAB.gameId);
+    const boardSizes = cfg.boardSizes || [3, 4, 5, 6];
+    const bombLimits = cfg.bombLimits || [8, 15, 24, 35];
+    const fieldSel = main.querySelector('#lab-mines-field');
+    LAB.fieldIndex = Math.max(0, Math.min(boardSizes.length - 1, Number(LAB.fieldIndex) || 0));
+    fieldSel.innerHTML = boardSizes.map((n, i) => `<option value="${i}" ${i === LAB.fieldIndex ? 'selected' : ''}>${n}×${n}</option>`).join('');
+    const fieldIndex = Number(fieldSel.value);
+    const maxBombs = bombLimits[fieldIndex] || 1;
+    LAB.bombCount = Math.max(1, Math.min(maxBombs, Math.floor(Number(LAB.bombCount) || 1)));
+    const bombSel = main.querySelector('#lab-mines-bombs');
+    bombSel.innerHTML = Array.from({ length: maxBombs }, (_, i) => i + 1)
+      .map(count => `<option value="${count}" ${count === LAB.bombCount ? 'selected' : ''}>${count}</option>`).join('');
+    const maxSafe = boardSizes[fieldIndex] * boardSizes[fieldIndex] - LAB.bombCount;
+    LAB.cashoutAfter = Math.max(1, Math.min(maxSafe, Math.floor(Number(LAB.cashoutAfter) || 1)));
+    const cashSel = main.querySelector('#lab-mines-cashout');
+    cashSel.innerHTML = Array.from({ length: maxSafe }, (_, i) => i + 1)
+      .map(count => `<option value="${count}" ${count === LAB.cashoutAfter ? 'selected' : ''}>${count === maxSafe ? `Full clear (${count} safe picks)` : `${count} safe pick${count === 1 ? '' : 's'}`}</option>`).join('');
+  };
   const updateLabControls = () => {
     const cfg = syncLabFormOptions(main, LAB, { bet: '#lab-bet', mode: '#lab-mode' });
+    updateMinesControls();
     const modeObj = cfg.modes.find(m => m.id === LAB.mode) || cfg.modes[0];
     const maxSp = modeObj?.buy ? 25000 : 100000;
     const cost = Math.round((Number(LAB.bet) * (modeObj?.mult || 1)) * 100) / 100;
@@ -679,7 +717,7 @@ async function pageLab(main, params = {}) {
       <td><b>${esc(gameName(run.gameId))}</b><div style="font-size:10.5px;color:var(--faint)">${esc(run.mode)} · bet ${usd(run.bet)} (${usd(run.costPerSpin)})</div></td>
       <td class="num">${fmtInt(run.spins)}</td>
       <td class="num gold-t"><b>${run.totalRtp.toFixed(2)}%</b></td>
-      <td class="num">${run.hitPct.toFixed(1)}% / ${run.fsPct.toFixed(2)}%</td>
+      <td class="num">${run.hitPct.toFixed(1)}% / ${run.fsPct.toFixed(2)}% ${run.gameId === '22-mines' ? 'gift' : 'FS'}</td>
       <td class="num">${run.maxWinX.toFixed(1)}×</td>
       <td class="mono">${esc(run.seed)}</td>
       <td><div class="acts">
@@ -688,7 +726,7 @@ async function pageLab(main, params = {}) {
       </div></td>
     </tr>`).join('');
     wrap.innerHTML = `<div class="table-wrap"><table class="tbl">
-      <thead><tr><th>Time</th><th>Game / Mode</th><th class="num">Spins</th><th class="num">RTP</th><th class="num">Hit / FS</th><th class="num">Max</th><th>Seed</th><th></th></tr></thead>
+      <thead><tr><th>Time</th><th>Game / Mode</th><th class="num">Spins</th><th class="num">RTP</th><th class="num">Hit / Feature</th><th class="num">Max</th><th>Seed</th><th></th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
     wrap.querySelectorAll('[data-run-load]').forEach(b => b.addEventListener('click', () => {
       const run = LAB_RUNS[Number(b.dataset.runLoad)];
@@ -698,6 +736,9 @@ async function pageLab(main, params = {}) {
       LAB.mode = run.mode || 'normal';
       LAB.spins = run.spins;
       LAB.seed = run.seed;
+      LAB.fieldIndex = Number(run.options?.fieldIndex ?? 0);
+      LAB.bombCount = Number(run.options?.bombCount ?? 1);
+      LAB.cashoutAfter = Number(run.options?.cashoutAfter ?? 1);
       main.querySelector('#lab-game').value = LAB.gameId;
       main.querySelector('#lab-seed').value = LAB.seed;
       updateLabControls();
@@ -707,10 +748,14 @@ async function pageLab(main, params = {}) {
         gameName: g?.name || run.gameId,
         engine: g?.engine || '',
         grade: g?.grade || 'approx',
-        rtpPub: g?.rtpPub || 96,
+        rtpPub: g?.rtpPub ?? null,
         maxWinStakeX: run.bet > 0 ? Math.round((run.maxWinX * run.costPerSpin / run.bet) * 100) / 100 : run.maxWinX,
         measured: { spins: g?.simSpins || 0, rtp: g?.simRtp ?? null },
-        modeLabel: getGameCfg(run.gameId).modes.find(m => m.id === run.mode)?.label || run.mode,
+        modeLabel: run.gameId === '22-mines'
+          ? `${(getGameCfg(run.gameId).boardSizes || [3,4,5,6])[run.options?.fieldIndex ?? 0]}×${(getGameCfg(run.gameId).boardSizes || [3,4,5,6])[run.options?.fieldIndex ?? 0]}, ${run.options?.bombCount ?? 1} mines, cash out after ${run.options?.cashoutAfter ?? 1} safe picks`
+          : getGameCfg(run.gameId).modes.find(m => m.id === run.mode)?.label || run.mode,
+        modelAssumptions: run.gameId === '22-mines' ? g?.specials || null : null,
+        featureRateLabel: run.gameId === '22-mines' ? 'Gift hit rate' : 'Bonus rate',
       };
       LAB.result = loaded;
       drawLabResult(main.querySelector('#lab-result'), loaded, main);
@@ -736,6 +781,9 @@ async function pageLab(main, params = {}) {
   });
   main.querySelector('#lab-bet').addEventListener('change', e => { LAB.bet = Number(e.target.value); updateLabControls(); });
   main.querySelector('#lab-mode').addEventListener('change', e => { LAB.mode = e.target.value; updateLabControls(); });
+  main.querySelector('#lab-mines-field').addEventListener('change', e => { LAB.fieldIndex = Number(e.target.value); LAB.bombCount = 1; LAB.cashoutAfter = 1; updateMinesControls(); });
+  main.querySelector('#lab-mines-bombs').addEventListener('change', e => { LAB.bombCount = Number(e.target.value); updateMinesControls(); });
+  main.querySelector('#lab-mines-cashout').addEventListener('change', e => { LAB.cashoutAfter = Number(e.target.value); });
   main.querySelector('#lab-seed').addEventListener('input', e => LAB.seed = e.target.value);
   main.querySelector('#lab-rand').addEventListener('click', () => { LAB.seed = Math.random().toString(36).slice(2, 10); main.querySelector('#lab-seed').value = LAB.seed; });
   main.querySelector('#lab-spins').addEventListener('input', e => setSpins(e.target.value));
@@ -747,7 +795,13 @@ async function pageLab(main, params = {}) {
     btn.disabled = true; status.innerHTML = '<div class="spinner" style="margin:0"></div>';
     main.querySelector('#lab-result').innerHTML = '';
     try {
-      const r = await api('/api/admin/lab/simulate', { gameId: LAB.gameId, spins: LAB.spins, bet: LAB.bet, mode: LAB.mode, seed: LAB.seed });
+      const simBody = { gameId: LAB.gameId, spins: LAB.spins, bet: LAB.bet, mode: LAB.mode, seed: LAB.seed };
+      if (LAB.gameId === '22-mines') {
+        simBody.fieldIndex = LAB.fieldIndex;
+        simBody.bombCount = LAB.bombCount;
+        simBody.cashoutAfter = LAB.cashoutAfter;
+      }
+      const r = await api('/api/admin/lab/simulate', simBody);
       LAB.result = r; LAB.seed = r.seed;
       main.querySelector('#lab-seed').value = r.seed;
       status.innerHTML = `${icon('check', 14)} ${fmtInt(r.spins)} spins (${esc(r.modeLabel || r.mode)}) in <b>${r.ms} ms</b> · seed <span class="mono">${esc(r.seed)}</span>`;
@@ -789,18 +843,23 @@ async function pageLab(main, params = {}) {
 
 function drawLabResult(box, r, main) {
   if (r.engine21) {
+    const featureRateLabel = r.featureRateLabel || 'bonus rate';
+    const featureBadgeLabel = r.gameId === '22-mines' ? 'Gift' : 'FS';
+    const rtpReference = r.rtpPub == null
+      ? (r.gameId === '22-mines' ? 'No official RTP reference is provided by the supplied Mines rules.' : 'No public RTP reference is available for this model.')
+      : `Public theoretical reference: <b class="gold-t">${r.rtpPub}%</b>.`;
     const entries = Object.entries(r.buckets || {});
     const total = entries.reduce((s, [, n]) => s + Number(n || 0), 0) || 1;
     const distribution = entries.map(([name, n]) => `<div style="display:grid;grid-template-columns:90px 1fr 72px;gap:10px;align-items:center;margin:8px 0;font-size:12px"><span>${esc(name)}</span><div style="height:10px;background:#0c1524;border-radius:8px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(0, Math.min(100, Number(n || 0) / total * 100))}%;background:var(--blue);border-radius:8px"></i></div><b style="text-align:right">${(Number(n || 0) / total * 100).toFixed(2)}%</b></div>`).join('');
     const notableHtml = Array.isArray(r.notableSpins) && r.notableSpins.length
       ? `<div class="card" style="margin-top:14px"><div class="card-h">${icon('sparkles', 14)} Notable Sample Spins <span class="sub">click to verify by seed</span></div>
-          <div class="table-wrap"><table class="tbl"><thead><tr><th>Spin #</th><th>Tag</th><th class="num">Win</th><th class="num">Multiplier</th><th>FS</th><th>Seed</th><th></th></tr></thead>
+          <div class="table-wrap"><table class="tbl"><thead><tr><th>Spin #</th><th>Tag</th><th class="num">Win</th><th class="num">Multiplier</th><th>${featureBadgeLabel}</th><th>Seed</th><th></th></tr></thead>
           <tbody>${r.notableSpins.map((ns, idx) => `<tr>
             <td class="mono">#${fmtInt(ns.index)}</td>
             <td><span class="tag ${ns.win > 0 ? 'gold' : 'dim'}">${esc(ns.tag || 'Spin')}</span></td>
             <td class="num ${ns.win > 0 ? 'pos' : ''}"><b>${usd(ns.win)}</b></td>
             <td class="num">${Number(ns.x || 0).toFixed(2)}×</td>
-            <td>${ns.fs ? '<span class="tag gold">FS</span>' : '—'}</td>
+            <td>${ns.fs ? `<span class="tag gold">${featureBadgeLabel}</span>` : '—'}</td>
             <td class="mono" style="max-width:220px;overflow:hidden;text-overflow:ellipsis" title="${esc(ns.seed)}">${esc(ns.seed)}</td>
             <td><div class="acts">
               <button type="button" class="btn btn-ghost btn-sm" data-ns-ver="${idx}">${icon('shield', 13)} Verify</button>
@@ -812,18 +871,18 @@ function drawLabResult(box, r, main) {
       <div class="rtp-dial">
         <div class="rtp-big gold-t">${r.totalRtp.toFixed(2)}<small>%</small></div>
         <div><div style="font-size:14px;font-weight:700">Sample RTP (total payout / total spin cost)</div>
-        <div style="color:var(--dim);font-size:12px">95% confidence interval: <b>${r.ci95?.[0] ?? '—'}%–${r.ci95?.[1] ?? '—'}%</b>. Public theoretical reference: <b class="gold-t">${r.rtpPub}%</b>. Runtime: <b>${r.ms} ms</b>.</div></div>
+        <div style="color:var(--dim);font-size:12px">95% confidence interval: <b>${r.ci95?.[0] ?? '—'}%–${r.ci95?.[1] ?? '—'}%</b>. ${rtpReference} Runtime: <b>${r.ms} ms</b>.</div></div>
       </div>
       <div class="stat-cards">
         <div class="stat-card"><b>${r.hitPct.toFixed(2)}%</b><span>hit frequency</span></div>
-        <div class="stat-card"><b>${r.fsPct.toFixed(2)}%</b><span>bonus rate${r.fsPct > 0 ? ` (≈ 1 in ${Math.max(1, Math.round(100 / r.fsPct))})` : ''}</span></div>
+        <div class="stat-card"><b>${r.fsPct.toFixed(2)}%</b><span>${featureRateLabel}${r.fsPct > 0 ? ` (≈ 1 in ${Math.max(1, Math.round(100 / r.fsPct))})` : ''}</span></div>
         <div class="stat-card"><b>${fmtInt(r.spins)}</b><span>simulated spins</span></div>
         <div class="stat-card"><b>${r.maxWinX.toFixed(2)}×</b><span>max win vs cost${r.maxWinStakeX && Math.abs(r.maxWinStakeX - r.maxWinX) > 0.01 ? ` (${r.maxWinStakeX.toFixed(1)}× vs base)` : ''}</span></div>
         <div class="stat-card"><b>${r.measured?.rtp == null ? '—' : r.measured.rtp + '%'}</b><span>live spins RTP (${fmtInt(r.measured?.spins || 0)})</span></div>
       </div>
       <div class="card" style="margin-top:14px"><div class="card-h">Payout Distribution per Spin <span class="sub">relative to spin cost</span></div><div class="card-b">${distribution}</div></div>
       ${notableHtml}
-      <div style="font-size:12px;color:var(--dim);line-height:1.6;margin-top:10px">Model grade: <b>${r.grade === 'exact' ? 'extracted local data' : r.grade === 'web' ? 'public payouts' : 'approximate model'}</b>. ${r.featureRateEstimated ? 'Bonus trigger rate is estimated from base strips and public RTP.' : ''}</div>
+      <div style="font-size:12px;color:var(--dim);line-height:1.6;margin-top:10px">Model grade: <b>${r.grade === 'exact' ? 'extracted local data' : r.grade === 'web' ? 'public payouts' : 'approximate model'}</b>. ${r.modelAssumptions ? esc(r.modelAssumptions) : (r.featureRateEstimated ? 'Bonus trigger rate is estimated from base strips and public RTP.' : '')}</div>
       </div></div>`;
     box.querySelectorAll('[data-ns-ver]').forEach(btn => btn.addEventListener('click', () => {
       const ns = r.notableSpins[Number(btn.dataset.nsVer)];
@@ -876,7 +935,7 @@ async function pageSpins(main, params) {
     <td class="num">${usd(s.bet)}</td>
     <td class="num ${s.win > 0 ? 'pos' : ''}">${usd(s.win)}</td>
     <td class="num ${net >= 0 ? 'pos' : 'neg'}">${signedUsd(net)}</td>
-    <td>${s.fs ? '<span class="tag gold">FS</span>' : '—'}</td>
+    <td>${s.fs ? `<span class="tag gold">${s.game_id === '22-mines' ? 'Gift' : 'FS'}</span>` : '—'}</td>
     <td><span class="tag ${s.model_grade==='exact'||s.model_grade==='native'?'ok':'warn'}">${s.model_grade==='exact'?'extracted':s.model_grade==='native'?'native reels':s.model_grade==='web'?'public':'approx'}</span></td>
     <td class="mono" title="${esc(s.seed)}">${esc((s.seed || '').slice(0, 18))}${(s.seed || '').length > 18 ? '…' : ''} ${s.seedRecorded ? '<span class="tag ok" style="padding:1px 5px;font-size:9.5px">saved</span>' : ''}</td>
     <td><button class="btn btn-ghost btn-sm" data-verify="${s.id}" title="Replay &amp; verify">${icon('shield', 13)} Verify</button></td>

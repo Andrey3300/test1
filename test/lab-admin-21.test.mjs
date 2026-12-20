@@ -193,10 +193,15 @@ test('Admin Lab + 21-game Spin Seed Recording & Replay Verification', { timeout:
   });
   assert.equal(modSim.status, 403);
 
-  // 3. Config & games endpoints cover all 21 games
+  // 3. Config & games endpoints cover all 21 slot models plus Mines.
   const gamesRes = await reqJson(base, '/api/admin/games', { token: admToken });
   assert.equal(gamesRes.status, 200);
-  assert.equal(gamesRes.data.games.length, 21);
+  assert.equal(gamesRes.data.games.length, 22);
+  const minesGame = gamesRes.data.games.find(g => g.id === '22-mines');
+  assert.equal(minesGame.engine, 'mines');
+  assert.equal(minesGame.rtpPub, null, 'The supplied Mines rules do not establish official RTP');
+  assert.ok(minesGame.labConfig.boardSizes.includes(6));
+  assert.deepEqual(minesGame.labConfig.bombLimits, [8, 15, 24, 35]);
   for (const g of gamesRes.data.games) {
     assert.ok(g.labConfig?.bets?.length >= 1, `${g.id} missing labConfig.bets`);
     assert.ok(g.labConfig?.modes?.length >= 1, `${g.id} missing labConfig.modes`);
@@ -219,6 +224,64 @@ test('Admin Lab + 21-game Spin Seed Recording & Replay Verification', { timeout:
     method: 'POST', token: pToken, body: { amount: 10000, requestId: 'topup_seedplayer_1' },
   });
   assert.equal(topup.status, 200);
+
+  const simGames = await reqJson(base, '/api/sim/games');
+  assert.equal(simGames.status, 200);
+  const simMines = simGames.data.games.find(g => g.id === '22-mines');
+  assert.equal(simMines?.engine, 'mines');
+  assert.equal(simMines?.roundBased, true);
+  assert.equal(simMines?.rtpReference, null);
+  const genericMinesSpin = await reqJson(base, '/api/sim/spin', {
+    method: 'POST', token: pToken, body: { game: '22-mines', bet: 1 },
+  });
+  assert.equal(genericMinesSpin.status, 400);
+  assert.equal(genericMinesSpin.data.code, 'ROUND_BASED_GAME');
+
+  const minesNoAuth = await reqJson(base, '/api/mines/round/start', {
+    method: 'POST', body: { bet: 1, fieldIndex: 0, bombCount: 1 },
+  });
+  assert.equal(minesNoAuth.status, 401);
+  const minesCfg = await reqJson(base, '/api/mines/config', { token: pToken });
+  assert.equal(minesCfg.status, 200);
+  assert.deepEqual(minesCfg.data.probData.fieldSize, [3, 4, 5, 6]);
+  assert.equal(minesCfg.data.probData.initialGiftSpotTable.length, 35);
+
+  const minesBefore = await reqJson(base, '/api/sim/account', { token: pToken });
+  const minesStartBody = { bet: 1, fieldIndex: 0, bombCount: 1, requestId: 'mines-server-round-1' };
+  const minesStart = await reqJson(base, '/api/mines/round/start', { method: 'POST', token: pToken, body: minesStartBody });
+  assert.equal(minesStart.status, 200, JSON.stringify(minesStart.data));
+  assert.equal(minesStart.data.tokens, Math.round((minesBefore.data.tokens - 1) * 100) / 100);
+  assert.equal('bombGrid' in minesStart.data, false, 'Server must not send hidden mine locations to the browser');
+  assert.equal('giftAtStep' in minesStart.data, false, 'Server must not send future gift outcomes to the browser');
+  const minesStartRetry = await reqJson(base, '/api/mines/round/start', { method: 'POST', token: pToken, body: minesStartBody });
+  assert.equal(minesStartRetry.status, 200);
+  assert.equal(minesStartRetry.data.idempotent, true);
+  assert.equal(minesStartRetry.data.tokens, minesStart.data.tokens, 'Retry must not debit a second bet');
+  const staleMinesCashout = await reqJson(base, '/api/mines/round/cashout', { method: 'POST', token: pToken, body: { roundId: minesStart.data.roundId + 1 } });
+  assert.equal(staleMinesCashout.status, 409, 'A stale tab must not cash out a different round');
+  assert.equal(staleMinesCashout.data.code, 'STALE_ROUND');
+  const staleMinesPick = await reqJson(base, '/api/mines/round/pick', { method: 'POST', token: pToken, body: { roundId: minesStart.data.roundId + 1, colIndex: 0, rowIndex: 0 } });
+  assert.equal(staleMinesPick.status, 409, 'A stale tab must not pick on a different round');
+  assert.equal(staleMinesPick.data.code, 'STALE_ROUND');
+  const prematureCashout = await reqJson(base, '/api/mines/round/cashout', { method: 'POST', token: pToken, body: { roundId: minesStart.data.roundId } });
+  assert.equal(prematureCashout.status, 409, 'Take Win requires at least one pick');
+  const invalidMinesPick = await reqJson(base, '/api/mines/round/pick', { method: 'POST', token: pToken, body: { roundId: minesStart.data.roundId, colIndex: -1, rowIndex: 0 } });
+  assert.equal(invalidMinesPick.status, 400);
+  const minesPick = await reqJson(base, '/api/mines/round/pick', { method: 'POST', token: pToken, body: { roundId: minesStart.data.roundId, colIndex: 0, rowIndex: 0 } });
+  assert.equal(minesPick.status, 200, JSON.stringify(minesPick.data));
+  const minesFinal = minesPick.data.isEnd
+    ? minesPick
+    : await reqJson(base, '/api/mines/round/cashout', { method: 'POST', token: pToken, body: { roundId: minesStart.data.roundId } });
+  assert.equal(minesFinal.status, 200);
+  assert.equal(minesFinal.data.isEnd, true);
+  assert.equal(typeof minesFinal.data.id, 'number');
+  assert.ok(minesFinal.data.result.modelAssumptions.includes('provisional sandbox values'));
+  const minesReplay = await reqJson(base, '/api/admin/lab/verify', {
+    method: 'POST', token: admToken, body: { spinId: minesFinal.data.id },
+  });
+  assert.equal(minesReplay.status, 200, JSON.stringify(minesReplay.data));
+  assert.equal(minesReplay.data.matched, true, 'Mines server round must replay against the recorded payout');
+  assert.equal(minesReplay.data.totalWin, minesFinal.data.win);
 
   const recordedIds = [];
   for (let i = 0; i < MATH21.length; i++) {
@@ -305,6 +368,26 @@ test('Admin Lab + 21-game Spin Seed Recording & Replay Verification', { timeout:
       assert.ok(Math.abs(topVer.data.totalWin - top.win) < 0.011, `Notable spin mismatch for ${g.id}/${mode.id}: ${topVer.data.totalWin} vs ${top.win}`);
     }
   }
+
+  // Mines now uses the shared server engine/Lab with an explicit board, mine count, and cashout strategy.
+  const minesLab = await reqJson(base, '/api/admin/lab/simulate', {
+    method: 'POST', token: admToken,
+    body: { gameId: '22-mines', spins: 250, bet: 1, mode: 'normal', seed: 'ci-lab-mines', fieldIndex: 0, bombCount: 1, cashoutAfter: 8 },
+  });
+  assert.equal(minesLab.status, 200, JSON.stringify(minesLab.data));
+  assert.equal(minesLab.data.engine21, true);
+  assert.equal(minesLab.data.engine, 'mines');
+  assert.equal(minesLab.data.rtpPub, null, 'Do not invent an official Mines RTP reference');
+  assert.deepEqual(minesLab.data.options, { fieldIndex: 0, bombCount: 1, cashoutAfter: 8 });
+  assert.equal(minesLab.data.featureRateLabel, 'Gift hit rate');
+  assert.match(minesLab.data.modelAssumptions, /provisional sandbox values/);
+  const minesLabTop = minesLab.data.notableSpins[0];
+  const minesLabReplay = await reqJson(base, '/api/admin/lab/verify', {
+    method: 'POST', token: admToken,
+    body: { gameId: '22-mines', seed: minesLabTop.seed, bet: 1, mode: 'normal' },
+  });
+  assert.equal(minesLabReplay.status, 200, JSON.stringify(minesLabReplay.data));
+  assert.ok(Math.abs(minesLabReplay.data.totalWin - minesLabTop.win) < 0.011);
 
   // High-spin benchmark run (50k spins) on 01-fortune-tiger
   const bigSim = await reqJson(base, '/api/admin/lab/simulate', {
