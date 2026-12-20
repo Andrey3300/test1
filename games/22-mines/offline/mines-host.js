@@ -122,11 +122,16 @@
   };
 
   var helpEl = null;
+  var helpKeyHandler = null;
   window.closeHelp = function () {
     if (helpEl && helpEl.parentNode) {
       helpEl.parentNode.removeChild(helpEl);
     }
+    if (helpKeyHandler && typeof window.removeEventListener === 'function') {
+      window.removeEventListener('keydown', helpKeyHandler);
+    }
     helpEl = null;
+    helpKeyHandler = null;
     if (typeof window.onClickCloseHelp === 'function') {
       try {
         window.onClickCloseHelp();
@@ -134,46 +139,37 @@
     }
   };
 
-  window.openHelp = function (info) {
+  window.openHelp = function () {
     window.closeHelp();
-    var betText = info && info.bet ? info.bet : '$1.00';
     var wrap = document.createElement('div');
     wrap.id = 'aurum-mines-help';
     wrap.innerHTML = [
-      '<div class="amh-card">',
-      '  <h2>MINES — Rules &amp; Paytable</h2>',
-      '  <p>Select your grid size (<strong>3×3</strong>, <strong>4×4</strong>, <strong>5×5</strong>, or <strong>6×6</strong>), set your number of mines and stake (current bet: <strong>' + String(betText).replace(/[<>&"]/g, '') + '</strong>), then uncover safe star tiles to build your multiplier.</p>',
-      '  <h3>How to Play</h3>',
-      '  <ul>',
-      '    <li>Press <strong>BET</strong> to start a manual round, or switch to <strong>AUTO</strong> to pre-select tiles for automatic rounds.</li>',
-      '    <li>Each safe tile increases your current win multiplier along the step ladder at the top of the board.</li>',
-      '    <li>Click <strong>CASH OUT</strong> after any safe reveal to collect your accumulated payout immediately.</li>',
-      '    <li>Uncovering a bomb ends the round and forfeits the round stake.</li>',
-      '  </ul>',
-      '  <h3>Bonus Gift Boxes</h3>',
-      '  <p>Milestone tiles can reveal Gift Boxes awarding instant bonus jackpots scaled to your bet:</p>',
-      '  <div class="amh-grid">',
-      '    <div class="amh-pill"><strong>MINI</strong>5× Total Bet</div>',
-      '    <div class="amh-pill"><strong>MINOR</strong>15× Total Bet</div>',
-      '    <div class="amh-pill"><strong>MAJOR</strong>50× Total Bet</div>',
-      '    <div class="amh-pill"><strong>GRAND</strong>250× Total Bet</div>',
-      '  </div>',
-      '  <h3>Game Specifications</h3>',
-      '  <p>Theoretical RTP: <strong>96.50%</strong> · Multipliers scale dynamically with grid size and mine count.</p>',
-      '  <button type="button" class="amh-close" id="aurum-mines-help-close">Close</button>',
-      '</div>'
+      '  <section class="amh-panel" role="dialog" aria-modal="true" aria-labelledby="aurum-mines-help-title">',
+      '    <header class="amh-header"><h1 id="aurum-mines-help-title">PAYTABLE</h1></header>',
+      '    <div class="amh-scroll" tabindex="0" aria-label="Mines game rules">',
+      '      <!-- Original paytable artwork and wording, restored from the supplied game captures. -->',
+      '      <img class="amh-page" src="' + gameRoot + 'offline/rules-1.png" alt="Basic rules: choose a 3 by 3, 4 by 4, 5 by 5, or 6 by 6 board, set the mine count, and avoid mines to receive rewards">',
+      '      <img class="amh-page" src="' + gameRoot + 'offline/rules-2.png" alt="More mines increase difficulty and bonus speed. After starting, Take Win collects accumulated multiplier rewards after at least one square is selected">',
+      '      <img class="amh-page" src="' + gameRoot + 'offline/rules-3.png" alt="Random flips an unopened tile. Auto opens selected squares simultaneously. A network disconnect automatically cashes out and ends the game">',
+      '      <img class="amh-page" src="' + gameRoot + 'offline/rules-4.png" alt="Gift boxes award jackpot points automatically when a round ends. Four levels allow MINI, MINI to MINOR, MINOR to MAJOR, and MINOR to GRAND">',
+      '    </div>',
+      '    <footer class="amh-footer"><button type="button" class="amh-close" id="aurum-mines-help-close" aria-label="Close paytable"></button></footer>',
+      '  </section>'
     ].join('\n');
 
     wrap.addEventListener('click', function (ev) {
-      if (ev.target === wrap) window.closeHelp();
+      var target = ev.target;
+      if (target === wrap || (target && (target.id === 'aurum-mines-help-close' || (typeof target.closest === 'function' && target.closest('#aurum-mines-help-close'))))) {
+        window.closeHelp();
+      }
     });
     document.body.appendChild(wrap);
-    var closeBtn = document.getElementById('aurum-mines-help-close');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', function () {
-        window.closeHelp();
-      });
-    }
     helpEl = wrap;
+    helpKeyHandler = function (ev) {
+      if (ev.key === 'Escape') window.closeHelp();
+    };
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('keydown', helpKeyHandler);
+    }
   };
 })();
