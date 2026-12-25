@@ -29,6 +29,8 @@ import { handleLabAdmin } from './lib/lab-admin.js';
 import { ensureSpinSeedSchema, recordSpinSeed } from './lib/spin-seeds.js';
 import { MINES22_ID } from './lib/mines22.js';
 import { ensureMinesSchema, minesCashout, minesConfig, minesOddsForRequest, minesPickRound, minesResumeRound, minesStartRound } from './lib/mines-wallet22.js';
+import { AVIATOR23_ID } from './lib/aviator-model23.js';
+import { ensureAviatorSchema, aviatorCancelBet, aviatorCashout, aviatorJoinRound, aviatorPublicConfig, aviatorResumeRound, aviatorRoundHistory, aviatorStartRound } from './lib/aviator-wallet23.js';
 import { FALLEN, fallenSchema, fallenResume, fallenPaid, fallenChoose } from './lib/fallen-wallet21.js';
 import { BOOK,bookSchema,bookResume,bookPaid,bookCollect,bookProgress } from './lib/book-wallet21.js';
 import { WALKING,walkingSchema,walkingResume,walkingPaid,walkingCollect,walkingProgress } from './lib/walking-wallet21.js';
@@ -56,6 +58,7 @@ seed();
 seedRoot();
 ensureSpinSeedSchema(db);
 ensureMinesSchema(db);
+ensureAviatorSchema(db);
 fallenSchema(db);
 tokenWalletSchema(db);
 cashRequestsSchema(db);
@@ -165,16 +168,13 @@ function makeHandler(rootDir) {
 const EXTRA_GAMES = [
   { id: '22-mines', name: 'Mines', provider: 'Fa Chai Gaming', engine: 'mines' }
 ];
-const AVIATOR_GAME_ID = '23-aviator';
+const AVIATOR_GAME_ID = AVIATOR23_ID;
 const AVIATOR_MAIN_BUNDLE = 'main.41c3b83d282727f1.js';
-const CLIENT_ONLY_GAMES = [
-  { id: AVIATOR_GAME_ID, name: 'Aviator', provider: 'Spribe', clientOnly: true }
-];
-const CLIENT_ONLY_GAME_IDS = new Set(CLIENT_ONLY_GAMES.map(g => g.id));
+// The local Aviator shell can use the site API; the separately sandboxed captured client must not receive the site bootstrap.
+const ISOLATED_RESEARCH_GAME_IDS = new Set([AVIATOR_GAME_ID]);
 const GAME_IDS = new Set([
-  ...MATH21.map(g => g.id),
-  ...EXTRA_GAMES.map(g => g.id),
-  ...CLIENT_ONLY_GAMES.map(g => g.id)
+  ...MATH_ALL.map(g => g.id),
+  ...EXTRA_GAMES.map(g => g.id)
 ]);
 
 function aviatorClientCsp(hostHeader) {
@@ -200,7 +200,7 @@ function aviatorClientCsp(hostHeader) {
   ].join('; ');
 }
 
-function aviatorResearchCsp() {
+function aviatorShellCsp() {
   return [
     "default-src 'none'",
     "script-src 'self'",
@@ -208,7 +208,7 @@ function aviatorResearchCsp() {
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
     "media-src 'self' data: blob:",
-    "connect-src 'none'",
+    "connect-src 'self'",
     "worker-src 'none'",
     "frame-src 'self'",
     "base-uri 'self'",
@@ -241,7 +241,7 @@ async function serveGameAsset(req, res, url) {
       headers['Access-Control-Allow-Origin'] = '*';
       headers['Referrer-Policy'] = 'no-referrer';
     }
-    if (isAviator && rel === 'index.html') headers['Content-Security-Policy'] = aviatorResearchCsp();
+    if (isAviator && rel === 'index.html') headers['Content-Security-Policy'] = aviatorShellCsp();
     if (isAviator && rel === 'client.html') headers['Content-Security-Policy'] = aviatorClientCsp(req.headers.host);
     if (target.endsWith(path.join('shared', 'service-worker', 'sw.js'))) headers['Service-Worker-Allowed'] = prefix + '/';
     if (ext === '.html' || ext === '.htm' || ext === '.css') {
@@ -680,6 +680,57 @@ async function handleApi(req, res, url) {
     return json(res, 404, { error:'not_found' });
   }
 
+  if (p.startsWith('/api/aviator/')) {
+    if (!needAuth()) return;
+    if (method === 'GET' && p === '/api/aviator/config') return json(res, 200, aviatorPublicConfig());
+    if (method === 'GET' && p === '/api/aviator/history') {
+      try { return json(res, 200, aviatorRoundHistory(db, u, url.searchParams.get('limit'))); }
+      catch (err) {
+        if (!err.status) console.error('Aviator history failed', err);
+        return json(res, err.status || 500, { error: err.code || 'aviator_history', message: err.status ? err.message : 'Aviator history could not be loaded.' });
+      }
+    }
+    if (method === 'GET' && p === '/api/aviator/round/resume') {
+      if (!rateLimit(`aviator:${u.id}`, 180, 60000)) return json(res, 429, { error: 'rate', message: 'Too many Aviator requests. Please wait.' });
+      try { return json(res, 200, aviatorResumeRound(db, u)); }
+      catch (err) {
+        if (!err.status) console.error('Aviator resume failed', err);
+        return json(res, err.status || 500, { error: err.code || 'aviator_resume', message: err.status ? err.message : 'Aviator round could not be resumed.' });
+      }
+    }
+    if (method !== 'POST') return json(res, 405, { error: 'method', message: 'Method not allowed.' });
+    const operation = {
+      '/api/aviator/round/start': 'start',
+      '/api/aviator/round/join': 'join',
+      '/api/aviator/round/cancel': 'cancel',
+      '/api/aviator/round/cashout': 'cashout',
+    }[p];
+    if (!operation) return json(res, 404, { error: 'not_found', message: 'Aviator route not found.' });
+    if (!rateLimit(`aviator:${u.id}`, 180, 60000)) return json(res, 429, { error: 'rate', message: 'Too many Aviator requests. Please wait.' });
+    if (operation === 'start' || operation === 'join') {
+      if (!guardActive(u, res)) return;
+      const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(AVIATOR_GAME_ID);
+      if (gameStatus && !gameStatus.enabled) return json(res, 403, { error: 'disabled', message: 'Aviator is disabled by administrator.' });
+    }
+    try {
+      const result = operation === 'start' ? aviatorStartRound(db, u, body)
+        : operation === 'join' ? aviatorJoinRound(db, u, body)
+          : operation === 'cancel' ? aviatorCancelBet(db, u, body)
+            : aviatorCashout(db, u, body);
+      return json(res, 200, result);
+    } catch (err) {
+      if (!err.status) console.error(`Aviator ${operation} failed`, err);
+      return json(res, err.status || 500, {
+        error: err.code || `aviator_${operation}`,
+        code: err.code || 'AVIATOR_ERROR',
+        message: err.status ? err.message : 'Aviator server request failed.',
+        ...(err.balance != null ? { balance: err.balance } : {}),
+        ...(err.tokens != null ? { tokens: err.tokens } : {}),
+        ...(err.nonce != null ? { nonce: err.nonce } : {}),
+      });
+    }
+  }
+
   if (p.startsWith('/api/mines/')) {
     if (!needAuth()) return;
     if (method === 'GET' && p === '/api/mines/config') return json(res, 200, minesConfig());
@@ -733,7 +784,7 @@ async function handleApi(req, res, url) {
 
   if (method === 'GET' && p === '/api/sim/games') {
     const enabled = new Set(db.prepare('SELECT id FROM games WHERE enabled = 1').all().map(row => row.id));
-    return json(res, 200, { games: MATH_ALL.filter(g => enabled.has(g.id)).map(g => ({ id:g.id, name:g.name, provider:g.provider, grid:g.grid, engine:g.engine, rtpReference:g.rtpPub, grade:mathGrade(g), source:g.source, roundBased:g.engine === 'mines' })) });
+    return json(res, 200, { games: MATH_ALL.filter(g => enabled.has(g.id)).map(g => ({ id:g.id, name:g.name, provider:g.provider, grid:g.grid, engine:g.engine, rtpReference:g.rtpPub, grade:mathGrade(g), source:g.source, roundBased:g.engine === 'mines' || g.engine === 'crash' })) });
   }
   if (method === 'GET' && p === '/api/sim/account') {
     if (!needAuth()) return;
@@ -778,6 +829,9 @@ async function handleApi(req, res, url) {
     if (!guardActive(u, res)) return;
     if (String(body.game || '') === MINES22_ID) {
       return json(res, 400, { error:'round_based_game', code:'ROUND_BASED_GAME', message:'Mines uses server-managed rounds. Use /api/mines/round/start, /pick, and /cashout.' });
+    }
+    if (String(body.game || '') === AVIATOR_GAME_ID) {
+      return json(res, 400, { error:'round_based_game', code:'ROUND_BASED_GAME', message:'Aviator uses server-managed crash rounds. Use /api/aviator/round/start, /join, /cashout, and /resume.' });
     }
     if (!rateLimit(`sim:${u.id}`, 120, 60000)) return json(res, 429, { error:'rate', message:'Too many spins, please wait a moment.' });
     const game = MATH21.find(g => g.id === String(body.game || ''));
@@ -945,11 +999,12 @@ async function handleApi(req, res, url) {
   if (method === 'GET' && p === '/api/games') {
     const rows = Object.fromEntries(db.prepare('SELECT * FROM games').all().map(r => [r.id, r]));
     const counts = Object.fromEntries(db.prepare('SELECT game_id, COUNT(*) c FROM sim_spins GROUP BY game_id').all().map(r => [r.game_id, r.c]));
-    const games = [...MATH21, ...EXTRA_GAMES, ...CLIENT_ONLY_GAMES].filter(g => rows[g.id] ? rows[g.id].enabled : true)
+    const games = MATH_ALL.filter(g => rows[g.id] ? rows[g.id].enabled : true)
       .map(g => ({
-        id: g.id, name: g.name, provider: g.provider, engine: g.engine,
-        ...(g.clientOnly ? { clientOnly: true } : {}),
-        plays: counts[g.id] || 0
+            id: g.id, name: g.name, provider: g.provider, engine: g.engine,
+            roundBased: g.engine === 'mines' || g.engine === 'crash',
+            ...(g.clientOnly ? { clientOnly: true } : {}),
+            plays: counts[g.id] || 0
       }));
     return json(res, 200, { games, live: [] });
   }
@@ -1007,7 +1062,7 @@ function openBrowser(url) {
       if (p.startsWith('/api/')) return await handleApi(req, res, url);
       if (p === '/__game-bootstrap.js') {
         const id = url.searchParams.get('game') || '';
-        if (!GAME_IDS.has(id) || CLIENT_ONLY_GAME_IDS.has(id)) { res.writeHead(404); res.end('Not Found'); return; }
+        if (!GAME_IDS.has(id) || ISOLATED_RESEARCH_GAME_IDS.has(id)) { res.writeHead(404); res.end('Not Found'); return; }
         const body = gameBootstrap(id);
         res.writeHead(200, { 'Content-Type':'application/javascript; charset=utf-8', 'Content-Length':String(Buffer.byteLength(body)), 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer' });
         res.end(body);

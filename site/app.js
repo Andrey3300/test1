@@ -131,7 +131,7 @@
   // ---- catalog urls ----
   function gameUrl(id) {
     if (!gameById.has(id)) return null;
-    // Aviator is a client-only research entry. Never forward the site's token or origin to it.
+    // The local Aviator shell reads the same-origin parent context; never put the site token in its URL or the isolated captured-client frame.
     if (id === '23-aviator') return '/__game/23-aviator/index.html';
     const q = new URLSearchParams({ __token:getToken() || '', __site:location.origin, __game:id });
     const direct = {
@@ -594,9 +594,8 @@
   function enterGame(game) {
     document.body.classList.add('playing'); gamePage.hidden = false; closeSupport();
     $('#gp-title').textContent = game.name; $('#gp-provider').textContent = game.provider || '';
-    if (game.id === '23-aviator') {
-      try { delete window.__AURUM_GAME_CONFIG; } catch { window.__AURUM_GAME_CONFIG = null; }
-    } else window.__AURUM_GAME_CONFIG = { token:getToken(), site:location.origin, game:game.id };
+    // The local Aviator shell uses the site's virtual-token API. Its separately sandboxed captured-client iframe never receives this context.
+    window.__AURUM_GAME_CONFIG = { token:getToken(), site:location.origin, game:game.id };
     const url = gameUrl(game.id), sep = $('#gp-separate');
     if (url) sep.href = url; else sep.removeAttribute('href');
     stopFrame(); frame.src = url || 'about:blank';

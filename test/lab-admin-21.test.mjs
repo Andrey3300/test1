@@ -131,6 +131,9 @@ test('Admin Lab + 21-game Spin Seed Recording & Replay Verification', { timeout:
   // Minimal games stub dir so GAME_IDS is populated if referenced
   fs.mkdirSync(path.join(tmpDir, 'games'), { recursive: true });
   for (const g of MATH21) fs.mkdirSync(path.join(tmpDir, 'games', g.id), { recursive: true });
+  const aviatorDir = path.join(tmpDir, 'games', '23-aviator');
+  fs.mkdirSync(aviatorDir, { recursive: true });
+  fs.copyFileSync(path.join(REPO_ROOT, 'games/23-aviator/demo-model.mjs'), path.join(aviatorDir, 'demo-model.mjs'));
 
   const port = 18940 + Math.floor(Math.random() * 500);
   const base = `http://127.0.0.1:${port}`;
@@ -193,10 +196,14 @@ test('Admin Lab + 21-game Spin Seed Recording & Replay Verification', { timeout:
   });
   assert.equal(modSim.status, 403);
 
-  // 3. Config & games endpoints cover all 21 slot models plus Mines.
+  // 3. Config & games endpoints cover 21 slot models, Mines, and the round-based Aviator model.
   const gamesRes = await reqJson(base, '/api/admin/games', { token: admToken });
   assert.equal(gamesRes.status, 200);
-  assert.equal(gamesRes.data.games.length, 22);
+  assert.equal(gamesRes.data.games.length, 23);
+  const aviatorGame = gamesRes.data.games.find(g => g.id === '23-aviator');
+  assert.equal(aviatorGame.engine, 'crash');
+  assert.equal(aviatorGame.rtpPub, null, 'Aviator math is an independent local model, not an official RTP reference');
+  assert.ok(aviatorGame.labConfig.modes.some(mode => mode.id === 'auto_2'));
   const minesGame = gamesRes.data.games.find(g => g.id === '22-mines');
   assert.equal(minesGame.engine, 'mines');
   assert.equal(minesGame.rtpPub, null, 'The supplied Mines rules do not establish official RTP');

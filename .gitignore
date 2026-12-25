@@ -1,0 +1,3 @@
+# Keep the local casino database and SQLite live journal out of version control.
+/data/casino.db
+/data/casino.db-*
