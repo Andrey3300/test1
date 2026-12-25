@@ -4,112 +4,276 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Aviator — client study</title>
+  <title>Aviator — local math demo</title>
   <style>
     :root{color-scheme:dark;--ink:#f6f7fb;--muted:#a8afbd;--panel:#121825;--line:#273142;--red:#f34450;--gold:#ffc768;--green:#7ce0af}
     *{box-sizing:border-box}
     html{min-height:100%;background:#080b12}
-    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 82% 8%,rgba(195,55,59,.16),transparent 33%),linear-gradient(155deg,#101827 0%,#080b12 58%);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-    a{color:#ffd37a;text-decoration:none}a:hover{text-decoration:underline}button{font:inherit}
-    .page{width:min(1160px,100%);margin:0 auto;padding:28px clamp(18px,4vw,48px) 48px}
-    .topline{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.09)}
-    .wordmark{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:850;letter-spacing:.16em;text-transform:uppercase;color:#e8ebf3}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 82% 4%,rgba(195,55,59,.14),transparent 34%),linear-gradient(155deg,#101827 0%,#080b12 58%);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:#ffd37a;text-decoration:none}a:hover{text-decoration:underline}button,input{font:inherit}
+    button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffd37a;outline-offset:3px}
+    .page{width:min(1220px,100%);margin:0 auto;padding:22px clamp(16px,4vw,46px) 46px}
+    .topline{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.09)}
+    .wordmark{display:flex;align-items:center;gap:10px;color:#e8ebf3;font-size:12px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
     .mark{display:grid;place-items:center;width:29px;height:29px;border:1px solid rgba(243,68,80,.5);border-radius:9px;background:rgba(243,68,80,.12);color:#ff6971;font-size:15px}
-    .status{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(124,224,175,.28);border-radius:999px;background:rgba(124,224,175,.07);color:#a7f1cb;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+    .status{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(124,224,175,.28);border-radius:999px;background:rgba(124,224,175,.07);color:#a7f1cb;font-size:10px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
     .status:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px rgba(124,224,175,.65)}
-    .hero{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(230px,.9fr);gap:28px;align-items:center;min-height:310px;padding:38px 0 30px;overflow:hidden}
-    .hero-copy{position:relative;z-index:1;max-width:650px}
-    .eyebrow{margin:0 0 12px;color:#ff8a8f;font-size:11px;font-weight:850;letter-spacing:.19em;text-transform:uppercase}
-    h1{margin:0;font-size:clamp(48px,8vw,92px);font-weight:900;letter-spacing:-.075em;line-height:.92}
+    .hero{position:relative;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(220px,.88fr);gap:22px;align-items:center;min-height:230px;padding:30px 0 20px;overflow:hidden}
+    .hero-copy{position:relative;z-index:1;max-width:690px}
+    .eyebrow{margin:0 0 9px;color:#ff8a8f;font-size:10px;font-weight:900;letter-spacing:.19em;text-transform:uppercase}
+    h1{margin:0;font-size:clamp(48px,7vw,82px);font-weight:950;letter-spacing:-.075em;line-height:.92}
     h1 span{color:var(--red)}
-    .subhead{max-width:600px;margin:20px 0 0;color:#c1c8d4;font-size:clamp(15px,2vw,18px);line-height:1.65}
-    .version{display:inline-flex;align-items:center;gap:8px;margin-top:18px;color:#aab2c1;font-size:12px;font-weight:700;letter-spacing:.02em}
-    .version b{padding:4px 8px;border-radius:7px;background:#1d2634;color:#fff;font-size:11px}
-    .sky{position:relative;min-height:220px;isolation:isolate}
-    .sun{position:absolute;right:12%;top:4%;width:min(190px,60vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,204,124,.33),rgba(243,68,80,.09) 53%,transparent 72%);filter:blur(3px)}
-    .flightline{position:absolute;left:2%;right:-10%;top:46%;height:1px;border-top:1px dashed rgba(255,255,255,.35);transform:rotate(-18deg)}
-    .curve{position:absolute;inset:18% 0 0;width:100%;height:85%;overflow:visible}
-    .plane{position:absolute;right:9%;top:25%;width:112px;height:74px;filter:drop-shadow(0 12px 22px rgba(243,68,80,.22));transform:rotate(-11deg)}
-    .signal{position:absolute;right:17%;top:66%;display:flex;align-items:center;gap:7px;color:#e4e8f0;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-    .signal i{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red)}
-    .notice{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:17px 18px;border:1px solid rgba(255,199,104,.28);border-radius:14px;background:linear-gradient(110deg,rgba(255,199,104,.09),rgba(255,199,104,.025));color:#d9d8d3}
+    .subhead{max-width:650px;margin:16px 0 0;color:#c1c8d4;font-size:clamp(14px,1.7vw,17px);line-height:1.65}
+    .version{display:inline-flex;align-items:center;gap:8px;margin-top:14px;color:#aab2c1;font-size:11px;font-weight:700;letter-spacing:.02em}
+    .version b{padding:4px 8px;border-radius:7px;background:#1d2634;color:#fff;font-size:10px}
+    .sky-art{position:relative;min-height:190px;isolation:isolate;opacity:.9}
+    .sun{position:absolute;right:12%;top:4%;width:min(180px,60vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,204,124,.28),rgba(243,68,80,.09) 53%,transparent 72%);filter:blur(3px)}
+    .flightline{position:absolute;left:2%;right:-10%;top:48%;height:1px;border-top:1px dashed rgba(255,255,255,.3);transform:rotate(-18deg)}
+    .hero-curve{position:absolute;inset:15% 0 0;width:100%;height:85%;overflow:visible}
+    .hero-plane{position:absolute;right:10%;top:24%;width:92px;height:64px;filter:drop-shadow(0 12px 22px rgba(243,68,80,.24));transform:rotate(-11deg)}
+    .hero-caption{position:absolute;right:16%;top:68%;color:#e4e8f0;font-size:9px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+    .notice{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:15px 17px;border:1px solid rgba(255,199,104,.28);border-radius:14px;background:linear-gradient(110deg,rgba(255,199,104,.09),rgba(255,199,104,.025));color:#d9d8d3}
     .notice-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(255,199,104,.14);color:var(--gold);font-size:16px;font-weight:900}
-    .notice strong{display:block;margin-bottom:3px;color:#ffe2a8;font-size:13px;letter-spacing:.01em}
-    .notice p{margin:0;color:#c2c2c1;font-size:13px;line-height:1.6}
-    .content-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(250px,.75fr);gap:16px;margin-top:18px}
-    .card{border:1px solid var(--line);border-radius:15px;background:rgba(18,24,37,.82);box-shadow:0 18px 50px rgba(0,0,0,.16)}
-    .launch{padding:22px}
-    .launch h2,.facts h2{margin:0 0 8px;font-size:17px;letter-spacing:-.02em}
-    .launch p,.facts p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
-    .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
-    .primary,.secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border-radius:10px;font-size:13px;font-weight:850;cursor:pointer;text-decoration:none;transition:transform .15s ease,filter .15s ease}
-    .primary{border:1px solid #ff727a;background:linear-gradient(135deg,#f34450,#bd2339);color:#fff;box-shadow:0 8px 24px rgba(243,68,80,.2)}
-    .secondary{border:1px solid #39465a;background:#171f2d;color:#e1e7ef}
-    .primary:hover,.secondary:hover{filter:brightness(1.09);transform:translateY(-1px);text-decoration:none}
-    button:focus-visible,a:focus-visible{outline:3px solid #ffd37a;outline-offset:3px}
-    .fineprint{margin-top:12px!important;font-size:11px!important;color:#939cad!important}
-    .facts{padding:20px}
-    .facts-list{display:grid;gap:11px;margin:14px 0 0;padding:0;list-style:none}
-    .facts-list li{display:grid;grid-template-columns:88px 1fr;gap:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);font-size:12px}
+    .notice strong{display:block;margin-bottom:3px;color:#ffe2a8;font-size:13px}
+    .notice p{margin:0;color:#c2c2c1;font-size:12px;line-height:1.6}
+    .card{border:1px solid var(--line);border-radius:15px;background:rgba(18,24,37,.9);box-shadow:0 18px 50px rgba(0,0,0,.16)}
+    .simulator{margin-top:17px;padding:20px}
+    .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:15px}
+    .section-head h2{margin:0;font-size:22px;letter-spacing:-.035em}
+    .section-head p{max-width:720px;margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+    .local-tag{display:inline-flex;align-items:center;gap:7px;flex:none;padding:7px 10px;border:1px solid rgba(124,224,175,.25);border-radius:999px;background:rgba(124,224,175,.06);color:#a7f1cb;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+    .local-tag:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+    .game-layout{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(270px,.72fr);gap:14px;align-items:stretch}
+    .stage{min-width:0;padding:13px;border:1px solid #303a4b;border-radius:13px;background:linear-gradient(145deg,#111927,#0e1420)}
+    .stage-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:1px 2px 11px;color:#e9edf5;font-size:10px;font-weight:900;letter-spacing:.11em}
+    .stage-top span:first-child{color:#9da8b8}
+    .stage-pill{display:inline-flex;align-items:center;gap:6px;color:#a7f1cb;font-size:9px;letter-spacing:.08em}
+    .stage-pill i{width:6px;height:6px;border-radius:50%;background:var(--green)}
+    .playfield{position:relative;overflow:hidden;min-height:270px;aspect-ratio:16/7;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:radial-gradient(ellipse at 72% 27%,rgba(189,39,57,.18),transparent 38%),linear-gradient(165deg,#151321 0%,#0b1019 67%,#111523 100%)}
+    .playfield:before{position:absolute;inset:0;content:"";pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to top,rgba(0,0,0,.6),transparent 90%)}
+    .playfield:after{position:absolute;inset:auto 0 0;height:26%;content:"";pointer-events:none;background:linear-gradient(0deg,rgba(0,0,0,.24),transparent)}
+    .flight-chart{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+    #flight-glow{fill:none;stroke:#f34450;stroke-width:15;stroke-linecap:round;opacity:.12;filter:blur(7px)}
+    #flight-curve{fill:none;stroke:url(#curveGradient);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 8px rgba(255,71,88,.55))}
+    #plane-marker{fill:#fff;filter:drop-shadow(0 0 8px rgba(255,71,88,.8))}
+    .multiplier{position:absolute;z-index:1;left:50%;top:43%;transform:translate(-50%,-50%);color:#fff;font-size:clamp(36px,6vw,66px);font-weight:900;letter-spacing:-.055em;text-shadow:0 4px 30px rgba(0,0,0,.65);white-space:nowrap;font-variant-numeric:tabular-nums}
+    .playfield.is-collected .multiplier{color:#8ff0bd}
+    .playfield.is-crashed .multiplier{color:#ff7079}
+    .flight-caption{position:absolute;right:14px;bottom:11px;z-index:1;color:#8c96a7;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .stage-readouts{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:11px 2px 10px}
+    .round-status{min-height:36px;margin:0;color:#c4cbd5;font-size:11px;line-height:1.55}
+    .round-status.playing{color:#ffd78c}.round-status.success{color:#9bf0bf}.round-status.danger{color:#ff989e}
+    .collect-readout{flex:none;color:#8994a5;font-size:10px;text-align:right;white-space:nowrap}
+    .collect-readout b{display:block;margin-top:2px;color:#e6eaf0;font-size:11px;font-variant-numeric:tabular-nums}
+    .primary,.secondary,.reset{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border-radius:10px;font-size:12px;font-weight:900;cursor:pointer;transition:transform .15s ease,filter .15s ease}
+    .primary{width:100%;border:1px solid #ff727a;background:linear-gradient(135deg,#f34450,#bd2339);color:#fff;box-shadow:0 8px 24px rgba(243,68,80,.18)}
+    .primary.is-cashout{border-color:#80e4b0;background:linear-gradient(135deg,#37ae78,#21845c);box-shadow:0 8px 24px rgba(47,185,124,.18)}
+    .primary:disabled,.reset:disabled{cursor:not-allowed;filter:grayscale(.55);opacity:.5;transform:none}
+    .primary:not(:disabled):hover,.secondary:hover,.reset:not(:disabled):hover{filter:brightness(1.09);transform:translateY(-1px)}
+    .fineprint{margin:9px 2px 0!important;color:#8f99aa!important;font-size:10px!important;line-height:1.5!important}
+    .side-panel{padding:16px}
+    .balance-box{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 13px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .balance-label{color:#9ba6b5;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+    .balance-value{color:#f2f5fa;font-size:23px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .balance-value small{color:#a5afbd;font-size:10px;font-weight:700;letter-spacing:0}
+    .inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+    .field{display:grid;gap:5px;color:#dfe4eb;font-size:10px;font-weight:800}
+    .field input{width:100%;min-width:0;height:39px;padding:8px 10px;border:1px solid #364255;border-radius:8px;background:#0b111b;color:#f5f6fa;font-size:13px;font-variant-numeric:tabular-nums}
+    .field input:disabled{opacity:.65}
+    .field-help{color:#8e99a9;font-size:9px;font-weight:500;line-height:1.4}
+    .input-error{margin:7px 0 0;color:#ff9aa0;font-size:10px}
+    .toggle-row{display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:9px;background:rgba(255,255,255,.025)}
+    .toggle-row input{width:16px;height:16px;flex:none;margin:1px 0 0;accent-color:#f34450}
+    .toggle-row label{color:#e6eaf0;font-size:10px;font-weight:800;cursor:pointer}
+    .toggle-row small{display:block;margin-top:2px;color:#8e99a9;font-size:9px;font-weight:500;line-height:1.4}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+    .stat{padding:8px;border:1px solid rgba(255,255,255,.07);border-radius:8px;background:rgba(255,255,255,.025)}
+    .stat span{display:block;color:#8e99a9;font-size:8px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+    .stat b{display:block;overflow:hidden;margin-top:3px;color:#e8edf4;font-size:12px;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .stat b.negative{color:#ff9098}
+    .math-card{margin-top:12px;padding:12px;border:1px solid rgba(255,199,104,.22);border-radius:10px;background:linear-gradient(140deg,rgba(255,199,104,.065),rgba(255,199,104,.018))}
+    .math-title{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#ffe0a5;font-size:10px;font-weight:900}
+    .math-title span:last-child{color:#fff;font-size:12px}
+    .math-grid{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-top:10px;color:#aeb7c4;font-size:9px}
+    .math-grid b{color:#f0f2f5;text-align:right;font-size:10px;font-variant-numeric:tabular-nums}
+    .math-grid .highlight{color:#ffd98c}
+    .math-note{margin:9px 0 0;color:#9ba4b1;font-size:9px;line-height:1.5}
+    .math-error{margin:0;color:#ff9aa0;font-size:10px}
+    .math-error[hidden],.math-summary[hidden]{display:none}
+    .reset{width:100%;min-height:36px;margin-top:11px;border:1px solid #39465a;background:#171f2d;color:#dfe5ed;font-size:10px}
+    .history-card{margin-top:13px;padding:13px 15px;border:1px solid rgba(255,255,255,.08);border-radius:11px;background:rgba(7,11,18,.48)}
+    .history-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .history-head h3{margin:0;color:#e8edf4;font-size:12px}
+    .history-head span{color:#8d98a8;font-size:9px}
+    .history-list{display:grid;gap:6px;margin:9px 0 0;padding:0;list-style:none}
+    .history-item{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:8px;padding:7px 9px;border:1px solid rgba(255,255,255,.055);border-radius:7px;background:rgba(255,255,255,.018);font-size:9px}
+    .history-badge{color:#ff969e;font-size:8px;font-weight:900;letter-spacing:.07em}
+    .history-detail{overflow:hidden;color:#c1c8d3;text-overflow:ellipsis;white-space:nowrap}
+    .history-net{color:#ff969e;font-size:9px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .history-item.is-win .history-badge,.history-item.is-win .history-net{color:#91e8b8}
+    .history-empty{padding:6px 0;color:#8691a1;font-size:10px}
+    .math-explainer{margin-top:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.02)}
+    .math-explainer summary{color:#e2e7ef;font-size:10px;font-weight:850;cursor:pointer}
+    .math-copy{max-width:940px;margin:9px 0 0;color:#aeb7c4;font-size:10px;line-height:1.65}
+    .formula{display:block;width:max-content;max-width:100%;margin:8px 0;padding:7px 10px;border-radius:7px;background:#0a1018;color:#ffe0a5;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+    .research-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(250px,.75fr);gap:14px;margin-top:16px}
+    .research-card,.facts{padding:18px}
+    .research-card h2,.facts h2{margin:0 0 7px;font-size:15px;letter-spacing:-.02em}
+    .research-card p,.facts p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+    .actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:14px}
+    .secondary{border:1px solid #39465a;background:#171f2d;color:#e1e7ef;text-decoration:none}
+    .resources{display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:13px;font-size:10px}
+    .facts-list{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+    .facts-list li{display:grid;grid-template-columns:82px 1fr;gap:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);font-size:10px}
     .facts-list b{color:#e9edf4}.facts-list span{color:#abb4c3}
-    .resources{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:17px;font-size:12px}
-    .viewer{margin-top:18px;overflow:hidden}
+    .viewer{margin-top:15px;overflow:hidden}
     .viewer[hidden]{display:none}
-    .viewer-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 15px;border-bottom:1px solid var(--line);background:#111827}
-    .viewer-title{display:flex;align-items:center;gap:9px;min-width:0;font-size:12px;font-weight:850;letter-spacing:.09em;text-transform:uppercase}
-    .viewer-title em{color:#ff8a8f;font-size:10px;font-style:normal;letter-spacing:.1em}
-    .close{flex:none;border:1px solid #39465a;border-radius:8px;background:#1a2332;color:#e6eaf1;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}
-    .frame-wrap{height:min(680px,72vh);min-height:420px;background:#000}
+    .viewer-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 14px;border-bottom:1px solid var(--line);background:#111827}
+    .viewer-title{display:flex;align-items:center;gap:9px;min-width:0;font-size:11px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}
+    .viewer-title em{color:#ff8a8f;font-size:9px;font-style:normal;letter-spacing:.08em}
+    .close{flex:none;border:1px solid #39465a;border-radius:8px;background:#1a2332;color:#e6eaf1;padding:7px 10px;font-size:10px;font-weight:800;cursor:pointer}
+    .frame-wrap{height:min(640px,72vh);min-height:360px;background:#000}
     .frame-wrap iframe{display:block;width:100%;height:100%;border:0;background:#000}
-    .viewer-note{padding:11px 15px;background:#111827;color:#aeb7c4;font-size:11px}
+    .viewer-note{padding:10px 14px;background:#111827;color:#aeb7c4;font-size:10px}
     .viewer-note strong{color:#ffdfa0}
-    .bottom{margin-top:18px;padding:15px 18px;border:1px solid rgba(243,68,80,.22);border-radius:13px;background:rgba(243,68,80,.045);color:#c0c7d3;font-size:12px;line-height:1.65}
+    .bottom{margin-top:15px;padding:13px 16px;border:1px solid rgba(243,68,80,.22);border-radius:12px;background:rgba(243,68,80,.045);color:#c0c7d3;font-size:10px;line-height:1.65}
     .bottom b{color:#f1f3f7}
-    @media(max-width:760px){.page{padding-top:18px}.hero{grid-template-columns:1fr;gap:0;min-height:auto;padding:32px 0 20px}.sky{position:absolute;right:-58px;top:24px;width:44%;min-height:195px;opacity:.66;pointer-events:none}.hero-copy{max-width:540px}.subhead{max-width:460px;padding-right:32px}.content-grid{grid-template-columns:1fr}.facts-list li{grid-template-columns:82px 1fr}.frame-wrap{height:68vh;min-height:360px}.status{font-size:9px}.topline{align-items:flex-start}}
-    @media(max-width:430px){.page{padding-right:14px;padding-left:14px}.wordmark{font-size:10px}.hero{padding-top:28px}h1{font-size:54px}.sky{right:-85px;width:52%;opacity:.45}.notice{grid-template-columns:28px 1fr;padding:14px}.notice-icon{width:27px;height:27px}.launch,.facts{padding:17px}.actions{align-items:stretch}.primary,.secondary{width:100%}.frame-wrap{height:65vh;min-height:320px}.viewer-title{font-size:10px}}
+    @media(max-width:850px){.page{padding-top:16px}.hero{grid-template-columns:1fr;min-height:auto;padding:26px 0 18px}.sky-art{position:absolute;right:-44px;top:14px;width:42%;min-height:175px;opacity:.42;pointer-events:none}.hero-copy{max-width:600px}.subhead{max-width:510px;padding-right:22px}.game-layout{grid-template-columns:1fr}.side-panel{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.balance-box{grid-column:1/-1}.inputs{align-self:start}.toggle-row{align-self:start}.stats,.math-card,.reset{grid-column:1/-1}.research-grid{grid-template-columns:1fr}.facts-list li{grid-template-columns:82px 1fr}}
+    @media(max-width:520px){.page{padding-right:12px;padding-left:12px}.topline{align-items:flex-start}.wordmark{font-size:10px}.status{font-size:8px;padding:6px 8px}.hero{padding-top:24px}h1{font-size:54px}.sky-art{right:-70px;width:54%;opacity:.35}.notice{grid-template-columns:27px 1fr;padding:12px}.notice-icon{width:26px;height:26px}.simulator{padding:12px}.section-head{display:block}.local-tag{margin-top:10px}.section-head h2{font-size:19px}.playfield{min-height:230px;aspect-ratio:1.32}.stage{padding:9px}.stage-readouts{display:block}.collect-readout{display:flex;gap:6px;margin-top:6px;text-align:left}.collect-readout b{display:inline;margin-top:0}.side-panel{display:block;padding:13px}.inputs{grid-template-columns:1fr 1fr}.history-item{grid-template-columns:68px 1fr auto;gap:6px;padding:7px}.history-detail{font-size:8px}.research-card,.facts{padding:15px}.actions{align-items:stretch}.secondary{width:100%}.viewer-title{font-size:9px}.viewer-title em{display:none}.frame-wrap{height:64vh;min-height:320px}}
+    @media(max-width:360px){.status{max-width:148px;white-space:normal}.history-item{grid-template-columns:60px minmax(0,1fr) auto}.history-detail{font-size:7px}.stats{gap:4px}.stat{padding:7px 5px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
   <main class="page">
     <header class="topline">
-      <div class="wordmark"><span class="mark" aria-hidden="true">↗</span>Client research</div>
-      <span class="status">Local snapshot · isolated</span>
+      <div class="wordmark"><span class="mark" aria-hidden="true">↗</span>Aviator study</div>
+      <span class="status">Offline demo · virtual credits</span>
     </header>
 
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
-        <p class="eyebrow">Spribe · captured demo client</p>
+        <p class="eyebrow">Spribe client · separate local demo</p>
         <h1 id="page-title">AVI<span>ATOR</span></h1>
-        <p class="subhead">Explore the supplied Aviator client build and its local assets. This page separates what the browser client contains from the round data that only a game server can provide.</p>
+        <p class="subhead">Try a self-contained crash-game simulation below, then inspect the captured Spribe interface separately. The playable demo uses an explicitly stated teaching model; it is not the original game's verified math.</p>
         <div class="version">Build in both supplied archives <b>v4.2.116-hotfix-3</b></div>
       </div>
-      <div class="sky" aria-hidden="true">
+      <div class="sky-art" aria-hidden="true">
         <div class="sun"></div><div class="flightline"></div>
-        <svg class="curve" viewBox="0 0 520 250" fill="none" role="presentation">
+        <svg class="hero-curve" viewBox="0 0 520 250" fill="none" role="presentation">
           <path d="M8 224C102 218 111 199 166 187S250 172 300 138s65-31 94-55 54-47 112-72" stroke="#f34450" stroke-width="3" stroke-linecap="round" opacity=".75"/>
-          <path d="M8 224C102 218 111 199 166 187S250 172 300 138s65-31 94-55 54-47 112-72" stroke="url(#glow)" stroke-width="12" stroke-linecap="round" opacity=".13"/>
-          <defs><linearGradient id="glow" x1="8" y1="224" x2="510" y2="12" gradientUnits="userSpaceOnUse"><stop stop-color="#ffca72"/><stop offset="1" stop-color="#fa4052"/></linearGradient></defs>
+          <path d="M8 224C102 218 111 199 166 187S250 172 300 138s65-31 94-55 54-47 112-72" stroke="url(#hero-glow)" stroke-width="12" stroke-linecap="round" opacity=".13"/>
+          <defs><linearGradient id="hero-glow" x1="8" y1="224" x2="510" y2="12" gradientUnits="userSpaceOnUse"><stop stop-color="#ffca72"/><stop offset="1" stop-color="#fa4052"/></linearGradient></defs>
         </svg>
-        <img class="plane" src="assets/images/canvas/plane/spribe/plane-0.svg" alt="">
-        <span class="signal"><i></i>Client build only</span>
+        <img class="hero-plane" src="assets/images/canvas/plane/spribe/plane-0.svg" alt="">
+        <span class="hero-caption">Client build only</span>
       </div>
     </section>
 
-    <aside class="notice" aria-label="Important research limitation">
+    <aside class="notice" aria-label="Important distinction between the local demo and original game">
       <span class="notice-icon" aria-hidden="true">!</span>
-      <div><strong>Not a playable or math-verified game</strong><p>The ZIP and RAR contain the same client files. Neither contains crash outcomes, round history, balances, or other players’ bets. No official odds, RTP, or payout model is inferred or presented here.</p></div>
+      <div><strong>Playable local demo; official Spribe math is not established.</strong><p>The simulation uses virtual credits and a transparent 1% demo margin so you can try rounds and inspect the probabilities. The supplied client archives do not contain the server-side crash model, official odds, RTP, or payout rules.</p></div>
     </aside>
 
-    <div class="content-grid">
-      <section class="card launch" aria-labelledby="launch-title">
-        <h2 id="launch-title">Open the captured interface</h2>
-        <p>The client needs a valid operator launch session and live WebSocket round data. This study view uses a clearly fake guest token, loads the captured config locally, and blocks outbound connections. It cannot place a real bet or generate a round.</p>
+    <section class="card simulator" aria-labelledby="sim-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Local mathematical model · no account or network</p>
+          <h2 id="sim-title">Play a virtual crash round</h2>
+          <p>Start a round, watch the multiplier rise, and collect before the crash. Or enable automatic collection at your chosen target. Nothing here uses the site wallet or real money.</p>
+        </div>
+        <span class="local-tag">Runs in this browser</span>
+      </div>
+
+      <div class="game-layout">
+        <section class="stage" aria-label="Playable local crash-game demo">
+          <div class="stage-top"><span id="round-number">READY</span><span class="stage-pill"><i aria-hidden="true"></i>VIRTUAL ONLY</span></div>
+          <div class="playfield" id="playfield">
+            <svg class="flight-chart" viewBox="0 0 800 330" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="curveGradient" x1="30" y1="312" x2="770" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#ffc768"/><stop offset=".42" stop-color="#ff7a67"/><stop offset="1" stop-color="#f34450"/></linearGradient></defs>
+              <path id="flight-glow" d="M 30 312"/>
+              <path id="flight-curve" d="M 30 312"/>
+              <g id="plane-marker" transform="translate(10 296) rotate(-12)"><path d="M2 16 37 2 27 17 40 24 36 28 23 22 12 36 8 35 13 20 3 19Z"/></g>
+            </svg>
+            <output class="multiplier" id="multiplier" aria-live="off">1.00×</output>
+            <span class="flight-caption">Local model · not live game data</span>
+          </div>
+          <div class="stage-readouts">
+            <p class="round-status" id="round-status" role="status" aria-live="polite">Choose a virtual bet and start a round. The crash point is hidden until the round ends.</p>
+            <div class="collect-readout">Current collect:<b id="current-payout">Waiting for a round</b></div>
+          </div>
+          <button class="primary" id="round-action" type="button">Start virtual round</button>
+          <p class="fineprint">Virtual credits reset when this page reloads. No wager, account, or site-wallet transaction is created.</p>
+        </section>
+
+        <aside class="side-panel card" aria-label="Virtual round controls and probability model">
+          <div class="balance-box">
+            <span class="balance-label">Demo balance</span>
+            <span class="balance-value"><span id="balance-value">1,000.00</span> <small>credits</small></span>
+          </div>
+          <div class="inputs">
+            <label class="field" for="bet-amount">Virtual bet
+              <input id="bet-amount" type="number" min="1" max="1000" step="0.01" value="10.00" inputmode="decimal" aria-describedby="bet-help bet-error">
+              <span class="field-help" id="bet-help">1–1,000 credits per round</span>
+            </label>
+            <label class="field" for="cashout-target">Math target
+              <input id="cashout-target" type="number" min="1.01" max="50" step="0.01" value="2.00" inputmode="decimal" aria-describedby="target-help">
+              <span class="field-help" id="target-help">1.01×–50×; used for odds below</span>
+            </label>
+          </div>
+          <p class="input-error" id="bet-error" hidden></p>
+          <div class="toggle-row">
+            <input id="auto-cashout" type="checkbox">
+            <label for="auto-cashout">Auto-collect at the math target
+              <small id="auto-description">Manual collection stays available; the target above is also used for the probability panel.</small>
+            </label>
+          </div>
+          <div class="stats" aria-label="Demo session totals">
+            <div class="stat"><span>Rounds</span><b id="rounds-value">0</b></div>
+            <div class="stat"><span>Wins / busts</span><b id="record-value">0 / 0</b></div>
+            <div class="stat"><span>Net result</span><b id="net-value">+0.00</b></div>
+          </div>
+          <div class="math-card" aria-labelledby="math-heading">
+            <div class="math-title" id="math-heading"><span>Fixed-target model</span><span id="math-target-label">2.00×</span></div>
+            <p class="math-error" id="math-error" hidden>Enter a bet from 1 to 1,000 and a target from 1.01× to 50×.</p>
+            <div class="math-summary" id="math-summary">
+              <div class="math-grid">
+                <span>Chance to reach target</span><b id="math-chance">49.50%</b>
+                <span>Gross payout if reached</span><b id="math-hit-payout">20.00 credits</b>
+                <span>Expected gross return</span><b id="math-expected-return">9.90 credits</b>
+                <span class="highlight">Expected net per bet</span><b class="highlight" id="math-expected-net">−0.10 credits</b>
+              </div>
+              <p class="math-note">The expected values describe many fixed-target rounds under this demo formula, not the next round. The 1% margin is an explicit local assumption, not an Aviator claim.</p>
+            </div>
+          </div>
+          <button class="reset" id="reset-demo" type="button">Reset demo balance and stats</button>
+        </aside>
+      </div>
+
+      <section class="history-card" aria-labelledby="history-title">
+        <div class="history-head"><h3 id="history-title">Recent local rounds</h3><span>Up to 6 results · newest first</span></div>
+        <ol class="history-list" id="round-history" aria-label="Recent simulated round results"><li class="history-empty">No rounds yet. Start one to see the local model in action.</li></ol>
+      </section>
+
+      <details class="math-explainer">
+        <summary>Show the formula and assumptions</summary>
+        <div class="math-copy">
+          <p>For each round, the local demo samples <em>U</em> uniformly from [0, 1) and calculates the crash point <em>C</em> with a chosen demo margin <em>h</em> = 0.01. A crash below 1.00× is an instant bust. The displayed multiplier grows exponentially for presentation; it does not change the sampled crash point.</p>
+          <code class="formula">C = min(1000, (1 − h) / (1 − U)) &nbsp; · &nbsp; P(C ≥ x) = (1 − h) / x = 0.99 / x, for 1 ≤ x ≤ 50</code>
+          <p>At a fixed target <em>x</em>, gross return is <em>bet × x</em> when the round reaches it, so its expected gross return is <em>bet × x × 0.99 / x = 0.99 × bet</em> (99% theoretical return; 1% assumed demo margin). This is a transparent teaching model only. It was not recovered from, tested against, or certified by Spribe, and it is not the official Aviator math.</p>
+        </div>
+      </details>
+    </section>
+
+    <div class="research-grid">
+      <section class="card research-card" aria-labelledby="client-title">
+        <h2 id="client-title">Inspect the supplied Spribe client</h2>
+        <p>The captured Angular + PixiJS interface depends on an operator session and a separate live WebSocket service. This isolated view uses a placeholder identity, loads the captured config locally, and blocks external connections. It is not the local demo above and cannot produce live rounds.</p>
         <div class="actions">
-          <button class="primary" id="load-client" type="button" aria-controls="client-viewer" aria-expanded="false">Load isolated client UI <span aria-hidden="true">↗</span></button>
+          <button class="primary" id="load-client" type="button" aria-controls="client-viewer" aria-expanded="false" style="width:auto">Load captured client UI <span aria-hidden="true">↗</span></button>
           <a class="secondary" href="main.41c3b83d282727f1.js" target="_blank" rel="noopener noreferrer">Inspect bundled JavaScript</a>
         </div>
-        <p class="fineprint">The inner client runs in a sandbox without access to the AURUM site token or local storage. Its network policy allows only this local host.</p>
+        <p class="fineprint">The original client is sandboxed without access to site storage or the AURUM site token. Its network policy permits only this local host.</p>
         <nav class="resources" aria-label="Local Aviator research files">
           <a href="config/app-config-demo.json" target="_blank" rel="noopener noreferrer">Captured demo config</a>
           <a href="assets/i18n/en.json" target="_blank" rel="noopener noreferrer">English strings</a>
@@ -119,66 +283,28 @@
       </section>
 
       <aside class="card facts" aria-labelledby="facts-title">
-        <h2 id="facts-title">What the dump establishes</h2>
+        <h2 id="facts-title">What the archives establish</h2>
         <ul class="facts-list">
           <li><b>Client</b><span>Angular + PixiJS presentation build</span></li>
-          <li><b>Local files</b><span>UI, 46 locales, images, fonts, and sounds</span></li>
+          <li><b>Local assets</b><span>UI, 46 locales, images, fonts, and sounds</span></li>
           <li><b>Round engine</b><span>Not present in either archive</span></li>
           <li><b>Live data</b><span>Configured for a separate Spribe WebSocket service</span></li>
+          <li><b>Demo math</b><span>Independent, assumed 1% margin; not official</span></li>
         </ul>
       </aside>
     </div>
 
-    <section class="card viewer" id="client-viewer" aria-label="Isolated Aviator client" hidden>
+    <section class="card viewer" id="client-viewer" aria-label="Isolated captured Aviator client" hidden>
       <div class="viewer-head">
-        <div class="viewer-title"><span>Captured client UI</span><em>offline · server data unavailable</em></div>
+        <div class="viewer-title"><span>Captured client UI</span><em>server data unavailable</em></div>
         <button class="close" id="close-client" type="button">Close client</button>
       </div>
       <div class="frame-wrap" id="frame-wrap"></div>
-      <div class="viewer-note" role="status"><strong>Offline study shell:</strong> server-dependent rounds, history, player bets, and verified outcomes are not supplied. This frame is sandboxed and cannot access site storage.</div>
+      <div class="viewer-note" role="status"><strong>Offline study shell:</strong> live rounds, history, player bets, and verified outcomes are not supplied. This frame is sandboxed and cannot access site storage.</div>
     </section>
 
-    <footer class="bottom"><b>Scope:</b> the bundled client contains UI logic, including a provably-fair display, but that alone does not verify the server’s crash generation or establish official odds, RTP, or payouts. The server-side behavior remains unknown from these files.</footer>
+    <footer class="bottom"><b>Important:</b> the local model is playable but illustrative. The captured client and its provably-fair UI do not establish the real server-side crash generation, official odds, RTP, payouts, or outcomes. No real bets or wallet operations are possible here.</footer>
   </main>
-  <script>
-    (() => {
-      const openButton = document.getElementById('load-client');
-      const closeButton = document.getElementById('close-client');
-      const viewer = document.getElementById('client-viewer');
-      const wrap = document.getElementById('frame-wrap');
-      function closeClient() {
-        viewer.hidden = true;
-        openButton.setAttribute('aria-expanded', 'false');
-        wrap.replaceChildren();
-        openButton.focus();
-      }
-      openButton.addEventListener('click', () => {
-        if (viewer.hidden) {
-          const frame = document.createElement('iframe');
-          const params = new URLSearchParams({
-            user: 'research_guest',
-            operator: 'demo',
-            currency: 'USD',
-            lang: 'en',
-            token: 'offline-research-placeholder'
-          });
-          frame.title = 'Captured Aviator client interface, isolated offline';
-          frame.setAttribute('sandbox', 'allow-scripts allow-pointer-lock');
-          frame.setAttribute('allow', 'autoplay; fullscreen');
-          frame.setAttribute('allowfullscreen', '');
-          frame.setAttribute('referrerpolicy', 'no-referrer');
-          frame.src = 'client.html?' + params.toString();
-          wrap.replaceChildren(frame);
-          viewer.hidden = false;
-          openButton.setAttribute('aria-expanded', 'true');
-          closeButton.focus({ preventScroll: true });
-        }
-      });
-      closeButton.addEventListener('click', closeClient);
-      document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && !viewer.hidden) closeClient();
-      });
-    })();
-  </script>
+  <script type="module" src="demo.js"></script>
 </body>
 </html>
