@@ -16,9 +16,11 @@ import {
 import {
   ensureAviatorSchema,
   aviatorCancelBet,
+  aviatorCancelQueuedBet,
   aviatorCashout,
   aviatorJoinRound,
   aviatorPublicConfig,
+  aviatorQueueNextBet,
   aviatorResumeRound,
   aviatorRoundHistory,
   aviatorStartRound,
@@ -169,6 +171,78 @@ test('cancelling both betting slots refunds site virtual credits and releases th
     assert.equal(nextRound.status, 'betting');
     assert.equal(nextRound.nonce, 2);
     assert.equal(nextRound.tokens, 24);
+  } finally {
+    db.close();
+  }
+});
+
+test('Aviator queues a next-round bet during flight and starts it after the current crash', () => {
+  const db = makeDb(100);
+  const { candidate, point } = chosenUserForCrash(value => value >= 4 && value < 1000);
+  try {
+    const now = 2_500_000;
+    const started = aviatorStartRound(db, candidate, {
+      requestId: 'queue-current-round', slot: 1, bet: 10, mode: 'manual',
+    }, now);
+    const inFlightAt = started.startAt + 100;
+    assert.equal(aviatorResumeRound(db, candidate, inFlightAt).round.status, 'flying');
+    const queueBody = {
+      requestId: 'queue-next-slot-two', roundId: started.roundId,
+      slot: 2, bet: 5, mode: 'auto', target: 2,
+    };
+    const queued = aviatorQueueNextBet(db, candidate, queueBody, inFlightAt + 100);
+    assert.equal(queued.status, 'flying');
+    assert.deepEqual(queued.queuedBets.map(bet => [bet.slot, bet.bet, bet.autoTarget]), [[2, 5, 2]]);
+    assert.equal(queued.tokens, 85);
+
+    const duplicate = aviatorQueueNextBet(db, candidate, queueBody, inFlightAt + 200);
+    assert.equal(duplicate.tokens, 85);
+    assert.equal(duplicate.queuedBets.length, 1);
+    assert.throws(() => aviatorQueueNextBet(db, candidate, { ...queueBody, bet: 6 }, inFlightAt + 250), { code: 'REQUEST_ID_REUSED' });
+
+    const crashAt = db.prepare('SELECT crash_at FROM aviator_rounds WHERE id = ?').get(started.roundId).crash_at;
+    assert.equal(crashAt, started.startAt + aviatorCrashElapsedMs(point));
+    const afterCrash = aviatorResumeRound(db, candidate, crashAt);
+    assert.equal(afterCrash.active, true);
+    assert.equal(afterCrash.settledRound.status, 'settled');
+    assert.equal(afterCrash.settledRound.roundId, started.roundId);
+    assert.equal(afterCrash.round.status, 'betting');
+    assert.equal(afterCrash.round.nonce, 2);
+    assert.deepEqual(afterCrash.round.bets.map(bet => [bet.slot, bet.bet, bet.autoTarget]), [[2, 5, 2]]);
+    assert.equal(afterCrash.round.queuedBets.length, 0);
+    assert.equal(afterCrash.tokens, 85);
+    assert.equal(db.prepare("SELECT status FROM aviator_queued_bets WHERE request_id = 'queue-next-slot-two'").get().status, 'started');
+    assert.equal(aviatorRoundHistory(db, candidate).rounds.length, 1);
+  } finally {
+    db.close();
+  }
+});
+
+test('queued next-round bets cancel idempotently and refund the reserved virtual balance', () => {
+  const db = makeDb(30);
+  const { candidate } = chosenUserForCrash(value => value >= 4 && value < 1000);
+  try {
+    const now = 2_700_000;
+    const started = aviatorStartRound(db, candidate, {
+      requestId: 'queue-cancel-current', slot: 1, bet: 5, mode: 'manual',
+    }, now);
+    const inFlightAt = started.startAt + 100;
+    aviatorResumeRound(db, candidate, inFlightAt);
+    const body = {
+      requestId: 'queue-cancel-next', roundId: started.roundId,
+      slot: 2, bet: 4, mode: 'manual',
+    };
+    const queued = aviatorQueueNextBet(db, candidate, body, inFlightAt + 10);
+    assert.equal(queued.tokens, 21);
+    assert.equal(queued.queuedBets.length, 1);
+
+    const cancelled = aviatorCancelQueuedBet(db, candidate, { roundId: started.roundId, slot: 2 }, inFlightAt + 20);
+    assert.equal(cancelled.status, 'flying');
+    assert.equal(cancelled.tokens, 25);
+    assert.equal(cancelled.queuedBets.length, 0);
+    const retry = aviatorCancelQueuedBet(db, candidate, { roundId: started.roundId, slot: 2 }, inFlightAt + 30);
+    assert.equal(retry.tokens, 25);
+    assert.equal(db.prepare("SELECT status FROM aviator_queued_bets WHERE request_id = 'queue-cancel-next'").get().status, 'cancelled');
   } finally {
     db.close();
   }

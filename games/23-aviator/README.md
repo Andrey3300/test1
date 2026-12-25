@@ -10,7 +10,7 @@ This folder contains a local, server-settled FUN MODE game shell and the supplie
 
 ## Local game, balance, and history
 
-The playable shell calls this site's authenticated `/api/aviator/*` endpoints. The server opens and advances rounds, accepts up to two virtual bets during the betting window, checks manual and automatic cashouts, settles payouts, resumes an interrupted round, and serves the account's history. Virtual credits are debited and credited in `sim_accounts.tokens`; this feature does not read or modify `users.balance` or perform cash operations. Completed rounds are also written to the site's simulation-spin and seed/replay records.
+The playable shell calls this site's authenticated `/api/aviator/*` endpoints. The server opens and advances rounds, accepts up to two virtual bets during the betting window, lets an unused slot reserve a bet for the next round while the current one is flying, checks manual and automatic cashouts, settles payouts, resumes an interrupted round, and serves the account's history. Virtual credits are debited and credited in `sim_accounts.tokens`; this feature does not read or modify `users.balance` or perform cash operations. Completed rounds are also written to the site's simulation-spin and seed/replay records.
 
 The game works inside the catalog and when opened directly on the same site. The catalog passes its auth context through the same-origin parent window rather than putting the token in the game URL; a direct same-origin launch can use the site's existing local-storage session. The nested captured-client frame is separate, sandboxed, and never receives that token or access to the local wallet.
 

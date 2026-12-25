@@ -84,6 +84,17 @@ test('Aviator HTTP routes authenticate, use the site token wallet, reject slot s
   assert.equal(noRound.status, 200);
   assert.equal(noRound.data.active, false);
   assert.equal(noRound.data.round, null);
+  const noRoundQueue = await request(base, '/api/aviator/round/queue', {
+    method: 'POST', token,
+    body: { requestId: 'queue-without-round', roundId: 1, slot: 1, bet: 1, mode: 'manual' },
+  });
+  assert.equal(noRoundQueue.status, 409);
+  assert.equal(noRoundQueue.data.code, 'ROUND_NOT_ACTIVE');
+  const noQueuedBet = await request(base, '/api/aviator/round/queue/cancel', {
+    method: 'POST', token, body: { roundId: 1, slot: 1 },
+  });
+  assert.equal(noQueuedBet.status, 409);
+  assert.equal(noQueuedBet.data.code, 'NO_QUEUED_BET');
   const config = await request(base, '/api/aviator/config', { token });
   assert.equal(config.status, 200);
   assert.equal(config.data.gameId, '23-aviator');

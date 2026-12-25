@@ -76,6 +76,7 @@ test('Aviator UI uses authenticated server rounds, joins/cancels slots, cashes o
   const serverNow = Date.now();
   let serverTokens = 100;
   let serverNonce = 0;
+  let roundSequence = 0;
   let activeRound = null;
   let savedHistory = [];
   const siteContext = { token: 'site-session-token', game: '23-aviator' };
@@ -102,7 +103,9 @@ test('Aviator UI uses authenticated server rounds, joins/cancels slots, cashes o
   };
   const cancelFrame = id => frames.delete(id);
   const roundResponse = () => activeRound ? structuredClone({
+    queuedBets: [],
     ...activeRound,
+    queuedBets: (activeRound.queuedBets || []).filter(bet => bet.status === 'queued'),
     serverTime: serverNow,
     tokens: serverTokens,
     nonce: serverNonce,
@@ -134,11 +137,12 @@ test('Aviator UI uses authenticated server rounds, joins/cancels slots, cashes o
 
     const body = options.body ? JSON.parse(options.body) : {};
     if (url.pathname === '/api/aviator/round/start') {
-      assert.equal(activeRound, null);
+      assert.ok(!activeRound || activeRound.status === 'settled' || activeRound.status === 'cancelled');
       serverTokens -= body.bet;
       serverNonce += 1;
+      roundSequence += 1;
       activeRound = {
-        roundId: 1,
+        roundId: roundSequence,
         status: 'betting',
         startAt: serverNow + 1400,
         betTotal: body.bet,
@@ -170,6 +174,25 @@ test('Aviator UI uses authenticated server rounds, joins/cancels slots, cashes o
       serverTokens += bet.bet;
       activeRound.betTotal -= bet.bet;
       if (!activeRound.bets.some(item => item.status === 'active')) activeRound.status = 'cancelled';
+      return jsonResponse(roundResponse());
+    }
+    if (url.pathname === '/api/aviator/round/queue') {
+      serverTokens -= body.bet;
+      activeRound.queuedBets ||= [];
+      activeRound.queuedBets.push({
+        id: activeRound.queuedBets.length + 1,
+        sourceRoundId: activeRound.roundId,
+        slot: body.slot,
+        bet: body.bet,
+        autoTarget: body.mode === 'auto' ? body.target : null,
+        status: 'queued',
+      });
+      return jsonResponse(roundResponse());
+    }
+    if (url.pathname === '/api/aviator/round/queue/cancel') {
+      const queued = activeRound.queuedBets.find(item => item.slot === body.slot && item.status === 'queued');
+      queued.status = 'cancelled';
+      serverTokens += queued.bet;
       return jsonResponse(roundResponse());
     }
     if (url.pathname === '/api/aviator/round/cashout') {
@@ -245,8 +268,19 @@ test('Aviator UI uses authenticated server rounds, joins/cancels slots, cashes o
     assert.equal(typeof pollCallback, 'function');
     await pollCallback();
     assert.equal(getElement('action-title-2').textContent, 'ЗАБРАТЬ');
-    assert.equal(getElement('action-title-1').textContent, 'НЕ В ИГРЕ');
-    assert.equal(getElement('slot-action-1').disabled, true);
+    assert.ok(slot2.classList.contains('is-cashout'));
+    assert.equal(getElement('action-title-1').textContent, 'СТАВКА');
+    assert.equal(slot1.disabled, false, 'an empty slot can queue a bet for the next round during flight');
+    await slot1.dispatch('click');
+    assert.equal(activeRound.queuedBets[0].slot, 1);
+    assert.equal(getElement('balance-value').textContent, '98.00');
+    assert.equal(getElement('action-title-1').textContent, 'ОТМЕНИТЬ');
+    assert.ok(slot1.classList.contains('is-cancel'));
+    await slot1.dispatch('click');
+    assert.equal(activeRound.queuedBets[0].status, 'cancelled');
+    assert.equal(getElement('balance-value').textContent, '99.00');
+    assert.equal(getElement('action-title-1').textContent, 'СТАВКА');
+    assert.equal(slot1.disabled, false);
     await slot2.dispatch('click');
     assert.equal(activeRound.bets[1].status, 'collected');
     assert.equal(getElement('balance-value').textContent, '100.22');
@@ -271,6 +305,8 @@ test('Aviator UI uses authenticated server rounds, joins/cancels slots, cashes o
       '/api/aviator/round/start',
       '/api/aviator/round/join',
       '/api/aviator/round/cancel',
+      '/api/aviator/round/queue',
+      '/api/aviator/round/queue/cancel',
       '/api/aviator/round/cashout',
     ]);
     for (const request of actionRequests) {
@@ -285,6 +321,22 @@ test('Aviator UI uses authenticated server rounds, joins/cancels slots, cashes o
     assert.ok(parentMessages.some(message => message.type === 'sim-balance' && message.tokens === 99));
     assert.ok(FakeBroadcastChannel.messages.some(({ name, message }) => name === 'aurum-wallet-sync' && message.tokens === 99));
     assert.ok(storageWrites.some(({ key, value }) => key === 'aurum.wallet.sync.v1' && JSON.parse(value).tokens === 99));
+
+    assert.equal(slot1.disabled, false, 'a settled round re-enables the wager action');
+    await slot1.dispatch('click');
+    assert.equal(activeRound.roundId, 2);
+    assert.equal(getElement('action-title-1').textContent, 'ОТМЕНИТЬ');
+    assert.equal(getElement('balance-value').textContent, '99.22');
+    const allActionRequests = requests.filter(request => request.options.method === 'POST');
+    assert.deepEqual(allActionRequests.map(request => new URL(request.path, 'https://local.test').pathname), [
+      '/api/aviator/round/start',
+      '/api/aviator/round/join',
+      '/api/aviator/round/cancel',
+      '/api/aviator/round/queue',
+      '/api/aviator/round/queue/cancel',
+      '/api/aviator/round/cashout',
+      '/api/aviator/round/start',
+    ]);
   } finally {
     for (const [name, descriptor] of saved) {
       if (descriptor) Object.defineProperty(globalThis, name, descriptor);
