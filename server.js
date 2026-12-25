@@ -200,13 +200,31 @@ function aviatorClientCsp(hostHeader) {
   ].join('; ');
 }
 
+function aviatorResearchCsp() {
+  return [
+    "default-src 'none'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "media-src 'self' data: blob:",
+    "connect-src 'none'",
+    "worker-src 'none'",
+    "frame-src 'self'",
+    "base-uri 'self'",
+    "form-action 'none'",
+    "object-src 'none'",
+    "frame-ancestors 'self'"
+  ].join('; ');
+}
+
 async function serveGameAsset(req, res, url) {
   const match = url.pathname.match(/^\/__game\/([a-z0-9-]+)(\/.*)?$/i);
   if (!match || !GAME_IDS.has(match[1])) { res.writeHead(404); res.end('Not Found'); return; }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow:'GET, HEAD' }); res.end('Method Not Allowed'); return; }
   const isAviator = match[1] === AVIATOR_GAME_ID;
   let rel;
-  try { rel = decodeURIComponent((match[2] || '/index.html').replace(/^\//, '')); }
+  try { rel = decodeURIComponent((match[2] || '/index.html').replace(/^\//, '')) || 'index.html'; }
   catch { res.writeHead(400); res.end('Bad Request'); return; }
   if (rel.includes('\0')) { res.writeHead(400); res.end('Bad Request'); return; }
   const root = path.resolve(ROOT, 'games', match[1]), file = path.resolve(root, rel);
@@ -223,6 +241,7 @@ async function serveGameAsset(req, res, url) {
       headers['Access-Control-Allow-Origin'] = '*';
       headers['Referrer-Policy'] = 'no-referrer';
     }
+    if (isAviator && rel === 'index.html') headers['Content-Security-Policy'] = aviatorResearchCsp();
     if (isAviator && rel === 'client.html') headers['Content-Security-Policy'] = aviatorClientCsp(req.headers.host);
     if (target.endsWith(path.join('shared', 'service-worker', 'sw.js'))) headers['Service-Worker-Allowed'] = prefix + '/';
     if (ext === '.html' || ext === '.htm' || ext === '.css') {
