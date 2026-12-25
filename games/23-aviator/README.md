@@ -16,7 +16,7 @@ The game works inside the catalog and when opened directly on the same site. The
 
 ## Independent teaching model
 
-`demo-model.mjs` samples `U` uniformly from `[0, 1)` and calculates `C = min(1000, 0.99 / (1 - U))`. For a fixed target `1 ≤ x ≤ 50`, its idealized `P(C ≥ x) = 0.99 / x`, before cent-level payout rounding. The 1% margin and exponential on-screen multiplier curve are independent teaching choices. They are not official, certified, recovered, or verified Spribe/Aviator odds, RTP, payout rules, or server math.
+`demo-model.mjs` samples `U` uniformly from `[0, 1)` and calculates `C = min(1000, 0.97 / (1 - U))`. For a fixed target `1 ≤ x ≤ 50`, its idealized `P(C ≥ x) = 0.97 / x`, corresponding to a 97% theoretical return before cent-level payout rounding. The 3% margin and exponential on-screen multiplier curve are independent teaching choices. They are not official, certified, recovered, or verified Spribe/Aviator odds, RTP, payout rules, or server math.
 
 The admin Math Lab uses fixed auto-cashout targets with this same local model. Its simulations and replay viewer are approximate demonstrations, not a reconstruction of Spribe mathematics.
 

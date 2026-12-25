@@ -109,7 +109,7 @@ test('captured bundle config is adapted locally; local and captured models make 
   assert.match(server, /source\.split\(capturedConfigPath\)\.length !== 2/);
   assert.match(notes, /not official, certified, recovered, or verified Spribe\/Aviator odds/i);
   assert.match(notes, /does not read or modify `users\.balance`/);
-  assert.match(shell, /C = min\(1000, 0\.99 \/ \(1 − U\)\)/);
+  assert.match(shell, /C = min\(1000, 0\.97 \/ \(1 − U\)\)/);
   assert.match(shell, /не официальные, сертифицированные или восстановленные odds, RTP и выплаты Spribe\/Aviator/i);
   assert.match(demoModel, /export function probabilityToReach\(target, edge = DEMO_HOUSE_EDGE\)/);
   assert.match(demoModel, /export function expectedGrossReturn\(bet, target, edge = DEMO_HOUSE_EDGE\)/);
