@@ -36,7 +36,7 @@ class FakeElement {
   focus() {}
 }
 
-test('local Aviator UI supports manual cashout, auto-cashout, busts, and reset using only virtual credits', async () => {
+test('Aviator opens directly into a two-slot local game: countdown, manual and auto collection, crash, reset', async () => {
   const saved = new Map(['document', 'crypto', 'performance', 'requestAnimationFrame', 'cancelAnimationFrame']
     .map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
   const elements = new Map();
@@ -46,7 +46,7 @@ test('local Aviator UI supports manual cashout, auto-cashout, busts, and reset u
   };
   let now = 0;
   let nextFrameId = 1;
-  let uniforms = [0.75, 0.75, 0.5];
+  const uniforms = [0.75, 0.5];
   const frames = new Map();
   const fakeDocument = {
     getElementById: getElement,
@@ -67,7 +67,6 @@ test('local Aviator UI supports manual cashout, auto-cashout, busts, and reset u
     return id;
   };
   const fakeCancelAnimationFrame = id => frames.delete(id);
-
   for (const [name, value] of Object.entries({
     document: fakeDocument,
     crypto: fakeCrypto,
@@ -80,53 +79,68 @@ test('local Aviator UI supports manual cashout, auto-cashout, busts, and reset u
 
   const flushFrame = at => {
     const next = frames.entries().next().value;
-    assert.ok(next, 'a running round schedules an animation frame');
+    assert.ok(next, 'a scheduled local round has an animation frame');
     const [id, callback] = next;
     frames.delete(id);
+    now = at;
     callback(at);
   };
 
   try {
-    getElement('bet-amount').value = '10.00';
-    getElement('cashout-target').value = '2.00';
+    getElement('stake-1').value = '1.00';
+    getElement('stake-2').value = '1.00';
+    getElement('target-1').value = '2.00';
+    getElement('target-2').value = '2.00';
     getElement('client-viewer').hidden = true;
 
-    await import('../games/23-aviator/demo.js?ui-test=1');
+    await import('../games/23-aviator/demo.js?ui-test=two-slots');
 
-    const action = getElement('round-action');
-    action.dispatch('click');
-    assert.equal(getElement('balance-value').textContent, '990.00');
-    assert.equal(action.textContent, 'Cash out now');
+    const slot1 = getElement('slot-action-1');
+    const slot2 = getElement('slot-action-2');
+    assert.equal(getElement('balance-value').textContent, '30,000.00');
+    assert.equal(getElement('round-status').textContent, 'Поставь виртуальную ставку в одном или обоих слотах, чтобы начать раунд.');
 
-    now = 1500;
-    action.dispatch('click');
-    assert.equal(getElement('balance-value').textContent, '1,003.40');
-    assert.match(getElement('round-status').textContent, /Collected at 1\.34×/);
+    slot1.dispatch('click');
+    assert.equal(getElement('balance-value').textContent, '29,999.00');
+    assert.equal(getElement('action-title-1').textContent, 'ОТМЕНИТЬ');
+    getElement('auto-mode-2').dispatch('click');
+    slot2.dispatch('click');
+    assert.equal(getElement('balance-value').textContent, '29,998.00');
+    assert.equal(getElement('reset-demo').disabled, true);
 
-    getElement('auto-cashout').checked = true;
-    now = 2000;
-    action.dispatch('click');
-    assert.equal(getElement('balance-value').textContent, '993.40');
-    now = 5500;
-    flushFrame(now);
-    assert.equal(getElement('balance-value').textContent, '1,013.40');
-    assert.match(getElement('round-status').textContent, /Auto-collected at 2\.00×/);
+    flushFrame(1400);
+    assert.equal(getElement('round-count').textContent, '1');
+    assert.equal(getElement('action-title-1').textContent, 'ЗАБРАТЬ');
+    assert.equal(getElement('action-title-2').textContent, 'ЗАБРАТЬ');
 
-    getElement('auto-cashout').checked = false;
-    now = 6000;
-    action.dispatch('click');
-    now = 11000;
-    flushFrame(now);
-    assert.equal(getElement('balance-value').textContent, '1,003.40');
-    assert.match(getElement('round-status').textContent, /Crashed at 1\.98×/);
-    assert.equal(getElement('rounds-value').textContent, '3');
-    assert.equal(getElement('record-value').textContent, '2 / 1');
-    assert.equal(getElement('round-history').children.length, 3);
+    now = 2900;
+    slot1.dispatch('click');
+    assert.equal(getElement('balance-value').textContent, '29,999.34');
+    assert.match(getElement('slot-state-1').textContent, /Сбор 1\.34×/);
+
+    flushFrame(4900);
+    assert.equal(getElement('balance-value').textContent, '30,001.34');
+    assert.match(getElement('slot-state-2').textContent, /Сбор 2\.00×/);
+
+    flushFrame(9000);
+    assert.match(getElement('round-status').textContent, /Крах на 3\.96×/);
+    assert.equal(getElement('recent-crashes').children.length, 1);
+    assert.equal(getElement('bet-history').children.length, 2);
+
+    slot1.dispatch('click');
+    flushFrame(10400);
+    flushFrame(15400);
+    assert.match(getElement('round-status').textContent, /Крах на 1\.98×/);
+    assert.equal(getElement('round-count').textContent, '2');
+    assert.equal(getElement('win-count').textContent, '2');
+    assert.equal(getElement('loss-count').textContent, '1');
+    assert.equal(getElement('balance-value').textContent, '30,000.34');
 
     getElement('reset-demo').dispatch('click');
-    assert.equal(getElement('balance-value').textContent, '1,000.00');
-    assert.equal(getElement('rounds-value').textContent, '0');
-    assert.equal(getElement('round-history').children.length, 1);
+    assert.equal(getElement('balance-value').textContent, '30,000.00');
+    assert.equal(getElement('round-count').textContent, '0');
+    assert.equal(getElement('recent-crashes').children.length, 1);
+    assert.equal(getElement('bet-history').children.length, 1);
   } finally {
     for (const [name, descriptor] of saved) {
       if (descriptor) Object.defineProperty(globalThis, name, descriptor);

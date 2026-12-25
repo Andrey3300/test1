@@ -84,9 +84,9 @@ test('captured bundle serves its config locally and the project makes no claim a
   assert.match(server, /appConfigPath:location\.protocol\+"\/\/"\+location\.host\+"\/__game\/23-aviator\/config\/app-config-demo\.json\?operator="/);
   assert.match(server, /source\.split\(capturedConfigPath\)\.length !== 2/);
   const demoModel = read('games/23-aviator/demo-model.mjs');
-  assert.match(notes, /browser-only virtual crash-game simulation/i);
+  assert.match(notes, /full-screen, game-style demo instead of a research landing page/i);
   assert.match(notes, /not recovered, verified, or official Spribe\/Aviator math/i);
-  assert.match(shell, /The supplied client archives do not contain the server-side crash model, official odds, RTP, or payout rules/);
+  assert.match(shell, /нет сервера, который генерирует crash-точки, историю и чужие ставки/i);
   assert.match(demoModel, /export function probabilityToReach\(target, edge = DEMO_HOUSE_EDGE\)/);
   assert.match(demoModel, /export function expectedGrossReturn\(bet, target, edge = DEMO_HOUSE_EDGE\)/);
 });
@@ -97,9 +97,12 @@ test('playable Aviator demo is local-only and its research page CSP denies all c
   const demo = read('games/23-aviator/demo.js');
 
   assert.match(shell, /<script type="module" src="demo\.js"><\/script>/);
-  assert.match(shell, /id="round-action"/);
-  assert.match(shell, /id="cashout-target"/);
-  assert.match(shell, /id="auto-cashout"/);
+  assert.match(shell, /class="mode-banner"[\s\S]*?FUN MODE/);
+  assert.match(shell, /ЛОКАЛЬНАЯ ДЕМО/);
+  assert.match(shell, /id="slot-action-1"/);
+  assert.match(shell, /id="slot-action-2"/);
+  assert.match(shell, /id="auto-mode-1"/);
+  assert.match(shell, /id="target-1"/);
   assert.match(server, /function aviatorResearchCsp\(\)[\s\S]*?connect-src 'none'/);
   assert.match(server, /if \(isAviator && rel === 'index\.html'\) headers\['Content-Security-Policy'\] = aviatorResearchCsp\(\)/);
   assert.doesNotMatch(demo, /\bfetch\s*\(|\bnew\s+WebSocket\b|XMLHttpRequest/);
