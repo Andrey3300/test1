@@ -1,4 +1,4 @@
-export const DEMO_HOUSE_EDGE = 0.01;
+export const DEMO_HOUSE_EDGE = 0.03;
 export const DEMO_MAX_CRASH = 1000;
 export const DEMO_TIME_CONSTANT_MS = 5000;
 

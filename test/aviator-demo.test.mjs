@@ -11,22 +11,22 @@ import {
 } from '../games/23-aviator/demo-model.mjs';
 
 test('Aviator teaching model maps uniform samples to the declared crash curve', () => {
-  assert.equal(DEMO_HOUSE_EDGE, 0.01);
-  assert.equal(crashPointFromUniform(0), 0.99);
-  assert.equal(crashPointFromUniform(0.01), 1);
-  assert.equal(crashPointFromUniform(0.5), 1.98);
-  assert.ok(Math.abs(crashPointFromUniform(0.99) - 99) < 1e-10);
+  assert.equal(DEMO_HOUSE_EDGE, 0.03);
+  assert.equal(crashPointFromUniform(0), 0.97);
+  assert.equal(crashPointFromUniform(0.03), 1);
+  assert.equal(crashPointFromUniform(0.5), 1.94);
+  assert.ok(Math.abs(crashPointFromUniform(0.99) - 97) < 1e-10);
   assert.equal(crashPointFromUniform(0.9999999), DEMO_MAX_CRASH);
-  assert.equal(sampleCrashPoint(() => 0.5), 1.98);
+  assert.equal(sampleCrashPoint(() => 0.5), 1.94);
 });
 
-test('fixed-target survival odds and expected gross return match the stated 1% demo margin', () => {
-  assert.equal(probabilityToReach(1), 0.99);
-  assert.equal(probabilityToReach(2), 0.495);
-  assert.equal(probabilityToReach(10), 0.099);
-  assert.ok(Math.abs(probabilityToReach(50) - 0.0198) < 1e-12);
-  assert.equal(expectedGrossReturn(10, 2), 9.9);
-  assert.equal(expectedGrossReturn(25, 5), 24.75);
+test('fixed-target survival odds and expected gross return match the stated 3% demo margin', () => {
+  assert.equal(probabilityToReach(1), 0.97);
+  assert.equal(probabilityToReach(2), 0.485);
+  assert.equal(probabilityToReach(10), 0.097);
+  assert.ok(Math.abs(probabilityToReach(50) - 0.0194) < 1e-12);
+  assert.equal(expectedGrossReturn(10, 2), 9.7);
+  assert.equal(expectedGrossReturn(25, 5), 24.25);
 
   for (const target of [1, 1.01, 2, 5, 50]) {
     assert.ok(Math.abs(expectedGrossReturn(7, target) - 7 * (1 - DEMO_HOUSE_EDGE)) < 1e-12);
