@@ -40,6 +40,9 @@ test('Registration and profile reject malformed email addresses while allowing v
   copyDir(path.join(REPO_ROOT, 'site'), path.join(tmpDir, 'site'));
   fs.mkdirSync(path.join(tmpDir, 'games'), { recursive: true });
   for (const g of MATH21) fs.mkdirSync(path.join(tmpDir, 'games', g.id), { recursive: true });
+  const aviatorDir = path.join(tmpDir, 'games', '23-aviator');
+  fs.mkdirSync(aviatorDir, { recursive: true });
+  fs.copyFileSync(path.join(REPO_ROOT, 'games/23-aviator/demo-model.mjs'), path.join(aviatorDir, 'demo-model.mjs'));
 
   const port = 19850 + Math.floor(Math.random() * 350);
   const base = `http://127.0.0.1:${port}`;

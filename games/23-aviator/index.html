@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Aviator — локальная демо-игра</title>
+  <title>Aviator — FUN MODE · локальная серверная демо</title>
   <style>
     :root{color-scheme:dark;--bg:#090a0c;--panel:#1b1d1f;--panel2:#121416;--line:#303336;--ink:#f5f6f8;--muted:#9299a1;--red:#fb1749;--green:#22b20c;--gold:#d8960b;--sky:#171020}
     *{box-sizing:border-box}
@@ -117,31 +117,31 @@
   <div class="game-shell">
     <header class="topbar">
       <span class="brand" aria-label="Aviator">Aviator</span>
-      <span class="demo-badge"><i aria-hidden="true"></i>ЛОКАЛЬНАЯ ДЕМО</span>
+      <span class="demo-badge"><i aria-hidden="true"></i>ЛОКАЛЬНАЯ ДЕМО · FUN MODE</span>
       <span class="top-spacer"></span>
-      <div class="balance" aria-label="Виртуальный баланс"><strong id="balance-value">30,000.00</strong><span>VIRTUAL USD</span></div>
-      <button class="reset-button" id="reset-demo" type="button" aria-label="Сбросить демо-баланс и статистику" title="Сбросить демо">↻</button>
+      <div class="balance" aria-label="Виртуальный баланс сайта"><strong id="balance-value">—</strong><span>SITE VIRTUAL USD</span></div>
+      <button class="reset-button" id="reset-demo" type="button" aria-label="Обновить баланс и историю с сервера" title="Обновить данные">↻</button>
       <details class="math-details" id="math-details">
         <summary aria-label="Открыть математику и правила демо" title="Математика демо">i</summary>
         <div class="math-popover">
           <h2>Локальная обучающая модель</h2>
-          <p>Это отдельная демонстрационная симуляция, не сервер Spribe. Ставки делаются только виртуальными кредитами; кошелёк сайта и внешние сервисы не используются.</p>
+          <p>Это локальная FUN MODE-игра с серверной генерацией раундов и расчётом выплат из виртуального баланса сайта. Это не сервер Spribe; реальные деньги и кассовые операции здесь не используются.</p>
           <code class="formula">C = min(1000, 0.99 / (1 − U))<br>P(C ≥ x) = 0.99 / x, для 1 ≤ x ≤ 50</code>
           <div class="probability-line" id="math-output">Цель 2.00× · шанс 49.50% · теоретический возврат при фиксированной цели 99%</div>
-          <p>Маржа 1% выбрана только для наглядного примера и не подтверждает официальные odds, RTP или выплаты Aviator. Исходный клиент в архивах не содержит серверной генерации раундов.</p>
+          <p>Маржа 1% и формула выбраны для независимой учебной модели. Это не официальные, сертифицированные или восстановленные odds, RTP и выплаты Spribe/Aviator.</p>
         </div>
       </details>
     </header>
 
-    <section class="history-strip" aria-label="История локальных демо-раундов">
-      <span class="history-label">Локальные раунды</span>
+    <section class="history-strip" aria-label="Последние серверные раунды FUN MODE">
+      <span class="history-label">Раунды · сервер</span>
       <ol class="history-list" id="recent-crashes"><li class="history-empty">Результаты появятся после первого раунда</li></ol>
     </section>
 
     <main class="game-main">
-      <div class="mode-banner"><b>FUN MODE</b><span>DEMO · OFFLINE · VIRTUAL USD</span></div>
+      <div class="mode-banner"><b>FUN MODE</b><span>SERVER-SETTLED · SITE VIRTUAL CREDITS</span></div>
 
-      <section class="flight-board" id="playfield" aria-label="Игровое поле локального демо">
+      <section class="flight-board" id="playfield" aria-label="Игровое поле локальной серверной демо-модели">
         <svg class="flight-chart" viewBox="0 0 800 330" preserveAspectRatio="none" aria-hidden="true">
           <defs><linearGradient id="curveGradient" x1="30" y1="312" x2="770" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#ff315e"/><stop offset="1" stop-color="#fa073c"/></linearGradient></defs>
           <path id="flight-glow" d="M 18 310"/>
@@ -150,8 +150,8 @@
         </svg>
         <output class="multiplier" id="multiplier" aria-live="off">1.00×</output>
         <span class="countdown" id="countdown" aria-live="off"></span>
-        <p class="board-status" id="round-status" role="status" aria-live="polite">Поставь виртуальную ставку в одном или обоих слотах, чтобы начать раунд.</p>
-        <span class="plane-caption">локальная модель · не live-данные</span>
+        <p class="board-status" id="round-status" role="status" aria-live="polite">Подключаем баланс сайта и серверные раунды…</p>
+        <span class="plane-caption">AURUM FUN MODE · не live-данные Spribe</span>
       </section>
 
       <section class="bet-slots" aria-label="Виртуальные ставки">
@@ -212,17 +212,17 @@
         </article>
       </section>
 
-      <section class="activity-panel" aria-label="История ставок и статистика демо">
+      <section class="activity-panel" aria-label="История серверных ставок и статистика FUN MODE">
         <div class="activity-head">
-          <div class="activity-tabs" role="tablist" aria-label="Данные локального демо">
+          <div class="activity-tabs" role="tablist" aria-label="Данные серверной демо-игры">
             <button class="activity-tab" id="tab-my-bets" type="button" role="tab" aria-selected="true" aria-controls="my-bets-pane">Мои ставки</button>
             <button class="activity-tab" id="tab-stats" type="button" role="tab" aria-selected="false" aria-controls="stats-pane">Статистика</button>
           </div>
-          <span class="activity-note">ТОЛЬКО ЛОКАЛЬНЫЕ ДЕМО-РАУНДЫ</span>
+          <span class="activity-note">СЕРВЕРНЫЕ РАУНДЫ · ВИРТУАЛЬНЫЕ КРЕДИТЫ</span>
         </div>
         <div class="ledger" id="my-bets-pane" role="tabpanel" aria-labelledby="tab-my-bets">
           <div class="ledger-head"><span>Раунд</span><span>Слот / исход</span><span>Ставка USD</span><span>Множитель</span><span>Возврат USD</span></div>
-          <ol class="ledger-list" id="bet-history"><li class="ledger-empty">Твои виртуальные ставки появятся здесь. Другие игроки и live-ставки не подгружаются.</li></ol>
+          <ol class="ledger-list" id="bet-history"><li class="ledger-empty">Здесь появится история твоих серверных ставок. Чужие и live-ставки не отображаются.</li></ol>
         </div>
         <div class="ledger" id="stats-pane" role="tabpanel" aria-labelledby="tab-stats" hidden>
           <div class="stats-grid">
@@ -236,13 +236,13 @@
     </main>
 
     <footer class="bottom-bar">
-      <span class="bottom-demo">ДЕМО · ВИРТУАЛЬНЫЕ USD · НЕ КОШЕЛЁК САЙТА</span>
+      <span class="bottom-demo">FUN MODE · ВИРТУАЛЬНЫЙ БАЛАНС САЙТА · НЕ ДЕНЬГИ</span>
       <details class="source-details" id="source-details">
         <summary>О модели и клиенте Spribe</summary>
         <div class="source-panel">
-          <h2>Это демо, не оригинальная серверная игра</h2>
-          <p>Локальный игровой экран считает учебные раунды по формуле с условной маржой 1%. Это не официальные odds/RTP Aviator и не проверенные выплаты. В предоставленных архивах есть интерфейс Spribe, но нет сервера, который генерирует crash-точки, историю и чужие ставки.</p>
-          <p>Исходный клиент можно открыть отдельно для осмотра. Его iframe изолирован: сайт-токен и кошелёк не передаются, внешние соединения блокируются.</p>
+          <h2>Серверная локальная игра · не оригинальный сервер Spribe</h2>
+          <p>Сайт-сервер генерирует crash-точку, проверяет cashout, меняет виртуальный баланс и сохраняет каждый завершённый раунд. Модель независимая: условная маржа 1% и выбранная кривая не являются официальными, сертифицированными или восстановленными odds/RTP/выплатами Aviator.</p>
+          <p>Захваченный клиент Spribe открывается отдельно только для исследования. Его iframe изолирован: он не получает токен, баланс или игровые данные сайта; внешние соединения не разрешены.</p>
           <button class="load-client" id="load-client" type="button" aria-controls="client-viewer" aria-expanded="false">Посмотреть захваченный интерфейс</button>
           <div class="source-links" aria-label="Файлы исследования">
             <a href="config/app-config-demo.json" target="_blank" rel="noopener noreferrer">Снимок конфигурации</a>
@@ -258,7 +258,7 @@
   <section class="viewer" id="client-viewer" aria-label="Изолированный захваченный клиент Aviator" hidden>
     <div class="viewer-head"><span>Снимок клиента · серверные данные недоступны</span><button class="close-client" id="close-client" type="button">Закрыть</button></div>
     <div class="frame-wrap" id="frame-wrap"></div>
-    <div class="viewer-note" role="status"><b>Офлайн-просмотр:</b> раунды и исходы в архиве отсутствуют; этот iframe не имеет доступа к хранилищу сайта.</div>
+    <div class="viewer-note" role="status"><b>Офлайн-просмотр:</b> раунды и исходы в архиве отсутствуют; токены и данные сайта в iframe не передаются, поэтому игровой сессии там нет.</div>
   </section>
 
   <script type="module" src="demo.js"></script>

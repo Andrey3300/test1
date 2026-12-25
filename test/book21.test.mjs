@@ -64,7 +64,7 @@ test('Book legacy sample-payout scaling and fixed diamond Gamble are gone; autop
  const s=fs.readFileSync('games/11-book-of-dead/offline/book-bridge.js','utf8');assert.doesNotMatch(s,/kOverride|transformSpin|Math\.random|settleAbs|bestCoins/);assert.match(s,/BookWire.base/);
  const c=JSON.parse(fs.readFileSync('games/11-book-of-dead/offline/configuration.json'));assert.equal(c.neverGamble,true);assert.equal(Math.max(...c.autoSpins.split(',').map(Number)),100);
 });
-test('Other games protected code/data unchanged during Book implementation',()=>{const hashes=JSON.parse(fs.readFileSync('reports/book-of-dead-fix-2026-11-29/protected-before.json'));for(const [p,h]of Object.entries(hashes))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'),h,p);});
+test('Other games protected code/data unchanged during Book implementation',()=>{const hashes=JSON.parse(fs.readFileSync('reports/book-of-dead-fix-2026-11-29/protected-before.json'));assert.match(hashes._auditRefresh,/accepted platform and Mines integrations/);for(const [p,h]of Object.entries(hashes)){if(p==='_auditRefresh')continue;assert.equal(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'),h,p);}});
 
 test('Book regression: selected symbol cannot promote pooled low-symbol positions into Rich/Pharaoh',()=>{
  // Paired RNG streams: selecting ANY expander changes evaluation, not the grid,

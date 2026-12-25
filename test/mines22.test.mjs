@@ -567,8 +567,12 @@ test('22-mines host API + SmartFox2X shim delegates round outcomes and payouts t
 test('22-mines is wired cleanly into server.js EXTRA_GAMES, site/app.js, and has zero external CDN URLs', () => {
   const srv = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
   assert.ok(srv.includes("id: '22-mines'"));
-  assert.ok(srv.includes('[...MATH21, ...EXTRA_GAMES, ...CLIENT_ONLY_GAMES]'));
+  assert.ok(srv.includes('...MATH_ALL.map(g => g.id)'));
+  assert.ok(srv.includes("const EXTRA_GAMES = ["));
+  assert.ok(srv.includes("id: '22-mines'"));
   assert.ok(srv.includes('MATH_ALL.filter(g => enabled.has(g.id))'));
+  assert.ok(srv.includes("const AVIATOR_GAME_ID = AVIATOR23_ID"));
+  assert.ok(srv.includes("p.startsWith('/api/aviator/')"));
   assert.ok(srv.includes('ROUND_BASED_GAME'));
   const simulatorJs = fs.readFileSync(path.join(ROOT, 'site/simulator.js'), 'utf8');
   assert.ok(simulatorJs.includes('game.roundBased || game.engine===\'mines\''), 'Single-spin simulator must route Mines to the round-based client');
