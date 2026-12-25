@@ -165,12 +165,46 @@ function makeHandler(rootDir) {
 const EXTRA_GAMES = [
   { id: '22-mines', name: 'Mines', provider: 'Fa Chai Gaming', engine: 'mines' }
 ];
-const GAME_IDS = new Set([...MATH21.map(g => g.id), ...EXTRA_GAMES.map(g => g.id)]);
+const AVIATOR_GAME_ID = '23-aviator';
+const AVIATOR_MAIN_BUNDLE = 'main.41c3b83d282727f1.js';
+const CLIENT_ONLY_GAMES = [
+  { id: AVIATOR_GAME_ID, name: 'Aviator', provider: 'Spribe', clientOnly: true }
+];
+const CLIENT_ONLY_GAME_IDS = new Set(CLIENT_ONLY_GAMES.map(g => g.id));
+const GAME_IDS = new Set([
+  ...MATH21.map(g => g.id),
+  ...EXTRA_GAMES.map(g => g.id),
+  ...CLIENT_ONLY_GAMES.map(g => g.id)
+]);
+
+function aviatorClientCsp(hostHeader) {
+  const rawHost = String(hostHeader || '').toLowerCase();
+  const host = /^(?:[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)(?::[0-9]{1,5})?$/.test(rawHost) ? rawHost : '';
+  const localSources = host ? [`http://${host}`, `https://${host}`] : ["'self'"];
+  const local = localSources.join(' ');
+  return [
+    'sandbox allow-scripts allow-pointer-lock',
+    "default-src 'none'",
+    `script-src 'unsafe-inline' 'unsafe-eval' ${local}`,
+    `style-src 'unsafe-inline' ${local}`,
+    `img-src data: blob: ${local}`,
+    `font-src data: ${local}`,
+    `media-src data: blob: ${local}`,
+    `connect-src ${local}`,
+    `worker-src blob: ${local}`,
+    `frame-src ${local}`,
+    `base-uri ${local}`,
+    "form-action 'none'",
+    "object-src 'none'",
+    "frame-ancestors 'self'"
+  ].join('; ');
+}
 
 async function serveGameAsset(req, res, url) {
   const match = url.pathname.match(/^\/__game\/([a-z0-9-]+)(\/.*)?$/i);
   if (!match || !GAME_IDS.has(match[1])) { res.writeHead(404); res.end('Not Found'); return; }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow:'GET, HEAD' }); res.end('Method Not Allowed'); return; }
+  const isAviator = match[1] === AVIATOR_GAME_ID;
   let rel;
   try { rel = decodeURIComponent((match[2] || '/index.html').replace(/^\//, '')); }
   catch { res.writeHead(400); res.end('Bad Request'); return; }
@@ -184,6 +218,12 @@ async function serveGameAsset(req, res, url) {
     const ext = path.extname(target).toLowerCase(), prefix = '/__game/' + match[1];
     const contentType = match[1] === '21-cash-eruption' && ext === '.ogg' ? 'video/ogg' : mimeOf(target);
     const headers = { 'Content-Type':contentType, 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'strict-origin-when-cross-origin' };
+    if (isAviator) {
+      // The client runs in a sandbox with an opaque origin; allow only anonymous reads of its local bundle.
+      headers['Access-Control-Allow-Origin'] = '*';
+      headers['Referrer-Policy'] = 'no-referrer';
+    }
+    if (isAviator && rel === 'client.html') headers['Content-Security-Policy'] = aviatorClientCsp(req.headers.host);
     if (target.endsWith(path.join('shared', 'service-worker', 'sw.js'))) headers['Service-Worker-Allowed'] = prefix + '/';
     if (ext === '.html' || ext === '.htm' || ext === '.css') {
       let content = await readFile(target, 'utf8');
@@ -193,8 +233,8 @@ async function serveGameAsset(req, res, url) {
         content = content.replace(/url\((\s*['"]?)\/(?!\/|api\/|__game\/)/gi, 'url($1' + prefix + '/');
         const relative = path.relative(root, target).replace(/\\/g, '/');
         // IGT fetches devHeader.html as text and extracts every <script> from it.
-        // Injecting our bootstrap there makes the launcher try to load a bad nested URL.
-        if (!/(?:^|\/)devHeader\.html$/i.test(relative)) {
+        // The Aviator research client is deliberately isolated from the generic site-wallet bootstrap.
+        if (!/(?:^|\/)devHeader\.html$/i.test(relative) && !isAviator) {
           const bootstrap = '<script src="/__game-bootstrap.js?game=' + match[1] + '"></script>';
           content = /<head[^>]*>/i.test(content) ? content.replace(/<head[^>]*>/i, m => m + bootstrap) : bootstrap + content;
         }
@@ -202,6 +242,21 @@ async function serveGameAsset(req, res, url) {
         content = content.replace(/url\((\s*['"]?)\/(?!\/|api\/|__game\/)/gi, 'url($1' + prefix + '/');
       }
       const body = Buffer.from(content, 'utf8');
+      headers['Content-Length'] = String(body.length);
+      res.writeHead(200, headers);
+      if (req.method === 'HEAD') res.end(); else res.end(body);
+      return;
+    }
+    if (isAviator && rel === AVIATOR_MAIN_BUNDLE) {
+      const source = await readFile(target, 'utf8');
+      const capturedConfigPath = 'appConfigPath:"https://app-config.spribegaming.com/aviator/"';
+      const localConfigPath = 'appConfigPath:location.protocol+"//"+location.host+"/__game/23-aviator/config/app-config-demo.json?operator="';
+      if (source.split(capturedConfigPath).length !== 2) {
+        res.writeHead(500, { 'Content-Type':'text/plain; charset=utf-8', 'Cache-Control':'no-store' });
+        res.end('Aviator client config adapter did not match the captured build.');
+        return;
+      }
+      const body = Buffer.from(source.replace(capturedConfigPath, localConfigPath), 'utf8');
       headers['Content-Length'] = String(body.length);
       res.writeHead(200, headers);
       if (req.method === 'HEAD') res.end(); else res.end(body);
@@ -871,8 +926,12 @@ async function handleApi(req, res, url) {
   if (method === 'GET' && p === '/api/games') {
     const rows = Object.fromEntries(db.prepare('SELECT * FROM games').all().map(r => [r.id, r]));
     const counts = Object.fromEntries(db.prepare('SELECT game_id, COUNT(*) c FROM sim_spins GROUP BY game_id').all().map(r => [r.game_id, r.c]));
-    const games = [...MATH21, ...EXTRA_GAMES].filter(g => rows[g.id] ? rows[g.id].enabled : true)
-      .map(g => ({ id: g.id, name: g.name, provider: g.provider, engine: g.engine, plays: counts[g.id] || 0 }));
+    const games = [...MATH21, ...EXTRA_GAMES, ...CLIENT_ONLY_GAMES].filter(g => rows[g.id] ? rows[g.id].enabled : true)
+      .map(g => ({
+        id: g.id, name: g.name, provider: g.provider, engine: g.engine,
+        ...(g.clientOnly ? { clientOnly: true } : {}),
+        plays: counts[g.id] || 0
+      }));
     return json(res, 200, { games, live: [] });
   }
 
@@ -929,7 +988,7 @@ function openBrowser(url) {
       if (p.startsWith('/api/')) return await handleApi(req, res, url);
       if (p === '/__game-bootstrap.js') {
         const id = url.searchParams.get('game') || '';
-        if (!GAME_IDS.has(id)) { res.writeHead(404); res.end('Not Found'); return; }
+        if (!GAME_IDS.has(id) || CLIENT_ONLY_GAME_IDS.has(id)) { res.writeHead(404); res.end('Not Found'); return; }
         const body = gameBootstrap(id);
         res.writeHead(200, { 'Content-Type':'application/javascript; charset=utf-8', 'Content-Length':String(Buffer.byteLength(body)), 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer' });
         res.end(body);

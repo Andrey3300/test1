@@ -1,0 +1,809 @@
+{
+  "canvas": {
+    "flew_away": "FLEW AWAY!"
+  },
+  "game": {
+    "bet-controls": {
+      "bet-control": {
+        "Auto bet": "Auto bet",
+        "auto cashout": "Auto Claim",
+        "Auto Play": "Auto Play"
+      },
+      "auto-play": {
+        "Auto play options": "Auto Game options",
+        "Number of Rounds:": "Number of Rounds:",
+        "Stop if cash decreases by": "Stop if coins decrease by",
+        "Stop if cash increases by": "Stop if coins increase by",
+        "Stop if single win exceeds": "Stop if single win exceeds",
+        "Reset": "Reset",
+        "Start": "Start",
+        "Bet amount": "Bet amount",
+        "Autoplay total amount:": "Autoplay total amount:",
+        "Start Auto": "Start Auto"
+      }
+    },
+    "bets-widget": {
+      "All Bets": "All Plays",
+      "Previous": "Previous",
+      "Round Result": "Round Result",
+      "Bet": "Play",
+      "Bets": "Bets",
+      "Top": "Top",
+      "Total win": "Total win",
+      "date": "Date",
+      "Player": "Player",
+      "fairness": "Fairness",
+      "Win": "Win",
+      "Result": "Result",
+      "Round max.": "Round max.",
+      "top": {
+        "Date & Time": "Date & Time",
+        "X": "X",
+        "Win": "Win",
+        "Rounds": "Rounds",
+        "Day": "Day",
+        "Month": "Month",
+        "Year": "Year"
+      }
+    },
+    "chat-widget": {
+      "Rules": "Rules",
+      "New messages": "New messages",
+      "Total:": "Total:",
+      "Rain": "Rain",
+      "Claim": "Claim",
+      "Claimed": "Claimed",
+      "Expired": "Expired",
+      "Number of players": "Number of players",
+      "Amount per player": "Amount per player",
+      "chat-message": {
+        "Good job! 😮": "Good job! 😮",
+        "Wow! 😮": "Wow! 😮",
+        "Awesome! 🌟": "Awesome! 🌟",
+        "Cool! 😎": "Cool! 😎",
+        "That's huge! 🛩": "That's huge! 🛩",
+        "Congratulations 👏": "Congratulations 👏",
+        "Best in this round with HUGE WIN! 👏": "Best in this round with HUGE WIN! 👏",
+        " made a rain! 🌧😊": " made a rain! 🌧😊",
+        "Free bets for everyone! 😊": "Free play for everyone! 😊",
+        "chat-message-ban": {
+          "you": " You",
+          "have been": " have been",
+          "has been": " has been",
+          "banned-other": " banned",
+          "banned-me": " banned",
+          "from chat for": " from chat for",
+          "day": " d",
+          "hour": " h",
+          "min": " m",
+          "sec": " s",
+          "reason": ". Reason: ",
+          "strong language": "Strong language",
+          "spam": "Spam"
+        }
+      },
+      "chat-input": {
+        "please wait": "Spam filter...",
+        "chat-input-tools": {
+          "chat-input-tool-emoji": {
+            "search emoji": "Search emoji...",
+            "favorites": "Favorites",
+            "people": "People",
+            "nature": "Nature",
+            "objects": "Objects",
+            "places": "Places",
+            "symbols": "Symbols"
+          },
+          "chat-input-tool-rain": {
+            "description": "This feature will give selected amount to random users in chat.",
+            "amount per player": "Amount per player,",
+            "number of players": "Number of players"
+          }
+        }
+      }
+    }
+  },
+  "shared": {
+    "acknowledge": "Acknowledge",
+    "animation": "Animation",
+    "archive": "Archive",
+    "auto": "Auto",
+    "avatar": "Avatar",
+    "back": "Back",
+    "bet": "Play",
+    "cancel": "Cancel",
+    "cash_out": "Win",
+    "cashed_out": "Claimed",
+    "Challenge Tickets": "Challenge Tickets",
+    "change": "Change",
+    "CHANGE": "CHANGE",
+    "claim": "Claim",
+    "CLAIM": "CLAIM",
+    "close": "Close",
+    "Game Room: Room #": "Game Room: Room #{{value}}",
+    "Room #": "Room #{{value}}",
+    "multiplier": "Multiplier",
+    "continue": "Continue",
+    "emoji": "Emoji",
+    "End balance": "End balance",
+    "free_bets": "Free plays",
+    "game_limits": "Game limits",
+    "game_rules": "Game rules",
+    "home": "Home",
+    "how_to_play": "How to play",
+    "load_more": "Load more",
+    "music": "Music",
+    "my_bet_history": "My play history",
+    "notification": "Notification",
+    "Other_Settings": "Other Settings",
+    "provably_fair_settings": "Provably Fair settings",
+    "rain": "Rain",
+    "random": "Random",
+    "reply": "Reply",
+    "round": "Round",
+    "round_history": "Round History",
+    "save": "Save",
+    "Settings": "Settings",
+    "sound": "Sound",
+    "Start_balance": "Start balance",
+    "stop": "Stop",
+    "thank_you_for_playing": "Thank you for playing",
+    "This_functionality_is_disabled": "This functionality is disabled",
+    "total": "Total",
+    "WAITING_FOR_NEXT_ROUND": "WAITING FOR NEXT ROUND",
+    "waiting_for_next_round": "Waiting for next round",
+    "watch": "Watch",
+    "what_is_provably_fair": "What is Provably Fair",
+    "win": "Win",
+    "Connection...": "Connection...",
+    "modals": {
+      "free-bets-management": {
+        "title": "FREE PLAY MANAGEMENT",
+        "play with cash": "Regular play",
+        "active free bets": "ACTIVE FREE PLAY",
+        "quantity": "Quantity",
+        "granted": "Granted:",
+        "min cashout coefficient": "Min. claim multiplier:",
+        "expires": "Expires:",
+        "no active free bets": "No Active Free Play. Yet!",
+        "nothing yet": "Nothing yet"
+      },
+      "fairness": {
+        "server seed": "Server Seed:",
+        "server tip": "Generated on our side",
+        "client seed": "Client Seed:",
+        "client tip": "Generated on players side",
+        "player": "Player N{{value}}:",
+        "seed": "Seed:",
+        "not enough": "Not enough players",
+        "hash": "Combined SHA512 Hash:",
+        "hash tip": "Above seeds combined and converted to SHA512 Hash. This is your game result",
+        "hex": "Hex:",
+        "decimal": "Decimal:",
+        "result": "Result:",
+        "help": "For instructions check"
+      },
+      "fairness-settings": {
+        "tooltip": {
+          "text": "This game uses Provably Fair technology to determine game result. This tool gives you ability to change your seed and check fairness of the game."
+        },
+        "seed-change": {
+          "change seed": "CHANGE SEED",
+          "enter new seed": "Enter new seed:"
+        },
+        "alert": "You can`t change seed while play is active",
+        "client-part": {
+          "title": "Client (your) seed:",
+          "text": "Round result is determined form combination of server seed and first 3 plays of the round.",
+          "random": "Random on every new game",
+          "current": "Current:",
+          "manual": "Enter manually"
+        },
+        "server seed": "Server seed SHA256:",
+        "bottom": "You can check fairness of each play from play history"
+      },
+      "game-avatar": {
+        "title": "CHANGE AVATAR"
+      },
+      "Change Room": {
+        "title": "CHANGE ROOM",
+        "text": "Changing the room will restart the game. Do you wish to continue?"
+      },
+      "rules": {
+        "game-rules": {
+          "main-text": "Aviator is a next-generation entertainment experience where you can multiply your winnings in seconds! Built on a Provably Fair system, it offers the ultimate guarantee of fairness and transparency in every round.",
+          "main-text-neutral": "This game is a next-generation entertainment experience where you can multiply your winnings in seconds! Built on a Provably Fair system, it offers the ultimate guarantee of fairness and transparency in every round.",
+          "link": "Read more about provably fair system",
+          "steps": {
+            "title": "Aviator is as easy to play as 1-2-3:",
+            "title-neutral": "The game is as easy to play as 1-2-3:",
+            "first-step": " before take-off",
+            "second-step": " as your Lucky Plane takes off and your winnings increase.",
+            "third-step": "before the plane disappears and wins X times more!",
+            "text": "But remember, if you don’t claim your winnings before the Lucky Plane flies away, your play will be lost. Aviator is pure excitement—risk it and win big. The outcome is in your hands!",
+            "text-neutral": "But remember, if you don’t claim your winnings before the Lucky Plane flies away, your play will be lost. The game is pure excitement—risk it and win big. The outcome is in your hands!"
+          },
+          "details": {
+            "title": "More details",
+            "point1": "The win multiplier starts at 1x and grows more and more as the Lucky Plane takes off.",
+            "point2": "Your winnings are calculated at the multiplier at which you made a claim, multiplied by the amount of your play.",
+            "point3": "Before the start of each round, our provably fair random number generator generates the multiplier at which the Lucky Plane will fly away. You can check the honesty of this generation by clicking on {{icon}} icon in the Top tab.",
+            "multiplierFormula": "The multiplier increase speed varies and can be determined using the formula: multiplier = {{multiplierFormula}}"
+          },
+          "game-functions": {
+            "title": "GAME FUNCTIONS",
+            "bet-cashout": {
+              "title": "Play & Claim",
+              "point1": "Select an amount and press the “Play” button to make a play.",
+              "point2": "You can play on two panels simultaneously by adding a second play panel. To do this, press the plus icon located at the top right corner of the first play panel.",
+              "point3": "Press the “Claim” button to claim your winnings. Your win is your play amount multiplied by the claim multiplier.",
+              "point4": "Your play is lost, if you didn’t claim before the plane flies away.",
+              "point4-example-1": "For example:",
+              "point4-example-2": "If the plane crashes at a multiplier of 1.25x, it means the multiplier reached 1.24x and then crashed.",
+              "point4-example-3": "1.25x is considered the crash multiplier. If you set auto cashout at 1.25x, your bet will be lost because the plane crashed just before reaching the auto cashout point.",
+              "point4-example-4": "Always make sure to cash out before the crash multiplier to secure your winnings!",
+              "point5": "You can cancel the play by pressing the \"Cancel\" button if the round has not yet started.",
+              "point6": "Adjust the play size using the \"+\" and \"-\" buttons to change the play amount. Alternatively, you can select the play size using the preset values or enter a value manually."
+            },
+            "auto-play-auto-cashout": {
+              "title": "Auto Game & Auto Claim",
+              "point1": "Auto Game is activated from the “Auto” tab on the Play Panel, by pressing the “Auto Game” button.",
+              "point2": "In the Auto Game Panel, the “Stop if coins decreases by” option stops Auto Game, if the coin balance is decreased by the selected amount.",
+              "point3": "In the Auto Game Panel, the “Stop if coins increases by” option stops Auto Game, if the coin balance is increased by the selected amount.",
+              "point4": "In the Auto Game Panel, the “Stop if single win exceeds” option stops Auto Game, if a single win exceeds the selected amount.",
+              "point5": "Auto Claim is available from the “Auto” tab on the Play panel. After activation, your play will be automatically claimed when it reaches the multiplier entered.",
+              "point6": "Auto Game is activated from the “Auto” tab on the Play Panel, by checking the “Auto Play” checkbox. After activation, play will be running automatically, but for Claim, you should press the “Claim” button in each round. If you want the play to be claimed automatically, then use the “Auto Claim” option.",
+              "point5-detailed": "Auto Claim is available from the ‘Auto’ tab on the Play panel. After activation, your play will be automatically claimed when it reaches the multiplier entered. If the plane takes off exactly when the multiplier matches the one you've chosen for automatic claim, the round is counted as a loss. For example, if the automatic claim multiplier is set at 1.5x and the plane takes off at that same 1.5x multiplier, the round is lost.",
+              "point7": "Before starting Auto Game, select the play size you want to start with. How to do this is described in the Play & Claim section.",
+              "point8": "When configuring Auto Game, choose the number of rounds from the provided options, and one or more stop conditions such as \"Stop if coin balance decreases by\", \"Stop if coin balance increases by\", \"Stop if single win exceeds\".",
+              "point9": "You can stop Auto Game by pressing the Stop button.",
+              "point10": "When configuring Auto Play, choose the number of rounds from the provided options after which Auto Play will automatically stop.",
+              "point11": "You can also change the bet amount, which will be automatically placed for the selected number of rounds. "
+            },
+            "live-bets-statistics": {
+              "title": "Live Play & Statistics",
+              "point1": "On the left side of the game interface (or under the Play Panel on mobile), is located the Live Play panel. Here you can see all active play in the current round.",
+              "point2": "Share round results by clicking the {{icon}} and pasting into the chat.",
+              "point3": "In the “Top” panel, game statistics are located. You can browse wins by amount, or claim multiplier, and see the biggest round multipliers."
+            },
+            "in-game-chat": {
+              "title": "In-Game Chat",
+              "point1": "On the right side of the game interface (or after pressing the Chat icon, on the top right corner of the mobile interface), the Chat Panel is located. In Chat, you can communicate with other players. Also, information about huge wins is posted in the Chat automatically."
+            },
+            "free-bets": {
+              "point1": "You can check the status of Free Plays, from the Game Menu > Free Plays. Free Plays are awarded by the operator, or by the Rain Feature."
+            },
+            "rain-feature": {
+              "title": "Rain Feature",
+              "point1": "The operator can drop Free Plays into the chat through the Rain feature. To claim these Free Play, just press the “Claim” button when they appear in the chat.",
+              "point2": "Players can drop Free Plays for others using the “Rain” panel. To share Free Plays, press the “Rain” button at the bottom of the chat. Other players can grab them by pressing the “Claim” button."
+            },
+            "randomization": {
+              "title": "Randomisation",
+              "point1": "The multiplier for each round is generated by a “Provably Fair” algorithm and is completely transparent, and 100% fair. ",
+              "point2": "You can check and modify the Provably Fair settings from the Game menu > Provably Fair settings.",
+              "point3": "You can check the fairness of each round by pressing {{icon}} icon, opposite the results in the “My Bets” or inside “Top” tabs."
+            },
+            "minimum_bet_value": {
+              "title": "Minimum bet value",
+              "point1": "The minimum bet value for this game is {{minBankValue}} {{currency}} (minimal bet multiplied by 1.01)."
+            },
+            "return-to-player": {
+              "title": "Return to Player",
+              "point1": "The overall theoretical return to player is {{returnToPlayer}}%."
+            },
+            "game-menu": {
+              "title": "Game Menu",
+              "point1": "Access the game menu by tapping the menu button in the top right corner of the screen.",
+              "point2": "Toggle the \"Sound\" switch to turn the game sounds on or off.",
+              "point3": "Toggle the \"Music\" switch to turn the background music on or off.",
+              "point4": "Toggle the \"Animation\" switch to turn the airplane animation on or off.",
+              "point5": "Press the \"Limits\" button to view the limits for minimum and maximum plays, as well as the maximum win limit.",
+              "point6": "Press the \"My Plays History\" button to view the history of your plays",
+              "point7": "Open \"Game Rules\" to read detailed rules of the game"
+            },
+            "multi-rooms": {
+              "title": "Multi Rooms",
+              "point1": "At the start of each game session, players are randomly assigned to one of the available rooms and stay in that room until the session ends. The player can change the game room by selecting one from the available options in the “Game Room” section of the game menu.",
+              "point2": "Each room generates round results independently, using unique Server and Players Seed settings to guarantee Provably Fair results."
+            },
+            "other": {
+              "title": "Other",
+              "point1": "If the internet connection is interrupted when the play is active, the game will auto-claim with the current multiplier, and the winning amount will be added to your coin balance.",
+              "point1Version2": "If the internet connection is interrupted while the bet is active, the bet will be lost, unless the cash out or the maximum win amount has been reached.",
+              "point2": "In the event of a malfunction of the gaming hardware/software, all affected plays and claims are rendered void and all affected plays are returned.",
+              "unfinished game": "Unfinished game will be automatically claimed.",
+              "max_win": "Game will automatically claim if your win will reach {{maxWin}} {{currency}} or more.",
+              "inactivityTime": "If players remain inactive for more than {{min}} minutes, the system will automatically terminate the session of the inactive player."
+            },
+            "version": "Version"
+          }
+        }
+      },
+      "provably-fair": {
+        "slogan": "100% FAIR GAME",
+        "top text": "\"Aviator\" is based on cryptographic technology called \"Provably Fair\". This technology guarantees 100% fairness of game results. With this technology, it's impossible for any third party to interfere in game process.",
+        "top text-neutral": "This game is based on cryptographic technology called \"Provably Fair\". This technology guarantees 100% fairness of game results. With this technology, it's impossible for any third party to interfere in game process.",
+        "How does it work": "How it works",
+        "Simple": "Quick explanation:",
+        "text1": "Result of each round (Game's \"Fly away\" multiplier ) is not generated on our servers. It's generated with the help of round players and is fully transparent. This way, it's impossible for anyone to manipulate game output. Also, anyone can check and confirm game fairness",
+        "more": "More information:",
+        "text2-1": "The round result is generated using inputs from four independent participants: the game operator and the first three players who play in the round. The operator generates a server seed (a random 16-character string), and its hashed version is publicly available before the round begins",
+        "text2-2": "(In user menu, check \"Provably Fair Settings\" and then \"Next server seed SHA256\")",
+        "text2-3": "Each player’s client seed is generated individually. When the round begins, the client seeds of the first three players who placed bets are used to contribute to generating the round result.",
+        "text2-4": "When round starts, game merges server seed with three client seeds. From merged symbols is generated SHA512 hash, and from this hash - game result.",
+        "video title": "How to check",
+        "stats-1": "You can check the fairness of each round from the game history, by clicking on the green icon.",
+        "stats-2": "In the opened window, you will see server seed, three pair of players seeds, combined hash and round result.",
+        "settings-1": "Hashed version of next rounds server seed is available publicly in settings window (In user menu, check \"Provably Fair Settings\" and then \"Next server seed SHA256\").",
+        "settings-2": "You can also change your client seed here.",
+        "settings-3": "If you want to participate in round result generation, make sure you are among the first three players who play in that round."
+      },
+      "quick-help": {
+        "step1": "Make a play, or even two at same time and wait for the round to start.",
+        "step2": "Look after the lucky plane. Your win is play amount multiplied by a coefficient of lucky plane.",
+        "step3": "Claim before the plane flies away, and victory is yours!",
+        "details": "detailed rules"
+      },
+      "game-limits": {
+        "min-bet": "Minimum play amount",
+        "max-bet": "Maximum play amount",
+        "max-win-one-bet": "Maximum win for one play",
+        "Maximum Multiplier, X:": "Maximum multiplier, X:"
+      },
+      "other_settings": {
+        "title": "OTHER SETTINGS",
+        "Hide_My_Activity": "Hide My Activity",
+        "Hide_Live_Bets_and_Statistics": "Hide Live Play and Statistics"
+      },
+      "notification": {
+        "account_history": "Account history",
+        "alderney_message": "This game is tested by certified laboratory, licensed by UKGC, MGA and other authorities.\nGame are not regulated or monitored by the Alderney Gambling Control Commission, and AGCC is not obliged to act upon any complaints."
+      }
+    },
+    "components": {
+      "connector": {
+        "reconnect": "Trying to connect...",
+        "slow connection": "Slow connection"
+      },
+      "disconnect-message": {
+        "text": "You have been disconnected. Check connection and refresh your browser, or go back to landing page",
+        "For your region, the game can only be played with {{allowedCurrencies}} currency(ies)": "For your region, the game can only be played with {{allowedCurrencies}} coins",
+        "Sorry, the game is not available in your region": "Sorry, the game is not available in your region",
+        "Session ended. The game was opened in another browser window.": "Session don end. Di game bin open na anoda browser window."
+      }
+    },
+    "ui-components": {
+      "toastr": {
+        "toastr-message": {
+          "Action refused via suspicious activity": "Action refused via suspicious activity",
+          "New seed not saved!": "New seed not saved!",
+          "New seed saved!": "New seed saved!",
+          "This bet has already been added": "This play has already been made",
+          "Not enough balance": "Not enough coins",
+          "Bad request": "Bad request",
+          "Bet exists": "Play exists",
+          "Free bet is not ready to cash out": "Free play is not ready to claim",
+          "Bet is already cashed out": "Play has already been claimed",
+          "Free bet is not found": "Free play is not found",
+          "No free bets left": "No free plays left",
+          "Stage time out": "Stage time out",
+          "Something went wrong": "Something went wrong",
+          "You have cashed out!": "You have claimed it!",
+          "Bet {{betId}} has been cashed out!": "Play {{betId}} has been claimed!",
+          "Low balance": "Low Coin Balance",
+          "chat-low-balance": "To use chat, your balance should not be 0",
+          "Free bet has expired": "Free play has expired",
+          "No free bets remaining": "No free plays remaining",
+          "Rain can't be claimed": "Rain can't be claimed",
+          "Rain place not found": "Rain place not found",
+          "Anti spam delay time has not expired": "Anti spam delay time has not expired",
+          "copied": "Copied!",
+          "copied-for-chat": "Copied for chat!",
+          "rain-has-been-dropped": "🌧Rain has been dropped. Get your part fast! →",
+          "Please, set number of rounds": "Please, set number of rounds",
+          "Can't set 0.00 as stop point": "Can't set 0.00 as stop point",
+          "Please, specify decrease or exceed stop point": "Please, specify decrease or exceed stop point",
+          "Loss limit has been reached": "Spend limit has been reached",
+          "Daily loss limit has been reached": "Daily spend limit has been reached",
+          "Weekly loss limit has been reached": "Weekly spend limit has been reached",
+          "Monthly loss limit has been reached": "Monthly spend limit has been reached",
+          "Yearly loss limit has been reached": "Yearly spend limit has been reached",
+          "Min wager in the last {{duration}} min. should be {{amount}} {{currency}}": "Total played amount in the last {{duration}} min. should be at least {{amount}} {{currency}}",
+          "Not enough balance. Min. balance {{minBalance}} {{currency}}": "Not enough coins. Min. coin balance should be at least {{minBalance}} {{currency}}",
+          "Your freebet was canceled by the administrator": "Your free play was canceled by the administrator.",
+          "You have not been active for a while. Place a bet to avoid a disconnection.": "You have not been active for a while. Start to play to avoid a disconnection.",
+          "You can claim up to {amount} freebets within the promo": "You can claim up to {{amount}} freebets within the promo",
+          "You can claim up to {amount} freebets within {duration} days": "You can claim up to {{amount}} freebets within {{duration}} days",
+          "You can claim up to {amount} freebets within {duration} hours": "You can claim up to {{amount}} freebets within {{duration}} hours",
+          "You can claim up to {amount} freebets within {duration} minutes": "You can claim up to {{amount}} freebets within {{duration}} minutes",
+          "You already have a ticket for this challenge": "You already have a ticket for this challenge",
+          "Last chance to place a bet. Your session will be terminated due to inactivity.": "Last chance to make a play. Your session will be terminated due to inactivity.",
+          "You've got a Free Bet!": "You've got a Free Play!",
+          "You have reached the Maximum Win amount!": "You have reached the Maximum Win amount!",
+          "To claim the free bet your minimum wager from the last {duration} minutes must be at least {amount} {currency}.": "To grab the free play, your total played amount from the last {{duration}} minutes must be at least {{amount}} {{currency}}.",
+          "To claim the free bet your minimum balance must be at least {amount} {currency}.": "To grab the free play, your minimum coin balance must be at least {{amount}} {{currency}}.",
+          "Message blocked due to prohibited content or spam detection.": "Message blocked due to prohibited content or spam detection.",
+          "The selected room is unavailable. You have been connected to another room.": "The selected room is unavailable. You have been connected to another room.",
+          "Too many requests": "Too many requests",
+          "Round details are not available for this round": "Round details nah available for dis round"
+        }
+      },
+      "free-bet": {
+        "Free bets available:": "Free bets available:",
+        "All free bets spent!": "All free bets spent!",
+        "Minimum cashout multiplier:": "Min. cash out:",
+        "Manage": "Manage"
+      }
+    },
+    "date": {
+      "month": {
+        "Jan": "Jan",
+        "Feb": "Feb",
+        "Mar": "Mar",
+        "Apr": "Apr",
+        "May": "May",
+        "Jun": "Jun",
+        "Jul": "Jul",
+        "Aug": "Aug",
+        "Sep": "Sep",
+        "Oct": "Oct",
+        "Nov": "Nov",
+        "Dec": "Dec"
+      }
+    }
+  },
+  "action": {
+    "Bet {{betId}}": "Play {{betId}}",
+    "Cash Out": "Cash Out"
+  },
+  "challenges": {
+    "Active": "Active",
+    "Archive": "Archive",
+    "Guaranteed": "Guaranteed",
+    "How to play": "How for play?",
+    "Tasks": "Tasks",
+    "Tickets": "Tickets",
+    "Start:": "Start:",
+    "End:": "End:",
+    "Players": "Players",
+    "Scored": "Scored",
+    "By joining the event, you are agreeing to the:": "If you join di event, you dey agree to di:",
+    "Leaderboard": "Leaderboard",
+    "No players yet :(": "No players yet :(",
+    "You can be one of the first!": "You fit be one of di first!",
+    "Total Players": "Total Players",
+    "Total Prizes": "Total Prizes",
+    "Detailed rules": "Full rules",
+    "Other Information": "Other Info",
+    "Min. Bet:": "Min. Bet:",
+    "Prizes": "Prizes",
+    "Left": "Left",
+    "Points scored": "Points Weh You Score",
+    "About Points": "About Points",
+    "Points Mult.": "Points Mult.",
+    "Yes": "Yes",
+    "Position": "Position",
+    "Place": "Place",
+    "Prize pool": "Prize pool",
+    "Show all": "Show all",
+    "No Active Tickets. Yet!": "No Active Tickets. Yet!",
+    "No Archive Tickets. Yet!": "No Archive Tickets. Yet!",
+    "Joining the Challenge requires Ticket": "To join di Challenge you need Ticket",
+    "CASH PRIZE": "CASH PRIZE",
+    "Cash Prize": "Cash Prize",
+    "Tournament": "Tournament",
+    "Mission": "Mission",
+    "action": {
+      "Back to top": "Back to top",
+      "Take my Prize": "Collect my Prize",
+      "Join": "Join"
+    },
+    "challengeDetailsMessages": {
+      "MISSION": {
+        "You have successfully joined the xMission. Wait for the start.": "🥳 You have successfully joined the Mission. Wait for the start.",
+        "You've already claimed your prize! See you at the next challenge": "You've already claimed your prize! See you at the next challenge 😊",
+        "Oops! The xMission is paused. It will be resumed shortly": "Oops! The Mission is paused. It will be\nresumed shortly 😕",
+        "xMission is over! See you at the next challenge": "Mission is over! See you at the next challenge 😊",
+        "xMission is over! Try harder next time!": "Mission is over! 😕\nTry harder next time!",
+        "Your bet is below the {{amount}} {{currency}} minimum for the xMission! Progress is paused.": "Your bet is below the {{amount}} {{currency}} minimum for the Mission! Progress is paused."
+      },
+      "TOURNAMENT": {
+        "You have successfully joined the xTournament. Wait for the start.": "🥳 You have successfully joined the Tournament. Wait for the start.",
+        "You've already claimed your prize! See you at the next challenge": "You've already claimed your prize! See you at the next challenge 😊",
+        "Oops! The xTournament is paused. It will be resumed shortly": "Oops! The Tournament is paused. It will be\nresumed shortly 😕",
+        "xTournament is over! See you at the next challenge": "Tournament is over! See you at the next challenge 😊",
+        "xTournament is over! Try harder next time!": "Tournament is over! 😕\nTry harder next time!",
+        "Your bet is below the {{amount}} {{currency}} minimum for the xTournament! Progress is paused.": "Your bet is below the {{amount}} {{currency}} minimum for the Tournament! Progress is paused."
+      }
+    },
+    "howToPlay": {
+      "xMission": {
+        "title": "How for play?",
+        "Welcome": "Welcome to di Mission! Ready to enter exciting challenges and earn beta rewards.",
+        "Here’s how it works:": "Na so e dey work:",
+        "joinTheChallenge": {
+          "title": "Join di Mission",
+          "text": "When dem announce Mission, just click di \"Join\" button to confirm say you dey join. Make sure say you no miss am!"
+        },
+        "taskProgress": {
+          "title": "Task Progress",
+          "text": "Once di Mission start, you go see progress bar wey dey track how you dey complete tasks. Play di game and do di specific tasks wey dem assign for di Mission."
+        },
+        "fightForYourPrize": {
+          "title": "Fight for your Prize",
+          "text": "Hurry up! Time no dey plenty, so you need complete di Mission on time to get di prize.",
+          "textPrizeFundLimited": "Hurry up! The prize fund for the Mission is limited, so the faster you complete all the tasks, the better chance you have to claim your rewards."
+        },
+        "challengeCompletion": {
+          "title": "Mission completion",
+          "text": "Once you don finish all di tasks for di Mission successfully, you go qualify to receive your prizes. E sweet, abi?"
+        },
+        "Join the xMission, play your best, and aim to be one of the winners. Good luck on your xMission!": "Join di Mission, play your best, and try make you be one of di winners. Good luck for your Mission!",
+        "Detailed rules": "Full rules"
+      },
+      "xTournament": {
+        "title": "How for play?",
+        "Welcome": "Welcome to di Tournament! Ready to enter exciting challenges and earn beta rewards.",
+        "Here’s how it works:": "Na so e dey work:",
+        "joinTheChallenge": {
+          "title": "Join di Tournament",
+          "text": "When dem announce Tournament, just click di \"Join\" button to confirm say you dey join. Make sure say you no miss am!"
+        },
+        "taskProgress": {
+          "title": "Task Progress",
+          "text": "Once di Tournament start, you go see score bar wey dey track your points. Play di game and do di specific tasks wey dem assign for di Tournament."
+        },
+        "fightForYourPrize": {
+          "title": "Fight for your Prize",
+          "text": "Hurry up! Di prize fund for di Tournament dem dey share am by finishing places, so di more points you get, di better chance you get to win prize."
+        },
+        "challengeCompletion": {
+          "title": "Tournament completion",
+          "text": "Once di Tournament don end and dem don decide finishing places, you fit qualify to receive your prizes. E sweet, abi?"
+        },
+        "Join the xTournament, play your best, and aim to be one of the winners. Good luck on your xTournament!": "Join di Tournament, play your best, and try make you be one of di winners. Good luck for your Tournament!",
+        "Detailed rules": "Full rules"
+      }
+    },
+    "challengeRules": {
+      "xMission": {
+        "title": "Mission Rules",
+        "stepInto": "Enter di world of Spribe Missions, where exciting challenges and tasks dey wait for you. Complete dem on time to earn your rewards. Na your personal race against time with sweet prizes to win. Join now, do your mission, and collect your reward!",
+        "rules": {
+          "title": "Rules",
+          "point1": "To take part for di Mission, click di \"Join\" button and wait make di mission start.",
+          "point2": "To complete di mission, fulfill all di tasks on time.",
+          "point3": "Do Mission tasks, make sure all actions and bets follow di mission rules and active time.",
+          "point4": "Na only bets wey you place with di selected currency go count for di Mission.",
+          "point5": "If one action meet di requirements for plenty tasks, e go count for all those tasks.",
+          "point6": "You fit use Free Bets join basic bets when you dey take part for missions.",
+          "point7": "If operator cancel di mission before e finish, dem go treat am as finished for di time wey dem cancel am, and dem go give prizes to all players wey meet di mission conditions.",
+          "point8": "Dem fit pause di Mission because of technical issues or other things wey nobody expect.",
+          "point9": "When e dey paused, progress go hold, and actions no go count for completion.",
+          "point10": "Operator get right to cancel di Mission because of technical issues or other things wey nobody expect.",
+          "point11": "Operator fit choose to share some or all prizes manually, as operator like, and according to di platform terms and conditions."
+        },
+        "tasks": {
+          "title": "Tasks",
+          "beforeYouBegin": "Before you start, check di Mission requirements:",
+          "WIN_MONEY_IN_TOTAL": "To complete dis task, di player suppose reach total winning payout of {{goal}} {{currency}}.",
+          "CATCH_MULTIPLIERS": "To complete dis task, you must get one single win with multiplier of at least {{targetMinMultiplier}}x for one round.",
+          "BET_IN_TOTAL": "To complete dis task, di player suppose reach total betting amount of {{goal}} {{currency}}.",
+          "COLLECT_CASH_OUTS_MULTIPLIER_SUM": "To complete dis task, di player suppose reach combined total of {{goal}}x from all im winning multipliers.",
+          "NET_PROFIT_IN_TOTAL": "To complete dis task, di player suppose reach total net profit of {{goal}} {{currency}} (total win amount minus total bet amount).",
+          "PLACE_BETS": "To complete dis task, di player suppose place total of {{goal}} individual bets.",
+          "The bet should be at least minBet currency.": "Di bet suppose be at least {{minBet}} {{currency}}."
+        },
+        "prizes": {
+          "title": "Prizes",
+          "point1": "To collect prize, complete di Mission before e end.",
+          "point2": "After you don complete all Mission tasks successfully within di given time, you fit claim your prize by clicking di \"Take my prize\" button.",
+          "point2-1": "Challenge progress dey update only while di challenge dey active. Once di prize pool finish or time don expire, progress go stop to dey update.",
+          "point3": "If you win prize but you no claim am, e go enter your account automatically after di Mission end.",
+          "point3-1": "Time to receive di Special Prize fit different depending on di operator. Abeg contact your casino provider for more info.",
+          "point4": "If operator cancel di Mission before e finish, dem go treat am as finished for di time wey dem cancel am, and dem go give prizes to all players wey meet di Mission conditions."
+        },
+        "pleaseNote": "Abeg note di minimum bet size wey you need to join Mission. Make sure say your bet reach or pass dis limit to qualify."
+      },
+      "xTournament": {
+        "title": "Tournament Rules",
+        "stepInto": "Enter di world of Spribe Tournaments, where you go face exciting challenges and tasks. Score plenty points and top di leaderboard. Na race against time and other players, with sweet prizes to win. Join now and show your skill!",
+        "rules": {
+          "title": "Rules",
+          "point1": "To take part for di Tournament, click di \"Join\" button and wait make di challenge start.",
+          "point2": "To win di Tournament, gather points by completing tasks and climb di leaderboard to earn di best prize.",
+          "point3": "Na only bets wey you place with di selected currency go count for di Tournament.",
+          "point4": "You fit use Free Bets join basic bets when you dey take part for di Tournament.",
+          "point5": "Dem fit pause di Tournament because of technical issues or other things wey nobody expect.",
+          "point6": "When e dey paused, progress go hold, and actions no go count for completion.",
+          "point7": "Operator get right to cancel di Tournament because of technical issues or other things wey nobody expect.",
+          "point8": "Operator fit choose to share some or all prizes manually, as operator like, and according to di platform terms and conditions."
+        },
+        "pointsMultiplier": {
+          "title": "Points Multiplier",
+          "description": "The bigger your bet, the bigger your boost! Higher bets unlock higher points multipliers. Check the bet ranges below to see your current multiplier.",
+          "From": "From",
+          "To": "To",
+          "Points Mult.": "Points Mult.",
+          "Max Bet": "Max Bet"
+        },
+        "tasks": {
+          "title": "Tasks",
+          "beforeYouBegin": "Before you start, check di Tournament requirements:",
+          "WIN_MONEY_IN_TOTAL": "Di winner na di player wey get di highest total money wey e win. Cashouts must be at least {{pointsConversionFactor}} {{currency}} = 1 Point.",
+          "BET_IN_TOTAL": "Di winner na di player wey get di highest total sum of bets wey e place. {{pointsConversionFactor}} {{currency}} = 1 Point.",
+          "PLACE_BETS": "Di winner na di player wey place di highest total number of individual bets. {{pointsConversionFactor}} = 1 Point.",
+          "COLLECT_CASH_OUTS_MULTIPLIER_SUM": "Di winner na di player wey get di highest combined sum of all im winning multipliers. {{pointsConversionFactor}}x = 1 Point.",
+          "CATCH_HIGHEST_MULTIPLIER": "Di winner na di player wey catch di single highest multiplier for di tournament. {{pointsConversionFactor}}x = 1 Point.",
+          "NET_PROFIT_IN_TOTAL": "Di winner na di player wey get di highest total net profit (total win amount minus total bet amount). {{pointsConversionFactor}} {{currency}} = 1 Point."
+        },
+        "prizes": {
+          "title": "Prizes",
+          "point1": "To collect prize, compete for di Tournament until e end.",
+          "point2": "Each winner go receive prize according to im finishing position.",
+          "point2-1": "Challenge progress dey update only while di challenge dey active. Once di prize pool finish or time don expire, progress go stop to dey update.",
+          "point3": "If prize dey for your finishing place, e go enter your account automatically after di Tournament end.",
+          "point3-1": "Time to receive di Special Prize fit different depending on di operator. Abeg contact your casino provider for more info.",
+          "point4": "You fit see di list of participants for di Leaderboard modal window."
+        },
+        "pleaseNote": "Abeg note di minimum bet size wey you need to join Tournament. Make sure say your bet reach or pass dis limit to qualify."
+      },
+      "shared": {
+        "point1": "Only bets placed with real-money balance count toward challenge progress. Bets placed using bonus funds do not contribute to this challenge."
+      }
+    },
+    "tasks": {
+      "CATCH_MULTIPLIERS": "Catch multiplier {{targetMinMultiplier}}x or more",
+      "WIN_MONEY_IN_TOTAL": "Win {{goal}} {{currency}} in total",
+      "BET_IN_TOTAL": "Bet {{goal}} {{currency}} in total",
+      "PLACE_BETS": "Place total of {{goal}} individual bets",
+      "COLLECT_CASH_OUTS_MULTIPLIER_SUM": "Collect {{goal}}x total for multipliers",
+      "NET_PROFIT_IN_TOTAL": "Reach {{goal}} {{currency}} for net profit",
+      "Min. bet": "Min. bet - {{minBet}} {{currency}}",
+      "xTournament": {
+        "WIN_MONEY_IN_TOTAL": {
+          "name": "Collect Winnings",
+          "description": "Di winner na di player wey get di highest total money wey e win. {{pointsConversionFactor}} {{currency}} = 1 Point."
+        },
+        "BET_IN_TOTAL": {
+          "name": "Place Bets",
+          "description": "Di winner na di player wey get di highest total amount of bets wey e place. {{pointsConversionFactor}} {{currency}} = 1 Point."
+        },
+        "PLACE_BETS": {
+          "name": "Place individual bets",
+          "description": "Di winner na di player wey place di highest total number of individual bets. {{pointsConversionFactor}} = 1 Point."
+        },
+        "COLLECT_CASH_OUTS_MULTIPLIER_SUM": {
+          "name": "Collect multipliers",
+          "description": "Di winner na di player wey get di highest combined sum of all im winning multipliers. {{pointsConversionFactor}}x = 1 Point."
+        },
+        "CATCH_HIGHEST_MULTIPLIER": {
+          "name": "Catch Highest Multiplier",
+          "description": "Di winner na di player wey catch di single highest multiplier for di tournament. {{pointsConversionFactor}}x = 1 Point."
+        },
+        "NET_PROFIT_IN_TOTAL": {
+          "name": "With di highest NET profit",
+          "description": "Di winner na di player wey get di highest total net profit (total win amount minus total bet amount). {{pointsConversionFactor}} {{currency}} = 1 Point."
+        },
+        "Min. bet": "Min. bet - {{minBet}} {{currency}}"
+      }
+    },
+    "toastMessage": {
+      "Mission": {
+        "Task completed:": "Task completed:",
+        "Challenge completed. Take your prize!": "Mission completed. Take your prize!",
+        "Prize has been paid. Congratulations!": "Dem don pay prize. Congrats!",
+        "Challenge ended: all prizes have been won": "Mission end: all prizes don finish",
+        "Challenge has been paused": "Dem don pause di Mission",
+        "Challenge has been resumed": "Dem don resume di Mission",
+        "You have been removed from the Challenge by the Administrator": "Administrator don remove you from di Mission",
+        "Challenge was canceled": "Dem cancel di Mission",
+        "Challenge is over! See you at the next challenge!": "Mission don end! See you for di next challenge!",
+        "Challenge has started! Good luck!": "Di Mission don start! Good luck!"
+      },
+      "Tournament": {
+        "Task completed:": "Task completed:",
+        "Challenge completed. Take your prize!": "Tournament completed. Take your prize!",
+        "Prize has been paid. Congratulations!": "Dem don pay prize. Congrats!",
+        "Challenge ended: all prizes have been won": "Tournament end: all prizes don finish",
+        "Challenge has been paused": "Dem don pause di Tournament",
+        "Challenge has been resumed": "Dem don resume di Tournament",
+        "You have been removed from the Challenge by the Administrator": "Administrator don remove you from di Tournament",
+        "Challenge was canceled": "Dem cancel di Tournament",
+        "Challenge is over! See you at the next challenge!": "Tournament don end! See you for di next challenge!",
+        "Challenge has started! Good luck!": "Di Tournament don start! Good luck!"
+      }
+    }
+  },
+  "newChat": {
+    "Online:": "Online:",
+    "Pinned Messages": "Pinned Messages",
+    "New messages": "New messages",
+    "Send Rain": "Send Rain",
+    "Your message...": "Your message...",
+    "Total amount": "Total amount",
+    "Total:": "Total:",
+    "Rain": "Rain",
+    "Quantity:": "Quantity:",
+    "Claim": "Claim",
+    "Claimed": "Claimed",
+    "Distributed": "Distributed",
+    "Expired": "Expired",
+    "Tickets Giveaway": "Tickets Giveaway",
+    "Tickets": "Tickets",
+    "Spam Filter...": "Spam Filter...",
+    "Search emoji..": "Search emoji..",
+    "Number of players": "Number of players",
+    "Amount per player": "Amount per player",
+    "This feature will give selected amount to random users in chat.": "Dis feature go give di amount wey you select to random users for chat.",
+    "chat-message": {
+      "Good job! 😮": "Good job! 😮",
+      "Wow! 😮": "Wow! 😮",
+      "Awesome! 🌟": "Awesome! 🌟",
+      "Cool! 😎": "Cool! 😎",
+      "That's huge! 🛩": "Dat one big die! 🛩",
+      "Congratulations 👏": "Congrats 👏",
+      "Best in this round with HUGE WIN! 👏": "Best for dis round with HUGE WIN! 👏",
+      "chat-message-ban": {
+        "you": " You",
+        "have been": " don",
+        "has been": " don",
+        "banned-other": " ban",
+        "banned-me": " ban",
+        "from chat": " from chat",
+        "from chat for": " from chat for",
+        "from chat until": " from chat until",
+        "from chat permanently": " from chat forever",
+        "day": " d",
+        "hour": " h",
+        "min": " m",
+        "sec": " s",
+        "reason": ". Reason: ",
+        "Reason:": "Reason:",
+        "strong language": "Strong language",
+        "spam": "Spam",
+        "players": " players"
+      },
+      "chat-message-restriction": {
+        "Chat access is restricted for players with balance below {amount} {currency}.": "Dem restrict chat access for players wey get balance below {{amount}} {{currency}}",
+        "Chat access is restricted for players with wager amount over the last {duration} days below {amount} {currency}.": "Dem restrict chat access for players wey wager amount for di last {{duration}} day(s) dey below {{amount}} {{currency}}",
+        "Chat access is restricted for players whose account has been active for less than {duration} days.": "Dem restrict chat access for players wey their account never active reach {{duration}} day(s).",
+        "Message blocked for breaking chat rules. Further violations may result in a ban.": "Message block because e break chat rules. If you do am again, dem fit ban you.",
+        "You have been banned from chat. Reason: {reason}.": "Dem don ban you from chat. Reason: {{reason}}.",
+        "You have been banned from chat until {date}. Reason: {reason}.": "Dem don ban you from chat until {{date}}. Reason: {{reason}}."
+      }
+    },
+    "chat-input": {
+      "please wait": "Spam filter...",
+      "chat-input-tools": {
+        "chat-input-tool-emoji": {
+          "favorites": "Favorites",
+          "people": "People",
+          "nature": "Nature",
+          "objects": "Objects",
+          "places": "Places",
+          "symbols": "Symbols"
+        }
+      }
+    },
+    "chat-connector-message": {
+      "Establishing a chat connection": "Establishing a chat connection",
+      "Chat has been disconnected.": "Chat don disconnect."
+    },
+    "modals": {
+      "chat-rules": {
+        "title": "CHAT RULES",
+        "point1": "No spam or use too much capital letters when you dey chat.",
+        "point2": "Respect others; no harass or insult other players.",
+        "point3": "No share personal info about yourself or other players.",
+        "point4": "No beg or ask for loan, rain, or tips.",
+        "point5": "Avoid behavior wey people fit see as scam.",
+        "point6": "No do any kind advertising, trading, selling, buying, or offer services.",
+        "point7": "Dem restrict chat access for players wey get balance below {{minBalanceInPlayerCurrency}} {{currency}}",
+        "point8": "Dem restrict chat access for players wey wager amount for di last {{minWagerPeriodInDays}} days dey below {{minWagerInPlayerCurrency}} {{currency}}",
+        "point9": "Dem restrict chat access for players wey their account never active reach {{minLifetimePeriodInDays}} day(s)."
+      }
+    }
+  }
+}

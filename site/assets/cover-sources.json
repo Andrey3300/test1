@@ -263,5 +263,15 @@
       400
     ],
     "sha256": "650e9f4e1b19dd5fb67cb14632a183d98a33c6a2703b4cb4"
+  },
+  {
+    "id": "23-aviator",
+    "page": "games/23-aviator/index.html",
+    "image_source": "Local artwork composed for this client-study entry; not an official game screenshot.",
+    "path": "assets/covers/23-aviator.webp",
+    "bytes": 11164,
+    "size": [600, 400],
+    "sha256": "5ec48a4c7cf8794bb953aab1cf7844b91d9d3e17c8b19017de8998f6f773a4b8",
+    "note": "Original simple vector artwork rendered locally; no third-party cover source."
   }
 ]
