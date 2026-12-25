@@ -133,5 +133,11 @@ window.PLAYDEMO_CATALOG = [
     "name": "Mines",
     "provider": "Fa Chai Gaming",
     "port": 9022
+  },
+  {
+    "id": "23-aviator",
+    "name": "Aviator",
+    "provider": "Spribe",
+    "port": 9023
   }
 ];
