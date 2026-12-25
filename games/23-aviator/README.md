@@ -11,7 +11,7 @@ This folder contains the supplied Spribe client build (v4.2.116-hotfix-3), a loc
 
 ## Local playable demo and math
 
-`index.html` includes a browser-only virtual crash-game simulation so visitors can try a round, manually collect or use an auto-cashout target, and inspect a live probability/expected-return panel. It uses virtual credits only, resets on reload, makes no API or WebSocket requests, and is not wired to the site's account, wallet, or modeled game engine.
+`index.html` opens directly into a full-screen, game-style demo instead of a research landing page. Two virtual bet slots can join the same local round, with a short betting window, manual or automatic collection, local multiplier history, a personal bet ledger, session statistics, and balance reset. The math and source disclosures are tucked into the info controls so the game view is immediate; it does not fabricate other-player/live bets. It uses virtual credits only, resets on reload, makes no API or WebSocket requests, and is not wired to the site's account, wallet, or modeled game engine.
 
 The educational model in `demo-model.mjs` samples `U` uniformly from `[0, 1)` and calculates `C = min(1000, (1 - h) / (1 - U))` with a chosen `h = 0.01`. For targets `1 <= x <= 50`, `P(C >= x) = 0.99 / x`; a fixed-target strategy therefore has a 99% theoretical gross return under this assumption. The margin and formula are explicit teaching choices—not recovered, verified, or official Spribe/Aviator math. This demo makes no claim about official odds, RTP, or payouts.
 
