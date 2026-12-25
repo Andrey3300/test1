@@ -30,7 +30,7 @@ import { ensureSpinSeedSchema, recordSpinSeed } from './lib/spin-seeds.js';
 import { MINES22_ID } from './lib/mines22.js';
 import { ensureMinesSchema, minesCashout, minesConfig, minesOddsForRequest, minesPickRound, minesResumeRound, minesStartRound } from './lib/mines-wallet22.js';
 import { AVIATOR23_ID } from './lib/aviator-model23.js';
-import { ensureAviatorSchema, aviatorCancelBet, aviatorCashout, aviatorJoinRound, aviatorPublicConfig, aviatorResumeRound, aviatorRoundHistory, aviatorStartRound } from './lib/aviator-wallet23.js';
+import { ensureAviatorSchema, aviatorCancelBet, aviatorCancelQueuedBet, aviatorCashout, aviatorJoinRound, aviatorPublicConfig, aviatorQueueNextBet, aviatorResumeRound, aviatorRoundHistory, aviatorStartRound } from './lib/aviator-wallet23.js';
 import { FALLEN, fallenSchema, fallenResume, fallenPaid, fallenChoose } from './lib/fallen-wallet21.js';
 import { BOOK,bookSchema,bookResume,bookPaid,bookCollect,bookProgress } from './lib/book-wallet21.js';
 import { WALKING,walkingSchema,walkingResume,walkingPaid,walkingCollect,walkingProgress } from './lib/walking-wallet21.js';
@@ -704,10 +704,12 @@ async function handleApi(req, res, url) {
       '/api/aviator/round/join': 'join',
       '/api/aviator/round/cancel': 'cancel',
       '/api/aviator/round/cashout': 'cashout',
+      '/api/aviator/round/queue': 'queue',
+      '/api/aviator/round/queue/cancel': 'queue-cancel',
     }[p];
     if (!operation) return json(res, 404, { error: 'not_found', message: 'Aviator route not found.' });
     if (!rateLimit(`aviator:${u.id}`, 180, 60000)) return json(res, 429, { error: 'rate', message: 'Too many Aviator requests. Please wait.' });
-    if (operation === 'start' || operation === 'join') {
+    if (operation === 'start' || operation === 'join' || operation === 'queue') {
       if (!guardActive(u, res)) return;
       const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(AVIATOR_GAME_ID);
       if (gameStatus && !gameStatus.enabled) return json(res, 403, { error: 'disabled', message: 'Aviator is disabled by administrator.' });
@@ -716,7 +718,9 @@ async function handleApi(req, res, url) {
       const result = operation === 'start' ? aviatorStartRound(db, u, body)
         : operation === 'join' ? aviatorJoinRound(db, u, body)
           : operation === 'cancel' ? aviatorCancelBet(db, u, body)
-            : aviatorCashout(db, u, body);
+            : operation === 'queue' ? aviatorQueueNextBet(db, u, body)
+              : operation === 'queue-cancel' ? aviatorCancelQueuedBet(db, u, body)
+                : aviatorCashout(db, u, body);
       return json(res, 200, result);
     } catch (err) {
       if (!err.status) console.error(`Aviator ${operation} failed`, err);

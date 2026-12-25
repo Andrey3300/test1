@@ -56,6 +56,7 @@ const slots = [0, 1].map(index => {
     math: $(`slot-math-${number}`),
     validation: '',
     pendingRequestId: '',
+    nextQueuedBet: null,
   };
 });
 
@@ -233,12 +234,18 @@ function updateStats() {
   $('net-result').classList.toggle('negative', net < 0);
 }
 
+function slotInputsLocked(slot) {
+  return apiBusy || state === 'booting' || state === 'unavailable' ||
+    (state === 'countdown' && ['queued', 'cancelled'].includes(slot.status)) ||
+    Boolean(slot.nextQueuedBet) || (state === 'flying' && slot.status === 'live');
+}
+
 function slotButtonState(slot) {
   const stake = readStake(slot);
   const queued = state === 'countdown' && slot.status === 'queued';
   const cancelled = state === 'countdown' && slot.status === 'cancelled';
   const live = state === 'flying' && slot.status === 'live';
-  const locked = apiBusy || state === 'booting' || state === 'unavailable' || state === 'flying' || queued || cancelled;
+  const locked = slotInputsLocked(slot);
   const actionLocked = apiBusy || state === 'booting' || state === 'unavailable';
 
   slot.input.disabled = locked;
@@ -258,6 +265,13 @@ function slotButtonState(slot) {
     slot.action.classList.add('is-cashout');
     return;
   }
+  if (slot.nextQueuedBet && ['flying', 'complete'].includes(state)) {
+    slot.actionTitle.textContent = 'ОТМЕНИТЬ';
+    slot.actionAmount.textContent = `${credits(slot.nextQueuedBet.bet)} USD · след. раунд`;
+    slot.action.disabled = actionLocked;
+    slot.action.classList.add('is-cancel');
+    return;
+  }
   if (queued) {
     slot.actionTitle.textContent = 'ОТМЕНИТЬ';
     slot.actionAmount.textContent = `${credits(slot.stake)} USD`;
@@ -271,22 +285,10 @@ function slotButtonState(slot) {
     slot.action.disabled = true;
     return;
   }
-  if (slot.status === 'collected' && state === 'flying') {
-    slot.actionTitle.textContent = 'СОБРАНО';
-    slot.actionAmount.textContent = `${credits(slot.payout)} USD`;
-    slot.action.disabled = true;
-    return;
-  }
-  if (slot.status === 'bust' && state === 'flying') {
-    slot.actionTitle.textContent = 'ПРОИГРАЛО';
-    slot.actionAmount.textContent = `${credits(slot.stake)} USD`;
-    slot.action.disabled = true;
-    return;
-  }
   if (state === 'flying') {
-    slot.actionTitle.textContent = 'НЕ В ИГРЕ';
-    slot.actionAmount.textContent = 'Раунд уже начался';
-    slot.action.disabled = true;
+    slot.actionTitle.textContent = 'СТАВКА';
+    slot.actionAmount.textContent = `${credits(stake ?? 0)} USD`;
+    slot.action.disabled = actionLocked || stake === null || balance === null || stake > balance;
     return;
   }
 
@@ -315,16 +317,18 @@ function updateSlot(slot) {
       : slot.status === 'cancelled'
         ? 'Слот уже отменён · до конца этого раунда повторная ставка недоступна'
         : 'Раунд уже открыт · можно добавить второй слот');
+  } else if (slot.nextQueuedBet && ['flying', 'complete'].includes(state)) {
+    setSlotMessage(slot, `Следующий раунд: ${credits(slot.nextQueuedBet.bet)} виртуальных USD · нажми красную кнопку, чтобы отменить`);
   } else if (state === 'flying') {
     if (slot.status === 'live') {
       const modeText = slot.mode === 'auto' ? `Авто ${slot.target.toFixed(2)}× · ` : '';
       setSlotMessage(slot, `${modeText}сейчас ${multiplierText(currentMultiplier())} · расчёт выплаты проверит сервер`);
     } else if (slot.status === 'collected') {
-      setSlotMessage(slot, `Сбор ${multiplierText(slot.collectedAt || 1)} · сервер начислил ${credits(slot.payout)} USD`, 'success');
+      setSlotMessage(slot, `Сбор ${multiplierText(slot.collectedAt || 1)} · сервер начислил ${credits(slot.payout)} USD · можно поставить на следующий раунд`, 'success');
     } else if (slot.status === 'bust') {
-      setSlotMessage(slot, `Ставка потеряна: ${credits(slot.stake)} USD`, 'error');
+      setSlotMessage(slot, `Ставка потеряна: ${credits(slot.stake)} USD · можно поставить на следующий раунд`, 'error');
     } else {
-      setSlotMessage(slot, 'Эта ставка не участвует в текущем раунде');
+      setSlotMessage(slot, 'Слот свободен · ставка будет на следующий серверный раунд');
     }
   } else if (state === 'complete' && slot.status === 'collected') {
     setSlotMessage(slot, `Серверный сбор ${multiplierText(slot.collectedAt || 1)} · ${credits(slot.payout)} USD`, 'success');
@@ -454,6 +458,9 @@ function applyRound(round) {
   if (Number.isFinite(Number(round.serverTime))) serverOffsetMs = Number(round.serverTime) - Date.now();
   for (const slot of slots) {
     const bet = (Array.isArray(round.bets) ? round.bets : []).find(item => Number(item.slot) === slot.number);
+    const queuedNext = (Array.isArray(round.queuedBets) ? round.queuedBets : []).find(item => Number(item.slot) === slot.number && item.status === 'queued');
+    slot.nextQueuedBet = queuedNext ? { ...queuedNext } : null;
+    slot.validation = '';
     if (!bet) {
       slot.status = 'idle';
       slot.stake = 0;
@@ -519,6 +526,7 @@ function clearSlotRoundState() {
     slot.collectedAt = null;
     slot.payout = 0;
     slot.validation = '';
+    slot.nextQueuedBet = null;
   }
 }
 
@@ -585,7 +593,7 @@ async function refreshRound(quiet = false) {
     if (data.round) {
       const previousStatus = latestRound?.status;
       applyRound(data.round);
-      if (data.round.status === 'settled' && previousStatus !== 'settled') await loadHistory();
+      if (data.settledRound || (data.round.status === 'settled' && previousStatus !== 'settled')) await loadHistory();
     } else if (!data.active) {
       applyRound(null);
     }
@@ -675,6 +683,7 @@ async function cancelQueuedSlot(slot) {
   if (state !== 'countdown' || !activeRound || slot.status !== 'queued' || apiBusy) return;
   apiBusy = true;
   updateAllSlots();
+  let refreshAfter = false;
   try {
     const data = await api(`${API}/round/cancel`, { roundId: activeRound.roundId, slot: slot.number });
     if (data.tokens != null) setBalance(data.tokens, data.nonce);
@@ -683,47 +692,121 @@ async function cancelQueuedSlot(slot) {
     announce(error.message);
     slot.validation = error.message;
     updateSlot(slot);
+    refreshAfter = error.status === 409;
   } finally {
     apiBusy = false;
     updateAllSlots();
   }
+  if (refreshAfter) await refreshRound(true);
+}
+
+async function queueNextSlot(slot) {
+  const values = validateSlot(slot);
+  if (!values || apiBusy) return;
+  if (state !== 'flying' || !activeRound) {
+    await refreshRound(true);
+    return;
+  }
+  if (balance != null && values.bet > balance) {
+    slot.validation = 'Недостаточно виртуальных средств для ставки на следующий раунд.';
+    updateSlot(slot);
+    return;
+  }
+  const payload = {
+    requestId: nextRequestId(slot),
+    roundId: activeRound.roundId,
+    slot: slot.number,
+    bet: values.bet,
+    mode: slot.mode,
+    ...(slot.mode === 'auto' ? { target: values.target } : {}),
+  };
+  apiBusy = true;
+  updateAllSlots();
+  let refreshAfter = false;
+  try {
+    const data = await api(`${API}/round/queue`, payload);
+    slot.pendingRequestId = '';
+    if (data.tokens != null) setBalance(data.tokens, data.nonce);
+    applyRound(data);
+  } catch (error) {
+    slot.validation = error.message;
+    updateSlot(slot);
+    announce(error.message);
+    refreshAfter = error.status === 409;
+  } finally {
+    apiBusy = false;
+    updateAllSlots();
+  }
+  if (refreshAfter) await refreshRound(true);
+}
+
+async function cancelNextQueuedSlot(slot) {
+  if (!slot.nextQueuedBet || apiBusy) return;
+  apiBusy = true;
+  updateAllSlots();
+  let refreshAfter = false;
+  try {
+    const data = await api(`${API}/round/queue/cancel`, {
+      roundId: slot.nextQueuedBet.sourceRoundId,
+      slot: slot.number,
+    });
+    slot.pendingRequestId = '';
+    if (data.tokens != null) setBalance(data.tokens, data.nonce);
+    applyRound(data);
+    if (data.settledRound || data.status === 'settled') await loadHistory();
+  } catch (error) {
+    announce(error.message);
+    refreshAfter = true;
+  } finally {
+    apiBusy = false;
+    updateAllSlots();
+  }
+  if (refreshAfter) await refreshRound(true);
 }
 
 async function cashOutSlot(slot) {
   if (state !== 'flying' || slot.status !== 'live' || !activeRound || apiBusy) return;
   apiBusy = true;
   updateAllSlots();
+  let refreshAfter = false;
   try {
     const data = await api(`${API}/round/cashout`, { roundId: activeRound.roundId, slot: slot.number });
     if (data.tokens != null) setBalance(data.tokens, data.nonce);
     applyRound(data);
-    if (data.status === 'settled') await loadHistory();
+    if (data.status === 'settled' || data.settledRound) await loadHistory();
+    refreshAfter = data.status === 'settled' && Array.isArray(data.queuedBets) && data.queuedBets.length > 0;
   } catch (error) {
     announce(error.message);
-    await refreshRound(true);
+    refreshAfter = true;
   } finally {
     apiBusy = false;
     updateAllSlots();
   }
+  if (refreshAfter) await refreshRound(true);
 }
 
 async function activateSlot(slot) {
   if (apiBusy || state === 'booting' || state === 'unavailable') return;
+  if (slot.nextQueuedBet) {
+    await cancelNextQueuedSlot(slot);
+    return;
+  }
   if (state === 'flying') {
     if (slot.status === 'live') await cashOutSlot(slot);
+    else await queueNextSlot(slot);
     return;
   }
   if (state === 'countdown' && slot.status === 'queued') {
     await cancelQueuedSlot(slot);
     return;
   }
-  if ((state === 'ready' || state === 'complete' || state === 'countdown') && slot.status === 'idle') {
+  if ((state === 'ready' || state === 'complete' || state === 'countdown') && (slot.status === 'idle' || state === 'complete')) {
     await queueSlot(slot);
   }
 }
 
 function setMode(slot, mode) {
-  if (state === 'flying' || (state === 'countdown' && slot.status === 'queued') || apiBusy) return;
+  if (slotInputsLocked(slot)) return;
   slot.mode = mode;
   clearValidation(slot);
   updateSlot(slot);
@@ -731,7 +814,7 @@ function setMode(slot, mode) {
 }
 
 function adjustStake(slot, value) {
-  if (state === 'flying' || (state === 'countdown' && slot.status === 'queued') || apiBusy) return;
+  if (slotInputsLocked(slot)) return;
   const current = readStake(slot) ?? MIN_BET;
   const next = Math.min(MAX_BET, Math.max(MIN_BET, round2(value ?? current)));
   slot.input.value = next.toFixed(2);
