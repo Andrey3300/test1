@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#090c10">
+  <meta name="theme-color" content="#15121b">
   <title>JetX · локальная серверная FUN MODE</title>
   <link rel="stylesheet" href="/__game/24-jetx/style.css">
 </head>
@@ -15,7 +15,7 @@
       <span class="local-badge"><i aria-hidden="true"></i> ЛОКАЛЬНАЯ МОДЕЛЬ</span>
       <span class="top-spacer"></span>
       <div class="balance" aria-label="Виртуальный баланс сайта">
-        <span>БАЛАНС</span><b id="balance-value">—</b><small>USD</small>
+        <span class="wallet-icon" aria-hidden="true">$</span><b id="balance-value">—</b><small>USD</small>
       </div>
       <button class="refresh-button" id="reset-demo" type="button" aria-label="Обновить баланс и историю" title="Обновить баланс и историю">↻</button>
       <details class="math-details">
@@ -25,7 +25,8 @@
           <p>Раунд и cashout проверяет сервер сайта. Теоретический целевой возврат этой модели — <b>96,5%</b> до округления денежных выплат; для цели t вероятность достижения приблизительно равна 0,965 / t.</p>
           <p>Это не официальная математика, сертификация или подтверждённый RTP SmartSoft JetX. В архиве есть клиентские ресурсы, но отсутствует backend оригинальной игры, включая Board.aspx.</p>
           <span class="formula">C = floor-cent(min(1000, 0.965 / (1 − U)))</span>
-          <p>Баланс — только виртуальные кредиты сайта. Реальных ставок, платежей или подключения к серверу JetX здесь нет.</p>
+          <p>Баланс — только виртуальные кредиты сайта. Подключения, обхода или вмешательства в сервис JetX нет.</p>
+          <a href="/__game/24-jetx/README.md" target="_blank" rel="noopener noreferrer">Технические заметки и API</a>
         </div>
       </details>
     </header>
@@ -33,121 +34,128 @@
     <div class="notice" id="round-status" role="status" aria-live="polite">Подключаем виртуальный баланс и серверные раунды…</div>
 
     <section class="history-strip" aria-label="Последние серверные crash-точки">
-      <span class="history-label">РАУНДЫ</span>
       <ol class="history-list" id="recent-crashes"><li class="history-empty">История появится после первого завершённого раунда</li></ol>
     </section>
 
     <main class="game-main">
       <section class="flight-board" id="playfield" aria-label="Полёт локальной JetX crash-модели">
         <div class="board-vignette" aria-hidden="true"></div>
+        <div class="parachute-layer" aria-hidden="true">
+          <img class="parachute parachute-one" src="/__game/24-jetx/assets/parachute-one.webp" alt="">
+          <img class="parachute parachute-two" src="/__game/24-jetx/assets/parachute-two.webp" alt="">
+          <img class="parachute parachute-three" src="/__game/24-jetx/assets/parachute-three.webp" alt="">
+          <img class="parachute parachute-distant" src="/__game/24-jetx/assets/parachute-two.webp" alt="">
+        </div>
         <div class="board-label"><span class="signal-dot"></span><span id="board-phase">СЕРВЕРНЫЙ РАУНД</span></div>
-        <svg class="flight-chart" viewBox="0 0 800 360" preserveAspectRatio="none" aria-hidden="true">
+        <svg class="flight-chart" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
           <defs>
-            <linearGradient id="flight-gradient" x1="20" y1="340" x2="780" y2="35" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#ff8c28"/><stop offset=".55" stop-color="#ffd944"/><stop offset="1" stop-color="#fff3a0"/>
-            </linearGradient>
-            <linearGradient id="flight-area" x1="0" y1="0" x2="0" y2="1">
-              <stop stop-color="#ffcc32" stop-opacity=".2"/><stop offset="1" stop-color="#ffcc32" stop-opacity="0"/>
+            <linearGradient id="engine-flame" x1="0" y1="0" x2="1" y2="0">
+              <stop stop-color="#ff6a1c" stop-opacity="0"/><stop offset=".55" stop-color="#ffad28" stop-opacity=".8"/><stop offset="1" stop-color="#fff4a1"/>
             </linearGradient>
           </defs>
-          <path id="flight-fill" d="M 20 340 L 20 340 Z"/>
-          <path id="flight-glow" d="M 20 340"/>
-          <path id="flight-curve" d="M 20 340"/>
-          <g id="plane-marker" transform="translate(20 340)"><image id="plane-sprite" x="-8" y="-12" width="118" height="26" href="/__game/24-jetx/assets/plane.webp" preserveAspectRatio="xMidYMid meet"/></g>
+          <g id="plane-marker" transform="translate(500 135)">
+            <path class="jet-exhaust" d="M-112 0 C-143 -10 -165 -6 -190 0 C-163 7 -141 10 -112 3 Z" fill="url(#engine-flame)"/>
+            <image id="plane-sprite" x="-132" y="-28" width="264" height="56" href="/__game/24-jetx/assets/plane.webp" preserveAspectRatio="xMidYMid meet"/>
+          </g>
         </svg>
         <div class="multiplier" id="multiplier" aria-live="off">1.00×</div>
         <div class="board-center" id="board-message">JETX LOCAL · FUN MODE</div>
         <div class="countdown" id="countdown" aria-live="off"></div>
-        <div class="board-footer"><span>INDEPENDENT SERVER MODEL</span><span>96.5% TARGET · NOT PROVIDER RTP</span></div>
       </section>
 
       <section class="bet-slots" aria-label="Виртуальные ставки JetX">
         <article class="bet-slot" aria-labelledby="slot-title-1">
-          <div class="slot-head">
-            <div class="slot-heading"><span class="slot-number">01</span><div><h2 id="slot-title-1">ПЕРВЫЙ СЛОТ</h2><p>Ставка в виртуальных USD</p></div></div>
-            <div class="mode-tabs" role="group" aria-label="Режим первого слота">
-              <button class="mode-button" id="manual-mode-1" type="button" aria-pressed="true">РУЧНОЙ</button>
-              <button class="mode-button" id="auto-mode-1" type="button" aria-pressed="false">АВТО</button>
+          <h2 class="visually-hidden" id="slot-title-1">Первый слот</h2>
+          <div class="bet-head">
+            <div class="auto-row">
+              <label class="toggle" for="auto-mode-1">
+                <input id="auto-mode-1" class="toggle-input" type="checkbox" aria-label="Автоматический cashout в первом слоте">
+                <span class="toggle-slider" aria-hidden="true"></span>
+              </label>
+              <label class="auto-text" for="auto-mode-1">Авто кэшаут</label>
             </div>
+            <button class="reset-slot" id="reset-slot-1" type="button" aria-label="Сбросить параметры первого слота" title="Сбросить">↻</button>
           </div>
-          <div class="slot-body">
-            <div class="stake-area">
-              <label class="input-label" for="stake-1">СУММА СТАВКИ</label>
+          <div class="bet-body">
+            <div class="bet-tools">
               <div class="amount-control">
                 <button id="decrease-1" type="button" aria-label="Уменьшить ставку первого слота">−</button>
-                <span class="currency-mark">$</span><input id="stake-1" type="number" min="1" max="1000" step="0.01" value="1.00" inputmode="decimal" aria-label="Размер первой виртуальной ставки в долларах">
+                <span class="currency-mark" aria-hidden="true">$</span>
+                <input id="stake-1" type="number" min="1" max="1000" step="0.01" value="5.00" inputmode="decimal" aria-label="Размер первой виртуальной ставки в долларах">
                 <button id="increase-1" type="button" aria-label="Увеличить ставку первого слота">+</button>
               </div>
               <div class="quick-bets" aria-label="Быстрый выбор первой ставки">
-                <button id="quick-1-1" type="button">1</button><button id="quick-2-1" type="button">2</button><button id="quick-5-1" type="button">5</button><button id="quick-10-1" type="button">10</button>
+                <button id="quick-20-1" type="button">20</button><button id="quick-50-1" type="button">50</button><button id="quick-100-1" type="button">100</button><button id="quick-max-1" type="button">Макс.</button>
               </div>
-              <div class="auto-options" id="auto-options-1" hidden><label for="target-1">АВТОСБОР ПРИ</label><input id="target-1" type="number" min="1.01" max="100" step="0.01" value="2.00" aria-label="Множитель автосбора для первого слота"><span>×</span></div>
-              <p class="slot-math" id="slot-math-1">Локальная цель · возврат модели 96,5%</p>
+              <div class="auto-options" id="auto-options-1" hidden>
+                <span>Кэшаут на:</span><button id="target-decrease-1" type="button" aria-label="Уменьшить множитель автосбора">−</button>
+                <input id="target-1" type="number" min="1.01" max="100" step="0.01" value="2.00" aria-label="Множитель автосбора для первого слота"><span class="target-suffix">×</span>
+                <button id="target-increase-1" type="button" aria-label="Увеличить множитель автосбора">+</button>
+              </div>
             </div>
             <div class="action-area">
-              <button class="slot-action" id="slot-action-1" type="button"><span class="action-title" id="action-title-1">СТАВКА</span><b class="action-amount" id="action-amount-1">1.00 USD</b></button>
+              <button class="slot-action" id="slot-action-1" type="button"><span class="action-title" id="action-title-1">Ставка</span><b class="action-amount" id="action-amount-1">$ 5.00</b></button>
               <p class="slot-state" id="slot-state-1" aria-live="polite">Используются виртуальные кредиты сайта</p>
             </div>
           </div>
         </article>
 
+        <span class="bet-separator" aria-hidden="true"></span>
+
         <article class="bet-slot" aria-labelledby="slot-title-2">
-          <div class="slot-head">
-            <div class="slot-heading"><span class="slot-number">02</span><div><h2 id="slot-title-2">ВТОРОЙ СЛОТ</h2><p>Независимый cashout в раунде</p></div></div>
-            <div class="mode-tabs" role="group" aria-label="Режим второго слота">
-              <button class="mode-button" id="manual-mode-2" type="button" aria-pressed="true">РУЧНОЙ</button>
-              <button class="mode-button" id="auto-mode-2" type="button" aria-pressed="false">АВТО</button>
+          <h2 class="visually-hidden" id="slot-title-2">Второй слот</h2>
+          <div class="bet-head">
+            <div class="auto-row">
+              <label class="toggle" for="auto-mode-2">
+                <input id="auto-mode-2" class="toggle-input" type="checkbox" aria-label="Автоматический cashout во втором слоте">
+                <span class="toggle-slider" aria-hidden="true"></span>
+              </label>
+              <label class="auto-text" for="auto-mode-2">Авто кэшаут</label>
             </div>
+            <button class="reset-slot" id="reset-slot-2" type="button" aria-label="Сбросить параметры второго слота" title="Сбросить">↻</button>
           </div>
-          <div class="slot-body">
-            <div class="stake-area">
-              <label class="input-label" for="stake-2">СУММА СТАВКИ</label>
+          <div class="bet-body">
+            <div class="bet-tools">
               <div class="amount-control">
                 <button id="decrease-2" type="button" aria-label="Уменьшить ставку второго слота">−</button>
-                <span class="currency-mark">$</span><input id="stake-2" type="number" min="1" max="1000" step="0.01" value="1.00" inputmode="decimal" aria-label="Размер второй виртуальной ставки в долларах">
+                <span class="currency-mark" aria-hidden="true">$</span>
+                <input id="stake-2" type="number" min="1" max="1000" step="0.01" value="5.00" inputmode="decimal" aria-label="Размер второй виртуальной ставки в долларах">
                 <button id="increase-2" type="button" aria-label="Увеличить ставку второго слота">+</button>
               </div>
               <div class="quick-bets" aria-label="Быстрый выбор второй ставки">
-                <button id="quick-1-2" type="button">1</button><button id="quick-2-2" type="button">2</button><button id="quick-5-2" type="button">5</button><button id="quick-10-2" type="button">10</button>
+                <button id="quick-20-2" type="button">20</button><button id="quick-50-2" type="button">50</button><button id="quick-100-2" type="button">100</button><button id="quick-max-2" type="button">Макс.</button>
               </div>
-              <div class="auto-options" id="auto-options-2" hidden><label for="target-2">АВТОСБОР ПРИ</label><input id="target-2" type="number" min="1.01" max="100" step="0.01" value="2.00" aria-label="Множитель автосбора для второго слота"><span>×</span></div>
-              <p class="slot-math" id="slot-math-2">Локальная цель · возврат модели 96,5%</p>
+              <div class="auto-options" id="auto-options-2" hidden>
+                <span>Кэшаут на:</span><button id="target-decrease-2" type="button" aria-label="Уменьшить множитель автосбора">−</button>
+                <input id="target-2" type="number" min="1.01" max="100" step="0.01" value="2.00" aria-label="Множитель автосбора для второго слота"><span class="target-suffix">×</span>
+                <button id="target-increase-2" type="button" aria-label="Увеличить множитель автосбора">+</button>
+              </div>
             </div>
             <div class="action-area">
-              <button class="slot-action" id="slot-action-2" type="button"><span class="action-title" id="action-title-2">СТАВКА</span><b class="action-amount" id="action-amount-2">1.00 USD</b></button>
+              <button class="slot-action" id="slot-action-2" type="button"><span class="action-title" id="action-title-2">Ставка</span><b class="action-amount" id="action-amount-2">$ 5.00</b></button>
               <p class="slot-state" id="slot-state-2" aria-live="polite">Используются виртуальные кредиты сайта</p>
             </div>
           </div>
         </article>
       </section>
 
-      <section class="activity-panel" aria-label="История серверных ставок JetX local">
-        <div class="activity-head">
-          <div><h2>МОЯ ИГРА</h2><p>Сохранённые сервером раунды · виртуальные кредиты</p></div>
-          <div class="stats-inline">
-            <div><span>РАУНДЫ</span><b id="round-count">0</b></div>
-            <div><span>СОБРАНО</span><b id="win-count">0</b></div>
-            <div><span>ПРОИГРАНО</span><b id="loss-count">0</b></div>
-            <div><span>ИТОГ USD</span><b id="net-result">+0.00</b></div>
+      <details class="activity-drawer" open>
+        <summary>Моя игра</summary>
+        <section class="activity-panel" aria-label="История серверных ставок JetX local">
+          <div class="activity-head">
+            <div><h2>МОЯ ИГРА</h2><p>Сохранённые сервером раунды · виртуальные кредиты</p></div>
+            <div class="stats-inline">
+              <div><span>РАУНДЫ</span><b id="round-count">0</b></div>
+              <div><span>СОБРАНО</span><b id="win-count">0</b></div>
+              <div><span>ПРОИГРАНО</span><b id="loss-count">0</b></div>
+              <div><span>ИТОГ USD</span><b id="net-result">+0.00</b></div>
+            </div>
           </div>
-        </div>
-        <div class="ledger-head"><span>РАУНД</span><span>СЛОТ / ИСХОД</span><span>СТАВКА</span><span>МНОЖИТЕЛЬ</span><span>ВОЗВРАТ</span></div>
-        <ol class="ledger-list" id="bet-history"><li class="ledger-empty">История ставок появится после первого завершённого раунда.</li></ol>
-      </section>
-    </main>
-
-    <footer class="bottom-bar">
-      <span>JetX-inspired local game · server-settled · no real-money play</span>
-      <details class="source-details">
-        <summary>Источник и ограничения модели</summary>
-        <div class="source-panel">
-          <h2>Захваченные ресурсы ≠ оригинальный игровой сервер</h2>
-          <p>В JetX-full.zip нашлись клиент, изображения, Spine-анимации и launch-страницы SmartSoft, но отсутствует сервер игры (Board.aspx и связанные ASP.NET/SignalR endpoints). Этот shell использует отдельный локальный сервер сайта, а не сервер SmartSoft.</p>
-          <p>Собственная crash-формула выбрана для целевого возврата 96,5% при фиксированной цели до округления выплат. Это целевой параметр локальной модели, а не восстановленная, сертифицированная или подтверждённая математика JetX.</p>
-          <a href="/__game/24-jetx/README.md" target="_blank" rel="noopener noreferrer">Технические заметки и API</a>
-        </div>
+          <div class="ledger-head"><span>РАУНД</span><span>СЛОТ / ИСХОД</span><span>СТАВКА</span><span>МНОЖИТЕЛЬ</span><span>ВОЗВРАТ</span></div>
+          <ol class="ledger-list" id="bet-history"><li class="ledger-empty">История ставок появится после первого завершённого раунда.</li></ol>
+        </section>
       </details>
-    </footer>
+    </main>
   </div>
 
   <script type="module" src="/__game/24-jetx/demo.js"></script>

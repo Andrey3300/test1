@@ -4,7 +4,7 @@ This directory contains a standalone local JetX-style crash game integrated with
 
 ## Archive findings and limitation
 
-`JetX-full.zip` contains captured client-side HTML/JavaScript/CSS, Pixi/Spine resources, images and launcher pages. The original game server is not in the archive: the launcher depends on ASP.NET/SignalR routes, including `Board.aspx`. Therefore the archived client cannot run as a playable original game from this repository. The local shell uses selected archive artwork (the JetX logo, runway banner, background and a plane crop from `JetX_Master.webp`) while replacing the missing server with this site's own round model.
+`JetX-full.zip` contains captured client-side HTML/JavaScript/CSS, Pixi/Spine resources, images and launcher pages. The original game server is not in the archive: the launcher depends on ASP.NET/SignalR routes, including `Board.aspx`. Therefore the archived client cannot run as a playable original game from this repository. The local shell uses the captured JetX logo, airport background and plane crop. Its three parachutist sprites are reconstructed from the local Spine mesh and packed atlas entries: the canopy bounds marked `rotate:90` are sampled in packed orientation, then composed with the matching suspension-line/astronaut mesh. No ready-made complete parachute image is assumed. The missing server is replaced only by this site's independent round model.
 
 The captured visual/client materials are research inputs only. No official outcome distribution, provider RTP, live round, or SmartSoft settlement is reproduced or claimed.
 
