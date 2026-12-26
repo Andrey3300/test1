@@ -304,7 +304,8 @@ function updateFlightVisual(elapsedMs, rawMultiplier) {
   const elapsed = Math.max(0, Number(elapsedMs) || 0);
   const x = Math.min(850, 420 + elapsed * 0.045);
   const y = Math.max(62, 190 - Math.log(visible) * 56);
-  planeMarker.setAttribute('transform', `translate(${x} ${y})`);
+  const pitch = Math.min(26, Math.max(0, Math.log(visible) * 22));
+  planeMarker.setAttribute('transform', `translate(${x} ${y}) rotate(${-pitch.toFixed(1)})`);
 }
 
 function renderCrashHistory() {
@@ -390,13 +391,8 @@ function tickBoard() {
   if (state === 'countdown' && activeRound) {
     const remaining = Math.max(0, Number(activeRound.startAt) - serverNow());
     multiplierOutput.textContent = '1.00×';
-    if (remaining > 0) {
-      countdownOutput.textContent = `СТАВКИ ЗАКРОЮТСЯ ЧЕРЕЗ ${(remaining / 1000).toFixed(1)} С`;
-      boardMessage.textContent = 'ОКНО СТАВОК ОТКРЫТО';
-    } else {
-      countdownOutput.textContent = 'ПОДКЛЮЧАЕМСЯ К ПОЛЁТУ';
-      boardMessage.textContent = 'ОЖИДАНИЕ ОТВЕТА СЕРВЕРА';
-    }
+    countdownOutput.textContent = String(Math.ceil(remaining / 1000));
+    boardMessage.textContent = remaining > 0 ? 'СДЕЛАЙ СТАВКУ' : 'ГОТОВЬСЯ К ПОЛЁТУ';
   } else if (state === 'flying' && activeRound) {
     const elapsed = Math.max(0, serverNow() - Number(activeRound.startAt));
     const current = currentMultiplier();
@@ -423,7 +419,7 @@ function applyRound(round) {
       slot.validation = '';
     }
     state = 'ready';
-    playfield.classList.remove('is-flying', 'is-crashed', 'is-collected');
+    playfield.classList.remove('is-flying', 'is-crashed', 'is-collected', 'is-countdown');
     boardPhase.textContent = 'СЕРВЕРНЫЙ РАУНД';
     boardMessage.textContent = 'JETX LOCAL · FUN MODE';
     multiplierOutput.textContent = '1.00×';
@@ -463,7 +459,9 @@ function applyRound(round) {
 
   if (status === 'betting') {
     state = 'countdown';
+    updateFlightVisual(0, 1);
     playfield.classList.remove('is-flying', 'is-crashed', 'is-collected');
+    playfield.classList.add('is-countdown');
     boardPhase.textContent = 'ОКНО СТАВОК ОТКРЫТО';
     announce(`Раунд ${round.roundId}: ставка списана виртуально, окно ставок открыто.`);
     startHeartbeat();
@@ -471,7 +469,7 @@ function applyRound(round) {
   } else if (status === 'flying') {
     state = 'flying';
     playfield.classList.add('is-flying');
-    playfield.classList.remove('is-crashed', 'is-collected');
+    playfield.classList.remove('is-crashed', 'is-collected', 'is-countdown');
     boardPhase.textContent = 'ПОЛЁТ · СБОР ПРОВЕРЯЕТ СЕРВЕР';
     announce(`Раунд ${round.roundId} идёт. Автоматический и ручной сбор рассчитывает сервер.`);
     startHeartbeat();
@@ -484,7 +482,7 @@ function applyRound(round) {
     multiplierOutput.textContent = crashText(crash);
     countdownOutput.textContent = '';
     playfield.classList.add('is-crashed');
-    playfield.classList.remove('is-flying', 'is-collected');
+    playfield.classList.remove('is-flying', 'is-collected', 'is-countdown');
     boardPhase.textContent = 'СЕРВЕРНЫЙ РАУНД ЗАВЕРШЁН';
     boardMessage.textContent = `КРАХ НА ${crashText(crash)}`;
     announce(`Раунд ${round.roundId} сохранён сервером. Крах на ${crashText(crash)}.`, 'success');
@@ -496,7 +494,7 @@ function applyRound(round) {
   } else {
     state = 'complete';
     countdownOutput.textContent = '';
-    playfield.classList.remove('is-flying', 'is-crashed', 'is-collected');
+    playfield.classList.remove('is-flying', 'is-crashed', 'is-collected', 'is-countdown');
     boardPhase.textContent = status === 'cancelled' ? 'СТАВКА ВОЗВРАЩЕНА' : 'ГОТОВ К НОВОМУ РАУНДУ';
     boardMessage.textContent = status === 'cancelled' ? 'РАУНД ОТМЕНЁН' : 'JETX LOCAL · FUN MODE';
     announce(status === 'cancelled' ? 'Раунд отменён до старта, сумма возвращена на виртуальный баланс.' : 'Можно начать новый серверный раунд.');

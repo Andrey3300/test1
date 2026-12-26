@@ -46,26 +46,19 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   content: "";
 }
 .game-shell::before {
-  background: linear-gradient(
-    180deg,
-    #241b22 0%,
-    #241b22 14%,
-    #52383e 20%,
-    #593c40 42%,
-    #624343 68%,
-    #624343 70%,
-    #171923 79%,
-    #080a10 100%
-  );
+  background: url("assets/bg.webp") center 50% / cover no-repeat;
+  filter: brightness(.72) saturate(1.08);
+  transform: scale(1.01);
 }
 .game-shell::after {
   z-index: -1;
   background: linear-gradient(
     180deg,
-    transparent 0%,
-    transparent 69%,
-    rgba(8, 10, 16, .52) 79%,
-    #080a10 100%
+    rgba(7, 9, 16, .28) 0%,
+    rgba(7, 9, 16, .14) 28%,
+    rgba(7, 9, 16, .12) 55%,
+    rgba(4, 5, 9, .78) 78%,
+    #05060a 100%
   );
 }
 
@@ -246,12 +239,12 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .flight-board {
   position: relative;
   isolation: isolate;
-  height: clamp(330px, 57.6vh, 510px);
+  height: clamp(320px, 60vh, 680px);
   min-height: 0;
   overflow: hidden;
   border: 0;
   border-radius: 0;
-  background: url("assets/bg.webp") center 24% / 744px auto no-repeat;
+  background: transparent;
   box-shadow: none;
 }
 .board-vignette {
@@ -262,14 +255,10 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 }
 .board-vignette::before {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: min(744px, 100%);
-  transform: translateX(-50%);
+  inset: 0;
   background:
-    radial-gradient(ellipse at 50% 52%, rgba(17, 17, 26, .1), transparent 42%),
-    linear-gradient(180deg, rgba(26, 14, 18, .32) 0%, rgba(26, 14, 18, .24) 54%, rgba(5, 7, 13, .55) 77%, rgba(5, 7, 13, .17) 100%);
+    radial-gradient(ellipse at 50% 44%, rgba(17, 17, 26, .08), transparent 52%),
+    linear-gradient(180deg, rgba(7, 10, 17, .08) 0%, rgba(7, 10, 17, .06) 42%, rgba(5, 7, 13, .5) 70%, rgba(5, 7, 13, .88) 100%);
   content: "";
 }
 .board-label {
@@ -304,11 +293,11 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .multiplier {
   position: absolute;
   z-index: 4;
-  top: 39%;
+  top: 35%;
   left: 50%;
   transform: translate(-50%, -50%);
   color: #fff;
-  font-size: clamp(48px, 5.8vw, 72px);
+  font-size: clamp(48px, 8vw, 92px);
   font-weight: 950;
   letter-spacing: -.065em;
   text-shadow: 0 5px 30px rgba(0, 0, 0, .8);
@@ -318,10 +307,11 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 }
 .flight-board.is-crashed .multiplier { color: #ff6874; }
 .flight-board.is-collected .multiplier { color: #9ff3bc; }
+.flight-board.is-countdown .multiplier { visibility: hidden; }
 .board-center {
   position: absolute;
   z-index: 4;
-  top: 49%;
+  top: 44%;
   left: 50%;
   transform: translateX(-50%);
   color: rgba(244, 246, 248, .9);
@@ -337,15 +327,23 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .countdown {
   position: absolute;
   z-index: 4;
-  top: 16px;
-  right: clamp(10px, 1.3vw, 19px);
-  color: #ffe39b;
-  font-size: 8px;
+  top: 44%;
+  left: 50%;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -140%);
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .65);
+  border-radius: 50%;
+  background: rgba(11, 13, 20, .55);
+  color: #fff;
+  font-size: 12px;
   font-weight: 950;
-  letter-spacing: .09em;
-  text-align: right;
+  font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 6px #000;
 }
+.countdown:empty { display: none; }
 .parachute-layer {
   position: absolute;
   z-index: 1;
@@ -373,12 +371,12 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   position: relative;
   z-index: 6;
   display: grid;
-  width: min(410px, calc(100% - 8px));
+  width: min(410px, 44vw, calc(100% - 8px));
   grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
   align-items: stretch;
   gap: 0;
-  margin: -198px auto 8px;
-  padding: 8px 7px 7px;
+  margin: -162px auto 8px;
+  padding: 6px 7px 6px;
   border: 1px solid rgba(255, 255, 255, .19);
   border-radius: 16px;
   background: linear-gradient(145deg, rgba(35, 32, 44, .96), rgba(20, 20, 29, .96));
@@ -386,7 +384,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   backdrop-filter: blur(18px);
 }
 .bet-slot { min-width: 0; padding: 0 7px; border: 0; background: transparent; }
-.bet-head { display: flex; min-height: 20px; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 5px; }
+.bet-head { display: flex; min-height: 18px; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 4px; }
 .auto-row { display: flex; min-width: 0; align-items: center; gap: 7px; }
 .toggle { position: relative; display: inline-flex; width: 32px; height: 16px; flex: none; cursor: pointer; }
 .toggle-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
@@ -419,8 +417,8 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .auto-text { overflow: hidden; color: #bec1c8; font-size: 9px; font-weight: 850; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .reset-slot {
   display: grid;
-  width: 21px;
-  height: 21px;
+  width: 18px;
+  height: 18px;
   flex: none;
   place-items: center;
   padding: 0;
@@ -428,7 +426,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   border-radius: 50%;
   background: transparent;
   color: #aeb3bd;
-  font-size: 19px;
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
 }
@@ -438,7 +436,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .bet-tools { min-width: 0; }
 .amount-control {
   display: grid;
-  min-height: 25px;
+  min-height: 23px;
   grid-template-columns: 20px 9px minmax(0, 1fr) 20px;
   align-items: center;
   gap: 3px;
@@ -480,11 +478,11 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .amount-control input:disabled { color: #b1b5bc; }
 .amount-control input::-webkit-inner-spin-button, .amount-control input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 .amount-control input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
-.quick-bets { display: flex; gap: 4px; margin-top: 4px; }
+.quick-bets { display: flex; gap: 4px; margin-top: 3px; }
 .quick-bets button {
   min-width: 0;
   flex: 1;
-  padding: 3px 2px;
+  padding: 2px 2px;
   border: 1px solid rgba(255, 255, 255, .07);
   border-radius: 999px;
   background: rgba(100, 101, 111, .34);
@@ -497,10 +495,10 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .quick-bets button:disabled { opacity: .37; cursor: not-allowed; }
 .auto-options {
   display: flex;
-  min-height: 19px;
+  min-height: 16px;
   align-items: center;
   gap: 3px;
-  margin-top: 4px;
+  margin-top: 3px;
   color: #c3c4cb;
   font-size: 7px;
   font-weight: 800;
@@ -509,8 +507,8 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .auto-options[hidden] { display: none; }
 .auto-options button {
   display: grid;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   flex: none;
   place-items: center;
   padding: 0;
@@ -525,22 +523,22 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .auto-options button:hover:not(:disabled) { border-color: rgba(255, 226, 116, .6); }
 .auto-options button:disabled { opacity: .35; cursor: not-allowed; }
 .auto-options input {
-  width: 38px;
+  width: 36px;
   min-width: 0;
-  padding: 4px 3px;
+  padding: 2px 3px;
   border: 1px solid rgba(255, 255, 255, .14);
   border-radius: 7px;
   background: rgba(8, 10, 16, .52);
   color: #fff;
   text-align: center;
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 900;
 }
 .auto-options input:disabled { color: #adb1b9; }
 .auto-options input::-webkit-inner-spin-button, .auto-options input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 .auto-options input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
 .target-suffix { margin-left: -2px; color: #ffe084; font-weight: 950; }
-.action-area { min-width: 0; margin-top: 7px; }
+.action-area { min-width: 0; margin-top: 5px; }
 .slot-action {
   display: flex;
   width: 100%;
@@ -635,15 +633,21 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 @keyframes pulse { 0%, 100% { opacity: .72; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.16); } }
 @keyframes drift { 0%, 100% { translate: 0 0; rotate: -1deg; } 50% { translate: 0 9px; rotate: 1deg; } }
 
+@media (min-aspect-ratio: 16 / 9) {
+  .game-shell::before { background-position: center 74%; }
+}
 @media (max-width: 760px) {
+  .topbar { padding-inline: 10px; }
+  .brand { width: 52px; height: 22px; }
+  .brand img { max-height: 19px; }
   .game-main { padding-inline: 8px; }
-  .flight-board { height: clamp(300px, 43vh, 410px); background-size: 100% auto; }
-  .bet-slots { width: min(410px, calc(100% - 8px)); margin-top: -122px; padding: 10px 5px 7px; border-radius: 20px; }
+  .flight-board { height: clamp(320px, 76vh, 410px); }
+  .bet-slots { width: min(410px, 44vw, calc(100% - 8px)); margin-top: -162px; padding: 6px 5px; border-radius: 20px; }
   .bet-slot { padding-inline: 7px; }
-  .bet-head { margin-bottom: 8px; }
-  .action-area { margin-top: 8px; }
-  .slot-action { min-height: 58px; border-radius: 14px; }
-  .action-amount { font-size: 15px; }
+  .bet-head { margin-bottom: 4px; }
+  .action-area { margin-top: 5px; }
+  .slot-action { min-height: 48px; border-radius: 14px; }
+  .action-amount { font-size: 14px; }
   .activity-head { align-items: flex-start; flex-direction: column; gap: 8px; }
   .stats-inline { width: 100%; justify-content: space-between; gap: 5px; }
   .stats-inline div { text-align: left; }
@@ -667,19 +671,19 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   .game-main { padding-inline: 6px; }
   .flight-board { height: clamp(290px, 40vh, 360px); }
   .board-label { top: 12px; left: 8px; max-width: 64%; gap: 6px; font-size: 7px; }
-  .countdown { top: 12px; right: 8px; max-width: 35%; font-size: 7px; }
+  .countdown { top: 44%; left: 50%; right: auto; width: 26px; height: 26px; transform: translate(-50%, -140%); font-size: 11px; }
   .multiplier { top: 46%; font-size: clamp(48px, 13vw, 70px); }
   .board-center { top: 59%; max-width: 92%; font-size: 7px; white-space: normal; }
   .parachute-one { left: 17%; width: 45px; }
   .parachute-two { left: 65%; width: 61px; }
   .parachute-three { right: 8%; width: 36px; }
   .parachute-distant { left: 44%; width: 28px; }
-  .bet-slots { margin-top: -108px; padding-inline: 3px; }
+  .bet-slots { width: min(410px, calc(100% - 2px)); margin-top: -162px; padding-inline: 3px; }
   .bet-slot { padding-inline: 6px; }
   .auto-row { gap: 5px; }
   .toggle, .toggle-slider { width: 32px; }
   .toggle-slider::before { width: 12px; height: 12px; }
-  .toggle-input:checked + .toggle-slider::before { transform: translateX(13px); }
+  .toggle-input:checked + .toggle-slider::before { transform: translateX(16px); }
   .auto-text { font-size: 8px; }
   .reset-slot { width: 22px; height: 22px; font-size: 17px; }
   .amount-control { min-height: 31px; grid-template-columns: 22px 10px minmax(0, 1fr) 22px; gap: 3px; padding-inline: 4px; }
