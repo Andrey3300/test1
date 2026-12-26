@@ -38,6 +38,12 @@ test('Aviator mount preserves the captured client while the root page is a separ
   assert.match(read('games/23-aviator/README.md'), /`sim_accounts\.tokens`/);
 });
 
+test('Aviator catalog cover fits the full artwork inside its square card', () => {
+  const styles = read('site/styles.css');
+  assert.match(styles, /\.game-card\[data-card="23-aviator"\] \.card-main\{background:#171018\}/);
+  assert.match(styles, /\.game-card\[data-card="23-aviator"\] \.card-main img\{object-fit:contain\}/);
+});
+
 test('Aviator is a round-based server model, appears in Math Lab, and stays out of the slot-spin engine', () => {
   const catalog = read('site/catalog.js');
   const api = read('server.js');
