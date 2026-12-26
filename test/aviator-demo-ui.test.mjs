@@ -267,6 +267,10 @@ test('Aviator UI uses authenticated server rounds, joins/cancels slots, cashes o
     activeRound.startAt = serverNow - 1000;
     assert.equal(typeof pollCallback, 'function');
     await pollCallback();
+    const flightFrame = frames.values().next().value;
+    assert.equal(typeof flightFrame, 'function');
+    flightFrame(serverNow);
+    assert.match(getElement('plane-sprite').attributes.get('href'), /^assets\/images\/canvas\/plane\/spribe\/plane-[0-3]\.svg$/);
     assert.equal(getElement('action-title-2').textContent, 'ЗАБРАТЬ');
     assert.ok(slot2.classList.contains('is-cashout'));
     assert.equal(getElement('action-title-1').textContent, 'СТАВКА');

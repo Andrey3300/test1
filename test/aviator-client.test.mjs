@@ -102,6 +102,8 @@ test('captured bundle config is adapted locally; local and captured models make 
   const notes = read('games/23-aviator/README.md');
   const shell = read('games/23-aviator/index.html');
   const demoModel = read('games/23-aviator/demo-model.mjs');
+  const demo = read('games/23-aviator/demo.js');
+  const planeSprite = read('games/23-aviator/assets/images/canvas/plane/spribe/plane-0.svg');
 
   assert.match(source, /appConfigPath:"https:\/\/app-config\.spribegaming\.com\/aviator\//);
   assert.match(server, /appConfigPath:"https:\/\/app-config\.spribegaming\.com\/aviator\//);
@@ -110,6 +112,12 @@ test('captured bundle config is adapted locally; local and captured models make 
   assert.match(notes, /not official, certified, recovered, or verified Spribe\/Aviator odds/i);
   assert.match(notes, /does not read or modify `users\.balance`/);
   assert.match(shell, /C = min\(1000, 0\.97 \/ \(1 − U\)\)/);
+  assert.match(shell, /id="plane-sprite"[^>]+plane-0\.svg/);
+  assert.match(demo, /planeSprite\.setAttribute\('href'/);
+  assert.match(planeSprite, /fill="#E50539"/);
+  for (let frame = 0; frame < 4; frame += 1) {
+    assert.ok(fs.existsSync(path.join(ROOT, `games/23-aviator/assets/images/canvas/plane/spribe/plane-${frame}.svg`)));
+  }
   assert.match(shell, /не официальные, сертифицированные или восстановленные odds, RTP и выплаты Spribe\/Aviator/i);
   assert.match(demoModel, /export function probabilityToReach\(target, edge = DEMO_HOUSE_EDGE\)/);
   assert.match(demoModel, /export function expectedGrossReturn\(bet, target, edge = DEMO_HOUSE_EDGE\)/);
