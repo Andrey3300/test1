@@ -139,5 +139,11 @@ window.PLAYDEMO_CATALOG = [
     "name": "Aviator",
     "provider": "Spribe",
     "port": 9023
+  },
+  {
+    "id": "24-jetx",
+    "name": "JetX",
+    "provider": "SmartSoft",
+    "port": 9024
   }
 ];

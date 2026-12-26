@@ -31,6 +31,8 @@ import { MINES22_ID } from './lib/mines22.js';
 import { ensureMinesSchema, minesCashout, minesConfig, minesOddsForRequest, minesPickRound, minesResumeRound, minesStartRound } from './lib/mines-wallet22.js';
 import { AVIATOR23_ID } from './lib/aviator-model23.js';
 import { ensureAviatorSchema, aviatorCancelBet, aviatorCancelQueuedBet, aviatorCashout, aviatorJoinRound, aviatorPublicConfig, aviatorQueueNextBet, aviatorResumeRound, aviatorRoundHistory, aviatorStartRound } from './lib/aviator-wallet23.js';
+import { JETX_ID } from './lib/jetx-model24.js';
+import { ensureJetXSchema, jetxCancelBet, jetxCashout, jetxJoinRound, jetxPublicConfig, jetxResumeRound, jetxRoundHistory, jetxStartRound } from './lib/jetx-wallet24.js';
 import { FALLEN, fallenSchema, fallenResume, fallenPaid, fallenChoose } from './lib/fallen-wallet21.js';
 import { BOOK,bookSchema,bookResume,bookPaid,bookCollect,bookProgress } from './lib/book-wallet21.js';
 import { WALKING,walkingSchema,walkingResume,walkingPaid,walkingCollect,walkingProgress } from './lib/walking-wallet21.js';
@@ -59,6 +61,7 @@ seedRoot();
 ensureSpinSeedSchema(db);
 ensureMinesSchema(db);
 ensureAviatorSchema(db);
+ensureJetXSchema(db);
 fallenSchema(db);
 tokenWalletSchema(db);
 cashRequestsSchema(db);
@@ -521,6 +524,7 @@ async function handleApi(req, res, url) {
     if (p === '/api/sync/spin' && method === 'POST') {
       if (!guardActive(u, res)) return;
       const rateGame = String(body.game || '');
+      if (rateGame === JETX_ID) return json(res, 400, { error:'round_based_game', code:'ROUND_BASED_GAME', message:'JetX uses server-managed crash rounds. Use /api/jetx/round/start, /join, /cashout, and /resume.' });
       if (!rateLimit(`sync:${u.id}:${rateGame}`, 400, 60000) || !rateLimit(`sync-all:${u.id}`, 2400, 60000)) return json(res, 429, { error:'rate', message:'Too many spins, please wait a moment.' });
       const game = MATH21.find(g => g.id === rateGame);
       const bet = round2(Number(body.bet));
@@ -735,6 +739,57 @@ async function handleApi(req, res, url) {
     }
   }
 
+  if (p.startsWith('/api/jetx/')) {
+    if (!needAuth()) return;
+    if (method === 'GET' && p === '/api/jetx/config') return json(res, 200, jetxPublicConfig());
+    if (method === 'GET' && p === '/api/jetx/history') {
+      try { return json(res, 200, jetxRoundHistory(db, u, url.searchParams.get('limit'))); }
+      catch (err) {
+        if (!err.status) console.error('JetX history failed', err);
+        return json(res, err.status || 500, { error: err.code || 'jetx_history', message: err.status ? err.message : 'JetX history could not be loaded.' });
+      }
+    }
+    if (method === 'GET' && p === '/api/jetx/round/resume') {
+      if (!rateLimit(`jetx:${u.id}`, 240, 60000)) return json(res, 429, { error: 'rate', message: 'Too many JetX requests. Please wait.' });
+      try { return json(res, 200, jetxResumeRound(db, u)); }
+      catch (err) {
+        if (!err.status) console.error('JetX resume failed', err);
+        return json(res, err.status || 500, { error: err.code || 'jetx_resume', message: err.status ? err.message : 'JetX round could not be resumed.' });
+      }
+    }
+    if (method !== 'POST') return json(res, 405, { error: 'method', message: 'Method not allowed.' });
+    const operation = {
+      '/api/jetx/round/start': 'start',
+      '/api/jetx/round/join': 'join',
+      '/api/jetx/round/cancel': 'cancel',
+      '/api/jetx/round/cashout': 'cashout',
+    }[p];
+    if (!operation) return json(res, 404, { error: 'not_found', message: 'JetX route not found.' });
+    if (!rateLimit(`jetx:${u.id}`, 240, 60000)) return json(res, 429, { error: 'rate', message: 'Too many JetX requests. Please wait.' });
+    if (operation === 'start' || operation === 'join') {
+      if (!guardActive(u, res)) return;
+      const gameStatus = db.prepare('SELECT enabled FROM games WHERE id = ?').get(JETX_ID);
+      if (gameStatus && !gameStatus.enabled) return json(res, 403, { error: 'disabled', message: 'JetX is disabled by administrator.' });
+    }
+    try {
+      const result = operation === 'start' ? jetxStartRound(db, u, body)
+        : operation === 'join' ? jetxJoinRound(db, u, body)
+          : operation === 'cancel' ? jetxCancelBet(db, u, body)
+            : jetxCashout(db, u, body);
+      return json(res, 200, result);
+    } catch (err) {
+      if (!err.status) console.error(`JetX ${operation} failed`, err);
+      return json(res, err.status || 500, {
+        error: err.code || `jetx_${operation}`,
+        code: err.code || 'JETX_ERROR',
+        message: err.status ? err.message : 'JetX server request failed.',
+        ...(err.balance != null ? { balance: err.balance } : {}),
+        ...(err.tokens != null ? { tokens: err.tokens } : {}),
+        ...(err.nonce != null ? { nonce: err.nonce } : {}),
+      });
+    }
+  }
+
   if (p.startsWith('/api/mines/')) {
     if (!needAuth()) return;
     if (method === 'GET' && p === '/api/mines/config') return json(res, 200, minesConfig());
@@ -836,6 +891,9 @@ async function handleApi(req, res, url) {
     }
     if (String(body.game || '') === AVIATOR_GAME_ID) {
       return json(res, 400, { error:'round_based_game', code:'ROUND_BASED_GAME', message:'Aviator uses server-managed crash rounds. Use /api/aviator/round/start, /join, /cashout, and /resume.' });
+    }
+    if (String(body.game || '') === JETX_ID) {
+      return json(res, 400, { error:'round_based_game', code:'ROUND_BASED_GAME', message:'JetX uses server-managed crash rounds. Use /api/jetx/round/start, /join, /cashout, and /resume.' });
     }
     if (!rateLimit(`sim:${u.id}`, 120, 60000)) return json(res, 429, { error:'rate', message:'Too many spins, please wait a moment.' });
     const game = MATH21.find(g => g.id === String(body.game || ''));

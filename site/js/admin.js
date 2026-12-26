@@ -436,7 +436,7 @@ async function pageGames(main) {
       ? `<div>Board multipliers use the exact without-replacement survival probability for the selected board and mine count; server settles every round.</div>`
       : genericMath;
     const aviatorMath = g.engine === 'crash'
-      ? `<div>Independent local FUN MODE crash model. Round outcome, crash point, cashout checks, and payouts are generated/settled on this site's server using virtual site credits.</div>`
+      ? `<div>Independent local FUN MODE crash model. Round outcome, crash point, cashout checks, and payouts are generated/settled on this site's server using virtual site credits. ${g.id === '24-jetx' ? 'The 96.5% fixed-target figure is a local design target before cent rounding, not official or verified SmartSoft RTP; the archived original game backend is absent.' : 'This is not a claim about official or recovered provider odds/RTP.'}</div>`
       : null;
     return `<details style="margin-top:5px"><summary style="cursor:pointer;font-size:11px;color:var(--dim)">math &amp; rules</summary>
       <div style="font-size:11px;line-height:1.55;color:var(--dim);margin-top:4px">
@@ -500,7 +500,9 @@ function renderReplayViewer(box, r, expectedWin = null) {
     box.innerHTML = `<div class="banner info" style="margin:0">${icon('info', 14)} ${esc(r?.message || 'Data unavailable')}</div>`;
     return;
   }
-  if (r.gameId === '23-aviator') {
+  if (r.gameId === '23-aviator' || r.gameId === '24-jetx') {
+    const isJetX = r.gameId === '24-jetx';
+    const crashGameName = isJetX ? 'JetX' : 'Aviator';
     const targetWin = expectedWin != null ? expectedWin : (r.dbSpin ? r.dbSpin.win : null);
     const verified = targetWin != null ? (r.matched !== null ? r.matched : Math.abs(r.totalWin - targetWin) < 0.011) : null;
     const badge = verified === true
@@ -508,8 +510,8 @@ function renderReplayViewer(box, r, expectedWin = null) {
       : verified === false
         ? `<span class="tag bad">${icon('x', 14)} Recorded result mismatch</span>`
         : `<span class="tag info">${icon('shield', 14)} Deterministically replayed (${esc(r.replayKind || 'seed')})</span>`;
-    const bets = Array.isArray(r.aviatorBets) ? r.aviatorBets : [];
-    box.innerHTML = `<div class="card"><div class="card-h">${icon('shield', 15)} Aviator · local server-model replay</div><div class="card-b">
+    const bets = Array.isArray(r.crashBets) ? r.crashBets : Array.isArray(r.jetxBets) ? r.jetxBets : Array.isArray(r.aviatorBets) ? r.aviatorBets : [];
+    box.innerHTML = `<div class="card"><div class="card-h">${icon('shield', 15)} ${crashGameName} · local server-model replay</div><div class="card-b">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">${badge}
         ${r.dbSpin ? `<span class="tag dim">Log #${r.dbSpin.id} · ${esc(r.dbSpin.username)} · nonce ${r.dbSpin.nonce}</span>` : ''}
       </div>
@@ -520,7 +522,7 @@ function renderReplayViewer(box, r, expectedWin = null) {
       </div>
       <div class="table-wrap"><table class="tbl"><thead><tr><th>Slot</th><th class="num">Bet</th><th>Settlement</th><th class="num">Cashout</th><th class="num">Return</th></tr></thead>
         <tbody>${bets.map(b => `<tr><td>${esc(b.slot || '—')}</td><td class="num">${usd(b.bet)}</td><td>${esc(b.settleType || b.status || '—')}</td><td class="num">${b.collectedAt == null ? '—' : Number(b.collectedAt).toFixed(2) + '×'}</td><td class="num ${b.win > 0 ? 'pos' : ''}">${usd(b.win)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">No bet detail for this sample</td></tr>'}</tbody></table></div>
-      <div class="hint" style="margin-top:10px">${esc(r.modelAssumptions || r.note || 'Independent local FUN MODE model; not official Spribe mathematics.')}<br>Seed: <span class="mono">${esc(r.seed || '')}</span></div>
+      <div class="hint" style="margin-top:10px">${esc(r.modelAssumptions || r.note || `Independent local ${crashGameName} FUN MODE model; not official or verified provider mathematics.`)}<br>Seed: <span class="mono">${esc(r.seed || '')}</span></div>
     </div></div>`;
     return;
   }
@@ -744,7 +746,7 @@ async function pageLab(main, params = {}) {
       <td><b>${esc(gameName(run.gameId))}</b><div style="font-size:10.5px;color:var(--faint)">${esc(run.mode)} · bet ${usd(run.bet)} (${usd(run.costPerSpin)})</div></td>
       <td class="num">${fmtInt(run.spins)}</td>
       <td class="num gold-t"><b>${run.totalRtp.toFixed(2)}%</b></td>
-      <td class="num">${run.hitPct.toFixed(1)}% / ${run.fsPct.toFixed(2)}% ${run.gameId === '23-aviator' ? 'auto' : run.gameId === '22-mines' ? 'gift' : 'FS'}</td>
+      <td class="num">${run.hitPct.toFixed(1)}% / ${run.fsPct.toFixed(2)}% ${run.gameId === '23-aviator' || run.gameId === '24-jetx' ? 'auto' : run.gameId === '22-mines' ? 'gift' : 'FS'}</td>
       <td class="num">${run.maxWinX.toFixed(1)}×</td>
       <td class="mono">${esc(run.seed)}</td>
       <td><div class="acts">
@@ -781,9 +783,9 @@ async function pageLab(main, params = {}) {
         modeLabel: run.gameId === '22-mines'
           ? `${(getGameCfg(run.gameId).boardSizes || [3,4,5,6])[run.options?.fieldIndex ?? 0]}×${(getGameCfg(run.gameId).boardSizes || [3,4,5,6])[run.options?.fieldIndex ?? 0]}, ${run.options?.bombCount ?? 1} mines, cash out after ${run.options?.cashoutAfter ?? 1} safe picks`
           : getGameCfg(run.gameId).modes.find(m => m.id === run.mode)?.label || run.mode,
-        modelAssumptions: run.gameId === '23-aviator' || run.gameId === '22-mines' ? g?.specials || null : null,
-        featureRateLabel: run.gameId === '23-aviator' ? 'Auto-cashout target hit rate' : run.gameId === '22-mines' ? 'Gift hit rate' : 'Bonus rate',
-        featureRateEstimated: run.gameId === '23-aviator' || run.gameId === '22-mines',
+        modelAssumptions: run.gameId === '23-aviator' || run.gameId === '24-jetx' || run.gameId === '22-mines' ? g?.specials || null : null,
+        featureRateLabel: run.gameId === '23-aviator' || run.gameId === '24-jetx' ? 'Auto-cashout target hit rate' : run.gameId === '22-mines' ? 'Gift hit rate' : 'Bonus rate',
+        featureRateEstimated: run.gameId === '23-aviator' || run.gameId === '24-jetx' || run.gameId === '22-mines',
       };
       LAB.result = loaded;
       drawLabResult(main.querySelector('#lab-result'), loaded, main);
@@ -872,9 +874,9 @@ async function pageLab(main, params = {}) {
 function drawLabResult(box, r, main) {
   if (r.engine21) {
     const featureRateLabel = r.featureRateLabel || 'bonus rate';
-    const featureBadgeLabel = r.gameId === '23-aviator' ? 'Auto' : r.gameId === '22-mines' ? 'Gift' : 'FS';
+    const featureBadgeLabel = r.gameId === '23-aviator' || r.gameId === '24-jetx' ? 'Auto' : r.gameId === '22-mines' ? 'Gift' : 'FS';
     const rtpReference = r.rtpPub == null
-      ? (r.gameId === '22-mines' ? 'No official RTP reference is provided by the supplied Mines rules.' : 'No public RTP reference is available for this model.')
+      ? (r.gameId === '22-mines' ? 'No official RTP reference is provided by the supplied Mines rules.' : r.gameId === '24-jetx' ? '96.5% is the local model target, not a public or SmartSoft-confirmed RTP.' : 'No public RTP reference is available for this model.')
       : `Public theoretical reference: <b class="gold-t">${r.rtpPub}%</b>.`;
     const entries = Object.entries(r.buckets || {});
     const total = entries.reduce((s, [, n]) => s + Number(n || 0), 0) || 1;
@@ -946,7 +948,7 @@ async function pageSpins(main, params) {
   const r = await api('/api/admin/spins?' + qs, null, 'GET');
   const rows = r.spins.map(s => {
     const net = s.win - s.bet;
-    const modeTag = s.game_id === '23-aviator'
+    const modeTag = s.game_id === '23-aviator' || s.game_id === '24-jetx'
       ? '<span class="tag violet">local FUN MODE</span>'
       : s.replayMeta?.buyBonus
         ? `<span class="tag violet">${esc(s.replayMeta.buyBonus)}</span>`

@@ -273,5 +273,15 @@
     "size": [600, 400],
     "sha256": "5ec48a4c7cf8794bb953aab1cf7844b91d9d3e17c8b19017de8998f6f773a4b8",
     "note": "Original simple vector artwork rendered locally; no third-party cover source."
+  },
+  {
+    "id": "24-jetx",
+    "page": "games/24-jetx/README.md",
+    "image_source": "Bundled JetX capture archive artwork: JetX/static.ssg-public.com/cache/b3/JetXNewDemo/Content/ImagesNew/Banner.webp",
+    "path": "assets/covers/24-jetx.webp",
+    "bytes": 4844,
+    "size": [600, 600],
+    "sha256": "6b5408b8eb0f5b1902b4799ed5138f011cd572a2fb6b4c6704771ab9b4efc6b9",
+    "note": "Resized local cover from the user-supplied archive; no official live game/server is connected."
   }
 ]

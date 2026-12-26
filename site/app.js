@@ -13,8 +13,8 @@
     if (disabledGames.size) { renderRails(); renderGrid(); }
   }).catch(() => {});
   const groups = {
-    featured: ['01-fortune-tiger','06-big-bass-splash','15-wild-bounty-showdown','22-mines','07-fortune-rabbit-ka','03-gates-olympus-1000','05-sugar-rush-1000','17-le-bandit','11-book-of-dead','09-sweet-bonanza-1000','21-cash-eruption','14-fortune-ox','04-gates-olympus'],
-    new: ['22-mines','08-gates-super-scatter','20-book-of-the-fallen','13-walking-dead-2','19-crown-coins','16-shining-crown','18-lucky-streak-3','21-cash-eruption','17-le-bandit','14-fortune-ox','15-wild-bounty-showdown'],
+    featured: ['01-fortune-tiger','06-big-bass-splash','15-wild-bounty-showdown','22-mines','24-jetx','07-fortune-rabbit-ka','03-gates-olympus-1000','05-sugar-rush-1000','17-le-bandit','11-book-of-dead','09-sweet-bonanza-1000','21-cash-eruption','14-fortune-ox','04-gates-olympus'],
+    new: ['24-jetx','22-mines','08-gates-super-scatter','20-book-of-the-fallen','13-walking-dead-2','19-crown-coins','16-shining-crown','18-lucky-streak-3','21-cash-eruption','17-le-bandit','14-fortune-ox','15-wild-bounty-showdown'],
     popular: ['04-gates-olympus','10-big-bass-bonanza','05-sugar-rush-1000','01-fortune-tiger','09-sweet-bonanza-1000','12-zeus-vs-hades','07-fortune-rabbit-ka','06-big-bass-splash','11-book-of-dead','08-gates-super-scatter','17-le-bandit','14-fortune-ox']
   };
   const SECTION_LABEL = { featured:'Featured', new:'New', popular:'Popular' };
@@ -131,8 +131,9 @@
   // ---- catalog urls ----
   function gameUrl(id) {
     if (!gameById.has(id)) return null;
-    // The local Aviator shell reads the same-origin parent context; never put the site token in its URL or the isolated captured-client frame.
+    // The local crash-game shells read same-origin site context; never put the site token in their URLs.
     if (id === '23-aviator') return '/__game/23-aviator/index.html';
+    if (id === '24-jetx') return '/__game/24-jetx/index.html';
     const q = new URLSearchParams({ __token:getToken() || '', __site:location.origin, __game:id });
     const direct = {
       '01-fortune-tiger':'/126/index.html',
