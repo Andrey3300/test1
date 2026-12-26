@@ -35,7 +35,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   min-height: 100vh;
   min-height: 100dvh;
   overflow: hidden;
-  background: linear-gradient(180deg, rgba(5, 7, 13, .12), rgba(5, 7, 13, .58) 72%, #080a10 100%);
+  background: transparent;
 }
 .game-shell::before,
 .game-shell::after {
@@ -46,42 +46,54 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   content: "";
 }
 .game-shell::before {
-  background: url("assets/bg.webp") center 63% / cover no-repeat;
-  filter: blur(20px) brightness(.4) saturate(1.15);
-  transform: scale(1.06);
+  background: linear-gradient(
+    180deg,
+    #241b22 0%,
+    #241b22 14%,
+    #52383e 20%,
+    #593c40 42%,
+    #624343 68%,
+    #624343 70%,
+    #171923 79%,
+    #080a10 100%
+  );
 }
 .game-shell::after {
   z-index: -1;
-  background: url("assets/bg.webp") center 72% / 100% auto no-repeat;
-  opacity: .63;
-  mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 69%,
+    rgba(8, 10, 16, .52) 79%,
+    #080a10 100%
+  );
 }
 
 .topbar {
   position: relative;
   z-index: 10;
   display: flex;
-  min-height: 59px;
+  min-height: 42px;
   align-items: center;
   gap: clamp(10px, 1.8vw, 23px);
-  padding: 8px clamp(12px, 2.8vw, 38px);
+  padding: 4px clamp(12px, 2.8vw, 38px);
   border-bottom: 1px solid rgba(255, 255, 255, .1);
   background: rgba(8, 10, 16, .76);
   backdrop-filter: blur(14px);
 }
-.brand { display: flex; width: 104px; height: 32px; flex: none; align-items: center; }
-.brand img { display: block; width: 100%; max-height: 29px; object-fit: contain; }
+.brand { display: flex; width: 60px; height: 24px; flex: none; align-items: center; }
+.brand img { display: block; width: 100%; max-height: 22px; object-fit: contain; }
 .local-badge {
   display: inline-flex;
-  min-height: 24px;
+  min-height: 20px;
   align-items: center;
-  gap: 7px;
-  padding: 4px 10px;
+  gap: 6px;
+  padding: 3px 8px;
   border: 1px solid rgba(255, 202, 66, .45);
   border-radius: 999px;
   background: rgba(71, 51, 17, .7);
   color: #ffe59a;
-  font-size: 8px;
+  font-size: 7px;
   font-weight: 900;
   letter-spacing: .09em;
   white-space: nowrap;
@@ -98,12 +110,12 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .top-spacer { flex: 1; }
 .balance { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wallet-icon { color: #9ca4af; font-size: 10px; font-weight: 900; }
-.balance b { color: #a4f2c2; font-size: 15px; font-weight: 900; }
-.balance small { color: #bac1c9; font-size: 8px; font-weight: 900; }
+.balance b { color: #a4f2c2; font-size: 12px; font-weight: 900; }
+.balance small { color: #bac1c9; font-size: 7px; font-weight: 900; }
 .refresh-button {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 27px;
+  height: 27px;
   flex: none;
   place-items: center;
   padding: 0;
@@ -111,7 +123,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   border-radius: 10px;
   background: rgba(23, 27, 36, .82);
   color: #e0e4e9;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
   cursor: pointer;
 }
@@ -120,8 +132,8 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .math-details { position: relative; z-index: 20; flex: none; }
 .math-details > summary {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   place-items: center;
   border: 1px solid rgba(255, 255, 255, .2);
   border-radius: 50%;
@@ -163,14 +175,14 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 
 .notice {
   display: flex;
-  min-height: 29px;
+  min-height: 21px;
   align-items: center;
   justify-content: center;
-  padding: 5px 12px;
+  padding: 3px 12px;
   border-bottom: 1px solid rgba(255, 255, 255, .09);
   background: rgba(10, 13, 21, .58);
   color: #d0d5dc;
-  font-size: 9px;
+  font-size: 6px;
   text-align: center;
   backdrop-filter: blur(8px);
 }
@@ -178,10 +190,10 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .notice.success { color: #a1efbf; }
 .history-strip {
   display: flex;
-  min-height: 40px;
+  min-height: 31px;
   align-items: center;
   gap: 12px;
-  padding: 5px clamp(12px, 2.8vw, 38px);
+  padding: 3px clamp(10px, 1.7vw, 26px);
   border-bottom: 1px solid rgba(255, 255, 255, .1);
   background: rgba(8, 10, 16, .61);
   backdrop-filter: blur(9px);
@@ -191,7 +203,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   flex: none;
   color: #abb2bc;
   content: "РАУНДЫ";
-  font-size: 8px;
+  font-size: 7px;
   font-weight: 950;
   letter-spacing: .11em;
 }
@@ -210,12 +222,12 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .history-list::-webkit-scrollbar { display: none; }
 .history-list li {
   flex: none;
-  padding: 4px 9px;
+  padding: 3px 7px;
   border: 1px solid rgba(61, 184, 113, .42);
   border-radius: 999px;
   background: rgba(17, 60, 39, .56);
   color: #7cef9e;
-  font-size: 9px;
+  font-size: 7px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
@@ -225,21 +237,21 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 
 .game-main {
   display: grid;
-  width: min(1440px, 100%);
+  width: min(1056px, 100%);
   grid-template-rows: auto auto auto;
   gap: 0;
   margin: 0 auto;
-  padding: 0 clamp(9px, 1.6vw, 22px) 18px;
+  padding: 0 0 18px;
 }
 .flight-board {
   position: relative;
   isolation: isolate;
-  height: clamp(325px, 45vh, 510px);
+  height: clamp(330px, 57.6vh, 510px);
   min-height: 0;
   overflow: hidden;
   border: 0;
   border-radius: 0;
-  background: transparent;
+  background: url("assets/bg.webp") center 24% / 744px auto no-repeat;
   box-shadow: none;
 }
 .board-vignette {
@@ -247,15 +259,24 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   z-index: 0;
   inset: 0;
   pointer-events: none;
+}
+.board-vignette::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(744px, 100%);
+  transform: translateX(-50%);
   background:
-    radial-gradient(ellipse at 50% 52%, rgba(17, 17, 26, .12), transparent 42%),
-    linear-gradient(180deg, rgba(7, 10, 17, .11) 0%, rgba(7, 10, 17, .06) 44%, rgba(5, 7, 13, .55) 77%, rgba(5, 7, 13, .17) 100%);
+    radial-gradient(ellipse at 50% 52%, rgba(17, 17, 26, .1), transparent 42%),
+    linear-gradient(180deg, rgba(26, 14, 18, .32) 0%, rgba(26, 14, 18, .24) 54%, rgba(5, 7, 13, .55) 77%, rgba(5, 7, 13, .17) 100%);
+  content: "";
 }
 .board-label {
   position: absolute;
   z-index: 4;
   top: 16px;
-  left: clamp(10px, 1.3vw, 19px);
+  left: 12px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -283,11 +304,11 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .multiplier {
   position: absolute;
   z-index: 4;
-  top: 48%;
+  top: 39%;
   left: 50%;
   transform: translate(-50%, -50%);
   color: #fff;
-  font-size: clamp(53px, 8vw, 92px);
+  font-size: clamp(48px, 5.8vw, 72px);
   font-weight: 950;
   letter-spacing: -.065em;
   text-shadow: 0 5px 30px rgba(0, 0, 0, .8);
@@ -300,7 +321,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .board-center {
   position: absolute;
   z-index: 4;
-  top: 60%;
+  top: 49%;
   left: 50%;
   transform: translateX(-50%);
   color: rgba(244, 246, 248, .9);
@@ -343,37 +364,37 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   animation: drift 7s ease-in-out infinite;
   transform-origin: 50% 20%;
 }
-.parachute-one { top: 7%; left: 24%; width: 61px; opacity: .82; animation-delay: -1.7s; }
-.parachute-two { top: 12%; left: 66%; width: 79px; opacity: .91; animation-delay: -4.1s; }
-.parachute-three { top: 5%; right: 15%; width: 46px; opacity: .68; animation-delay: -2.8s; }
-.parachute-distant { top: 2%; left: 48%; width: 34px; opacity: .55; animation-delay: -5.5s; }
+.parachute-one { top: 7%; left: 24%; width: 44px; opacity: .7; animation-delay: -1.7s; }
+.parachute-two { top: 12%; left: 66%; width: 58px; opacity: .78; animation-delay: -4.1s; }
+.parachute-three { top: 5%; right: 15%; width: 30px; opacity: .58; animation-delay: -2.8s; }
+.parachute-distant { top: 2%; left: 48%; width: 27px; opacity: .48; animation-delay: -5.5s; }
 
 .bet-slots {
   position: relative;
   z-index: 6;
   display: grid;
-  width: min(540px, calc(100% - 8px));
+  width: min(410px, calc(100% - 8px));
   grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
   align-items: stretch;
   gap: 0;
-  margin: -145px auto 12px;
-  padding: 12px 8px 8px;
+  margin: -198px auto 8px;
+  padding: 8px 7px 7px;
   border: 1px solid rgba(255, 255, 255, .19);
-  border-radius: 23px;
+  border-radius: 16px;
   background: linear-gradient(145deg, rgba(35, 32, 44, .96), rgba(20, 20, 29, .96));
   box-shadow: 0 18px 44px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .06);
   backdrop-filter: blur(18px);
 }
-.bet-slot { min-width: 0; padding: 0 10px; border: 0; background: transparent; }
-.bet-head { display: flex; min-height: 24px; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 9px; }
+.bet-slot { min-width: 0; padding: 0 7px; border: 0; background: transparent; }
+.bet-head { display: flex; min-height: 20px; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 5px; }
 .auto-row { display: flex; min-width: 0; align-items: center; gap: 7px; }
-.toggle { position: relative; display: inline-flex; width: 37px; height: 19px; flex: none; cursor: pointer; }
+.toggle { position: relative; display: inline-flex; width: 32px; height: 16px; flex: none; cursor: pointer; }
 .toggle-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 .toggle-slider {
   position: relative;
   display: block;
-  width: 37px;
-  height: 19px;
+  width: 32px;
+  height: 16px;
   border: 1px solid rgba(255, 255, 255, .15);
   border-radius: 999px;
   background: #454650;
@@ -381,10 +402,10 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 }
 .toggle-slider::before {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 13px;
-  height: 13px;
+  top: 1px;
+  left: 1px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: #f4f5f7;
   box-shadow: 0 1px 3px #0008;
@@ -392,14 +413,14 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   transition: transform .16s;
 }
 .toggle-input:checked + .toggle-slider { border-color: rgba(80, 224, 137, .7); background: #208d50; }
-.toggle-input:checked + .toggle-slider::before { transform: translateX(18px); }
+.toggle-input:checked + .toggle-slider::before { transform: translateX(16px); }
 .toggle-input:focus-visible + .toggle-slider { outline: 3px solid #fff0a2; outline-offset: 3px; }
 .toggle-input:disabled + .toggle-slider { opacity: .42; }
 .auto-text { overflow: hidden; color: #bec1c8; font-size: 9px; font-weight: 850; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .reset-slot {
   display: grid;
-  width: 25px;
-  height: 25px;
+  width: 21px;
+  height: 21px;
   flex: none;
   place-items: center;
   padding: 0;
@@ -417,11 +438,11 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .bet-tools { min-width: 0; }
 .amount-control {
   display: grid;
-  min-height: 33px;
-  grid-template-columns: 25px 12px minmax(0, 1fr) 25px;
+  min-height: 25px;
+  grid-template-columns: 20px 9px minmax(0, 1fr) 20px;
   align-items: center;
-  gap: 4px;
-  padding: 2px 5px;
+  gap: 3px;
+  padding: 2px 4px;
   border: 1px solid rgba(255, 255, 255, .15);
   border-radius: 999px;
   background: rgba(94, 94, 102, .32);
@@ -429,8 +450,8 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 }
 .amount-control button {
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   place-items: center;
   padding: 0 0 2px;
   border: 1px solid rgba(255, 255, 255, .12);
@@ -452,23 +473,23 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   background: transparent;
   color: #fff;
   text-align: center;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 950;
   font-variant-numeric: tabular-nums;
 }
 .amount-control input:disabled { color: #b1b5bc; }
 .amount-control input::-webkit-inner-spin-button, .amount-control input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 .amount-control input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
-.quick-bets { display: flex; gap: 4px; margin-top: 6px; }
+.quick-bets { display: flex; gap: 4px; margin-top: 4px; }
 .quick-bets button {
   min-width: 0;
   flex: 1;
-  padding: 5px 2px;
+  padding: 3px 2px;
   border: 1px solid rgba(255, 255, 255, .07);
   border-radius: 999px;
   background: rgba(100, 101, 111, .34);
   color: #e0e1e5;
-  font-size: 8px;
+  font-size: 7px;
   font-weight: 900;
   cursor: pointer;
 }
@@ -476,20 +497,20 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .quick-bets button:disabled { opacity: .37; cursor: not-allowed; }
 .auto-options {
   display: flex;
-  min-height: 28px;
+  min-height: 19px;
   align-items: center;
-  gap: 4px;
-  margin-top: 5px;
+  gap: 3px;
+  margin-top: 4px;
   color: #c3c4cb;
-  font-size: 8px;
+  font-size: 7px;
   font-weight: 800;
   white-space: nowrap;
 }
 .auto-options[hidden] { display: none; }
 .auto-options button {
   display: grid;
-  width: 21px;
-  height: 21px;
+  width: 18px;
+  height: 18px;
   flex: none;
   place-items: center;
   padding: 0;
@@ -504,7 +525,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .auto-options button:hover:not(:disabled) { border-color: rgba(255, 226, 116, .6); }
 .auto-options button:disabled { opacity: .35; cursor: not-allowed; }
 .auto-options input {
-  width: 47px;
+  width: 38px;
   min-width: 0;
   padding: 4px 3px;
   border: 1px solid rgba(255, 255, 255, .14);
@@ -519,18 +540,18 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .auto-options input::-webkit-inner-spin-button, .auto-options input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 .auto-options input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
 .target-suffix { margin-left: -2px; color: #ffe084; font-weight: 950; }
-.action-area { min-width: 0; margin-top: 10px; }
+.action-area { min-width: 0; margin-top: 7px; }
 .slot-action {
   display: flex;
   width: 100%;
-  min-height: 63px;
+  min-height: 46px;
   flex-direction: column-reverse;
   align-items: center;
   justify-content: center;
   gap: 0;
-  padding: 6px 5px 7px;
+  padding: 4px 5px;
   border: 1px solid #fff06a;
-  border-radius: 16px;
+  border-radius: 12px;
   background: linear-gradient(180deg, #ffe94b 0%, #ffda22 100%);
   box-shadow: 0 3px 0 #bb8f0f, 0 9px 19px rgba(243, 197, 30, .12);
   color: #1d1907;
@@ -540,17 +561,17 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .slot-action:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
 .slot-action:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 0 #bb8f0f; }
 .slot-action:disabled { filter: grayscale(.48); opacity: .58; cursor: not-allowed; box-shadow: none; }
-.action-title { color: #72600d; font-size: 10px; font-weight: 950; letter-spacing: .035em; }
-.action-amount { max-width: 100%; overflow: hidden; font-size: 17px; font-weight: 1000; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.action-title { color: #72600d; font-size: 8px; font-weight: 950; letter-spacing: .035em; }
+.action-amount { max-width: 100%; overflow: hidden; font-size: 14px; font-weight: 1000; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
 .slot-action.is-cashout { border-color: #9cffbc; background: linear-gradient(180deg, #69e99a, #32bd72); box-shadow: 0 3px 0 #1a7445, 0 8px 18px rgba(45, 212, 117, .13); color: #082314; }
 .slot-action.is-cashout .action-title { color: #124328; }
 .slot-action.is-cancel { border-color: rgba(255, 130, 145, .55); background: linear-gradient(180deg, #623b44, #43232b); box-shadow: 0 3px 0 #2c151b; color: #fff; }
 .slot-action.is-cancel .action-title { color: #ffd0d5; }
 .slot-state {
-  min-height: 21px;
-  margin: 6px 0 0;
+  min-height: 18px;
+  margin: 4px 0 0;
   color: rgba(227, 228, 232, .7);
-  font-size: 7px;
+  font-size: 6px;
   line-height: 1.35;
   text-align: center;
 }
@@ -614,13 +635,10 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 @keyframes pulse { 0%, 100% { opacity: .72; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.16); } }
 @keyframes drift { 0%, 100% { translate: 0 0; rotate: -1deg; } 50% { translate: 0 9px; rotate: 1deg; } }
 
-@media (min-aspect-ratio: 3 / 2) {
-  .game-shell::after { background-size: auto 100vh; background-position: center center; }
-}
 @media (max-width: 760px) {
   .game-main { padding-inline: 8px; }
-  .flight-board { height: clamp(300px, 43vh, 410px); }
-  .bet-slots { width: min(540px, calc(100% - 2px)); margin-top: -122px; padding: 10px 5px 7px; border-radius: 20px; }
+  .flight-board { height: clamp(300px, 43vh, 410px); background-size: 100% auto; }
+  .bet-slots { width: min(410px, calc(100% - 8px)); margin-top: -122px; padding: 10px 5px 7px; border-radius: 20px; }
   .bet-slot { padding-inline: 7px; }
   .bet-head { margin-bottom: 8px; }
   .action-area { margin-top: 8px; }
