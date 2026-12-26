@@ -37,6 +37,14 @@ test('JetX appears as a first-party local game with extracted visuals, responsiv
   assert.match(shell, /не официальная математика, сертификация или подтверждённый RTP SmartSoft JetX/i);
   assert.match(shell, /Board\.aspx/);
   assert.match(styles, /@media \(max-width: (?:760|520)px\)/);
+  assert.match(styles, /width: min\(1056px, 100%\)/);
+  assert.match(styles, /height: clamp\(330px, 57\.6vh, 510px\)/);
+  assert.match(styles, /url\("assets\/bg\.webp"\) center 24% \/ 744px auto no-repeat/);
+  assert.match(styles, /width: min\(410px, calc\(100% - 8px\)\)/);
+  assert.match(styles, /margin: -198px auto 8px/);
+  assert.match(styles, /\.board-vignette::before[\s\S]*width: min\(744px, 100%\)/);
+  assert.match(styles, /background-size: 100% auto/);
+  assert.doesNotMatch(styles, /background-size: auto 100vh|blur\(20px\)|background-position: center 92%/);
   assert.match(client, /const API = '\/api\/jetx'/);
   assert.match(client, /`\$\{API\}\/round\/\$\{joining \? 'join' : 'start'\}`/);
   assert.match(client, /joining \? 'join' : 'start'/);
