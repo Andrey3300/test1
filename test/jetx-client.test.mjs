@@ -26,29 +26,38 @@ test('JetX appears as a first-party local game with extracted visuals, responsiv
   assert.match(shell, /id="stake-2"/);
   assert.match(shell, /id="auto-mode-1"/);
   assert.match(shell, /id="auto-mode-2"/);
+  assert.match(shell, /id="quick-20-1"/);
+  assert.match(shell, /id="quick-max-2"/);
+  assert.match(shell, /assets\/parachute-one\.webp/);
+  assert.match(shell, /assets\/parachute-two\.webp/);
+  assert.match(shell, /assets\/parachute-three\.webp/);
   assert.match(shell, /id="recent-crashes"/);
   assert.match(shell, /id="bet-history"/);
   assert.match(shell, /id="round-status"/);
   assert.match(shell, /не официальная математика, сертификация или подтверждённый RTP SmartSoft JetX/i);
   assert.match(shell, /Board\.aspx/);
-  assert.match(styles, /@media\(max-width:620px\)/);
+  assert.match(styles, /@media \(max-width: (?:760|520)px\)/);
   assert.match(client, /const API = '\/api\/jetx'/);
   assert.match(client, /`\$\{API\}\/round\/\$\{joining \? 'join' : 'start'\}`/);
   assert.match(client, /joining \? 'join' : 'start'/);
   assert.match(client, /\/round\/cashout/);
   assert.match(client, /\/round\/cancel/);
   assert.match(client, /slot\.action\.disabled = Boolean\(activeRound\)/);
+  assert.match(client, /slot\.autoButton\.addEventListener\('change'/);
+  assert.match(client, /target-increase-\$\{slot\.number\}/);
+  assert.doesNotMatch(client, /manualButton|slot-math/);
   assert.match(client, /__AURUM_SYNC_HEADER/);
   assert.match(client, /requestId/);
   assert.doesNotMatch(client, /https?:\/\//i);
   assert.match(readme, /original game server is not in the archive[\s\S]*Board\.aspx/i);
+  assert.match(readme, /three parachutist sprites[\s\S]*rotate:90[\s\S]*No ready-made complete parachute image/i);
   assert.match(readme, /96\.5%[\s\S]*not original, verified, audited or certified JetX/i);
   assert.match(catalog, /"id": "24-jetx"[\s\S]*?"name": "JetX"[\s\S]*?"provider": "SmartSoft"/);
   assert.match(app, /if \(id === '24-jetx'\) return '\/__game\/24-jetx\/index\.html';/);
   assert.ok(coverRecord);
   assert.equal(coverRecord.bytes, cover.length);
   assert.equal(coverRecord.sha256, crypto.createHash('sha256').update(cover).digest('hex'));
-  for (const asset of ['banner.webp', 'bg.webp', 'plane.webp', 'jetx-logo.svg']) {
+  for (const asset of ['banner.webp', 'bg.webp', 'plane.webp', 'jetx-logo.svg', 'parachute-one.webp', 'parachute-two.webp', 'parachute-three.webp']) {
     assert.ok(fs.statSync(path.join(ROOT, 'games/24-jetx/assets', asset)).size > 0);
   }
 });

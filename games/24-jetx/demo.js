@@ -27,20 +27,18 @@ const slots = [0, 1].map(index => {
     number,
     mode: 'manual',
     status: 'idle',
-    stake: 1,
+    stake: 5,
     target: 2,
     collectedAt: null,
     payout: 0,
     input: $(`stake-${number}`),
     targetInput: $(`target-${number}`),
     targetWrap: $(`auto-options-${number}`),
-    manualButton: $(`manual-mode-${number}`),
     autoButton: $(`auto-mode-${number}`),
     action: $(`slot-action-${number}`),
     actionTitle: $(`action-title-${number}`),
     actionAmount: $(`action-amount-${number}`),
     message: $(`slot-state-${number}`),
-    math: $(`slot-math-${number}`),
     validation: '',
     pendingRequestId: '',
   };
@@ -53,9 +51,6 @@ const countdownOutput = $('countdown');
 const playfield = $('playfield');
 const boardPhase = $('board-phase');
 const boardMessage = $('board-message');
-const curve = $('flight-curve');
-const curveGlow = $('flight-glow');
-const curveFill = $('flight-fill');
 const planeMarker = $('plane-marker');
 const betHistoryList = $('bet-history');
 const crashHistoryList = $('recent-crashes');
@@ -78,6 +73,10 @@ let historyPayload = { rounds: [], stats: {} };
 
 function credits(value) {
   return moneyFormat.format(Math.max(0, Number(value) || 0));
+}
+
+function usd(value) {
+  return `$ ${credits(value)}`;
 }
 
 function round2(value) {
@@ -192,19 +191,6 @@ function currentMultiplier() {
   return Math.min(maxCrash, Math.exp(elapsed / 5000));
 }
 
-function updateMath(slot) {
-  const target = Number(slot.targetInput.value);
-  const minTarget = Number(config?.minTarget) || 1.01;
-  const maxTarget = Number(config?.maxTarget) || 100;
-  if (!Number.isFinite(target) || target < minTarget || target > maxTarget) {
-    slot.math.textContent = `Цель: ${minTarget.toFixed(2)}×–${maxTarget}×`;
-    return;
-  }
-  const targetRtp = Number(config?.targetRtp) || 96.5;
-  const chance = targetRtp / target;
-  slot.math.textContent = `Локальная модель · шанс ≈ ${chance.toFixed(2)}% · ожидание ${targetRtp.toFixed(1)}%`;
-}
-
 function setSlotMessage(slot, message, kind = '') {
   slot.message.textContent = message;
   slot.message.classList.toggle('error', kind === 'error');
@@ -222,22 +208,25 @@ function updateSlot(slot) {
   const stake = readStake(slot);
   slot.input.disabled = editingLocked;
   slot.targetInput.disabled = editingLocked || slot.mode !== 'auto';
-  slot.manualButton.disabled = editingLocked;
   slot.autoButton.disabled = editingLocked;
+  slot.autoButton.checked = slot.mode === 'auto';
   slot.targetWrap.hidden = slot.mode !== 'auto';
-  for (const amount of [1, 2, 5, 10]) $(`quick-${amount}-${slot.number}`).disabled = editingLocked;
-  $(`decrease-${slot.number}`).disabled = editingLocked || stake === null || stake <= (config?.minBet || 1);
-  $(`increase-${slot.number}`).disabled = editingLocked || stake === null || stake >= (config?.maxBet || 1000);
-
-  slot.manualButton.setAttribute('aria-pressed', String(slot.mode === 'manual'));
-  slot.autoButton.setAttribute('aria-pressed', String(slot.mode === 'auto'));
-  updateMath(slot);
+  for (const amount of [20, 50, 100]) $(`quick-${amount}-${slot.number}`).disabled = editingLocked;
+  const minimumBet = Number(config?.minBet) || 1;
+  const maximumBet = Number(config?.maxBet) || 1000;
+  const maxAvailable = balance === null ? 0 : Math.min(balance, maximumBet);
+  $(`quick-max-${slot.number}`).disabled = editingLocked || maxAvailable < minimumBet;
+  $(`target-decrease-${slot.number}`).disabled = editingLocked || slot.mode !== 'auto';
+  $(`target-increase-${slot.number}`).disabled = editingLocked || slot.mode !== 'auto';
+  $(`reset-slot-${slot.number}`).disabled = editingLocked;
+  $(`decrease-${slot.number}`).disabled = editingLocked || stake === null || stake <= minimumBet;
+  $(`increase-${slot.number}`).disabled = editingLocked || stake === null || stake >= maximumBet;
   slot.action.classList.remove('is-cashout', 'is-cancel');
   const actionUnavailable = apiBusy || state === 'booting' || state === 'unavailable' || stake === null || balance === null || stake > balance;
 
   if (activeRound?.status === 'betting' && betInActiveRound?.status === 'active') {
     slot.actionTitle.textContent = 'ОТМЕНИТЬ';
-    slot.actionAmount.textContent = `${credits(betInActiveRound.bet)} USD`;
+    slot.actionAmount.textContent = usd(betInActiveRound.bet);
     slot.action.disabled = apiBusy;
     slot.action.classList.add('is-cancel');
     setSlotMessage(slot, 'Ставка списана сервером · окно ставок ещё открыто');
@@ -253,7 +242,7 @@ function updateSlot(slot) {
   if (activeRound?.status === 'flying' && betInActiveRound?.status === 'active') {
     const shown = multiplierText(currentMultiplier());
     slot.actionTitle.textContent = 'ЗАБРАТЬ';
-    slot.actionAmount.textContent = `${credits(betInActiveRound.bet)} × ${shown}`;
+    slot.actionAmount.textContent = `${usd(betInActiveRound.bet)} × ${shown}`;
     slot.action.disabled = apiBusy;
     slot.action.classList.add('is-cashout');
     setSlotMessage(slot, slot.mode === 'auto'
@@ -263,14 +252,14 @@ function updateSlot(slot) {
   }
   if (activeRound && betInActiveRound?.status === 'collected') {
     slot.actionTitle.textContent = 'СОБРАНО';
-    slot.actionAmount.textContent = `${credits(betInActiveRound.win)} USD`;
+    slot.actionAmount.textContent = usd(betInActiveRound.win);
     slot.action.disabled = true;
-    setSlotMessage(slot, `Сервер начислил ${credits(betInActiveRound.win)} USD на ${multiplierText(betInActiveRound.collectedAt)}`, 'success');
+    setSlotMessage(slot, `Сервер начислил ${credits(betInActiveRound.win)} виртуальных USD на ${multiplierText(betInActiveRound.collectedAt)}`, 'success');
     return;
   }
   if (activeRound && betInActiveRound?.status === 'lost') {
     slot.actionTitle.textContent = 'КРАХ';
-    slot.actionAmount.textContent = `${credits(betInActiveRound.bet)} USD`;
+    slot.actionAmount.textContent = usd(betInActiveRound.bet);
     slot.action.disabled = true;
     setSlotMessage(slot, 'Ставка завершена · исход зафиксирован сервером', 'error');
     return;
@@ -284,14 +273,14 @@ function updateSlot(slot) {
   }
   if (state === 'flying' && !betInActiveRound) {
     slot.actionTitle.textContent = 'СЛЕДУЮЩИЙ РАУНД';
-    slot.actionAmount.textContent = `${credits(stake || 0)} USD`;
+    slot.actionAmount.textContent = usd(stake || 0);
     slot.action.disabled = true;
     setSlotMessage(slot, 'Окно ставок закрыто · этот слот можно использовать после краха');
     return;
   }
 
   slot.actionTitle.textContent = state === 'countdown' ? 'ДОБАВИТЬ СТАВКУ' : 'СТАВКА';
-  slot.actionAmount.textContent = `${credits(stake ?? 0)} USD`;
+  slot.actionAmount.textContent = usd(stake ?? 0);
   slot.action.disabled = actionUnavailable || (state === 'countdown' && Boolean(betInActiveRound));
   if (slot.validation) setSlotMessage(slot, slot.validation, 'error');
   else if (state === 'countdown') setSlotMessage(slot, 'Окно открыто · можно занять второй слот');
@@ -312,14 +301,9 @@ function updateAllSlots() {
 function updateFlightVisual(elapsedMs, rawMultiplier) {
   const maxCrash = Number(config?.maxCrash) || 1000;
   const visible = Math.max(1, Math.min(Number(rawMultiplier) || 1, maxCrash));
-  const x = Math.min(755, 20 + Math.max(0, Number(elapsedMs) || 0) * 0.074);
-  const y = Math.max(42, 340 - Math.log(visible) * 40);
-  const dx = x - 20;
-  const dy = y - 340;
-  const d = `M 20 340 C ${20 + dx * 0.24} ${340 + dy * 0.04}, ${20 + dx * 0.7} ${340 + dy * 0.68}, ${x} ${y}`;
-  curve.setAttribute('d', d);
-  curveGlow.setAttribute('d', d);
-  curveFill.setAttribute('d', `${d} L ${x} 360 L 20 360 Z`);
+  const elapsed = Math.max(0, Number(elapsedMs) || 0);
+  const x = Math.min(850, 420 + elapsed * 0.045);
+  const y = Math.max(62, 190 - Math.log(visible) * 56);
   planeMarker.setAttribute('transform', `translate(${x} ${y})`);
 }
 
@@ -691,9 +675,32 @@ function adjustStake(slot, value) {
   updateSlot(slot);
 }
 
+function adjustTarget(slot, value) {
+  if (slot.targetInput.disabled) return;
+  const minimum = Number(config?.minTarget) || 1.01;
+  const maximum = Number(config?.maxTarget) || 100;
+  const current = readTarget(slot) ?? (Number(slot.targetInput.value) || 2);
+  const next = Math.min(maximum, Math.max(minimum, Math.round((value ?? current) * 100) / 100));
+  slot.targetInput.value = next.toFixed(2);
+  slot.pendingRequestId = '';
+  clearValidation(slot);
+  updateSlot(slot);
+}
+
+function resetSlot(slot) {
+  if (slot.input.disabled) return;
+  const minimum = Number(config?.minBet) || 1;
+  const maximum = Number(config?.maxBet) || 1000;
+  slot.mode = 'manual';
+  slot.input.value = Math.min(maximum, Math.max(minimum, 5)).toFixed(2);
+  slot.targetInput.value = '2.00';
+  slot.pendingRequestId = '';
+  clearValidation(slot);
+  updateSlot(slot);
+}
+
 function initializeSlot(slot) {
-  slot.manualButton.addEventListener('click', () => setMode(slot, 'manual'));
-  slot.autoButton.addEventListener('click', () => setMode(slot, 'auto'));
+  slot.autoButton.addEventListener('change', () => setMode(slot, slot.autoButton.checked ? 'auto' : 'manual'));
   slot.action.addEventListener('click', () => activateSlot(slot));
   slot.input.addEventListener('input', () => {
     slot.pendingRequestId = '';
@@ -707,7 +714,11 @@ function initializeSlot(slot) {
   });
   $(`decrease-${slot.number}`).addEventListener('click', () => adjustStake(slot, (readStake(slot) ?? 1) - 1));
   $(`increase-${slot.number}`).addEventListener('click', () => adjustStake(slot, (readStake(slot) ?? 1) + 1));
-  for (const amount of [1, 2, 5, 10]) $(`quick-${amount}-${slot.number}`).addEventListener('click', () => adjustStake(slot, amount));
+  for (const amount of [20, 50, 100]) $(`quick-${amount}-${slot.number}`).addEventListener('click', () => adjustStake(slot, amount));
+  $(`quick-max-${slot.number}`).addEventListener('click', () => adjustStake(slot, Math.min(balance ?? 0, Number(config?.maxBet) || 1000)));
+  $(`target-decrease-${slot.number}`).addEventListener('click', () => adjustTarget(slot, (readTarget(slot) ?? 2) - 0.1));
+  $(`target-increase-${slot.number}`).addEventListener('click', () => adjustTarget(slot, (readTarget(slot) ?? 2) + 0.1));
+  $(`reset-slot-${slot.number}`).addEventListener('click', () => resetSlot(slot));
 }
 
 for (const slot of slots) initializeSlot(slot);
