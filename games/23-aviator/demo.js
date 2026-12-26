@@ -17,6 +17,7 @@ const MAX_TARGET = 50;
 const MAX_ROUND_HISTORY = 18;
 const MAX_BET_HISTORY = 24;
 const POLL_MS = 700;
+const PLANE_SPRITE_BASE = 'assets/images/canvas/plane/spribe/plane-';
 const moneyFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function readGameContext() {
@@ -68,6 +69,7 @@ const playfield = $('playfield');
 const curve = $('flight-curve');
 const curveGlow = $('flight-glow');
 const planeMarker = $('plane-marker');
+const planeSprite = $('plane-sprite');
 const betHistoryList = $('bet-history');
 const crashHistoryList = $('recent-crashes');
 
@@ -355,7 +357,9 @@ function updateFlightVisual(elapsedMs, rawMultiplier) {
   const d = `M 18 310 C ${18 + dx * 0.28} ${310 + dy * 0.06}, ${18 + dx * 0.72} ${310 + dy * 0.72}, ${x} ${y}`;
   curve.setAttribute('d', d);
   curveGlow.setAttribute('d', d);
-  planeMarker.setAttribute('transform', `translate(${x - 20} ${y - 16}) rotate(-12)`);
+  planeMarker.setAttribute('transform', `translate(${x} ${y}) rotate(-12)`);
+  const planeFrame = Math.floor(Math.max(0, Number(elapsedMs) || 0) / 150) % 4;
+  planeSprite.setAttribute('href', `${PLANE_SPRITE_BASE}${planeFrame}.svg`);
   multiplierOutput.textContent = multiplierText(visible);
 }
 
