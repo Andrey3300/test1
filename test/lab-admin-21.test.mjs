@@ -196,14 +196,20 @@ test('Admin Lab + 21-game Spin Seed Recording & Replay Verification', { timeout:
   });
   assert.equal(modSim.status, 403);
 
-  // 3. Config & games endpoints cover 21 slot models, Mines, and the round-based Aviator model.
+  // 3. Config & games endpoints cover 21 slot models, Mines, Aviator, and local JetX crash models.
   const gamesRes = await reqJson(base, '/api/admin/games', { token: admToken });
   assert.equal(gamesRes.status, 200);
-  assert.equal(gamesRes.data.games.length, 23);
+  assert.equal(gamesRes.data.games.length, 24);
   const aviatorGame = gamesRes.data.games.find(g => g.id === '23-aviator');
   assert.equal(aviatorGame.engine, 'crash');
   assert.equal(aviatorGame.rtpPub, null, 'Aviator math is an independent local model, not an official RTP reference');
   assert.ok(aviatorGame.labConfig.modes.some(mode => mode.id === 'auto_2'));
+  const jetxGame = gamesRes.data.games.find(g => g.id === '24-jetx');
+  assert.equal(jetxGame.engine, 'crash');
+  assert.equal(jetxGame.rtpPub, null, 'JetX is an independent local model, not official provider math');
+  assert.deepEqual(jetxGame.labConfig.modes.map(mode => mode.target), [1.5, 2, 3, 5, 10, 25, 50, 100]);
+  assert.match(jetxGame.specials, /96\.5%/);
+  assert.match(jetxGame.specials, /not official, certified, or reconstructed SmartSoft\/JetX math or RTP/i);
   const minesGame = gamesRes.data.games.find(g => g.id === '22-mines');
   assert.equal(minesGame.engine, 'mines');
   assert.equal(minesGame.rtpPub, null, 'The supplied Mines rules do not establish official RTP');
